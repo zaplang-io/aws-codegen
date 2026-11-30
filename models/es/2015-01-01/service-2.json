@@ -1309,6 +1309,36 @@
     }
    ]
   },
+  "UpdateClone": {
+   "name": "UpdateClone",
+   "http": {
+    "method": "POST",
+    "requestUri": "/2015-01-01/es/domain/{DomainName}/clone"
+   },
+   "input": {
+    "shape": "UpdateCloneRequest"
+   },
+   "output": {
+    "shape": "UpdateCloneResponse"
+   },
+   "errors": [
+    {
+     "shape": "BaseException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalException"
+    },
+    {
+     "shape": "DisabledOperationException"
+    }
+   ]
+  },
   "UpdateElasticsearchDomainConfig": {
    "name": "UpdateElasticsearchDomainConfig",
    "http": {
@@ -1966,6 +1996,40 @@
     "shape": "CancelledChangeProperty"
    }
   },
+  "CatalogConfiguration": {
+   "type": "structure",
+   "members": {
+    "ServiceManagedS3Tables": {
+     "shape": "ServiceManagedS3TablesCatalog"
+    }
+   },
+   "union": true
+  },
+  "CatalogOptions": {
+   "type": "structure",
+   "required": [
+    "Enabled"
+   ],
+   "members": {
+    "Enabled": {
+     "shape": "Boolean"
+    },
+    "Catalog": {
+     "shape": "CatalogConfiguration"
+    }
+   }
+  },
+  "CatalogOptionsStatus": {
+   "type": "structure",
+   "members": {
+    "Options": {
+     "shape": "CatalogOptions"
+    },
+    "Status": {
+     "shape": "OptionStatus"
+    }
+   }
+  },
   "ChangeProgressDetails": {
    "type": "structure",
    "members": {
@@ -2054,6 +2118,9 @@
     },
     "InitiatedBy": {
      "shape": "InitiatedBy"
+    },
+    "ClonedBlueGreenUpgradeDetails": {
+     "shape": "ClonedBlueGreenUpgradeDetails"
     }
    }
   },
@@ -2061,6 +2128,46 @@
    "type": "string",
    "max": 64,
    "min": 1
+  },
+  "ClonedBlueGreenOptions": {
+   "type": "structure",
+   "members": {
+    "RetentionOptions": {
+     "shape": "RetentionOptions"
+    }
+   }
+  },
+  "ClonedBlueGreenScheduledAction": {
+   "type": "structure",
+   "members": {
+    "Action": {
+     "shape": "ClonedBlueGreenScheduledActionType"
+    },
+    "ScheduledTime": {
+     "shape": "UpdateTimestamp"
+    }
+   }
+  },
+  "ClonedBlueGreenScheduledActionType": {
+   "type": "string",
+   "enum": [
+    "AutomaticCutoverToPrimaryCluster",
+    "DeletePrimaryCluster"
+   ]
+  },
+  "ClonedBlueGreenUpgradeDetails": {
+   "type": "structure",
+   "members": {
+    "TrafficSplit": {
+     "shape": "TrafficPercents"
+    },
+    "ScheduledAction": {
+     "shape": "ClonedBlueGreenScheduledAction"
+    },
+    "RetentionInHours": {
+     "shape": "IntegerClass"
+    }
+   }
   },
   "CloudWatchLogsLogGroupArn": {
    "type": "string"
@@ -2195,6 +2302,9 @@
     },
     "LogPublishingOptions": {
      "shape": "LogPublishingOptions"
+    },
+    "CatalogOptions": {
+     "shape": "CatalogOptions"
     },
     "DomainEndpointOptions": {
      "shape": "DomainEndpointOptions"
@@ -2336,6 +2446,47 @@
   },
   "CrossClusterSearchConnectionStatusMessage": {
    "type": "string"
+  },
+  "CutoverOptions": {
+   "type": "structure",
+   "required": [
+    "Target",
+    "Status"
+   ],
+   "members": {
+    "Target": {
+     "shape": "CutoverTarget"
+    },
+    "Status": {
+     "shape": "CutoverStatus"
+    }
+   }
+  },
+  "CutoverRequestOptions": {
+   "type": "structure",
+   "required": [
+    "Target"
+   ],
+   "members": {
+    "Target": {
+     "shape": "CutoverTarget"
+    }
+   }
+  },
+  "CutoverStatus": {
+   "type": "string",
+   "enum": [
+    "InProgress",
+    "Completed",
+    "Failed"
+   ]
+  },
+  "CutoverTarget": {
+   "type": "string",
+   "enum": [
+    "ClonedCluster",
+    "PrimaryCluster"
+   ]
   },
   "DeleteElasticsearchDomainRequest": {
    "type": "structure",
@@ -2488,6 +2639,26 @@
     },
     "Status": {
      "shape": "OptionStatus"
+    }
+   }
+  },
+  "DeploymentStrategyOverride": {
+   "type": "string",
+   "enum": [
+    "ClonedBlueGreen"
+   ]
+  },
+  "DeploymentStrategyOverrideOptions": {
+   "type": "structure",
+   "required": [
+    "DeploymentStrategy"
+   ],
+   "members": {
+    "DeploymentStrategy": {
+     "shape": "DeploymentStrategyOverride"
+    },
+    "ClonedBlueGreenOptions": {
+     "shape": "ClonedBlueGreenOptions"
     }
    }
   },
@@ -3299,6 +3470,9 @@
     "LogPublishingOptions": {
      "shape": "LogPublishingOptionsStatus"
     },
+    "CatalogOptions": {
+     "shape": "CatalogOptionsStatus"
+    },
     "DomainEndpointOptions": {
      "shape": "DomainEndpointOptionsStatus"
     },
@@ -3396,6 +3570,9 @@
     },
     "LogPublishingOptions": {
      "shape": "LogPublishingOptions"
+    },
+    "CatalogOptions": {
+     "shape": "CatalogOptions"
     },
     "ServiceSoftwareOptions": {
      "shape": "ServiceSoftwareOptions"
@@ -3812,6 +3989,12 @@
    "member": {
     "shape": "Issue"
    }
+  },
+  "KmsKeyArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 20,
+   "pattern": "^arn:aws[a-zA-Z-]*:kms:[a-z0-9-]+:[0-9]{12}:key/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
   },
   "KmsKeyId": {
    "type": "string",
@@ -4683,6 +4866,25 @@
    },
    "exception": true
   },
+  "RetentionAction": {
+   "type": "string",
+   "enum": [
+    "RollbackToPrimaryCluster",
+    "DeletePrimaryCluster"
+   ]
+  },
+  "RetentionOptions": {
+   "type": "structure",
+   "members": {
+    "RetentionInHours": {
+     "shape": "IntegerClass"
+    },
+    "RetentionAction": {
+     "shape": "RetentionAction"
+    }
+   },
+   "union": true
+  },
   "RevokeVpcEndpointAccessRequest": {
    "type": "structure",
    "required": [
@@ -4723,6 +4925,17 @@
   },
   "S3Key": {
    "type": "string"
+  },
+  "S3TablesEncryptionConfiguration": {
+   "type": "structure",
+   "members": {
+    "Enabled": {
+     "shape": "Boolean"
+    },
+    "KmsKeyArn": {
+     "shape": "KmsKeyArn"
+    }
+   }
   },
   "SAMLEntityId": {
    "type": "string",
@@ -4829,6 +5042,14 @@
     "MEDIUM",
     "HIGH"
    ]
+  },
+  "ServiceManagedS3TablesCatalog": {
+   "type": "structure",
+   "members": {
+    "EncryptionConfiguration": {
+     "shape": "S3TablesEncryptionConfiguration"
+    }
+   }
   },
   "ServiceSoftwareOptions": {
    "type": "structure",
@@ -5011,9 +5232,123 @@
   "TotalNumberOfStages": {
    "type": "integer"
   },
+  "TrafficPercent": {
+   "type": "integer",
+   "max": 100,
+   "min": 0
+  },
+  "TrafficPercents": {
+   "type": "structure",
+   "required": [
+    "PrimaryReadTrafficPercent",
+    "CloneReadTrafficPercent"
+   ],
+   "members": {
+    "PrimaryReadTrafficPercent": {
+     "shape": "TrafficPercent"
+    },
+    "CloneReadTrafficPercent": {
+     "shape": "TrafficPercent"
+    }
+   }
+  },
+  "TrafficSplitOptions": {
+   "type": "structure",
+   "required": [
+    "Current",
+    "Target",
+    "Status"
+   ],
+   "members": {
+    "Current": {
+     "shape": "TrafficPercents"
+    },
+    "Target": {
+     "shape": "TrafficPercents"
+    },
+    "Status": {
+     "shape": "TrafficSplitStatus"
+    }
+   }
+  },
+  "TrafficSplitRequestOptions": {
+   "type": "structure",
+   "required": [
+    "Strategy",
+    "CloneReadTrafficPercent"
+   ],
+   "members": {
+    "Strategy": {
+     "shape": "TrafficStrategy"
+    },
+    "CloneReadTrafficPercent": {
+     "shape": "TrafficPercent"
+    }
+   }
+  },
+  "TrafficSplitStatus": {
+   "type": "string",
+   "enum": [
+    "InProgress",
+    "Completed",
+    "Failed"
+   ]
+  },
+  "TrafficStrategy": {
+   "type": "string",
+   "enum": [
+    "ShiftReadTrafficPercent"
+   ]
+  },
   "UIntValue": {
    "type": "integer",
    "min": 0
+  },
+  "UpdateCloneRequest": {
+   "type": "structure",
+   "required": [
+    "DomainName"
+   ],
+   "members": {
+    "DomainName": {
+     "shape": "DomainName",
+     "location": "uri",
+     "locationName": "DomainName"
+    },
+    "TrafficSplitOptions": {
+     "shape": "TrafficSplitRequestOptions"
+    },
+    "CutoverOptions": {
+     "shape": "CutoverRequestOptions"
+    },
+    "RetentionOptions": {
+     "shape": "RetentionOptions"
+    }
+   }
+  },
+  "UpdateCloneResponse": {
+   "type": "structure",
+   "required": [
+    "DomainName",
+    "ChangeId"
+   ],
+   "members": {
+    "DomainName": {
+     "shape": "DomainName"
+    },
+    "ChangeId": {
+     "shape": "GUID"
+    },
+    "CutoverOptions": {
+     "shape": "CutoverOptions"
+    },
+    "TrafficSplitOptions": {
+     "shape": "TrafficSplitOptions"
+    },
+    "RetentionOptions": {
+     "shape": "RetentionOptions"
+    }
+   }
   },
   "UpdateElasticsearchDomainConfigRequest": {
    "type": "structure",
@@ -5049,6 +5384,9 @@
     },
     "LogPublishingOptions": {
      "shape": "LogPublishingOptions"
+    },
+    "CatalogOptions": {
+     "shape": "CatalogOptions"
     },
     "DomainEndpointOptions": {
      "shape": "DomainEndpointOptions"
@@ -5169,6 +5507,9 @@
     },
     "PerformCheckOnly": {
      "shape": "Boolean"
+    },
+    "DeploymentStrategyOptions": {
+     "shape": "DeploymentStrategyOverrideOptions"
     }
    }
   },
@@ -5183,6 +5524,9 @@
     },
     "PerformCheckOnly": {
      "shape": "Boolean"
+    },
+    "DeploymentStrategyOptions": {
+     "shape": "DeploymentStrategyOverrideOptions"
     },
     "ChangeProgressDetails": {
      "shape": "ChangeProgressDetails"

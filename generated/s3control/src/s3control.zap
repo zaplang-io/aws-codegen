@@ -17,7 +17,7 @@
 #
 # Coverage (rest-xml): 97 operations — 96 with a generated method,
 #   1 skipped (a body member is not yet serializable by the XML emitter).
-#   319 structs (plain carriers), 49 enums, 12 error variants.
+#   323 structs (plain carriers), 50 enums, 12 error variants.
 #   0 paginators generated (3 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
@@ -138,6 +138,14 @@ enum GranteeType:
     DIRECTORY_USER
     DIRECTORY_GROUP
     IAM
+    ATTRIBUTE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InstanceScope:
+    SELF
+    ALL
     Unknown(str value)
 
 @derive(Json)
@@ -1022,11 +1030,13 @@ struct GetDataAccessRequest:
     Optional[str] Privilege
     Optional[str] TargetType
     Optional[str] AuditContext
+    Optional[str] InstanceScope
 
 struct GetDataAccessResult:
     Optional[Credentials] Credentials
     Optional[str] MatchedGrantTarget
     Optional[Grantee] Grantee
+    Optional[str] MatchedInstanceArn
 
 struct GetJobTaggingRequest:
     str AccountId
@@ -1101,6 +1111,9 @@ struct IdempotencyException:
 struct Include:
     Optional[list[str]] Buckets
     Optional[list[str]] Regions
+
+struct IntAccessTiers:
+    Optional[bool] IsEnabled
 
 struct InternalServiceException:
     Optional[str] Message
@@ -1341,6 +1354,7 @@ struct ListCallerAccessGrantsEntry:
     Optional[str] Permission
     Optional[str] GrantScope
     Optional[str] ApplicationArn
+    Optional[str] AccessGrantsInstanceArn
 
 struct ListCallerAccessGrantsRequest:
     str AccountId
@@ -1348,6 +1362,7 @@ struct ListCallerAccessGrantsRequest:
     Optional[str] NextToken
     Optional[int64] MaxResults
     Optional[bool] AllowedByApplication
+    Optional[str] InstanceScope
 
 struct ListCallerAccessGrantsResult:
     Optional[str] NextToken
@@ -1861,10 +1876,23 @@ struct StorageLensConfiguration:
     Optional[Exclude] Exclude
     Optional[StorageLensDataExport] DataExport
     Optional[StorageLensExpandedPrefixesDataExport] ExpandedPrefixesDataExport
+    Optional[StorageLensCostAndUsageReportsPublish] CostAndUsageReportsPublish
     bool IsEnabled
     Optional[StorageLensAwsOrg] AwsOrg
     Optional[str] StorageLensArn
     Optional[str] PrefixDelimiter
+    Optional[IntAccessTiers] IntAccessTiers
+
+struct StorageLensCostAndUsageReportsPrefixLevel:
+    bool IsEnabled
+    Optional[StorageLensCostAndUsageReportsSelectionCriteria] SelectionCriteria
+
+struct StorageLensCostAndUsageReportsPublish:
+    Optional[StorageLensCostAndUsageReportsPrefixLevel] PrefixLevel
+
+struct StorageLensCostAndUsageReportsSelectionCriteria:
+    Optional[int64] MinDepth
+    Optional[int64] MaxDepth
 
 struct StorageLensDataExport:
     Optional[S3BucketDestination] S3BucketDestination
@@ -3317,6 +3345,8 @@ struct S3_ControlClient:
             query["targetType"] = input.TargetType.unwrap_or("")
         if input.AuditContext.is_some():
             query["auditContext"] = input.AuditContext.unwrap_or("")
+        if input.InstanceScope.is_some():
+            query["instanceScope"] = input.InstanceScope.unwrap_or("")
         dict[str, str] headers = {}
         headers["x-amz-account-id"] = input.AccountId
         auto b = binding.HttpBinding(method="GET", path_template="/v20180820/accessgrantsinstance/dataaccess", labels={}, greedy_labels={}, query=query, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
@@ -3523,6 +3553,8 @@ struct S3_ControlClient:
         if input.AllowedByApplication.is_some():
             auto qt0 = s3_control_bind_bool(input.AllowedByApplication.unwrap_or(False))
             query["allowedByApplication"] = qt0
+        if input.InstanceScope.is_some():
+            query["instanceScope"] = input.InstanceScope.unwrap_or("")
         dict[str, str] headers = {}
         headers["x-amz-account-id"] = input.AccountId
         auto b = binding.HttpBinding(method="GET", path_template="/v20180820/accessgrantsinstance/caller/grants", labels={}, greedy_labels={}, query=query, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
@@ -4184,25 +4216,44 @@ struct S3_ControlClient:
                         auto n74 = restxml.rest_xml_struct(n72, "SSE-KMS")
                         auto t75 = input.StorageLensConfiguration.ExpandedPrefixesDataExport.unwrap().StorageLensTableDestination.unwrap().Encryption.unwrap().SSEKMS.unwrap().KeyId
                         restxml.rest_xml_scalar(n74, "KeyId", t75)
-        auto t76 = s3_control_xml_bool(input.StorageLensConfiguration.IsEnabled)
-        restxml.rest_xml_scalar(n0, "IsEnabled", t76)
+        if input.StorageLensConfiguration.CostAndUsageReportsPublish.is_some():
+            auto n76 = restxml.rest_xml_struct(n0, "CostAndUsageReportsPublish")
+            if input.StorageLensConfiguration.CostAndUsageReportsPublish.unwrap().PrefixLevel.is_some():
+                auto n77 = restxml.rest_xml_struct(n76, "PrefixLevel")
+                auto t78 = s3_control_xml_bool(input.StorageLensConfiguration.CostAndUsageReportsPublish.unwrap().PrefixLevel.unwrap().IsEnabled)
+                restxml.rest_xml_scalar(n77, "IsEnabled", t78)
+                if input.StorageLensConfiguration.CostAndUsageReportsPublish.unwrap().PrefixLevel.unwrap().SelectionCriteria.is_some():
+                    auto n79 = restxml.rest_xml_struct(n77, "SelectionCriteria")
+                    if input.StorageLensConfiguration.CostAndUsageReportsPublish.unwrap().PrefixLevel.unwrap().SelectionCriteria.unwrap().MinDepth.is_some():
+                        auto t80 = str(input.StorageLensConfiguration.CostAndUsageReportsPublish.unwrap().PrefixLevel.unwrap().SelectionCriteria.unwrap().MinDepth.unwrap())
+                        restxml.rest_xml_scalar(n79, "MinDepth", t80)
+                    if input.StorageLensConfiguration.CostAndUsageReportsPublish.unwrap().PrefixLevel.unwrap().SelectionCriteria.unwrap().MaxDepth.is_some():
+                        auto t81 = str(input.StorageLensConfiguration.CostAndUsageReportsPublish.unwrap().PrefixLevel.unwrap().SelectionCriteria.unwrap().MaxDepth.unwrap())
+                        restxml.rest_xml_scalar(n79, "MaxDepth", t81)
+        auto t82 = s3_control_xml_bool(input.StorageLensConfiguration.IsEnabled)
+        restxml.rest_xml_scalar(n0, "IsEnabled", t82)
         if input.StorageLensConfiguration.AwsOrg.is_some():
-            auto n77 = restxml.rest_xml_struct(n0, "AwsOrg")
-            auto t78 = input.StorageLensConfiguration.AwsOrg.unwrap().Arn
-            restxml.rest_xml_scalar(n77, "Arn", t78)
+            auto n83 = restxml.rest_xml_struct(n0, "AwsOrg")
+            auto t84 = input.StorageLensConfiguration.AwsOrg.unwrap().Arn
+            restxml.rest_xml_scalar(n83, "Arn", t84)
         if input.StorageLensConfiguration.StorageLensArn.is_some():
-            auto t79 = input.StorageLensConfiguration.StorageLensArn.unwrap()
-            restxml.rest_xml_scalar(n0, "StorageLensArn", t79)
+            auto t85 = input.StorageLensConfiguration.StorageLensArn.unwrap()
+            restxml.rest_xml_scalar(n0, "StorageLensArn", t85)
         if input.StorageLensConfiguration.PrefixDelimiter.is_some():
-            auto t80 = input.StorageLensConfiguration.PrefixDelimiter.unwrap()
-            restxml.rest_xml_scalar(n0, "PrefixDelimiter", t80)
+            auto t86 = input.StorageLensConfiguration.PrefixDelimiter.unwrap()
+            restxml.rest_xml_scalar(n0, "PrefixDelimiter", t86)
+        if input.StorageLensConfiguration.IntAccessTiers.is_some():
+            auto n87 = restxml.rest_xml_struct(n0, "IntAccessTiers")
+            if input.StorageLensConfiguration.IntAccessTiers.unwrap().IsEnabled.is_some():
+                auto t88 = s3_control_xml_bool(input.StorageLensConfiguration.IntAccessTiers.unwrap().IsEnabled.unwrap())
+                restxml.rest_xml_scalar(n87, "IsEnabled", t88)
         if input.Tags.is_some():
-            auto t81 = input.Tags.unwrap()
-            auto n82 = restxml.rest_xml_struct(root, "Tags")
-            for t83 in t81:
-                auto n84 = restxml.rest_xml_struct(n82, "Tag")
-                restxml.rest_xml_scalar(n84, "Key", t83.Key)
-                restxml.rest_xml_scalar(n84, "Value", t83.Value)
+            auto t89 = input.Tags.unwrap()
+            auto n90 = restxml.rest_xml_struct(root, "Tags")
+            for t91 in t89:
+                auto n92 = restxml.rest_xml_struct(n90, "Tag")
+                restxml.rest_xml_scalar(n92, "Key", t91.Key)
+                restxml.rest_xml_scalar(n92, "Value", t91.Value)
         auto body = restxml.rest_xml_serialize(root)
         auto bp = restxml.rest_xml_document(b, body)
         return restxml.rest_xml_request(self.creds, bp, s3_control_service(), self.region, host)

@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 36 operations — 36 with a generated method,
+# Coverage (rest-json): 43 operations — 43 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   105 structs (66 @derive(Json)), 13 enums, 7 error variants.
-#   5 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   139 structs (81 @derive(Json)), 22 enums, 7 error variants.
+#   8 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   15 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -62,11 +62,38 @@ enum ClientRoutingPolicy:
 
 @derive(Json)
 @json(open)
+enum ConfigurableAction:
+    FILTER
+    ENRICH_REQUEST_EXT
+    ENRICH_REQUEST_HEADERS
+    OBSERVE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ConnectivityType:
     DEFAULT
     PUBLIC_INGRESS
     PUBLIC_EGRESS
     EXTERNAL_INBOUND
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ErrorCode:
+    VPC_NOT_FOUND
+    EC2_SUBNET_NOT_FOUND
+    EC2_SECURITY_GROUP_NOT_FOUND
+    EC2_SUBNET_IP_EXHAUSTION
+    IAM_ASSUME_ROLE_ACCESS_DENIED
+    INTERNAL_ERROR
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FailureMode:
+    OPEN
+    CLOSED
     Unknown(str value)
 
 @derive(Json)
@@ -106,6 +133,28 @@ enum LinkStatus:
     PENDING_ISOLATION
     ISOLATED
     PENDING_RESTORATION
+    CREATE_FAILED
+    DELETE_FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ModulePermission:
+    READ_REQUEST_BODY
+    READ_REQUEST_HEADERS
+    MUTATE_REQUEST_BODY
+    ENRICH_REQUEST_HEADERS
+    ENRICH_REQUEST_EXT
+    FILTER
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ModuleVersionStatus:
+    CREATING
+    CREATE_FAILED
+    ACTIVE
+    DEPRECATED
     Unknown(str value)
 
 @derive(Json)
@@ -127,6 +176,8 @@ enum RequesterGatewayStatus:
     ISOLATED
     PENDING_ISOLATION
     PENDING_RESTORATION
+    CREATE_FAILED
+    DELETE_FAILED
     Unknown(str value)
 
 @derive(Json)
@@ -156,6 +207,8 @@ enum ResponderGatewayStatus:
     ISOLATED
     PENDING_ISOLATION
     PENDING_RESTORATION
+    CREATE_FAILED
+    DELETE_FAILED
     Unknown(str value)
 
 @derive(Json)
@@ -167,6 +220,40 @@ enum RuleStatus:
     DELETION_IN_PROGRESS
     DELETED
     FAILED
+    CREATE_FAILED
+    DELETE_FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SubscriptionStatus:
+    ACTIVE
+    EXPIRED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SubscriptionType:
+    MARKETPLACE
+    PRIVATE
+    AWS_BUILT_IN
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum UpdateStatus:
+    IN_PROGRESS
+    SUCCESSFUL
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum UpdateType:
+    GATEWAY_CONFIG_UPDATE
+    LINK_CONFIG_UPDATE
+    LINK_FLOW_UPDATE
+    ROUTING_RULE_UPDATE
     Unknown(str value)
 
 # --- shapes ----------------------------------------------------------------
@@ -180,7 +267,7 @@ struct AcceptLinkRequest:
     LinkLogSettings logSettings
     Optional[int64] timeoutInMillis
 
-# no @derive(Json): member(s) flowModules: list[ModuleConfiguration], pendingFlowModules: list[ModuleConfiguration], attributes: LinkAttributes not derivable (list/map collections);
+# no @derive(Json): member(s) flowModules: list[ModuleConfiguration], pendingFlowModules: list[ModuleConfiguration], attributes: LinkAttributes, errorDetails: list[ErrorDetail] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct AcceptLinkResponse:
@@ -195,6 +282,7 @@ struct AcceptLinkResponse:
     Optional[LinkAttributes] attributes
     Optional[LinkLogSettings] logSettings
     Optional[ConnectivityType] connectivityType
+    Optional[list[ErrorDetail]] errorDetails
     str linkId
 
 @derive(Json)
@@ -226,6 +314,22 @@ struct AutoScalingGroupsConfiguration:
     list[str] autoScalingGroupNames
     str roleArn
     Optional[HealthCheckConfig] healthCheckConfig
+
+@derive(Json)
+struct AvailableModuleSummary:
+    str moduleId
+    str moduleArn
+    str moduleName
+    SubscriptionType subscriptionType
+    SubscriptionStatus subscriptionStatus
+    Optional[str] marketplaceProductId
+
+@derive(Json)
+struct AvailableModuleVersionSummary:
+    str version
+    str moduleVersionArn
+    ModuleVersionStatus status
+    DateTime createdAt
 
 @derive(Json)
 struct CertificateAssociationSummary:
@@ -265,7 +369,7 @@ struct CreateLinkRequest:
     LinkLogSettings logSettings
     Optional[int64] timeoutInMillis
 
-# no @derive(Json): member(s) flowModules: list[ModuleConfiguration], pendingFlowModules: list[ModuleConfiguration], attributes: LinkAttributes not derivable (list/map collections);
+# no @derive(Json): member(s) flowModules: list[ModuleConfiguration], pendingFlowModules: list[ModuleConfiguration], attributes: LinkAttributes, errorDetails: list[ErrorDetail] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CreateLinkResponse:
@@ -280,6 +384,7 @@ struct CreateLinkResponse:
     Optional[LinkAttributes] attributes
     Optional[LinkLogSettings] logSettings
     Optional[ConnectivityType] connectivityType
+    Optional[list[ErrorDetail]] errorDetails
     str linkId
     Optional[str] customerProvidedId
 
@@ -445,6 +550,14 @@ struct EksEndpointsConfiguration:
     str clusterName
     str roleArn
 
+# no @derive(Json): member(s) resourceIds: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ErrorDetail:
+    ErrorCode code
+    str message
+    Optional[list[str]] resourceIds
+
 # no @derive(Json): member(s) criteria: list[FilterCriterion] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -458,19 +571,90 @@ struct FilterCriterion:
     str path
     list[str] values
 
+# no @derive(Json): member(s) pipeline: FlowPipeline not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct Flow:
+    str name
+    FlowPipeline pipeline
+
+# no @derive(Json): member(s) selectedActions: list[ConfigurableAction] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct FlowModule:
+    str name
+    str moduleVersionArn
+    Optional[list[ConfigurableAction]] selectedActions
+    Optional[FailureMode] failureMode
+    Optional[float64] activationPercentage
+    Optional[str] configurationValues
+
+# no @derive(Json): member(s) modules: list[FlowModule] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct FlowPhase:
+    list[FlowModule] modules
+
+# no @derive(Json): member(s) sequential: SequentialPipeline, phased: PhasedPipeline not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct FlowPipeline:
+    Optional[SequentialPipeline] sequential
+    Optional[PhasedPipeline] phased
+
+# rest-json request for GetAvailableModuleRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetAvailableModuleRequest:
+    str moduleId
+
+@derive(Json)
+struct GetAvailableModuleResponse:
+    str moduleId
+    str moduleArn
+    str moduleName
+    Optional[str] description
+    SubscriptionType subscriptionType
+    SubscriptionStatus subscriptionStatus
+    Optional[str] marketplaceProductId
+    DateTime createdAt
+
+# rest-json request for GetAvailableModuleVersionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetAvailableModuleVersionRequest:
+    str moduleId
+    str version
+
+# no @derive(Json): member(s) permissions: list[ModulePermission], configurableActions: list[ConfigurableAction] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetAvailableModuleVersionResponse:
+    str moduleId
+    str version
+    str moduleVersionArn
+    ModuleVersionStatus status
+    list[ModulePermission] permissions
+    list[ConfigurableAction] configurableActions
+    Optional[str] configurationSchema
+    Optional[str] releaseNotes
+    DateTime createdAt
+    DateTime updatedAt
+
 # rest-json request for GetCertificateAssociationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetCertificateAssociationRequest:
     str gatewayId
     str acmCertificateArn
 
-@derive(Json)
+# no @derive(Json): member(s) errorDetails: list[ErrorDetail] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct GetCertificateAssociationResponse:
     str gatewayId
     str acmCertificateArn
     CertificateAssociationStatus status
     Optional[DateTime] associatedAt
     Optional[DateTime] updatedAt
+    Optional[list[ErrorDetail]] errorDetails
 
 # rest-json request for GetInboundExternalLinkRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -478,7 +662,7 @@ struct GetInboundExternalLinkRequest:
     str gatewayId
     str linkId
 
-# no @derive(Json): member(s) flowModules: list[ModuleConfiguration], pendingFlowModules: list[ModuleConfiguration], attributes: LinkAttributes, tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) flowModules: list[ModuleConfiguration], pendingFlowModules: list[ModuleConfiguration], attributes: LinkAttributes, tags: dict[str, str], errorDetails: list[ErrorDetail], flows: list[Flow] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetInboundExternalLinkResponse:
@@ -494,6 +678,9 @@ struct GetInboundExternalLinkResponse:
     Optional[dict[str, str]] tags
     Optional[LinkLogSettings] logSettings
     Optional[ConnectivityType] connectivityType
+    Optional[list[ErrorDetail]] errorDetails
+    Optional[str] lockToken
+    Optional[list[Flow]] flows
 
 # rest-json request for GetLinkRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -501,7 +688,7 @@ struct GetLinkRequest:
     str gatewayId
     str linkId
 
-# no @derive(Json): member(s) flowModules: list[ModuleConfiguration], pendingFlowModules: list[ModuleConfiguration], attributes: LinkAttributes, tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) flowModules: list[ModuleConfiguration], pendingFlowModules: list[ModuleConfiguration], attributes: LinkAttributes, errorDetails: list[ErrorDetail], tags: dict[str, str], flows: list[Flow] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetLinkResponse:
@@ -516,10 +703,13 @@ struct GetLinkResponse:
     Optional[LinkAttributes] attributes
     Optional[LinkLogSettings] logSettings
     Optional[ConnectivityType] connectivityType
+    Optional[list[ErrorDetail]] errorDetails
     str linkId
     Optional[dict[str, str]] tags
     Optional[bool] httpResponderAllowed
     Optional[int64] timeoutInMillis
+    Optional[str] lockToken
+    Optional[list[Flow]] flows
 
 # rest-json request for GetLinkRoutingRuleRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -528,7 +718,7 @@ struct GetLinkRoutingRuleRequest:
     str linkId
     str ruleId
 
-# no @derive(Json): member(s) tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) tags: dict[str, str], errorDetails: list[ErrorDetail] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetLinkRoutingRuleResponse:
@@ -541,6 +731,7 @@ struct GetLinkRoutingRuleResponse:
     DateTime createdAt
     DateTime updatedAt
     Optional[dict[str, str]] tags
+    Optional[list[ErrorDetail]] errorDetails
 
 # rest-json request for GetOutboundExternalLinkRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -548,7 +739,7 @@ struct GetOutboundExternalLinkRequest:
     str gatewayId
     str linkId
 
-# no @derive(Json): member(s) flowModules: list[ModuleConfiguration], pendingFlowModules: list[ModuleConfiguration], attributes: LinkAttributes, tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) flowModules: list[ModuleConfiguration], pendingFlowModules: list[ModuleConfiguration], attributes: LinkAttributes, tags: dict[str, str], errorDetails: list[ErrorDetail], flows: list[Flow] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetOutboundExternalLinkResponse:
@@ -564,13 +755,16 @@ struct GetOutboundExternalLinkResponse:
     Optional[dict[str, str]] tags
     Optional[LinkLogSettings] logSettings
     Optional[ConnectivityType] connectivityType
+    Optional[list[ErrorDetail]] errorDetails
+    Optional[str] lockToken
+    Optional[list[Flow]] flows
 
 # rest-json request for GetRequesterGatewayRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetRequesterGatewayRequest:
     str gatewayId
 
-# no @derive(Json): member(s) subnetIds: list[str], securityGroupIds: list[str], tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) errorDetails: list[ErrorDetail], subnetIds: list[str], securityGroupIds: list[str], tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetRequesterGatewayResponse:
@@ -579,6 +773,7 @@ struct GetRequesterGatewayResponse:
     Optional[str] description
     Optional[DateTime] createdAt
     Optional[DateTime] updatedAt
+    Optional[list[ErrorDetail]] errorDetails
     str vpcId
     list[str] subnetIds
     list[str] securityGroupIds
@@ -592,7 +787,7 @@ struct GetRequesterGatewayResponse:
 struct GetResponderGatewayRequest:
     str gatewayId
 
-# no @derive(Json): member(s) subnetIds: list[str], securityGroupIds: list[str], listenerConfig: ListenerConfig, trustStoreConfiguration: TrustStoreConfiguration, managedEndpointConfiguration: ManagedEndpointConfiguration, tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) subnetIds: list[str], securityGroupIds: list[str], errorDetails: list[ErrorDetail], listenerConfig: ListenerConfig, trustStoreConfiguration: TrustStoreConfiguration, managedEndpointConfiguration: ManagedEndpointConfiguration, tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetResponderGatewayResponse:
@@ -603,6 +798,7 @@ struct GetResponderGatewayResponse:
     Optional[str] description
     Optional[DateTime] createdAt
     Optional[DateTime] updatedAt
+    Optional[list[ErrorDetail]] errorDetails
     Optional[str] domainName
     int64 port
     Protocol protocol
@@ -617,6 +813,18 @@ struct GetResponderGatewayResponse:
     Optional[GatewayType] gatewayType
     Optional[str] externalInboundEndpoint
     Optional[ClientRoutingPolicy] clientRoutingPolicy
+
+# rest-json request for GetUpdateRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetUpdateRequest:
+    str gatewayId
+    str updateId
+
+# no @derive(Json): member(s) update: Update not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetUpdateResponse:
+    Update update
 
 @derive(Json)
 struct HeaderTagAction:
@@ -655,10 +863,24 @@ struct LinkAttributes:
     Optional[str] customerProvidedId
 
 @derive(Json)
+struct LinkConfigParameters:
+    Optional[LinkLogSettings] logSettings
+    Optional[int64] timeoutInMillis
+
+# no @derive(Json): member(s) modules: list[ModuleConfiguration], flows: list[Flow] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct LinkFlowParameters:
+    Optional[list[ModuleConfiguration]] modules
+    Optional[list[Flow]] flows
+
+@derive(Json)
 struct LinkLogSettings:
     LinkApplicationLogConfiguration applicationLogs
 
-@derive(Json)
+# no @derive(Json): member(s) errorDetails: list[ErrorDetail] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct LinkRoutingRuleSummary:
     str ruleId
     int64 priority
@@ -666,6 +888,43 @@ struct LinkRoutingRuleSummary:
     RuleStatus status
     DateTime createdAt
     DateTime updatedAt
+    Optional[list[ErrorDetail]] errorDetails
+
+@derive(Json)
+struct LinkTarget:
+    str linkId
+
+# rest-json request for ListAvailableModuleVersionsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListAvailableModuleVersionsRequest:
+    str moduleId
+    # wire string of the ModuleVersionStatus enum (querystring binding)
+    Optional[str] status
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) versions: list[AvailableModuleVersionSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListAvailableModuleVersionsResponse:
+    str moduleId
+    list[AvailableModuleVersionSummary] versions
+    Optional[str] nextToken
+
+# rest-json request for ListAvailableModulesRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListAvailableModulesRequest:
+    # wire string of the SubscriptionType enum (querystring binding)
+    Optional[str] subscriptionType
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) modules: list[AvailableModuleSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListAvailableModulesResponse:
+    list[AvailableModuleSummary] modules
+    Optional[str] nextToken
 
 # rest-json request for ListCertificateAssociationsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -710,7 +969,7 @@ struct ListLinksResponse:
     Optional[list[ListLinksResponseStructure]] links
     Optional[str] nextToken
 
-# no @derive(Json): member(s) flowModules: list[ModuleConfiguration], pendingFlowModules: list[ModuleConfiguration], attributes: LinkAttributes, tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) flowModules: list[ModuleConfiguration], pendingFlowModules: list[ModuleConfiguration], attributes: LinkAttributes, errorDetails: list[ErrorDetail], tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ListLinksResponseStructure:
@@ -725,6 +984,7 @@ struct ListLinksResponseStructure:
     Optional[LinkAttributes] attributes
     Optional[LinkLogSettings] logSettings
     Optional[ConnectivityType] connectivityType
+    Optional[list[ErrorDetail]] errorDetails
     str linkId
     Optional[dict[str, str]] tags
     Optional[str] publicEndpoint
@@ -765,6 +1025,26 @@ struct ListTagsForResourceRequest:
 # (zaplang-io/zap#424).
 struct ListTagsForResourceResponse:
     Optional[dict[str, str]] tags
+
+# rest-json request for ListUpdatesRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListUpdatesRequest:
+    str gatewayId
+    Optional[str] linkId
+    Optional[str] ruleId
+    # wire string of the UpdateType enum (querystring binding)
+    Optional[str] type
+    # wire string of the UpdateStatus enum (querystring binding)
+    Optional[str] status
+    Optional[str] nextToken
+    Optional[int64] maxResults
+
+# no @derive(Json): member(s) updates: list[UpdateSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListUpdatesResponse:
+    list[UpdateSummary] updates
+    Optional[str] nextToken
 
 # no @derive(Json): member(s) protocols: list[Protocol] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -815,6 +1095,28 @@ struct OpenRtbAttributeModuleParameters:
     Action action
     float64 holdbackPercentage
 
+# no @derive(Json): member(s) phases: list[FlowPhase] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PhasedPipeline:
+    list[FlowPhase] phases
+
+# rest-json request for PutLinkFlowsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutLinkFlowsRequest:
+    str gatewayId
+    str linkId
+    Optional[str] clientToken
+    str lockToken
+    list[Flow] flows
+
+@derive(Json)
+struct PutLinkFlowsResponse:
+    str gatewayId
+    str linkId
+    LinkStatus status
+    str updateId
+
 @derive(Json)
 struct QueryStringKeyValuePair:
     str key
@@ -830,7 +1132,7 @@ struct RejectLinkRequest:
     str gatewayId
     str linkId
 
-# no @derive(Json): member(s) flowModules: list[ModuleConfiguration], pendingFlowModules: list[ModuleConfiguration], attributes: LinkAttributes not derivable (list/map collections);
+# no @derive(Json): member(s) flowModules: list[ModuleConfiguration], pendingFlowModules: list[ModuleConfiguration], attributes: LinkAttributes, errorDetails: list[ErrorDetail] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct RejectLinkResponse:
@@ -845,6 +1147,7 @@ struct RejectLinkResponse:
     Optional[LinkAttributes] attributes
     Optional[LinkLogSettings] logSettings
     Optional[ConnectivityType] connectivityType
+    Optional[list[ErrorDetail]] errorDetails
     str linkId
 
 @derive(Json)
@@ -860,6 +1163,29 @@ struct ResponderErrorMaskingForHttpCode:
     list[ResponderErrorMaskingLoggingType] loggingTypes
     Optional[float64] responseLoggingPercentage
 
+# no @derive(Json): member(s) listenerConfig: ListenerConfig, trustStoreConfiguration: TrustStoreConfiguration, managedEndpointConfiguration: ManagedEndpointConfiguration not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ResponderGatewayConfigParameters:
+    Optional[str] description
+    Optional[ClientRoutingPolicy] clientRoutingPolicy
+    Optional[str] domainName
+    int64 port
+    Protocol protocol
+    Optional[ListenerConfig] listenerConfig
+    Optional[TrustStoreConfiguration] trustStoreConfiguration
+    Optional[ManagedEndpointConfiguration] managedEndpointConfiguration
+
+@derive(Json)
+struct RoutingRuleParameters:
+    int64 priority
+    RuleCondition conditions
+
+@derive(Json)
+struct RoutingRuleTarget:
+    str linkId
+    str ruleId
+
 @derive(Json)
 struct RuleCondition:
     Optional[str] hostHeader
@@ -868,6 +1194,12 @@ struct RuleCondition:
     Optional[str] pathExact
     Optional[QueryStringKeyValuePair] queryStringEquals
     Optional[str] queryStringExists
+
+# no @derive(Json): member(s) modules: list[FlowModule] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SequentialPipeline:
+    list[FlowModule] modules
 
 @derive(Json)
 struct ServiceQuotaExceededException:
@@ -894,6 +1226,11 @@ struct ThrottlingException:
 struct TrustStoreConfiguration:
     list[str] certificateAuthorityCertificates
 
+@derive(Json)
+struct Unit:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
 # rest-json request for UntagResourceRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct UntagResourceRequest:
@@ -904,6 +1241,18 @@ struct UntagResourceRequest:
 struct UntagResourceResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
+
+# no @derive(Json): member(s) parameters: UpdateParameters, errorDetails: list[ErrorDetail] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct Update:
+    str updateId
+    UpdateType type
+    UpdateStatus status
+    UpdateTarget target
+    DateTime createdAt
+    Optional[UpdateParameters] parameters
+    Optional[list[ErrorDetail]] errorDetails
 
 # rest-json request for UpdateLinkModuleFlowRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -918,6 +1267,7 @@ struct UpdateLinkModuleFlowResponse:
     str gatewayId
     str linkId
     LinkStatus status
+    str updateId
 
 # rest-json request for UpdateLinkRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -926,11 +1276,13 @@ struct UpdateLinkRequest:
     str linkId
     Optional[LinkLogSettings] logSettings
     Optional[int64] timeoutInMillis
+    Optional[str] clientToken
 
 @derive(Json)
 struct UpdateLinkResponse:
     str linkId
     LinkStatus status
+    str updateId
 
 # rest-json request for UpdateLinkRoutingRuleRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -940,12 +1292,23 @@ struct UpdateLinkRoutingRuleRequest:
     str ruleId
     int64 priority
     RuleCondition conditions
+    Optional[str] clientToken
 
 @derive(Json)
 struct UpdateLinkRoutingRuleResponse:
     str ruleId
     RuleStatus status
     DateTime updatedAt
+    str updateId
+
+# no @derive(Json): member(s) responderGatewayConfig: ResponderGatewayConfigParameters, linkFlow: LinkFlowParameters not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateParameters:
+    Optional[ResponderGatewayConfigParameters] responderGatewayConfig
+    Optional[LinkConfigParameters] linkConfig
+    Optional[LinkFlowParameters] linkFlow
+    Optional[RoutingRuleParameters] routingRule
 
 # rest-json request for UpdateRequesterGatewayRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -978,6 +1341,20 @@ struct UpdateResponderGatewayResponse:
     str gatewayId
     ResponderGatewayStatus status
     Optional[ClientRoutingPolicy] clientRoutingPolicy
+    str updateId
+
+@derive(Json)
+struct UpdateSummary:
+    str updateId
+    UpdateType type
+    UpdateStatus status
+    DateTime createdAt
+
+@derive(Json)
+struct UpdateTarget:
+    Optional[Unit] gateway
+    Optional[LinkTarget] link
+    Optional[RoutingRuleTarget] routingRule
 
 @derive(Json)
 struct ValidationException:
@@ -1066,12 +1443,14 @@ struct UpdateLinkDocument:
     # document members of UpdateLink
     Optional[LinkLogSettings] logSettings
     Optional[int64] timeoutInMillis
+    Optional[str] clientToken
 
 @derive(Json)
 struct UpdateLinkRoutingRuleDocument:
     # document members of UpdateLinkRoutingRule
     int64 priority
     RuleCondition conditions
+    Optional[str] clientToken
 
 @derive(Json)
 struct UpdateRequesterGatewayDocument:
@@ -1139,6 +1518,55 @@ def filter_criterion_to_json(FilterCriterion v) -> str:
     for x0 in v.values:
         e0.append(rtbfabric_json_str(x0))
     parts.append("\"values\":" + rtbfabric_json_arr(e0))
+    return rtbfabric_json_obj(parts)
+
+# Serialize Flow to a compact JSON object (declaration order).
+def flow_to_json(Flow v) -> str:
+    list[str] parts = []
+    parts.append("\"name\":" + rtbfabric_json_str(v.name))
+    parts.append("\"pipeline\":" + flow_pipeline_to_json(v.pipeline))
+    return rtbfabric_json_obj(parts)
+
+# Serialize FlowModule to a compact JSON object (declaration order).
+def flow_module_to_json(FlowModule v) -> str:
+    list[str] parts = []
+    parts.append("\"name\":" + rtbfabric_json_str(v.name))
+    parts.append("\"moduleVersionArn\":" + rtbfabric_json_str(v.moduleVersionArn))
+    if v.selectedActions.is_some():
+        auto u0 = v.selectedActions.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"selectedActions\":" + rtbfabric_json_arr(e1))
+    if v.failureMode.is_some():
+        auto u2 = v.failureMode.unwrap()
+        parts.append("\"failureMode\":" + u2.to_json())
+    if v.activationPercentage.is_some():
+        auto u3 = v.activationPercentage.unwrap()
+        parts.append("\"activationPercentage\":" + str(u3))
+    if v.configurationValues.is_some():
+        auto u4 = v.configurationValues.unwrap()
+        parts.append("\"configurationValues\":" + rtbfabric_json_str(u4))
+    return rtbfabric_json_obj(parts)
+
+# Serialize FlowPhase to a compact JSON object (declaration order).
+def flow_phase_to_json(FlowPhase v) -> str:
+    list[str] parts = []
+    list[str] e0 = []
+    for x0 in v.modules:
+        e0.append(flow_module_to_json(x0))
+    parts.append("\"modules\":" + rtbfabric_json_arr(e0))
+    return rtbfabric_json_obj(parts)
+
+# Serialize FlowPipeline to a compact JSON object (declaration order).
+def flow_pipeline_to_json(FlowPipeline v) -> str:
+    list[str] parts = []
+    if v.sequential.is_some():
+        auto u0 = v.sequential.unwrap()
+        parts.append("\"sequential\":" + sequential_pipeline_to_json(u0))
+    if v.phased.is_some():
+        auto u1 = v.phased.unwrap()
+        parts.append("\"phased\":" + phased_pipeline_to_json(u1))
     return rtbfabric_json_obj(parts)
 
 # Serialize LinkAttributes to a compact JSON object (declaration order).
@@ -1219,6 +1647,15 @@ def open_rtb_attribute_module_parameters_to_json(OpenRtbAttributeModuleParameter
     parts.append("\"holdbackPercentage\":" + str(v.holdbackPercentage))
     return rtbfabric_json_obj(parts)
 
+# Serialize PhasedPipeline to a compact JSON object (declaration order).
+def phased_pipeline_to_json(PhasedPipeline v) -> str:
+    list[str] parts = []
+    list[str] e0 = []
+    for x0 in v.phases:
+        e0.append(flow_phase_to_json(x0))
+    parts.append("\"phases\":" + rtbfabric_json_arr(e0))
+    return rtbfabric_json_obj(parts)
+
 # Serialize ResponderErrorMaskingForHttpCode to a compact JSON object (declaration order).
 def responder_error_masking_for_http_code_to_json(ResponderErrorMaskingForHttpCode v) -> str:
     list[str] parts = []
@@ -1231,6 +1668,15 @@ def responder_error_masking_for_http_code_to_json(ResponderErrorMaskingForHttpCo
     if v.responseLoggingPercentage.is_some():
         auto u1 = v.responseLoggingPercentage.unwrap()
         parts.append("\"responseLoggingPercentage\":" + str(u1))
+    return rtbfabric_json_obj(parts)
+
+# Serialize SequentialPipeline to a compact JSON object (declaration order).
+def sequential_pipeline_to_json(SequentialPipeline v) -> str:
+    list[str] parts = []
+    list[str] e0 = []
+    for x0 in v.modules:
+        e0.append(flow_module_to_json(x0))
+    parts.append("\"modules\":" + rtbfabric_json_arr(e0))
     return rtbfabric_json_obj(parts)
 
 # Serialize TrustStoreConfiguration to a compact JSON object (declaration order).
@@ -1517,6 +1963,25 @@ struct RTBFabricClient:
         auto b = binding.HttpBinding(method="DELETE", path_template="/responder-gateway/{gatewayId}/certificate", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, rtbfabric_service(), self.region, host)
 
+    # GetAvailableModule  GET /available-modules/{moduleId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_available_module(self, GetAvailableModuleRequest input) -> str:
+        auto host = endpoints.regional_host(rtbfabric_service(), self.region)
+        dict[str, str] labels = {}
+        labels["moduleId"] = input.moduleId
+        auto b = binding.HttpBinding(method="GET", path_template="/available-modules/{moduleId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, rtbfabric_service(), self.region, host)
+
+    # GetAvailableModuleVersion  GET /available-modules/{moduleId}/versions/{version}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_available_module_version(self, GetAvailableModuleVersionRequest input) -> str:
+        auto host = endpoints.regional_host(rtbfabric_service(), self.region)
+        dict[str, str] labels = {}
+        labels["moduleId"] = input.moduleId
+        labels["version"] = input.version
+        auto b = binding.HttpBinding(method="GET", path_template="/available-modules/{moduleId}/versions/{version}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, rtbfabric_service(), self.region, host)
+
     # GetCertificateAssociation  GET /responder-gateway/{gatewayId}/certificate
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def get_certificate_association(self, GetCertificateAssociationRequest input) -> str:
@@ -1585,6 +2050,46 @@ struct RTBFabricClient:
         dict[str, str] labels = {}
         labels["gatewayId"] = input.gatewayId
         auto b = binding.HttpBinding(method="GET", path_template="/responder-gateway/{gatewayId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, rtbfabric_service(), self.region, host)
+
+    # GetUpdate  GET /gateway/{gatewayId}/updates/{updateId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_update(self, GetUpdateRequest input) -> str:
+        auto host = endpoints.regional_host(rtbfabric_service(), self.region)
+        dict[str, str] labels = {}
+        labels["gatewayId"] = input.gatewayId
+        labels["updateId"] = input.updateId
+        auto b = binding.HttpBinding(method="GET", path_template="/gateway/{gatewayId}/updates/{updateId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, rtbfabric_service(), self.region, host)
+
+    # ListAvailableModuleVersions  GET /available-modules/{moduleId}/versions
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_available_module_versions(self, ListAvailableModuleVersionsRequest input) -> str:
+        auto host = endpoints.regional_host(rtbfabric_service(), self.region)
+        dict[str, str] labels = {}
+        labels["moduleId"] = input.moduleId
+        dict[str, str] query = {}
+        if input.status.is_some():
+            query["status"] = input.status.unwrap_or("")
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/available-modules/{moduleId}/versions", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, rtbfabric_service(), self.region, host)
+
+    # ListAvailableModules  GET /available-modules
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_available_modules(self, ListAvailableModulesRequest input) -> str:
+        auto host = endpoints.regional_host(rtbfabric_service(), self.region)
+        dict[str, str] query = {}
+        if input.subscriptionType.is_some():
+            query["subscriptionType"] = input.subscriptionType.unwrap_or("")
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/available-modules", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, rtbfabric_service(), self.region, host)
 
     # ListCertificateAssociations  GET /responder-gateway/{gatewayId}/certificates
@@ -1663,6 +2168,48 @@ struct RTBFabricClient:
         auto b = binding.HttpBinding(method="GET", path_template="/tags/{resourceArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, rtbfabric_service(), self.region, host)
 
+    # ListUpdates  GET /gateway/{gatewayId}/updates
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_updates(self, ListUpdatesRequest input) -> str:
+        auto host = endpoints.regional_host(rtbfabric_service(), self.region)
+        dict[str, str] labels = {}
+        labels["gatewayId"] = input.gatewayId
+        dict[str, str] query = {}
+        if input.linkId.is_some():
+            query["linkId"] = input.linkId.unwrap_or("")
+        if input.ruleId.is_some():
+            query["ruleId"] = input.ruleId.unwrap_or("")
+        if input.type.is_some():
+            query["type"] = input.type.unwrap_or("")
+        if input.status.is_some():
+            query["status"] = input.status.unwrap_or("")
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        auto b = binding.HttpBinding(method="GET", path_template="/gateway/{gatewayId}/updates", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, rtbfabric_service(), self.region, host)
+
+    # PutLinkFlows  PUT /gateway/{gatewayId}/link/{linkId}/flows
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def put_link_flows(self, PutLinkFlowsRequest input) -> str:
+        auto host = endpoints.regional_host(rtbfabric_service(), self.region)
+        dict[str, str] labels = {}
+        labels["gatewayId"] = input.gatewayId
+        labels["linkId"] = input.linkId
+        auto b = binding.HttpBinding(method="PUT", path_template="/gateway/{gatewayId}/link/{linkId}/flows", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.clientToken.is_some():
+            auto u0 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + rtbfabric_json_str(u0))
+        parts.append("\"lockToken\":" + rtbfabric_json_str(input.lockToken))
+        list[str] e1 = []
+        for x1 in input.flows:
+            e1.append(flow_to_json(x1))
+        parts.append("\"flows\":" + rtbfabric_json_arr(e1))
+        auto bp = restjson.rest_json_document(b, rtbfabric_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, rtbfabric_service(), self.region, host)
+
     # RejectLink  POST /gateway/{gatewayId}/link/{linkId}/reject
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def reject_link(self, RejectLinkRequest input) -> str:
@@ -1707,7 +2254,7 @@ struct RTBFabricClient:
         labels["gatewayId"] = input.gatewayId
         labels["linkId"] = input.linkId
         auto b = binding.HttpBinding(method="PATCH", path_template="/gateway/{gatewayId}/link/{linkId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto doc = UpdateLinkDocument(logSettings=input.logSettings, timeoutInMillis=input.timeoutInMillis)
+        auto doc = UpdateLinkDocument(logSettings=input.logSettings, timeoutInMillis=input.timeoutInMillis, clientToken=input.clientToken)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, rtbfabric_service(), self.region, host)
 
@@ -1737,7 +2284,7 @@ struct RTBFabricClient:
         labels["linkId"] = input.linkId
         labels["ruleId"] = input.ruleId
         auto b = binding.HttpBinding(method="PUT", path_template="/responder-gateway/{gatewayId}/link/{linkId}/routing-rule/{ruleId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto doc = UpdateLinkRoutingRuleDocument(priority=input.priority, conditions=input.conditions)
+        auto doc = UpdateLinkRoutingRuleDocument(priority=input.priority, conditions=input.conditions, clientToken=input.clientToken)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, rtbfabric_service(), self.region, host)
 
@@ -1783,6 +2330,32 @@ struct RTBFabricClient:
             parts.append("\"clientRoutingPolicy\":" + u5.to_json())
         auto bp = restjson.rest_json_document(b, rtbfabric_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, rtbfabric_service(), self.region, host)
+
+    # Paginator for ListAvailableModuleVersions — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: versions).
+    def paginate_list_available_module_versions(self, ListAvailableModuleVersionsRequest input):
+        auto host = endpoints.regional_host(rtbfabric_service(), self.region)
+        while True:
+            auto raw = self.list_available_module_versions(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListAvailableModules — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: modules).
+    def paginate_list_available_modules(self, ListAvailableModulesRequest input):
+        auto host = endpoints.regional_host(rtbfabric_service(), self.region)
+        while True:
+            auto raw = self.list_available_modules(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
 
     # Paginator for ListCertificateAssociations — yields each Response page, threading the
     # nextToken -> nextToken continuation token until it is absent (result key: certificateAssociations).
@@ -1842,6 +2415,19 @@ struct RTBFabricClient:
         auto host = endpoints.regional_host(rtbfabric_service(), self.region)
         while True:
             auto raw = self.list_responder_gateways(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListUpdates — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: updates).
+    def paginate_list_updates(self, ListUpdatesRequest input):
+        auto host = endpoints.regional_host(rtbfabric_service(), self.region)
+        while True:
+            auto raw = self.list_updates(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "nextToken")
@@ -1944,6 +2530,7 @@ struct RTBFabricClient:
             delay=30,
             max_attempts=5,
             acceptors=[
+                waiters.acceptor_path(waiters.state_failure(), "status", "CREATE_FAILED"),
                 waiters.acceptor_path(waiters.state_success(), "status", "ACTIVE"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "REJECTED"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "FAILED"),
@@ -1963,6 +2550,7 @@ struct RTBFabricClient:
             delay=30,
             max_attempts=5,
             acceptors=[
+                waiters.acceptor_path(waiters.state_failure(), "status", "DELETE_FAILED"),
                 waiters.acceptor_path(waiters.state_success(), "status", "DELETED"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "FAILED"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "REJECTED")
@@ -1980,6 +2568,7 @@ struct RTBFabricClient:
             delay=30,
             max_attempts=5,
             acceptors=[
+                waiters.acceptor_path(waiters.state_failure(), "status", "CREATE_FAILED"),
                 waiters.acceptor_path(waiters.state_success(), "status", "ACCEPTED"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "REJECTED"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "FAILED"),
@@ -1998,6 +2587,7 @@ struct RTBFabricClient:
             delay=30,
             max_attempts=5,
             acceptors=[
+                waiters.acceptor_path(waiters.state_failure(), "status", "CREATE_FAILED"),
                 waiters.acceptor_path(waiters.state_success(), "status", "ACTIVE"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "REJECTED"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "FAILED"),
@@ -2016,6 +2606,7 @@ struct RTBFabricClient:
             delay=30,
             max_attempts=5,
             acceptors=[
+                waiters.acceptor_path(waiters.state_failure(), "status", "DELETE_FAILED"),
                 waiters.acceptor_path(waiters.state_success(), "status", "DELETED"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "FAILED"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "REJECTED")
@@ -2033,6 +2624,7 @@ struct RTBFabricClient:
             delay=5,
             max_attempts=24,
             acceptors=[
+                waiters.acceptor_path(waiters.state_failure(), "status", "CREATE_FAILED"),
                 waiters.acceptor_path(waiters.state_success(), "status", "ACTIVE"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "FAILED"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "DELETED")
@@ -2050,6 +2642,7 @@ struct RTBFabricClient:
             delay=5,
             max_attempts=24,
             acceptors=[
+                waiters.acceptor_path(waiters.state_failure(), "status", "DELETE_FAILED"),
                 waiters.acceptor_path(waiters.state_success(), "status", "DELETED"),
                 waiters.acceptor_error(waiters.state_success(), "ResourceNotFoundException"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "FAILED")
@@ -2067,6 +2660,7 @@ struct RTBFabricClient:
             delay=30,
             max_attempts=5,
             acceptors=[
+                waiters.acceptor_path(waiters.state_failure(), "status", "CREATE_FAILED"),
                 waiters.acceptor_path(waiters.state_success(), "status", "ACTIVE"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "REJECTED"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "FAILED"),
@@ -2086,6 +2680,7 @@ struct RTBFabricClient:
             delay=30,
             max_attempts=5,
             acceptors=[
+                waiters.acceptor_path(waiters.state_failure(), "status", "DELETE_FAILED"),
                 waiters.acceptor_path(waiters.state_success(), "status", "DELETED"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "FAILED"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "REJECTED")
@@ -2103,6 +2698,7 @@ struct RTBFabricClient:
             delay=30,
             max_attempts=5,
             acceptors=[
+                waiters.acceptor_path(waiters.state_failure(), "status", "CREATE_FAILED"),
                 waiters.acceptor_path(waiters.state_success(), "status", "ACTIVE"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "DELETED"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "ERROR")
@@ -2120,6 +2716,7 @@ struct RTBFabricClient:
             delay=30,
             max_attempts=5,
             acceptors=[
+                waiters.acceptor_path(waiters.state_failure(), "status", "DELETE_FAILED"),
                 waiters.acceptor_path(waiters.state_success(), "status", "DELETED"),
                 waiters.acceptor_error(waiters.state_success(), "ResourceNotFoundException"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "ERROR")
@@ -2137,6 +2734,7 @@ struct RTBFabricClient:
             delay=30,
             max_attempts=5,
             acceptors=[
+                waiters.acceptor_path(waiters.state_failure(), "status", "CREATE_FAILED"),
                 waiters.acceptor_path(waiters.state_success(), "status", "ACTIVE"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "DELETED"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "ERROR")
@@ -2154,6 +2752,7 @@ struct RTBFabricClient:
             delay=30,
             max_attempts=5,
             acceptors=[
+                waiters.acceptor_path(waiters.state_failure(), "status", "DELETE_FAILED"),
                 waiters.acceptor_path(waiters.state_success(), "status", "DELETED"),
                 waiters.acceptor_error(waiters.state_success(), "ResourceNotFoundException"),
                 waiters.acceptor_path(waiters.state_failure(), "status", "ERROR")

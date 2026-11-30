@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 96 operations — 96 with a generated method,
+# Coverage (rest-json): 97 operations — 97 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   334 structs (194 @derive(Json)), 46 enums, 7 error variants.
+#   337 structs (196 @derive(Json)), 48 enums, 7 error variants.
 #   23 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -81,6 +81,16 @@ enum CleanUpStrategy:
 
 @derive(Json)
 @json(open)
+enum CodeRemediationJobStatus:
+    IN_PROGRESS
+    COMPLETED
+    FAILED
+    NO_CHANGE_REQUIRED
+    UNKNOWN
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum CodeRemediationStrategy:
     AUTOMATIC
     DISABLED
@@ -127,6 +137,7 @@ enum ErrorCode:
     CLIENT_ERROR
     INTERNAL_ERROR
     STOPPED_BY_USER
+    PAUSED_BY_USER
     Unknown(str value)
 
 @derive(Json)
@@ -159,6 +170,8 @@ enum JobStatus:
     IN_PROGRESS
     STOPPING
     STOPPED
+    PAUSING
+    PAUSED
     FAILED
     COMPLETED
     Unknown(str value)
@@ -180,8 +193,16 @@ enum ManagementType:
 
 @derive(Json)
 @json(open)
+enum MembershipType:
+    USER
+    GROUP
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum MembershipTypeFilter:
     USER
+    GROUP
     ALL
     Unknown(str value)
 
@@ -1029,6 +1050,9 @@ struct CodeRemediationTaskDetails:
     Optional[str] repoName
     Optional[str] codeDiffLink
     Optional[str] pullRequestLink
+    Optional[CodeRemediationJobStatus] status
+    Optional[str] statusCode
+    Optional[str] statusReason
 
 # no @derive(Json): member(s) assets: Assets, reportFilters: ReportFilters not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1251,7 +1275,7 @@ struct CreateMembershipRequest:
     str applicationId
     str agentSpaceId
     str membershipId
-    str memberType
+    MembershipType memberType
     Optional[MembershipConfig] config
 
 @derive(Json)
@@ -1271,6 +1295,7 @@ struct CreatePentestInput:
     Optional[VpcConfig] vpcConfig
     Optional[NetworkTrafficConfig] networkTrafficConfig
     Optional[CodeRemediationStrategy] codeRemediationStrategy
+    Optional[CleanUpStrategy] cleanUpStrategy
     Optional[list[SkillType]] disableManagedSkills
     Optional[float64] maxTaskHours
     Optional[ReportDestination] reportDestination
@@ -1486,7 +1511,7 @@ struct DeleteMembershipRequest:
     str applicationId
     str agentSpaceId
     str membershipId
-    Optional[str] memberType
+    Optional[MembershipType] memberType
 
 @derive(Json)
 struct DeleteMembershipResponse:
@@ -1780,6 +1805,11 @@ struct GitLabResourceCapabilities:
     Optional[list[TriggerFilterGroup]] triggerFilterGroups
     Optional[bool] leaveComments
     Optional[bool] remediateCode
+
+@derive(Json)
+struct GroupMetadata:
+    Optional[str] displayName
+    Optional[str] description
 
 @derive(Json)
 struct HttpVerification:
@@ -2297,6 +2327,7 @@ struct LogLocation:
 @derive(Json)
 struct MemberMetadata:
     Optional[UserMetadata] user
+    Optional[GroupMetadata] group
 
 @derive(Json)
 struct MembershipConfig:
@@ -2307,7 +2338,7 @@ struct MembershipSummary:
     str membershipId
     str applicationId
     str agentSpaceId
-    str memberType
+    MembershipType memberType
     Optional[MembershipConfig] config
     Optional[MemberMetadata] metadata
     @json(timestamp="iso8601")
@@ -2392,6 +2423,7 @@ struct PentestJob:
     Optional[list[ScopeChange]] scopeChanges
     Optional[CiCdConfiguration] cicdConfiguration
     Optional[TestScope] testScope
+    Optional[str] version
     Optional[DateTime] createdAt
     Optional[DateTime] updatedAt
 
@@ -2407,6 +2439,7 @@ struct PentestJobSummary:
     Optional[DateTime] updatedAt
     Optional[JobType] jobType
     Optional[str] reportUrl
+    Optional[str] version
 
 @derive(Json)
 struct PentestSummary:
@@ -2485,6 +2518,29 @@ struct ReportFilters:
 @derive(Json)
 struct ResourceNotFoundException:
     str message
+
+# rest-json request for ResumePentestJobInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ResumePentestJobInput:
+    Optional[str] agentSpaceId
+    Optional[str] pentestJobId
+    Optional[list[Actor]] actors
+    Optional[NetworkTrafficConfig] networkTrafficConfig
+    Optional[VpcConfig] vpcConfig
+    Optional[float64] maxTaskHours
+    Optional[bool] copyConfigFromPentest
+
+@derive(Json)
+struct ResumePentestJobOutput:
+    Optional[str] title
+    Optional[JobStatus] status
+    @json(timestamp="iso8601")
+    Optional[DateTime] createdAt
+    @json(timestamp="iso8601")
+    Optional[DateTime] updatedAt
+    Optional[str] pentestId
+    Optional[str] pentestJobId
+    Optional[str] version
 
 @derive(Json)
 struct ScopeChange:
@@ -2651,6 +2707,7 @@ struct StopCodeReviewJobOutput:
 struct StopPentestJobInput:
     str agentSpaceId
     str pentestJobId
+    Optional[bool] pause
 
 @derive(Json)
 struct StopPentestJobOutput:
@@ -3035,6 +3092,7 @@ struct UpdatePentestInput:
     Optional[VpcConfig] vpcConfig
     Optional[NetworkTrafficConfig] networkTrafficConfig
     Optional[CodeRemediationStrategy] codeRemediationStrategy
+    Optional[CleanUpStrategy] cleanUpStrategy
     Optional[list[SkillType]] disableManagedSkills
     Optional[float64] maxTaskHours
     Optional[ReportDestination] reportDestination
@@ -3351,7 +3409,7 @@ struct CreateMembershipDocument:
     str applicationId
     str agentSpaceId
     str membershipId
-    str memberType
+    MembershipType memberType
     Optional[MembershipConfig] config
 
 @derive(Json)
@@ -3381,7 +3439,7 @@ struct DeleteMembershipDocument:
     str applicationId
     str agentSpaceId
     str membershipId
-    Optional[str] memberType
+    Optional[MembershipType] memberType
 
 @derive(Json)
 struct DeletePrivateConnectionDocument:
@@ -3641,6 +3699,7 @@ struct StopPentestJobDocument:
     # document members of StopPentestJob
     str agentSpaceId
     str pentestJobId
+    Optional[bool] pause
 
 @derive(Json)
 struct StopThreatModelJobDocument:
@@ -4609,27 +4668,30 @@ struct SecurityAgentClient:
         if input.codeRemediationStrategy.is_some():
             auto u7 = input.codeRemediationStrategy.unwrap()
             parts.append("\"codeRemediationStrategy\":" + u7.to_json())
+        if input.cleanUpStrategy.is_some():
+            auto u8 = input.cleanUpStrategy.unwrap()
+            parts.append("\"cleanUpStrategy\":" + u8.to_json())
         if input.disableManagedSkills.is_some():
-            auto u8 = input.disableManagedSkills.unwrap()
-            list[str] e9 = []
-            for x9 in u8:
-                e9.append(x9.to_json())
-            parts.append("\"disableManagedSkills\":" + securityagent_json_arr(e9))
+            auto u9 = input.disableManagedSkills.unwrap()
+            list[str] e10 = []
+            for x10 in u9:
+                e10.append(x10.to_json())
+            parts.append("\"disableManagedSkills\":" + securityagent_json_arr(e10))
         if input.maxTaskHours.is_some():
-            auto u10 = input.maxTaskHours.unwrap()
-            parts.append("\"maxTaskHours\":" + str(u10))
+            auto u11 = input.maxTaskHours.unwrap()
+            parts.append("\"maxTaskHours\":" + str(u11))
         if input.reportDestination.is_some():
-            auto u11 = input.reportDestination.unwrap()
-            parts.append("\"reportDestination\":" + u11.to_json())
+            auto u12 = input.reportDestination.unwrap()
+            parts.append("\"reportDestination\":" + u12.to_json())
         if input.reportFilters.is_some():
-            auto u12 = input.reportFilters.unwrap()
-            parts.append("\"reportFilters\":" + report_filters_to_json(u12))
+            auto u13 = input.reportFilters.unwrap()
+            parts.append("\"reportFilters\":" + report_filters_to_json(u13))
         if input.cicdConfiguration.is_some():
-            auto u13 = input.cicdConfiguration.unwrap()
-            parts.append("\"cicdConfiguration\":" + u13.to_json())
+            auto u14 = input.cicdConfiguration.unwrap()
+            parts.append("\"cicdConfiguration\":" + u14.to_json())
         if input.testScope.is_some():
-            auto u14 = input.testScope.unwrap()
-            parts.append("\"testScope\":" + u14.to_json())
+            auto u15 = input.testScope.unwrap()
+            parts.append("\"testScope\":" + u15.to_json())
         auto bp = restjson.rest_json_document(b, securityagent_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, securityagent_service(), self.region, host)
 
@@ -5114,6 +5176,38 @@ struct SecurityAgentClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, securityagent_service(), self.region, host)
 
+    # ResumePentestJob  POST /ResumePentestJob
+    def resume_pentest_job(self, ResumePentestJobInput input) -> str:
+        auto host = endpoints.regional_host(securityagent_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/ResumePentestJob", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.agentSpaceId.is_some():
+            auto u0 = input.agentSpaceId.unwrap()
+            parts.append("\"agentSpaceId\":" + securityagent_json_str(u0))
+        if input.pentestJobId.is_some():
+            auto u1 = input.pentestJobId.unwrap()
+            parts.append("\"pentestJobId\":" + securityagent_json_str(u1))
+        if input.actors.is_some():
+            auto u2 = input.actors.unwrap()
+            list[str] e3 = []
+            for x3 in u2:
+                e3.append(actor_to_json(x3))
+            parts.append("\"actors\":" + securityagent_json_arr(e3))
+        if input.networkTrafficConfig.is_some():
+            auto u4 = input.networkTrafficConfig.unwrap()
+            parts.append("\"networkTrafficConfig\":" + network_traffic_config_to_json(u4))
+        if input.vpcConfig.is_some():
+            auto u5 = input.vpcConfig.unwrap()
+            parts.append("\"vpcConfig\":" + vpc_config_to_json(u5))
+        if input.maxTaskHours.is_some():
+            auto u6 = input.maxTaskHours.unwrap()
+            parts.append("\"maxTaskHours\":" + str(u6))
+        if input.copyConfigFromPentest.is_some():
+            auto u7 = input.copyConfigFromPentest.unwrap()
+            parts.append("\"copyConfigFromPentest\":" + json.dumps(JsonValue.Bool(u7)))
+        auto bp = restjson.rest_json_document(b, securityagent_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, securityagent_service(), self.region, host)
+
     # StartCodeRemediation  POST /StartCodeRemediation
     def start_code_remediation(self, StartCodeRemediationInput input) -> str:
         auto host = endpoints.regional_host(securityagent_service(), self.region)
@@ -5186,7 +5280,7 @@ struct SecurityAgentClient:
     def stop_pentest_job(self, StopPentestJobInput input) -> str:
         auto host = endpoints.regional_host(securityagent_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/StopPentestJob", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto doc = StopPentestJobDocument(agentSpaceId=input.agentSpaceId, pentestJobId=input.pentestJobId)
+        auto doc = StopPentestJobDocument(agentSpaceId=input.agentSpaceId, pentestJobId=input.pentestJobId, pause=input.pause)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, securityagent_service(), self.region, host)
 
@@ -5360,27 +5454,30 @@ struct SecurityAgentClient:
         if input.codeRemediationStrategy.is_some():
             auto u8 = input.codeRemediationStrategy.unwrap()
             parts.append("\"codeRemediationStrategy\":" + u8.to_json())
+        if input.cleanUpStrategy.is_some():
+            auto u9 = input.cleanUpStrategy.unwrap()
+            parts.append("\"cleanUpStrategy\":" + u9.to_json())
         if input.disableManagedSkills.is_some():
-            auto u9 = input.disableManagedSkills.unwrap()
-            list[str] e10 = []
-            for x10 in u9:
-                e10.append(x10.to_json())
-            parts.append("\"disableManagedSkills\":" + securityagent_json_arr(e10))
+            auto u10 = input.disableManagedSkills.unwrap()
+            list[str] e11 = []
+            for x11 in u10:
+                e11.append(x11.to_json())
+            parts.append("\"disableManagedSkills\":" + securityagent_json_arr(e11))
         if input.maxTaskHours.is_some():
-            auto u11 = input.maxTaskHours.unwrap()
-            parts.append("\"maxTaskHours\":" + str(u11))
+            auto u12 = input.maxTaskHours.unwrap()
+            parts.append("\"maxTaskHours\":" + str(u12))
         if input.reportDestination.is_some():
-            auto u12 = input.reportDestination.unwrap()
-            parts.append("\"reportDestination\":" + u12.to_json())
+            auto u13 = input.reportDestination.unwrap()
+            parts.append("\"reportDestination\":" + u13.to_json())
         if input.reportFilters.is_some():
-            auto u13 = input.reportFilters.unwrap()
-            parts.append("\"reportFilters\":" + report_filters_to_json(u13))
+            auto u14 = input.reportFilters.unwrap()
+            parts.append("\"reportFilters\":" + report_filters_to_json(u14))
         if input.cicdConfiguration.is_some():
-            auto u14 = input.cicdConfiguration.unwrap()
-            parts.append("\"cicdConfiguration\":" + u14.to_json())
+            auto u15 = input.cicdConfiguration.unwrap()
+            parts.append("\"cicdConfiguration\":" + u15.to_json())
         if input.testScope.is_some():
-            auto u15 = input.testScope.unwrap()
-            parts.append("\"testScope\":" + u15.to_json())
+            auto u16 = input.testScope.unwrap()
+            parts.append("\"testScope\":" + u16.to_json())
         auto bp = restjson.rest_json_document(b, securityagent_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, securityagent_service(), self.region, host)
 

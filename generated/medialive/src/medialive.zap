@@ -17,7 +17,7 @@
 #
 # Coverage (rest-json): 123 operations — 123 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   734 structs (413 @derive(Json)), 343 enums, 9 error variants.
+#   736 structs (415 @derive(Json)), 345 enums, 9 error variants.
 #   23 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   22 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -956,6 +956,14 @@ enum EmbeddedDestinationStyleControl:
 
 @derive(Json)
 @json(open)
+enum EmbeddedModeType:
+    EMBEDDED_608_AND_708
+    EMBEDDED_608_ONLY
+    EMBEDDED_708_ONLY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum EmbeddedScte20Detection:
     AUTO
     OFF
@@ -1657,6 +1665,7 @@ enum InputCodec:
     MPEG2
     AVC
     HEVC
+    JPEGXS
     Unknown(str value)
 
 @derive(Json)
@@ -2124,6 +2133,13 @@ enum MediaConnectRouterOutputEncryptionType:
 
 @derive(Json)
 @json(open)
+enum MediaPackageV2CaptionLanguageSetting:
+    AUTO
+    NONE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum MotionGraphicsInsertion:
     DISABLED
     ENABLED
@@ -2379,6 +2395,7 @@ enum ReservationCodec:
     AUDIO
     LINK
     AV1
+    JPEGXS
     Unknown(str value)
 
 @derive(Json)
@@ -2387,6 +2404,7 @@ enum ReservationMaximumBitrate:
     MAX_10_MBPS
     MAX_20_MBPS
     MAX_50_MBPS
+    MAX_500_MBPS
     Unknown(str value)
 
 @derive(Json)
@@ -3413,6 +3431,7 @@ struct CaptionSelectorSettings:
     Optional[Scte27SourceSettings] Scte27SourceSettings
     Optional[TeletextSourceSettings] TeletextSourceSettings
     Optional[SmartSubtitleSourceSettings] SmartSubtitleSourceSettings
+    Optional[WebvttSourceSettings] WebvttSourceSettings
 
 @derive(Json)
 struct CdiInputSpecification:
@@ -3445,6 +3464,7 @@ struct Channel:
     Optional[DescribeLinkedChannelSettings] LinkedChannelSettings
     Optional[list[str]] ChannelSecurityGroups
     Optional[DescribeInferenceSettings] InferenceSettings
+    Optional[JpegXsInputSpecification] JpegXsInputSpecification
 
 @derive(Json)
 struct ChannelAlert:
@@ -3505,6 +3525,7 @@ struct ChannelSummary:
     Optional[DescribeLinkedChannelSettings] LinkedChannelSettings
     Optional[list[str]] ChannelSecurityGroups
     Optional[DescribeInferenceSettings] InferenceSettings
+    Optional[JpegXsInputSpecification] JpegXsInputSpecification
 
 # rest-json request for ClaimDeviceRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -3685,6 +3706,7 @@ struct CreateChannel:
     Optional[LinkedChannelSettings] LinkedChannelSettings
     Optional[list[str]] ChannelSecurityGroups
     Optional[InferenceSettings] InferenceSettings
+    Optional[JpegXsInputSpecification] JpegXsInputSpecification
 
 # rest-json request for CreateChannelPlacementGroupRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -3730,6 +3752,7 @@ struct CreateChannelRequest:
     Optional[LinkedChannelSettings] LinkedChannelSettings
     Optional[list[str]] ChannelSecurityGroups
     Optional[InferenceSettings] InferenceSettings
+    Optional[JpegXsInputSpecification] JpegXsInputSpecification
 
 # no @derive(Json): member(s) Channel: Channel not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -4343,6 +4366,7 @@ struct DeleteChannelResponse:
     Optional[DescribeLinkedChannelSettings] LinkedChannelSettings
     Optional[list[str]] ChannelSecurityGroups
     Optional[DescribeInferenceSettings] InferenceSettings
+    Optional[JpegXsInputSpecification] JpegXsInputSpecification
 
 # rest-json request for DeleteCloudWatchAlarmTemplateGroupRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -4631,6 +4655,7 @@ struct DescribeChannelResponse:
     Optional[DescribeLinkedChannelSettings] LinkedChannelSettings
     Optional[list[str]] ChannelSecurityGroups
     Optional[DescribeInferenceSettings] InferenceSettings
+    Optional[JpegXsInputSpecification] JpegXsInputSpecification
 
 # rest-json request for DescribeClusterRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -5118,6 +5143,8 @@ struct EmbeddedCaptionPositionSettings:
 struct EmbeddedDestinationSettings:
     Optional[EmbeddedCaptionPositionSettings] Position
     Optional[EmbeddedDestinationStyleControl] StyleControl
+    Optional[int64] CaptionServiceChannel
+    Optional[EmbeddedModeType] EmbeddedMode
 
 @derive(Json)
 struct EmbeddedPlusScte20DestinationSettings:
@@ -6133,6 +6160,12 @@ struct IpPoolUpdateRequest:
     Optional[str] Cidr
 
 @derive(Json)
+struct JpegXsInputSpecification:
+    Optional[InputCodec] Codec
+    Optional[str] MaximumBitrate
+    Optional[str] Resolution
+
+@derive(Json)
 struct KeyProviderSettings:
     Optional[StaticKeySettings] StaticKeySettings
 
@@ -6832,6 +6865,7 @@ struct MediaPackageV2GroupSettings:
     Optional[CmafTimedMetadataPassthrough] TimedMetadataPassthrough
     Optional[list[MediaPackageAdditionalDestinations]] AdditionalDestinations
     Optional[MediaPackageV2WatermarkingSettings] WatermarkingSettings
+    Optional[MediaPackageV2CaptionLanguageSetting] CaptionLanguageSetting
 
 # no @derive(Json): member(s) MediaPackageV2AbWatermarkerIrdetoSettings: MediaPackageV2AbWatermarkerIrdetoSettings not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -7516,6 +7550,7 @@ struct RestartChannelPipelinesResponse:
     Optional[DescribeLinkedChannelSettings] LinkedChannelSettings
     Optional[list[str]] ChannelSecurityGroups
     Optional[DescribeInferenceSettings] InferenceSettings
+    Optional[JpegXsInputSpecification] JpegXsInputSpecification
 
 @derive(Json)
 struct Route:
@@ -7914,6 +7949,7 @@ struct StartChannelResponse:
     Optional[DescribeLinkedChannelSettings] LinkedChannelSettings
     Optional[list[str]] ChannelSecurityGroups
     Optional[DescribeInferenceSettings] InferenceSettings
+    Optional[JpegXsInputSpecification] JpegXsInputSpecification
 
 # rest-json request for StartDeleteMonitorDeploymentRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -8213,6 +8249,7 @@ struct StopChannelResponse:
     Optional[DescribeLinkedChannelSettings] LinkedChannelSettings
     Optional[list[str]] ChannelSecurityGroups
     Optional[DescribeInferenceSettings] InferenceSettings
+    Optional[JpegXsInputSpecification] JpegXsInputSpecification
 
 # rest-json request for StopInputDeviceRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -8422,6 +8459,7 @@ struct UpdateChannel:
     Optional[list[str]] ChannelSecurityGroups
     Optional[InferenceSettings] InferenceSettings
     Optional[SpecialRouterSettings] SpecialRouterSettings
+    Optional[JpegXsInputSpecification] JpegXsInputSpecification
 
 # no @derive(Json): member(s) Destinations: list[OutputDestination] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -8483,6 +8521,7 @@ struct UpdateChannelRequest:
     Optional[list[str]] ChannelSecurityGroups
     Optional[InferenceSettings] InferenceSettings
     Optional[SpecialRouterSettings] SpecialRouterSettings
+    Optional[JpegXsInputSpecification] JpegXsInputSpecification
 
 # no @derive(Json): member(s) Channel: Channel not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -9083,6 +9122,11 @@ struct WavSettings:
 struct WebvttDestinationSettings:
     Optional[WebvttDestinationStyleControl] StyleControl
     Optional[TextCaptionPositionSettings] Position
+
+@derive(Json)
+struct WebvttSourceSettings:
+    Optional[str] GroupId
+    Optional[str] Name
 
 # --- errors ----------------------------------------------------------------
 
@@ -10112,6 +10156,9 @@ def media_package_v2_group_settings_to_json(MediaPackageV2GroupSettings v) -> st
     if v.WatermarkingSettings.is_some():
         auto u13 = v.WatermarkingSettings.unwrap()
         parts.append("\"watermarkingSettings\":" + media_package_v2_watermarking_settings_to_json(u13))
+    if v.CaptionLanguageSetting.is_some():
+        auto u14 = v.CaptionLanguageSetting.unwrap()
+        parts.append("\"captionLanguageSetting\":" + u14.to_json())
     return medialive_json_obj(parts)
 
 # Serialize MediaPackageV2WatermarkingSettings to a compact JSON object (declaration order).
@@ -10865,6 +10912,9 @@ struct MediaLiveClient:
         if input.InferenceSettings.is_some():
             auto u23 = input.InferenceSettings.unwrap()
             parts.append("\"inferenceSettings\":" + inference_settings_to_json(u23))
+        if input.JpegXsInputSpecification.is_some():
+            auto u24 = input.JpegXsInputSpecification.unwrap()
+            parts.append("\"jpegXsInputSpecification\":" + u24.to_json())
         auto bp = restjson.rest_json_document(b, medialive_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, medialive_service(), self.region, host)
 
@@ -12366,6 +12416,9 @@ struct MediaLiveClient:
         if input.SpecialRouterSettings.is_some():
             auto u18 = input.SpecialRouterSettings.unwrap()
             parts.append("\"specialRouterSettings\":" + u18.to_json())
+        if input.JpegXsInputSpecification.is_some():
+            auto u19 = input.JpegXsInputSpecification.unwrap()
+            parts.append("\"jpegXsInputSpecification\":" + u19.to_json())
         auto bp = restjson.rest_json_document(b, medialive_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, medialive_service(), self.region, host)
 

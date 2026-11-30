@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 115 operations — 113 with a generated method,
+# Coverage (rest-json): 120 operations — 118 with a generated method,
 #   2 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   380 structs (205 @derive(Json)), 65 enums, 5 error variants.
-#   14 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   403 structs (218 @derive(Json)), 68 enums, 5 error variants.
+#   15 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -281,6 +281,36 @@ enum IncludeOptions:
     ALL
     ANY
     NONE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum IntentErrorCode:
+    INSUFFICIENT_DATA
+    INTENT_NOT_ENABLED
+    INTERNAL_SERVER_ERROR
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum IntentFilterComparisonOperator:
+    INCLUSIVE
+    EXCLUSIVE
+    CONTAINS
+    GREATER_THAN
+    LESS_THAN
+    GREATER_THAN_OR_EQUAL
+    LESS_THAN_OR_EQUAL
+    EQUAL
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum IntentType:
+    PRICE_SENSITIVITY
+    WEB_SESSION_SUMMARY
+    UPGRADE_UPSELL_PROPENSITY
+    LAST_SEARCH_INTENT
     Unknown(str value)
 
 @derive(Json)
@@ -924,6 +954,22 @@ struct BatchGetCalculatedAttributeForProfileResponse:
     Optional[list[CalculatedAttributeValue]] CalculatedAttributeValues
     Optional[ConditionOverrides] ConditionOverrides
 
+# rest-json request for BatchGetIntentForProfileRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct BatchGetIntentForProfileRequest:
+    str DomainName
+    str IntentDomain
+    list[IntentType] Intents
+    str KeyName
+    list[str] KeyValues
+
+# no @derive(Json): member(s) Intents: list[IntentResult], Errors: list[IntentError] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct BatchGetIntentForProfileResponse:
+    list[IntentResult] Intents
+    list[IntentError] Errors
+
 @derive(Json)
 struct BatchGetProfileError:
     str Code
@@ -1154,10 +1200,11 @@ struct CreateEventTriggerRequest:
     Optional[str] Description
     list[EventTriggerCondition] EventTriggerConditions
     Optional[str] SegmentFilter
+    Optional[IntentFilterDefinition] IntentFilterDefinition
     Optional[EventTriggerLimits] EventTriggerLimits
     Optional[dict[str, str]] Tags
 
-# no @derive(Json): member(s) EventTriggerConditions: list[EventTriggerCondition], EventTriggerLimits: EventTriggerLimits, Tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) EventTriggerConditions: list[EventTriggerCondition], IntentFilterDefinition: IntentFilterDefinition, EventTriggerLimits: EventTriggerLimits, Tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CreateEventTriggerResponse:
@@ -1166,6 +1213,7 @@ struct CreateEventTriggerResponse:
     Optional[str] Description
     Optional[list[EventTriggerCondition]] EventTriggerConditions
     Optional[str] SegmentFilter
+    Optional[IntentFilterDefinition] IntentFilterDefinition
     Optional[EventTriggerLimits] EventTriggerLimits
     Optional[DateTime] CreatedAt
     Optional[DateTime] LastUpdatedAt
@@ -1424,6 +1472,17 @@ struct DeleteIntegrationRequest:
 @derive(Json)
 struct DeleteIntegrationResponse:
     str Message
+
+# rest-json request for DeleteIntentDefinitionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteIntentDefinitionRequest:
+    str DomainName
+    str IntentDomain
+
+@derive(Json)
+struct DeleteIntentDefinitionResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 # rest-json request for DeleteProfileKeyRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1905,7 +1964,7 @@ struct GetEventTriggerRequest:
     str DomainName
     str EventTriggerName
 
-# no @derive(Json): member(s) EventTriggerConditions: list[EventTriggerCondition], EventTriggerLimits: EventTriggerLimits, Tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) EventTriggerConditions: list[EventTriggerCondition], IntentFilterDefinition: IntentFilterDefinition, EventTriggerLimits: EventTriggerLimits, Tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetEventTriggerResponse:
@@ -1914,6 +1973,7 @@ struct GetEventTriggerResponse:
     Optional[str] Description
     Optional[list[EventTriggerCondition]] EventTriggerConditions
     Optional[str] SegmentFilter
+    Optional[IntentFilterDefinition] IntentFilterDefinition
     Optional[EventTriggerLimits] EventTriggerLimits
     Optional[DateTime] CreatedAt
     Optional[DateTime] LastUpdatedAt
@@ -1963,6 +2023,22 @@ struct GetIntegrationResponse:
     Optional[str] RoleArn
     Optional[list[str]] EventTriggerNames
     Optional[Scope] Scope
+
+# rest-json request for GetIntentDefinitionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetIntentDefinitionRequest:
+    str DomainName
+    str IntentDomain
+
+# no @derive(Json): member(s) Intents: list[IntentConfig] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetIntentDefinitionResponse:
+    str DomainName
+    str IntentDomain
+    list[IntentConfig] Intents
+    DateTime CreatedAt
+    DateTime LastUpdatedAt
 
 # rest-json request for GetMatchesRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -2064,6 +2140,9 @@ struct GetProfileObjectTypeTemplateResponse:
     Optional[str] TemplateId
     Optional[str] SourceName
     Optional[str] SourceObject
+    Optional[int64] DefaultMaxProfileObjectCount
+    Optional[DateTime] DefaultMaxProfileObjectCountEffectiveAfter
+    Optional[bool] StoreOnly
     Optional[bool] AllowProfileCreation
     Optional[str] SourceLastUpdatedTimestampFormat
     Optional[dict[str, ObjectTypeField]] Fields
@@ -2373,6 +2452,64 @@ struct IntegrationConfig:
     Optional[AppflowIntegration] AppflowIntegration
 
 @derive(Json)
+struct Intent:
+    str IntentDomain
+    IntentType Type
+
+@derive(Json)
+struct IntentConfig:
+    Optional[PriceSensitivityConfig] PriceSensitivityConfig
+    Optional[WebSessionSummaryConfig] WebSessionSummaryConfig
+    Optional[UpgradeUpsellPropensityConfig] UpgradeUpsellPropensityConfig
+    Optional[LastSearchIntentConfig] LastSearchIntentConfig
+
+@derive(Json)
+struct IntentError:
+    IntentType IntentType
+    IntentErrorCode Code
+    Optional[str] Message
+
+# no @derive(Json): member(s) Values: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct IntentFilterCondition:
+    Intent Intent
+    IntentFilterComparisonOperator ComparisonOperator
+    list[str] Values
+
+# no @derive(Json): member(s) Groups: list[IntentFilterGroup] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct IntentFilterDefinition:
+    list[IntentFilterGroup] Groups
+    EventTriggerLogicalOperator LogicalOperator
+
+# no @derive(Json): member(s) Conditions: list[IntentFilterCondition] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct IntentFilterGroup:
+    list[IntentFilterCondition] Conditions
+    EventTriggerLogicalOperator LogicalOperator
+
+@derive(Json)
+struct IntentResult:
+    IntentType IntentType
+    Optional[str] Summary
+    Optional[str] Value
+
+# no @derive(Json): member(s) Types: list[IntentTypeInfo] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct IntentTypeGroup:
+    str IntentDomain
+    list[IntentTypeInfo] Types
+
+@derive(Json)
+struct IntentTypeInfo:
+    IntentType IntentType
+    str Description
+
+@derive(Json)
 struct InternalServerException:
     Optional[str] Message
 
@@ -2386,6 +2523,10 @@ struct JobStats:
     Optional[int64] NumberOfProfilesReviewed
     Optional[int64] NumberOfMatchesFound
     Optional[int64] NumberOfMergesDone
+
+@derive(Json)
+struct LastSearchIntentConfig:
+    bool Enabled
 
 # no @derive(Json): member(s) Tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2587,6 +2728,20 @@ struct ListIntegrationsRequest:
 # (zaplang-io/zap#424).
 struct ListIntegrationsResponse:
     Optional[list[ListIntegrationItem]] Items
+    Optional[str] NextToken
+
+# rest-json request for ListIntentTypesRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListIntentTypesRequest:
+    Optional[str] IntentDomain
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Items: list[IntentTypeGroup] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListIntentTypesResponse:
+    list[IntentTypeGroup] Items
     Optional[str] NextToken
 
 @derive(Json)
@@ -2957,6 +3112,10 @@ struct Period:
     Optional[int64] MaxInvocationsPerProfile
     Optional[bool] Unlimited
 
+@derive(Json)
+struct PriceSensitivityConfig:
+    bool Enabled
+
 # no @derive(Json): member(s) Attributes: dict[str, str], FoundByItems: list[FoundByKeyValue], EngagementPreferences: EngagementPreferences not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -3120,6 +3279,26 @@ struct PutIntegrationResponse:
     Optional[str] RoleArn
     Optional[list[str]] EventTriggerNames
     Optional[Scope] Scope
+
+# rest-json request for PutIntentDefinitionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutIntentDefinitionRequest:
+    str DomainName
+    str IntentDomain
+    list[IntentConfig] Intents
+    Optional[dict[str, str]] Tags
+
+# no @derive(Json): member(s) Intents: list[IntentConfig], Tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PutIntentDefinitionResponse:
+    str DomainName
+    str IntentDomain
+    str IntentDefinitionArn
+    list[IntentConfig] Intents
+    DateTime CreatedAt
+    DateTime LastUpdatedAt
+    Optional[dict[str, str]] Tags
 
 # rest-json request for PutProfileObjectRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -3702,9 +3881,10 @@ struct UpdateEventTriggerRequest:
     Optional[str] Description
     Optional[list[EventTriggerCondition]] EventTriggerConditions
     Optional[str] SegmentFilter
+    Optional[IntentFilterDefinition] IntentFilterDefinition
     Optional[EventTriggerLimits] EventTriggerLimits
 
-# no @derive(Json): member(s) EventTriggerConditions: list[EventTriggerCondition], EventTriggerLimits: EventTriggerLimits, Tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) EventTriggerConditions: list[EventTriggerCondition], IntentFilterDefinition: IntentFilterDefinition, EventTriggerLimits: EventTriggerLimits, Tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct UpdateEventTriggerResponse:
@@ -3713,6 +3893,7 @@ struct UpdateEventTriggerResponse:
     Optional[str] Description
     Optional[list[EventTriggerCondition]] EventTriggerConditions
     Optional[str] SegmentFilter
+    Optional[IntentFilterDefinition] IntentFilterDefinition
     Optional[EventTriggerLimits] EventTriggerLimits
     Optional[DateTime] CreatedAt
     Optional[DateTime] LastUpdatedAt
@@ -3767,6 +3948,10 @@ struct UpdateRecommenderResponse:
     str RecommenderName
 
 @derive(Json)
+struct UpgradeUpsellPropensityConfig:
+    bool Enabled
+
+@derive(Json)
 struct UploadJobItem:
     Optional[str] JobId
     Optional[str] DisplayName
@@ -3780,6 +3965,10 @@ struct UploadJobItem:
 struct ValueRange:
     int64 Start
     int64 End
+
+@derive(Json)
+struct WebSessionSummaryConfig:
+    bool Enabled
 
 @derive(Json)
 struct WorkflowAttributes:
@@ -4346,6 +4535,37 @@ def group_to_json(Group v) -> str:
         parts.append("\"Type\":" + u5.to_json())
     return profile_json_obj(parts)
 
+# Serialize IntentFilterCondition to a compact JSON object (declaration order).
+def intent_filter_condition_to_json(IntentFilterCondition v) -> str:
+    list[str] parts = []
+    parts.append("\"Intent\":" + v.Intent.to_json())
+    parts.append("\"ComparisonOperator\":" + v.ComparisonOperator.to_json())
+    list[str] e0 = []
+    for x0 in v.Values:
+        e0.append(profile_json_str(x0))
+    parts.append("\"Values\":" + profile_json_arr(e0))
+    return profile_json_obj(parts)
+
+# Serialize IntentFilterDefinition to a compact JSON object (declaration order).
+def intent_filter_definition_to_json(IntentFilterDefinition v) -> str:
+    list[str] parts = []
+    list[str] e0 = []
+    for x0 in v.Groups:
+        e0.append(intent_filter_group_to_json(x0))
+    parts.append("\"Groups\":" + profile_json_arr(e0))
+    parts.append("\"LogicalOperator\":" + v.LogicalOperator.to_json())
+    return profile_json_obj(parts)
+
+# Serialize IntentFilterGroup to a compact JSON object (declaration order).
+def intent_filter_group_to_json(IntentFilterGroup v) -> str:
+    list[str] parts = []
+    list[str] e0 = []
+    for x0 in v.Conditions:
+        e0.append(intent_filter_condition_to_json(x0))
+    parts.append("\"Conditions\":" + profile_json_arr(e0))
+    parts.append("\"LogicalOperator\":" + v.LogicalOperator.to_json())
+    return profile_json_obj(parts)
+
 # Serialize MatchingRequest to a compact JSON object (declaration order).
 def matching_request_to_json(MatchingRequest v) -> str:
     list[str] parts = []
@@ -4750,6 +4970,27 @@ struct Customer_ProfilesClient:
         auto bp = restjson.rest_json_document(b, profile_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, profile_service(), self.region, host)
 
+    # BatchGetIntentForProfile  POST /domains/{DomainName}/intents/{IntentDomain}/batch-get-for-profile
+    # errors: AccessDeniedException, BadRequestException, InternalServerException, ResourceNotFoundException, ThrottlingException
+    def batch_get_intent_for_profile(self, BatchGetIntentForProfileRequest input) -> str:
+        auto host = endpoints.regional_host(profile_service(), self.region)
+        dict[str, str] labels = {}
+        labels["DomainName"] = input.DomainName
+        labels["IntentDomain"] = input.IntentDomain
+        auto b = binding.HttpBinding(method="POST", path_template="/domains/{DomainName}/intents/{IntentDomain}/batch-get-for-profile", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        list[str] e0 = []
+        for x0 in input.Intents:
+            e0.append(x0.to_json())
+        parts.append("\"Intents\":" + profile_json_arr(e0))
+        parts.append("\"KeyName\":" + profile_json_str(input.KeyName))
+        list[str] e1 = []
+        for x1 in input.KeyValues:
+            e1.append(profile_json_str(x1))
+        parts.append("\"KeyValues\":" + profile_json_arr(e1))
+        auto bp = restjson.rest_json_document(b, profile_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, profile_service(), self.region, host)
+
     # BatchGetProfile  POST /domains/{DomainName}/batch-get-profiles
     # errors: AccessDeniedException, BadRequestException, InternalServerException, ResourceNotFoundException, ThrottlingException
     def batch_get_profile(self, BatchGetProfileRequest input) -> str:
@@ -4913,15 +5154,18 @@ struct Customer_ProfilesClient:
         if input.SegmentFilter.is_some():
             auto u2 = input.SegmentFilter.unwrap()
             parts.append("\"SegmentFilter\":" + profile_json_str(u2))
+        if input.IntentFilterDefinition.is_some():
+            auto u3 = input.IntentFilterDefinition.unwrap()
+            parts.append("\"IntentFilterDefinition\":" + intent_filter_definition_to_json(u3))
         if input.EventTriggerLimits.is_some():
-            auto u3 = input.EventTriggerLimits.unwrap()
-            parts.append("\"EventTriggerLimits\":" + event_trigger_limits_to_json(u3))
+            auto u4 = input.EventTriggerLimits.unwrap()
+            parts.append("\"EventTriggerLimits\":" + event_trigger_limits_to_json(u4))
         if input.Tags.is_some():
-            auto u4 = input.Tags.unwrap()
-            list[str] m5 = []
-            for k5 in sorted(u4.keys()):
-                m5.append(profile_json_str(k5) + ":" + profile_json_str(u4[k5]))
-            parts.append("\"Tags\":" + profile_json_obj(m5))
+            auto u5 = input.Tags.unwrap()
+            list[str] m6 = []
+            for k6 in sorted(u5.keys()):
+                m6.append(profile_json_str(k6) + ":" + profile_json_str(u5[k6]))
+            parts.append("\"Tags\":" + profile_json_obj(m6))
         auto bp = restjson.rest_json_document(b, profile_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, profile_service(), self.region, host)
 
@@ -5242,6 +5486,16 @@ struct Customer_ProfilesClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, profile_service(), self.region, host)
 
+    # DeleteIntentDefinition  DELETE /domains/{DomainName}/intents/{IntentDomain}
+    # errors: AccessDeniedException, BadRequestException, InternalServerException, ResourceNotFoundException, ThrottlingException
+    def delete_intent_definition(self, DeleteIntentDefinitionRequest input) -> str:
+        auto host = endpoints.regional_host(profile_service(), self.region)
+        dict[str, str] labels = {}
+        labels["DomainName"] = input.DomainName
+        labels["IntentDomain"] = input.IntentDomain
+        auto b = binding.HttpBinding(method="DELETE", path_template="/domains/{DomainName}/intents/{IntentDomain}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, profile_service(), self.region, host)
+
     # DeleteProfile  POST /domains/{DomainName}/profiles/delete
     # errors: AccessDeniedException, BadRequestException, InternalServerException, ResourceNotFoundException, ThrottlingException
     def delete_profile(self, DeleteProfileRequest input) -> str:
@@ -5481,6 +5735,16 @@ struct Customer_ProfilesClient:
         auto doc = GetIntegrationDocument(Uri=input.Uri)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, profile_service(), self.region, host)
+
+    # GetIntentDefinition  GET /domains/{DomainName}/intents/{IntentDomain}
+    # errors: AccessDeniedException, BadRequestException, InternalServerException, ResourceNotFoundException, ThrottlingException
+    def get_intent_definition(self, GetIntentDefinitionRequest input) -> str:
+        auto host = endpoints.regional_host(profile_service(), self.region)
+        dict[str, str] labels = {}
+        labels["DomainName"] = input.DomainName
+        labels["IntentDomain"] = input.IntentDomain
+        auto b = binding.HttpBinding(method="GET", path_template="/domains/{DomainName}/intents/{IntentDomain}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, profile_service(), self.region, host)
 
     # GetMatches  GET /domains/{DomainName}/matches
     # errors: AccessDeniedException, BadRequestException, InternalServerException, ResourceNotFoundException, ThrottlingException
@@ -5889,6 +6153,20 @@ struct Customer_ProfilesClient:
         auto b = binding.HttpBinding(method="GET", path_template="/domains/{DomainName}/integrations", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, profile_service(), self.region, host)
 
+    # ListIntentTypes  GET /intent-types
+    # errors: AccessDeniedException, BadRequestException, InternalServerException, ThrottlingException
+    def list_intent_types(self, ListIntentTypesRequest input) -> str:
+        auto host = endpoints.regional_host(profile_service(), self.region)
+        dict[str, str] query = {}
+        if input.IntentDomain.is_some():
+            query["intent-domain"] = input.IntentDomain.unwrap_or("")
+        if input.MaxResults.is_some():
+            query["max-results"] = str(input.MaxResults.unwrap_or(0))
+        if input.NextToken.is_some():
+            query["next-token"] = input.NextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/intent-types", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, profile_service(), self.region, host)
+
     # ListObjectTypeAttributeValues  GET /domains/{DomainName}/object-types/{ObjectTypeName}/attributes/{AttributeName}/values
     # errors: AccessDeniedException, BadRequestException, InternalServerException, ResourceNotFoundException, ThrottlingException
     def list_object_type_attribute_values(self, ListObjectTypeAttributeValuesRequest input) -> str:
@@ -6173,6 +6451,28 @@ struct Customer_ProfilesClient:
             for k4 in sorted(u3.keys()):
                 m4.append(profile_json_str(k4) + ":" + profile_json_str(u3[k4]))
             parts.append("\"Tags\":" + profile_json_obj(m4))
+        auto bp = restjson.rest_json_document(b, profile_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, profile_service(), self.region, host)
+
+    # PutIntentDefinition  PUT /domains/{DomainName}/intents/{IntentDomain}
+    # errors: AccessDeniedException, BadRequestException, InternalServerException, ResourceNotFoundException, ThrottlingException
+    def put_intent_definition(self, PutIntentDefinitionRequest input) -> str:
+        auto host = endpoints.regional_host(profile_service(), self.region)
+        dict[str, str] labels = {}
+        labels["DomainName"] = input.DomainName
+        labels["IntentDomain"] = input.IntentDomain
+        auto b = binding.HttpBinding(method="PUT", path_template="/domains/{DomainName}/intents/{IntentDomain}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        list[str] e0 = []
+        for x0 in input.Intents:
+            e0.append(x0.to_json())
+        parts.append("\"Intents\":" + profile_json_arr(e0))
+        if input.Tags.is_some():
+            auto u1 = input.Tags.unwrap()
+            list[str] m2 = []
+            for k2 in sorted(u1.keys()):
+                m2.append(profile_json_str(k2) + ":" + profile_json_str(u1[k2]))
+            parts.append("\"Tags\":" + profile_json_obj(m2))
         auto bp = restjson.rest_json_document(b, profile_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, profile_service(), self.region, host)
 
@@ -6471,9 +6771,12 @@ struct Customer_ProfilesClient:
         if input.SegmentFilter.is_some():
             auto u4 = input.SegmentFilter.unwrap()
             parts.append("\"SegmentFilter\":" + profile_json_str(u4))
+        if input.IntentFilterDefinition.is_some():
+            auto u5 = input.IntentFilterDefinition.unwrap()
+            parts.append("\"IntentFilterDefinition\":" + intent_filter_definition_to_json(u5))
         if input.EventTriggerLimits.is_some():
-            auto u5 = input.EventTriggerLimits.unwrap()
-            parts.append("\"EventTriggerLimits\":" + event_trigger_limits_to_json(u5))
+            auto u6 = input.EventTriggerLimits.unwrap()
+            parts.append("\"EventTriggerLimits\":" + event_trigger_limits_to_json(u6))
         auto bp = restjson.rest_json_document(b, profile_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, profile_service(), self.region, host)
 
@@ -6646,6 +6949,19 @@ struct Customer_ProfilesClient:
         auto host = endpoints.regional_host(profile_service(), self.region)
         while True:
             auto raw = self.list_event_triggers(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListIntentTypes — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: Items).
+    def paginate_list_intent_types(self, ListIntentTypesRequest input):
+        auto host = endpoints.regional_host(profile_service(), self.region)
+        while True:
+            auto raw = self.list_intent_types(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")

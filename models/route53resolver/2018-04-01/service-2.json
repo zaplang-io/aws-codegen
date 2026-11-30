@@ -88,6 +88,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -166,6 +169,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -658,6 +664,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -724,6 +733,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -790,6 +802,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -853,6 +868,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -1117,6 +1135,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -1240,6 +1261,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -1267,6 +1291,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -1398,6 +1425,36 @@
    },
    "output": {
     "shape": "ListFirewallDomainsResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "InternalServiceErrorException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ]
+  },
+  "ListFirewallRuleDomains": {
+   "name": "ListFirewallRuleDomains",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListFirewallRuleDomainsRequest"
+   },
+   "output": {
+    "shape": "ListFirewallRuleDomainsResponse"
    },
    "errors": [
     {
@@ -1654,6 +1711,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -1684,6 +1744,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -1780,6 +1843,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -1810,6 +1876,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -1843,6 +1912,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -1972,6 +2044,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -2002,6 +2077,9 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "AccessDeniedException"
     }
    ]
   },
@@ -2462,6 +2540,25 @@
    "members": {
     "ResolverRuleAssociation": {
      "shape": "ResolverRuleAssociation"
+    }
+   }
+  },
+  "AutoAllowlistConfig": {
+   "type": "structure",
+   "required": [
+    "InitialDataTimeframeHours"
+   ],
+   "members": {
+    "InitialDataTimeframeHours": {
+     "shape": "InitialDataTimeframeHours"
+    },
+    "ImportFromFirewallDomainListId": {
+     "shape": "ResourceId",
+     "box": true
+    },
+    "AutoAllowlistFirewallDomainListId": {
+     "shape": "ResourceId",
+     "box": true
     }
    }
   },
@@ -3362,7 +3459,8 @@
    "type": "string",
    "enum": [
     "THREAT",
-    "CONTENT"
+    "CONTENT",
+    "AUTOALLOWLIST"
    ]
   },
   "DomainName": {
@@ -3531,6 +3629,17 @@
     },
     "Category": {
      "shape": "Category"
+    },
+    "FirewallRuleGroupId": {
+     "shape": "ResourceId",
+     "box": true
+    },
+    "FirewallThreatProtectionId": {
+     "shape": "ResourceId",
+     "box": true
+    },
+    "Status": {
+     "shape": "FirewallDomainListStatus"
     }
    }
   },
@@ -3562,12 +3671,30 @@
     "TRUST_REDIRECTION_DOMAIN"
    ]
   },
+  "FirewallDomainStatus": {
+   "type": "string",
+   "enum": [
+    "OBSERVED",
+    "ALLOWED",
+    "DENIED",
+    "UNKNOWN"
+   ]
+  },
+  "FirewallDomainStatusFilter": {
+   "type": "string",
+   "enum": [
+    "OBSERVED",
+    "ALLOWED",
+    "DENIED"
+   ]
+  },
   "FirewallDomainUpdateOperation": {
    "type": "string",
    "enum": [
     "ADD",
     "REMOVE",
-    "REPLACE"
+    "REPLACE",
+    "DENY"
    ]
   },
   "FirewallDomains": {
@@ -3647,6 +3774,52 @@
     "StatusMessage": {
      "shape": "FirewallRuleStatusMessage"
     }
+   }
+  },
+  "FirewallRuleDomain": {
+   "type": "structure",
+   "members": {
+    "DomainName": {
+     "shape": "FirewallDomainName"
+    },
+    "DomainStatus": {
+     "shape": "FirewallDomainStatus"
+    },
+    "Last24HourRequests": {
+     "shape": "FirewallRuleDomainRequestCount",
+     "box": true
+    },
+    "TotalRequests": {
+     "shape": "FirewallRuleDomainRequestCount",
+     "box": true
+    },
+    "AddedTime": {
+     "shape": "Rfc3339TimeString"
+    }
+   }
+  },
+  "FirewallRuleDomainRequestCount": {
+   "type": "long"
+  },
+  "FirewallRuleDomainSortBy": {
+   "type": "string",
+   "enum": [
+    "TIME_ADDED",
+    "DAILY_TOTAL",
+    "TOTAL_REQUESTS"
+   ]
+  },
+  "FirewallRuleDomainSortOrder": {
+   "type": "string",
+   "enum": [
+    "ASC",
+    "DESC"
+   ]
+  },
+  "FirewallRuleDomains": {
+   "type": "list",
+   "member": {
+    "shape": "FirewallRuleDomain"
    }
   },
   "FirewallRuleGroup": {
@@ -3812,6 +3985,10 @@
     "DnsThreatProtection": {
      "shape": "DnsThreatProtectionRuleTypeConfig",
      "box": true
+    },
+    "AutoAllowlist": {
+     "shape": "AutoAllowlistConfig",
+     "box": true
     }
    }
   },
@@ -3883,6 +4060,14 @@
    "members": {
     "FirewallDomainList": {
      "shape": "FirewallDomainList"
+    },
+    "FirewallRuleGroupId": {
+     "shape": "ResourceId",
+     "box": true
+    },
+    "FirewallThreatProtectionId": {
+     "shape": "ResourceId",
+     "box": true
     }
    }
   },
@@ -4169,6 +4354,11 @@
     }
    }
   },
+  "InitialDataTimeframeHours": {
+   "type": "integer",
+   "max": 168,
+   "min": 1
+  },
   "InstanceCount": {
    "type": "integer"
   },
@@ -4447,6 +4637,62 @@
     },
     "Domains": {
      "shape": "FirewallDomains"
+    }
+   }
+  },
+  "ListFirewallRuleDomainsQueryOptions": {
+   "type": "structure",
+   "members": {
+    "DomainStatus": {
+     "shape": "FirewallDomainStatusFilter"
+    },
+    "SortBy": {
+     "shape": "FirewallRuleDomainSortBy"
+    },
+    "SortOrder": {
+     "shape": "FirewallRuleDomainSortOrder"
+    },
+    "DomainNameFilter": {
+     "shape": "FirewallDomainName"
+    }
+   }
+  },
+  "ListFirewallRuleDomainsRequest": {
+   "type": "structure",
+   "required": [
+    "FirewallRuleGroupId"
+   ],
+   "members": {
+    "FirewallRuleGroupId": {
+     "shape": "ResourceId"
+    },
+    "FirewallThreatProtectionId": {
+     "shape": "ResourceId"
+    },
+    "FirewallDomainListId": {
+     "shape": "ResourceId"
+    },
+    "QueryOptions": {
+     "shape": "ListFirewallRuleDomainsQueryOptions"
+    },
+    "MaxResults": {
+     "shape": "MaxResults",
+     "box": true
+    },
+    "NextToken": {
+     "shape": "NextToken",
+     "box": true
+    }
+   }
+  },
+  "ListFirewallRuleDomainsResponse": {
+   "type": "structure",
+   "members": {
+    "Domains": {
+     "shape": "FirewallRuleDomains"
+    },
+    "NextToken": {
+     "shape": "NextToken"
     }
    }
   },

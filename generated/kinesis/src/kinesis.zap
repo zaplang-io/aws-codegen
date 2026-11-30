@@ -14,10 +14,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (v0, awsJson only): 45 operations — 45 with a generated method,
+# Coverage (v0, awsJson only): 57 operations — 57 with a generated method,
 #   0 skipped (input has a non-string-keyed map or free-form document member).
-#   132 structs (94 @derive(Json)), 16 enums, 17 error variants.
-#   4 paginators generated (1 paginated ops skipped) from paginators-1.json.
+#   180 structs (122 @derive(Json)), 19 enums, 18 error variants.
+#   5 paginators generated (1 paginated ops skipped) from paginators-1.json.
 #   3 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -101,6 +101,23 @@ enum MinimumThroughputBillingCommitmentOutputStatus:
 
 @derive(Json)
 @json(open)
+enum QueueStartingPositionType:
+    TRIM_HORIZON
+    LATEST
+    AT_TIMESTAMP
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum QueueStatus:
+    CREATING
+    ACTIVE
+    UPDATING
+    DELETING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum RecordDistributionStrategy:
     AUTO
     USER_PARTITION_KEY
@@ -176,11 +193,74 @@ enum StreamStatus:
     UPDATING
     Unknown(str value)
 
+@derive(Json)
+@json(open)
+enum TargetType:
+    BUILT_IN
+    NONE
+    Unknown(str value)
+
 # --- shapes ----------------------------------------------------------------
 
 @derive(Json)
 struct AccessDeniedException:
     Optional[str] message
+
+@derive(Json)
+struct AcknowledgeDeadLetterQueueRecordsErrorEntry:
+    str ReceiptHandle
+    str ErrorCode
+    Optional[str] ErrorMessage
+
+# no @derive(Json): member(s) Entries: list[AcknowledgeDeadLetterQueueRecordsRequestEntry] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AcknowledgeDeadLetterQueueRecordsInput:
+    str QueueARN
+    list[AcknowledgeDeadLetterQueueRecordsRequestEntry] Entries
+
+# no @derive(Json): member(s) Successful: list[AcknowledgeDeadLetterQueueRecordsResultEntry], Failed: list[AcknowledgeDeadLetterQueueRecordsErrorEntry] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AcknowledgeDeadLetterQueueRecordsOutput:
+    list[AcknowledgeDeadLetterQueueRecordsResultEntry] Successful
+    list[AcknowledgeDeadLetterQueueRecordsErrorEntry] Failed
+
+@derive(Json)
+struct AcknowledgeDeadLetterQueueRecordsRequestEntry:
+    str ReceiptHandle
+
+@derive(Json)
+struct AcknowledgeDeadLetterQueueRecordsResultEntry:
+    str ReceiptHandle
+
+@derive(Json)
+struct AcknowledgeQueueRecordsErrorEntry:
+    str ReceiptHandle
+    str ErrorCode
+    Optional[str] ErrorMessage
+
+# no @derive(Json): member(s) Entries: list[AcknowledgeQueueRecordsRequestEntry] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AcknowledgeQueueRecordsInput:
+    str QueueARN
+    list[AcknowledgeQueueRecordsRequestEntry] Entries
+
+# no @derive(Json): member(s) Successful: list[AcknowledgeQueueRecordsResultEntry], Failed: list[AcknowledgeQueueRecordsErrorEntry] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AcknowledgeQueueRecordsOutput:
+    list[AcknowledgeQueueRecordsResultEntry] Successful
+    list[AcknowledgeQueueRecordsErrorEntry] Failed
+
+@derive(Json)
+struct AcknowledgeQueueRecordsRequestEntry:
+    str ReceiptHandle
+
+@derive(Json)
+struct AcknowledgeQueueRecordsResultEntry:
+    str ReceiptHandle
 
 # no @derive(Json): member(s) Tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -304,6 +384,21 @@ struct CreateChannelInput:
 struct CreateChannelOutput:
     ChannelDescription ChannelDescription
 
+# no @derive(Json): member(s) StreamConfigurationList: list[QueueStreamConfiguration], Tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateQueueInput:
+    str QueueName
+    list[QueueStreamConfiguration] StreamConfigurationList
+    Optional[QueueAttributes] QueueAttributes
+    Optional[dict[str, str]] Tags
+
+# no @derive(Json): member(s) QueueDescription: QueueDescription not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateQueueOutput:
+    QueueDescription QueueDescription
+
 # no @derive(Json): member(s) Tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -315,6 +410,11 @@ struct CreateStreamInput:
     Optional[int64] WarmThroughputMiBps
     Optional[int64] MaxRecordSizeInKiB
     Optional[RecordDistributionStrategy] RecordDistributionStrategy
+
+@derive(Json)
+struct DeadLetterConfiguration:
+    TargetType TargetType
+    Optional[int64] MaxReceiveCount
 
 @derive(Json)
 struct DeadLetterQueueS3Configuration:
@@ -332,6 +432,10 @@ struct DecreaseStreamRetentionPeriodInput:
 @derive(Json)
 struct DeleteChannelInput:
     str ChannelARN
+
+@derive(Json)
+struct DeleteQueueInput:
+    str QueueARN
 
 @derive(Json)
 struct DeleteResourcePolicyInput:
@@ -384,6 +488,16 @@ struct DescribeLimitsOutput:
     int64 OnDemandStreamCountLimit
     Optional[int64] ChannelCount
     Optional[int64] ChannelCountLimit
+
+@derive(Json)
+struct DescribeQueueInput:
+    str QueueARN
+
+# no @derive(Json): member(s) QueueDescription: QueueDescription not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeQueueOutput:
+    QueueDescription QueueDescription
 
 @derive(Json)
 struct DescribeStreamConsumerInput:
@@ -571,6 +685,21 @@ struct ListChannelsOutput:
     list[ChannelSummary] ChannelSummaries
     Optional[str] NextToken
 
+# no @derive(Json): member(s) StreamFilter: list[QueueStreamFilter] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListQueuesInput:
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+    Optional[list[QueueStreamFilter]] StreamFilter
+
+# no @derive(Json): member(s) QueueSummaries: list[QueueSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListQueuesOutput:
+    list[QueueSummary] QueueSummaries
+    Optional[str] NextToken
+
 @derive(Json)
 struct ListShardsInput:
     Optional[str] StreamName
@@ -734,6 +863,88 @@ struct PutResourcePolicyInput:
     str Policy
 
 @derive(Json)
+struct QueueAttributes:
+    Optional[int64] VisibilityTimeoutSeconds
+    Optional[DeadLetterConfiguration] DeadLetterConfiguration
+
+# no @derive(Json): member(s) StreamConfigurationList: list[QueueStreamConfiguration] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct QueueDescription:
+    str QueueName
+    str QueueARN
+    QueueStatus QueueStatus
+    DateTime QueueCreationTimestamp
+    list[QueueStreamConfiguration] StreamConfigurationList
+    Optional[QueueAttributes] QueueAttributes
+
+@derive(Json)
+struct QueueRecord:
+    str ReceiptHandle
+    str RecordId
+    Optional[str] PartitionKey
+    bytes Data
+    DateTime ApproximateArrivalTimestamp
+    DateTime FirstReceiveTimestamp
+    int64 ReceiveCount
+
+@derive(Json)
+struct QueueStartingPosition:
+    QueueStartingPositionType Type
+    Optional[DateTime] Timestamp
+
+@derive(Json)
+struct QueueStreamConfiguration:
+    str StreamARN
+    Optional[QueueStartingPosition] StartingPosition
+
+@derive(Json)
+struct QueueStreamFilter:
+    str StreamARN
+    Optional[DateTime] StreamCreationTimestamp
+
+@derive(Json)
+struct QueueStreamIdentifier:
+    str StreamARN
+    DateTime StreamCreationTimestamp
+
+# no @derive(Json): member(s) Streams: list[QueueStreamIdentifier] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct QueueSummary:
+    str QueueName
+    str QueueARN
+    QueueStatus QueueStatus
+    DateTime QueueCreationTimestamp
+    list[QueueStreamIdentifier] Streams
+
+@derive(Json)
+struct ReceiveDeadLetterQueueRecordsInput:
+    str QueueARN
+    Optional[int64] Limit
+    Optional[int64] WaitTimeSeconds
+    Optional[int64] VisibilityTimeoutSeconds
+
+# no @derive(Json): member(s) QueueRecords: list[QueueRecord] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ReceiveDeadLetterQueueRecordsOutput:
+    list[QueueRecord] QueueRecords
+
+@derive(Json)
+struct ReceiveQueueRecordsInput:
+    str QueueARN
+    Optional[int64] Limit
+    Optional[int64] WaitTimeSeconds
+    Optional[int64] VisibilityTimeoutSeconds
+
+# no @derive(Json): member(s) QueueRecords: list[QueueRecord] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ReceiveQueueRecordsOutput:
+    list[QueueRecord] QueueRecords
+
+@derive(Json)
 struct Record:
     str SequenceNumber
     Optional[DateTime] ApproximateArrivalTimestamp
@@ -775,6 +986,34 @@ struct ResourceInUseException:
 @derive(Json)
 struct ResourceNotFoundException:
     Optional[str] message
+
+@derive(Json)
+struct RestoreDeadLetterQueueRecordsErrorEntry:
+    str ReceiptHandle
+    str ErrorCode
+    Optional[str] ErrorMessage
+
+# no @derive(Json): member(s) Entries: list[RestoreDeadLetterQueueRecordsRequestEntry] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct RestoreDeadLetterQueueRecordsInput:
+    str QueueARN
+    list[RestoreDeadLetterQueueRecordsRequestEntry] Entries
+
+# no @derive(Json): member(s) Successful: list[RestoreDeadLetterQueueRecordsResultEntry], Failed: list[RestoreDeadLetterQueueRecordsErrorEntry] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct RestoreDeadLetterQueueRecordsOutput:
+    list[RestoreDeadLetterQueueRecordsResultEntry] Successful
+    list[RestoreDeadLetterQueueRecordsErrorEntry] Failed
+
+@derive(Json)
+struct RestoreDeadLetterQueueRecordsRequestEntry:
+    str ReceiptHandle
+
+@derive(Json)
+struct RestoreDeadLetterQueueRecordsResultEntry:
+    str ReceiptHandle
 
 @derive(Json)
 struct S3DestinationConfiguration:
@@ -915,6 +1154,7 @@ struct StreamDescriptionSummary:
     Optional[int64] MaxRecordSizeInKiB
     Optional[int64] ChannelCount
     Optional[RecordDistributionStrategy] RecordDistributionStrategy
+    Optional[int64] QueueCount
 
 @derive(Json)
 struct StreamFilter:
@@ -984,6 +1224,10 @@ struct TagResourceInput:
     str ResourceARN
     Optional[str] StreamId
 
+@derive(Json)
+struct ThrottlingException:
+    Optional[str] message
+
 # no @derive(Json): member(s) TagKeys: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -1014,10 +1258,79 @@ struct UpdateChannelOutput:
     ChannelDescription ChannelDescription
 
 @derive(Json)
+struct UpdateDeadLetterQueueRecordsVisibilityErrorEntry:
+    str ReceiptHandle
+    str ErrorCode
+    Optional[str] ErrorMessage
+
+# no @derive(Json): member(s) Entries: list[UpdateDeadLetterQueueRecordsVisibilityRequestEntry] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateDeadLetterQueueRecordsVisibilityInput:
+    str QueueARN
+    list[UpdateDeadLetterQueueRecordsVisibilityRequestEntry] Entries
+
+# no @derive(Json): member(s) Successful: list[UpdateDeadLetterQueueRecordsVisibilityResultEntry], Failed: list[UpdateDeadLetterQueueRecordsVisibilityErrorEntry] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateDeadLetterQueueRecordsVisibilityOutput:
+    list[UpdateDeadLetterQueueRecordsVisibilityResultEntry] Successful
+    list[UpdateDeadLetterQueueRecordsVisibilityErrorEntry] Failed
+
+@derive(Json)
+struct UpdateDeadLetterQueueRecordsVisibilityRequestEntry:
+    str ReceiptHandle
+    int64 VisibilityTimeoutSeconds
+
+@derive(Json)
+struct UpdateDeadLetterQueueRecordsVisibilityResultEntry:
+    str ReceiptHandle
+
+@derive(Json)
 struct UpdateMaxRecordSizeInput:
     Optional[str] StreamARN
     Optional[str] StreamId
     int64 MaxRecordSizeInKiB
+
+@derive(Json)
+struct UpdateQueueInput:
+    str QueueARN
+    QueueAttributes QueueAttributes
+
+# no @derive(Json): member(s) QueueDescription: QueueDescription not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateQueueOutput:
+    QueueDescription QueueDescription
+
+@derive(Json)
+struct UpdateQueueRecordsVisibilityErrorEntry:
+    str ReceiptHandle
+    str ErrorCode
+    Optional[str] ErrorMessage
+
+# no @derive(Json): member(s) Entries: list[UpdateQueueRecordsVisibilityRequestEntry] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateQueueRecordsVisibilityInput:
+    str QueueARN
+    list[UpdateQueueRecordsVisibilityRequestEntry] Entries
+
+# no @derive(Json): member(s) Successful: list[UpdateQueueRecordsVisibilityResultEntry], Failed: list[UpdateQueueRecordsVisibilityErrorEntry] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateQueueRecordsVisibilityOutput:
+    list[UpdateQueueRecordsVisibilityResultEntry] Successful
+    list[UpdateQueueRecordsVisibilityErrorEntry] Failed
+
+@derive(Json)
+struct UpdateQueueRecordsVisibilityRequestEntry:
+    str ReceiptHandle
+    int64 VisibilityTimeoutSeconds
+
+@derive(Json)
+struct UpdateQueueRecordsVisibilityResultEntry:
+    str ReceiptHandle
 
 @derive(Json)
 struct UpdateShardCountInput:
@@ -1097,6 +1410,7 @@ enum KinesisErrorKind:
     ProvisionedThroughputExceededException
     ResourceInUseException
     ResourceNotFoundException
+    ThrottlingException
     ValidationException
     Unknown(str code)
 
@@ -1137,6 +1451,8 @@ def kinesis_error_kind(str code) -> KinesisErrorKind:
         return KinesisErrorKind.ResourceInUseException
     if name == "ResourceNotFoundException":
         return KinesisErrorKind.ResourceNotFoundException
+    if name == "ThrottlingException":
+        return KinesisErrorKind.ThrottlingException
     if name == "ValidationException":
         return KinesisErrorKind.ValidationException
     return KinesisErrorKind.Unknown(name)
@@ -1181,6 +1497,8 @@ def kinesis_error_name(KinesisErrorKind k) -> str:
             return "ResourceInUseException"
         case KinesisErrorKind.ResourceNotFoundException:
             return "ResourceNotFoundException"
+        case KinesisErrorKind.ThrottlingException:
+            return "ThrottlingException"
         case KinesisErrorKind.ValidationException:
             return "ValidationException"
         case KinesisErrorKind.Unknown(c):
@@ -1221,6 +1539,26 @@ def kinesis_json_arr(list[str] parts) -> str:
 
 # Explicit JSON serializers for input shapes with collection/nested members
 # (the @derive(Json) collection follow-up, zaplang-io/zap#424).
+
+# Serialize AcknowledgeDeadLetterQueueRecordsInput to a compact JSON object (declaration order).
+def acknowledge_dead_letter_queue_records_input_to_json(AcknowledgeDeadLetterQueueRecordsInput v) -> str:
+    list[str] parts = []
+    parts.append("\"QueueARN\":" + kinesis_json_str(v.QueueARN))
+    list[str] e0 = []
+    for x0 in v.Entries:
+        e0.append(x0.to_json())
+    parts.append("\"Entries\":" + kinesis_json_arr(e0))
+    return kinesis_json_obj(parts)
+
+# Serialize AcknowledgeQueueRecordsInput to a compact JSON object (declaration order).
+def acknowledge_queue_records_input_to_json(AcknowledgeQueueRecordsInput v) -> str:
+    list[str] parts = []
+    parts.append("\"QueueARN\":" + kinesis_json_str(v.QueueARN))
+    list[str] e0 = []
+    for x0 in v.Entries:
+        e0.append(x0.to_json())
+    parts.append("\"Entries\":" + kinesis_json_arr(e0))
+    return kinesis_json_obj(parts)
 
 # Serialize AddTagsToStreamInput to a compact JSON object (declaration order).
 def add_tags_to_stream_input_to_json(AddTagsToStreamInput v) -> str:
@@ -1267,6 +1605,25 @@ def create_channel_input_to_json(CreateChannelInput v) -> str:
     if v.LoggingConfiguration.is_some():
         auto u6 = v.LoggingConfiguration.unwrap()
         parts.append("\"LoggingConfiguration\":" + u6.to_json())
+    return kinesis_json_obj(parts)
+
+# Serialize CreateQueueInput to a compact JSON object (declaration order).
+def create_queue_input_to_json(CreateQueueInput v) -> str:
+    list[str] parts = []
+    parts.append("\"QueueName\":" + kinesis_json_str(v.QueueName))
+    list[str] e0 = []
+    for x0 in v.StreamConfigurationList:
+        e0.append(x0.to_json())
+    parts.append("\"StreamConfigurationList\":" + kinesis_json_arr(e0))
+    if v.QueueAttributes.is_some():
+        auto u1 = v.QueueAttributes.unwrap()
+        parts.append("\"QueueAttributes\":" + u1.to_json())
+    if v.Tags.is_some():
+        auto u2 = v.Tags.unwrap()
+        list[str] m3 = []
+        for k3 in sorted(u2.keys()):
+            m3.append(kinesis_json_str(k3) + ":" + kinesis_json_str(u2[k3]))
+        parts.append("\"Tags\":" + kinesis_json_obj(m3))
     return kinesis_json_obj(parts)
 
 # Serialize CreateStreamInput to a compact JSON object (declaration order).
@@ -1349,6 +1706,23 @@ def list_channels_input_to_json(ListChannelsInput v) -> str:
         parts.append("\"NextToken\":" + kinesis_json_str(u3))
     return kinesis_json_obj(parts)
 
+# Serialize ListQueuesInput to a compact JSON object (declaration order).
+def list_queues_input_to_json(ListQueuesInput v) -> str:
+    list[str] parts = []
+    if v.MaxResults.is_some():
+        auto u0 = v.MaxResults.unwrap()
+        parts.append("\"MaxResults\":" + str(u0))
+    if v.NextToken.is_some():
+        auto u1 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + kinesis_json_str(u1))
+    if v.StreamFilter.is_some():
+        auto u2 = v.StreamFilter.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(x3.to_json())
+        parts.append("\"StreamFilter\":" + kinesis_json_arr(e3))
+    return kinesis_json_obj(parts)
+
 # Serialize PartitionSpec to a compact JSON object (declaration order).
 def partition_spec_to_json(PartitionSpec v) -> str:
     list[str] parts = []
@@ -1413,6 +1787,16 @@ def remove_tags_from_stream_input_to_json(RemoveTagsFromStreamInput v) -> str:
         parts.append("\"StreamId\":" + kinesis_json_str(u3))
     return kinesis_json_obj(parts)
 
+# Serialize RestoreDeadLetterQueueRecordsInput to a compact JSON object (declaration order).
+def restore_dead_letter_queue_records_input_to_json(RestoreDeadLetterQueueRecordsInput v) -> str:
+    list[str] parts = []
+    parts.append("\"QueueARN\":" + kinesis_json_str(v.QueueARN))
+    list[str] e0 = []
+    for x0 in v.Entries:
+        e0.append(x0.to_json())
+    parts.append("\"Entries\":" + kinesis_json_arr(e0))
+    return kinesis_json_obj(parts)
+
 # Serialize S3TablesConfiguration to a compact JSON object (declaration order).
 def s3_tables_configuration_to_json(S3TablesConfiguration v) -> str:
     list[str] parts = []
@@ -1464,10 +1848,42 @@ def untag_resource_input_to_json(UntagResourceInput v) -> str:
         parts.append("\"StreamId\":" + kinesis_json_str(u1))
     return kinesis_json_obj(parts)
 
+# Serialize UpdateDeadLetterQueueRecordsVisibilityInput to a compact JSON object (declaration order).
+def update_dead_letter_queue_records_visibility_input_to_json(UpdateDeadLetterQueueRecordsVisibilityInput v) -> str:
+    list[str] parts = []
+    parts.append("\"QueueARN\":" + kinesis_json_str(v.QueueARN))
+    list[str] e0 = []
+    for x0 in v.Entries:
+        e0.append(x0.to_json())
+    parts.append("\"Entries\":" + kinesis_json_arr(e0))
+    return kinesis_json_obj(parts)
+
+# Serialize UpdateQueueRecordsVisibilityInput to a compact JSON object (declaration order).
+def update_queue_records_visibility_input_to_json(UpdateQueueRecordsVisibilityInput v) -> str:
+    list[str] parts = []
+    parts.append("\"QueueARN\":" + kinesis_json_str(v.QueueARN))
+    list[str] e0 = []
+    for x0 in v.Entries:
+        e0.append(x0.to_json())
+    parts.append("\"Entries\":" + kinesis_json_arr(e0))
+    return kinesis_json_obj(parts)
+
 # A bound Kinesis client: credentials + region, threaded into every operation.
 struct KinesisClient:
     core.Credentials creds
     str region
+
+    # AcknowledgeDeadLetterQueueRecords
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, ResourceNotFoundException, ThrottlingException
+    def acknowledge_dead_letter_queue_records(self, AcknowledgeDeadLetterQueueRecordsInput input) -> str:
+        auto body = acknowledge_dead_letter_queue_records_input_to_json(input)
+        return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "AcknowledgeDeadLetterQueueRecords", body)
+
+    # AcknowledgeQueueRecords
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, ResourceNotFoundException, ThrottlingException
+    def acknowledge_queue_records(self, AcknowledgeQueueRecordsInput input) -> str:
+        auto body = acknowledge_queue_records_input_to_json(input)
+        return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "AcknowledgeQueueRecords", body)
 
     # AddTagsToStream
     # errors: AccessDeniedException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException
@@ -1480,6 +1896,12 @@ struct KinesisClient:
     def create_channel(self, CreateChannelInput input) -> str:
         auto body = create_channel_input_to_json(input)
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "CreateChannel", body)
+
+    # CreateQueue
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException, ValidationException
+    def create_queue(self, CreateQueueInput input) -> str:
+        auto body = create_queue_input_to_json(input)
+        return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "CreateQueue", body)
 
     # CreateStream
     # errors: InvalidArgumentException, LimitExceededException, ResourceInUseException, ValidationException
@@ -1499,8 +1921,14 @@ struct KinesisClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "DeleteChannel", body)
 
+    # DeleteQueue
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, LimitExceededException, ResourceNotFoundException, ValidationException
+    def delete_queue(self, DeleteQueueInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "DeleteQueue", body)
+
     # DeleteResourcePolicy
-    # errors: AccessDeniedException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException, ValidationException
     def delete_resource_policy(self, DeleteResourcePolicyInput input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "DeleteResourcePolicy", body)
@@ -1534,6 +1962,12 @@ struct KinesisClient:
     def describe_limits(self) -> str:
         auto body = "{}"
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "DescribeLimits", body)
+
+    # DescribeQueue
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, LimitExceededException, ResourceNotFoundException, ValidationException
+    def describe_queue(self, DescribeQueueInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "DescribeQueue", body)
 
     # DescribeStream
     # errors: AccessDeniedException, InvalidArgumentException, LimitExceededException, ResourceNotFoundException
@@ -1572,7 +2006,7 @@ struct KinesisClient:
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "GetRecords", body)
 
     # GetResourcePolicy
-    # errors: AccessDeniedException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException, ValidationException
     def get_resource_policy(self, GetResourcePolicyInput input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "GetResourcePolicy", body)
@@ -1595,6 +2029,12 @@ struct KinesisClient:
         auto body = list_channels_input_to_json(input)
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "ListChannels", body)
 
+    # ListQueues
+    # errors: AccessDeniedException, ExpiredNextTokenException, InternalFailureException, InvalidArgumentException, LimitExceededException, ValidationException
+    def list_queues(self, ListQueuesInput input) -> str:
+        auto body = list_queues_input_to_json(input)
+        return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "ListQueues", body)
+
     # ListShards
     # errors: AccessDeniedException, ExpiredNextTokenException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException
     def list_shards(self, ListShardsInput input) -> str:
@@ -1614,7 +2054,7 @@ struct KinesisClient:
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "ListStreams", body)
 
     # ListTagsForResource
-    # errors: AccessDeniedException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException, ValidationException
     def list_tags_for_resource(self, ListTagsForResourceInput input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "ListTagsForResource", body)
@@ -1644,10 +2084,22 @@ struct KinesisClient:
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "PutRecords", body)
 
     # PutResourcePolicy
-    # errors: AccessDeniedException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException, ValidationException
     def put_resource_policy(self, PutResourcePolicyInput input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "PutResourcePolicy", body)
+
+    # ReceiveDeadLetterQueueRecords
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, KMSAccessDeniedException, KMSDisabledException, KMSInvalidStateException, KMSNotFoundException, KMSOptInRequired, KMSThrottlingException, ResourceNotFoundException, ThrottlingException
+    def receive_dead_letter_queue_records(self, ReceiveDeadLetterQueueRecordsInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "ReceiveDeadLetterQueueRecords", body)
+
+    # ReceiveQueueRecords
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, KMSAccessDeniedException, KMSDisabledException, KMSInvalidStateException, KMSNotFoundException, KMSOptInRequired, KMSThrottlingException, ResourceNotFoundException, ThrottlingException
+    def receive_queue_records(self, ReceiveQueueRecordsInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "ReceiveQueueRecords", body)
 
     # RegisterStreamConsumer
     # errors: InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException
@@ -1660,6 +2112,12 @@ struct KinesisClient:
     def remove_tags_from_stream(self, RemoveTagsFromStreamInput input) -> str:
         auto body = remove_tags_from_stream_input_to_json(input)
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "RemoveTagsFromStream", body)
+
+    # RestoreDeadLetterQueueRecords
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, ResourceNotFoundException, ThrottlingException
+    def restore_dead_letter_queue_records(self, RestoreDeadLetterQueueRecordsInput input) -> str:
+        auto body = restore_dead_letter_queue_records_input_to_json(input)
+        return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "RestoreDeadLetterQueueRecords", body)
 
     # SplitShard
     # errors: AccessDeniedException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException, ValidationException
@@ -1686,13 +2144,13 @@ struct KinesisClient:
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "SubscribeToShard", body)
 
     # TagResource
-    # errors: AccessDeniedException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException, ValidationException
     def tag_resource(self, TagResourceInput input) -> str:
         auto body = tag_resource_input_to_json(input)
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "TagResource", body)
 
     # UntagResource
-    # errors: AccessDeniedException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException, ValidationException
     def untag_resource(self, UntagResourceInput input) -> str:
         auto body = untag_resource_input_to_json(input)
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "UntagResource", body)
@@ -1709,11 +2167,29 @@ struct KinesisClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "UpdateChannel", body)
 
+    # UpdateDeadLetterQueueRecordsVisibility
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, ResourceNotFoundException, ThrottlingException
+    def update_dead_letter_queue_records_visibility(self, UpdateDeadLetterQueueRecordsVisibilityInput input) -> str:
+        auto body = update_dead_letter_queue_records_visibility_input_to_json(input)
+        return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "UpdateDeadLetterQueueRecordsVisibility", body)
+
     # UpdateMaxRecordSize
     # errors: AccessDeniedException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException, ValidationException
     def update_max_record_size(self, UpdateMaxRecordSizeInput input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "UpdateMaxRecordSize", body)
+
+    # UpdateQueue
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException, ValidationException
+    def update_queue(self, UpdateQueueInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "UpdateQueue", body)
+
+    # UpdateQueueRecordsVisibility
+    # errors: AccessDeniedException, InternalFailureException, InvalidArgumentException, ResourceNotFoundException, ThrottlingException
+    def update_queue_records_visibility(self, UpdateQueueRecordsVisibilityInput input) -> str:
+        auto body = update_queue_records_visibility_input_to_json(input)
+        return awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "UpdateQueueRecordsVisibility", body)
 
     # UpdateShardCount
     # errors: AccessDeniedException, InvalidArgumentException, LimitExceededException, ResourceInUseException, ResourceNotFoundException, ValidationException
@@ -1746,6 +2222,20 @@ struct KinesisClient:
         while True:
             auto body = list_channels_input_to_json(input)
             auto raw = awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "ListChannels", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListQueues — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: QueueSummaries).
+    def paginate_list_queues(self, ListQueuesInput input):
+        auto host = endpoints.regional_host(kinesis_protocol().service, self.region)
+        while True:
+            auto body = list_queues_input_to_json(input)
+            auto raw = awsjson.awsjson_request_now(kinesis_protocol(), self.creds, self.region, "ListQueues", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")

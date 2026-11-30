@@ -6011,6 +6011,9 @@
     },
     "scratchStorageMode": {
      "shape": "ScratchStorageMode"
+    },
+    "requesterPaysEnabled": {
+     "shape": "Boolean"
     }
    }
   },
@@ -7751,6 +7754,15 @@
     },
     "sessionPolicy": {
      "shape": "SessionPolicy"
+    },
+    "outputUriPrefixMode": {
+     "shape": "RunOutputUriPrefixMode"
+    },
+    "requesterPaysEnabled": {
+     "shape": "Boolean"
+    },
+    "parametersUri": {
+     "shape": "RunParametersUriOrPresignedUrl"
     }
    }
   },
@@ -11089,10 +11101,28 @@
    "min": 1,
    "pattern": "[\\p{L}||\\p{M}||\\p{Z}||\\p{S}||\\p{N}||\\p{P}]+"
   },
+  "RunOutputUriPrefixMode": {
+   "type": "string",
+   "enum": [
+    "SERVICE_DEFINED",
+    "NONE_WITH_OVERWRITE"
+   ]
+  },
   "RunParameters": {
    "type": "structure",
    "members": {},
    "document": true
+  },
+  "RunParametersUri": {
+   "type": "string",
+   "max": 1093,
+   "min": 1,
+   "pattern": "s3://[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]/.+"
+  },
+  "RunParametersUriOrPresignedUrl": {
+   "type": "string",
+   "max": 8192,
+   "min": 1
   },
   "RunRequestId": {
    "type": "string",
@@ -12071,6 +12101,15 @@
     },
     "engineSettings": {
      "shape": "EngineSettings"
+    },
+    "outputUriPrefixMode": {
+     "shape": "RunOutputUriPrefixMode"
+    },
+    "requesterPaysEnabled": {
+     "shape": "Boolean"
+    },
+    "parametersUri": {
+     "shape": "RunParametersUri"
     }
    }
   },

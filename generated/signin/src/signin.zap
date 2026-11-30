@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 12 operations — 12 with a generated method,
+# Coverage (rest-json): 16 operations — 16 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   40 structs (35 @derive(Json)), 1 enums, 10 error variants.
-#   1 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   51 structs (43 @derive(Json)), 3 enums, 10 error variants.
+#   2 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -44,6 +44,13 @@ def signin_service() -> str:
 
 @derive(Json)
 @json(open)
+enum ClientType:
+    CLI
+    MCP
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum OAuth2ErrorCode:
     TOKEN_EXPIRED
     USER_CREDENTIALS_CHANGED
@@ -59,8 +66,16 @@ enum OAuth2ErrorCode:
     invalid_grant
     invalid_scope
     invalid_target
+    invalid_client
     rate_exceeded
     service_unavailable
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SessionStatus:
+    ACTIVE
+    REVOKED
     Unknown(str value)
 
 # --- shapes ----------------------------------------------------------------
@@ -77,9 +92,42 @@ struct AccessToken:
     str sessionToken
 
 @derive(Json)
+struct BatchRevokeSessionError:
+    str sessionArn
+    str code
+    str message
+
+# rest-json request for BatchRevokeSessionsInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct BatchRevokeSessionsInput:
+    Optional[str] principalArn
+    list[str] sessionArns
+    Optional[str] reason
+
+# no @derive(Json): member(s) revokedSessions: list[RevokedSession], errors: list[BatchRevokeSessionError] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct BatchRevokeSessionsOutput:
+    list[RevokedSession] revokedSessions
+    list[BatchRevokeSessionError] errors
+
+@derive(Json)
 struct ConflictException:
     OAuth2ErrorCode error
     str message
+
+# rest-json request for CreateBearerTokenRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateBearerTokenRequest:
+    str grantType
+    str resource
+    Optional[int64] durationSeconds
+
+@derive(Json)
+struct CreateBearerTokenResponse:
+    str accessToken
+    str tokenType
+    int64 expiresIn
 
 # rest-json request for CreateOAuth2TokenRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -125,6 +173,8 @@ struct CreateOAuth2TokenWithTokenExchangeRequest:
     str grantType
     Optional[str] subjectToken
     Optional[str] subjectTokenType
+    Optional[str] assertion
+    Optional[str] clientId
     Optional[str] resource
     # wire name "scope" differs from field; derive rename is a #346 follow-up
     Optional[str] scope_
@@ -135,6 +185,9 @@ struct CreateOAuth2TokenWithTokenExchangeResponse:
     Optional[str] issuedTokenType
     str tokenType
     int64 expiresIn
+    Optional[str] resource
+    # wire name "scope" differs from field; derive rename is a #346 follow-up
+    Optional[str] scope_
 
 # rest-json request for DeleteConsoleAuthorizationConfigurationInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -182,6 +235,28 @@ struct GetResourcePolicyInput:
 # (zaplang-io/zap#424).
 struct GetResourcePolicyOutput:
     SigninResourceBasedPolicy signinResourceBasedPolicy
+
+# rest-json request for GetSessionInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetSessionInput:
+    str sessionArn
+    Optional[str] principalArn
+
+@derive(Json)
+struct GetSessionOutput:
+    str sessionArn
+    str principalArn
+    Optional[str] role
+    Optional[SessionStatus] status
+    Optional[str] clientId
+    Optional[ClientType] clientType
+    Optional[str] resource
+    int64 issuedAt
+    int64 expiresAt
+    Optional[int64] lastUsedAt
+    Optional[str] issuedInRegion
+    Optional[str] originSessionArn
+    Optional[str] userAgent
 
 @derive(Json)
 struct InternalServerException:
@@ -232,6 +307,24 @@ struct ListResourcePermissionStatementsInput:
 # (zaplang-io/zap#424).
 struct ListResourcePermissionStatementsOutput:
     list[PermissionStatementSummary] permissionStatements
+    Optional[str] nextToken
+
+# rest-json request for ListSessionsInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListSessionsInput:
+    Optional[str] principalArn
+    Optional[int64] maxResults
+    Optional[str] nextToken
+    Optional[SessionStatus] status
+    Optional[str] clientId
+    Optional[int64] issuedAfter
+    Optional[int64] issuedBefore
+
+# no @derive(Json): member(s) items: list[Session] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListSessionsOutput:
+    list[Session] items
     Optional[str] nextToken
 
 # no @derive(Json): member(s) condition: dict[str, dict[str, list[str]]] not derivable (list/map collections);
@@ -295,6 +388,10 @@ struct RevokeOAuth2TokenWithIAMResponse:
     Optional[str] reserved
 
 @derive(Json)
+struct RevokedSession:
+    str sessionArn
+
+@derive(Json)
 struct ServiceQuotaExceededException:
     OAuth2ErrorCode error
     str message
@@ -303,6 +400,18 @@ struct ServiceQuotaExceededException:
 struct ServiceUnavailableException:
     OAuth2ErrorCode error
     str message
+
+@derive(Json)
+struct Session:
+    str sessionArn
+    str principalArn
+    Optional[str] role
+    Optional[SessionStatus] status
+    int64 issuedAt
+    int64 expiresAt
+    Optional[str] clientId
+    Optional[ClientType] clientType
+    Optional[str] resource
 
 # no @derive(Json): member(s) statement: list[PolicyStatement] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -409,6 +518,13 @@ def signin_error_name(SigninErrorKind k) -> str:
 # operation's input, serialized with @derive(Json)).
 
 @derive(Json)
+struct CreateBearerTokenDocument:
+    # document members of CreateBearerToken
+    str grantType
+    str resource
+    Optional[int64] durationSeconds
+
+@derive(Json)
 struct CreateOAuth2TokenWithIAMDocument:
     # document members of CreateOAuth2TokenWithIAM
     str grantType
@@ -420,6 +536,8 @@ struct CreateOAuth2TokenWithTokenExchangeDocument:
     str grantType
     Optional[str] subjectToken
     Optional[str] subjectTokenType
+    Optional[str] assertion
+    Optional[str] clientId
     Optional[str] resource
     Optional[str] scope_
 
@@ -440,6 +558,12 @@ struct GetConsoleAuthorizationConfigurationDocument:
     Optional[str] targetId
 
 @derive(Json)
+struct GetSessionDocument:
+    # document members of GetSession
+    str sessionArn
+    Optional[str] principalArn
+
+@derive(Json)
 struct IntrospectOAuth2TokenWithIAMDocument:
     # document members of IntrospectOAuth2TokenWithIAM
     str token
@@ -450,6 +574,17 @@ struct ListResourcePermissionStatementsDocument:
     # document members of ListResourcePermissionStatements
     Optional[int64] maxResults
     Optional[str] nextToken
+
+@derive(Json)
+struct ListSessionsDocument:
+    # document members of ListSessions
+    Optional[str] principalArn
+    Optional[int64] maxResults
+    Optional[str] nextToken
+    Optional[SessionStatus] status
+    Optional[str] clientId
+    Optional[int64] issuedAfter
+    Optional[int64] issuedBefore
 
 @derive(Json)
 struct PutConsoleAuthorizationConfigurationDocument:
@@ -478,6 +613,34 @@ struct SigninClient:
     core.Credentials creds
     str region
 
+    # BatchRevokeSessions  POST /batch-revoke-sessions
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, TooManyRequestsError, ValidationException
+    def batch_revoke_sessions(self, BatchRevokeSessionsInput input) -> str:
+        auto host = endpoints.regional_host(signin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/batch-revoke-sessions", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.principalArn.is_some():
+            auto u0 = input.principalArn.unwrap()
+            parts.append("\"principalArn\":" + signin_json_str(u0))
+        list[str] e1 = []
+        for x1 in input.sessionArns:
+            e1.append(signin_json_str(x1))
+        parts.append("\"sessionArns\":" + signin_json_arr(e1))
+        if input.reason.is_some():
+            auto u2 = input.reason.unwrap()
+            parts.append("\"reason\":" + signin_json_str(u2))
+        auto bp = restjson.rest_json_document(b, signin_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, signin_service(), self.region, host)
+
+    # CreateBearerToken  POST /v1/token?x-amz-token-request-type=bearer
+    # errors: AccessDeniedException, InternalServerException, TooManyRequestsError, ValidationException
+    def create_bearer_token(self, CreateBearerTokenRequest input) -> str:
+        auto host = endpoints.regional_host(signin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/v1/token?x-amz-token-request-type=bearer", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = CreateBearerTokenDocument(grantType=input.grantType, resource=input.resource, durationSeconds=input.durationSeconds)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, signin_service(), self.region, host)
+
     # CreateOAuth2Token  POST /v1/token
     # errors: AccessDeniedException, InternalServerException, TooManyRequestsError, ValidationException
     def create_o_auth2_token(self, CreateOAuth2TokenRequest input) -> str:
@@ -500,7 +663,7 @@ struct SigninClient:
     def create_o_auth2_token_with_token_exchange(self, CreateOAuth2TokenWithTokenExchangeRequest input) -> str:
         auto host = endpoints.regional_host(signin_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/v1/token?x-amz-oauth-token-method=token-exchange", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto doc = CreateOAuth2TokenWithTokenExchangeDocument(grantType=input.grantType, subjectToken=input.subjectToken, subjectTokenType=input.subjectTokenType, resource=input.resource, scope_=input.scope_)
+        auto doc = CreateOAuth2TokenWithTokenExchangeDocument(grantType=input.grantType, subjectToken=input.subjectToken, subjectTokenType=input.subjectTokenType, assertion=input.assertion, clientId=input.clientId, resource=input.resource, scope_=input.scope_)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, signin_service(), self.region, host)
 
@@ -538,6 +701,15 @@ struct SigninClient:
         auto b = binding.HttpBinding(method="POST", path_template="/get-resource-policy", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, signin_service(), self.region, host)
 
+    # GetSession  POST /get-session
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, TooManyRequestsError, ValidationException
+    def get_session(self, GetSessionInput input) -> str:
+        auto host = endpoints.regional_host(signin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/get-session", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = GetSessionDocument(sessionArn=input.sessionArn, principalArn=input.principalArn)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, signin_service(), self.region, host)
+
     # IntrospectOAuth2TokenWithIAM  POST /v1/introspect?x-amz-client-auth-method=iam
     # errors: AccessDeniedException, InternalServerException, TooManyRequestsError, ValidationException
     def introspect_o_auth2_token_with_iam(self, IntrospectOAuth2TokenWithIAMRequest input) -> str:
@@ -553,6 +725,15 @@ struct SigninClient:
         auto host = endpoints.regional_host(signin_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/list-resource-permission-statements", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = ListResourcePermissionStatementsDocument(maxResults=input.maxResults, nextToken=input.nextToken)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, signin_service(), self.region, host)
+
+    # ListSessions  POST /list-sessions
+    # errors: AccessDeniedException, InternalServerException, TooManyRequestsError, ValidationException
+    def list_sessions(self, ListSessionsInput input) -> str:
+        auto host = endpoints.regional_host(signin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/list-sessions", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = ListSessionsDocument(principalArn=input.principalArn, maxResults=input.maxResults, nextToken=input.nextToken, status=input.status, clientId=input.clientId, issuedAfter=input.issuedAfter, issuedBefore=input.issuedBefore)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, signin_service(), self.region, host)
 
@@ -589,6 +770,19 @@ struct SigninClient:
         auto host = endpoints.regional_host(signin_service(), self.region)
         while True:
             auto raw = self.list_resource_permission_statements(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListSessions — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: items).
+    def paginate_list_sessions(self, ListSessionsInput input):
+        auto host = endpoints.regional_host(signin_service(), self.region)
+        while True:
+            auto raw = self.list_sessions(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "nextToken")

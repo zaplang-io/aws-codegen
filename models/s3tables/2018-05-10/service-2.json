@@ -17,6 +17,41 @@
   "uid": "s3tables-2018-05-10"
  },
  "operations": {
+  "CompleteTableMigration": {
+   "name": "CompleteTableMigration",
+   "http": {
+    "method": "POST",
+    "requestUri": "/complete-table-migration",
+    "responseCode": 204
+   },
+   "input": {
+    "shape": "CompleteTableMigrationRequest"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    },
+    {
+     "shape": "NotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "BadRequestException"
+    }
+   ],
+   "idempotent": true
+  },
   "CreateNamespace": {
    "name": "CreateNamespace",
    "http": {
@@ -144,6 +179,38 @@
     },
     {
      "shape": "ConflictException"
+    },
+    {
+     "shape": "BadRequestException"
+    }
+   ],
+   "idempotent": true
+  },
+  "DeleteStorageLensConfiguration": {
+   "name": "DeleteStorageLensConfiguration",
+   "http": {
+    "method": "DELETE",
+    "requestUri": "/storagelens/{storageLensId}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "DeleteStorageLensConfigurationRequest"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    },
+    {
+     "shape": "NotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
     },
     {
      "shape": "BadRequestException"
@@ -413,6 +480,83 @@
    ],
    "idempotent": true
   },
+  "DisassociateTableReplication": {
+   "name": "DisassociateTableReplication",
+   "http": {
+    "method": "PUT",
+    "requestUri": "/table-replication/disassociate",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "DisassociateTableReplicationRequest"
+   },
+   "output": {
+    "shape": "DisassociateTableReplicationResponse"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    },
+    {
+     "shape": "NotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "BadRequestException"
+    }
+   ]
+  },
+  "GetChannel": {
+   "name": "GetChannel",
+   "http": {
+    "method": "GET",
+    "requestUri": "/tables/channel",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetChannelRequest"
+   },
+   "output": {
+    "shape": "GetChannelResponse"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    },
+    {
+     "shape": "NotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "BadRequestException"
+    }
+   ],
+   "readonly": true,
+   "staticContextParams": {
+    "IsPutRowsEndpoint": {
+     "value": true
+    }
+   }
+  },
   "GetNamespace": {
    "name": "GetNamespace",
    "http": {
@@ -444,6 +588,41 @@
     },
     {
      "shape": "ConflictException"
+    },
+    {
+     "shape": "BadRequestException"
+    }
+   ],
+   "readonly": true
+  },
+  "GetStorageLensConfiguration": {
+   "name": "GetStorageLensConfiguration",
+   "http": {
+    "method": "GET",
+    "requestUri": "/storagelens/{storageLensId}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetStorageLensConfigurationRequest"
+   },
+   "output": {
+    "shape": "GetStorageLensConfigurationResponse"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    },
+    {
+     "shape": "NotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
     },
     {
      "shape": "BadRequestException"
@@ -555,6 +734,41 @@
     },
     {
      "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "BadRequestException"
+    }
+   ],
+   "readonly": true
+  },
+  "GetTableBucketLogging": {
+   "name": "GetTableBucketLogging",
+   "http": {
+    "method": "GET",
+    "requestUri": "/buckets/{tableBucketARN}/logging",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetTableBucketLoggingRequest"
+   },
+   "output": {
+    "shape": "GetTableBucketLoggingResponse"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    },
+    {
+     "shape": "NotFoundException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "ConflictException"
     },
     {
      "shape": "BadRequestException"
@@ -880,6 +1094,41 @@
    ],
    "readonly": true
   },
+  "GetTableMigration": {
+   "name": "GetTableMigration",
+   "http": {
+    "method": "GET",
+    "requestUri": "/get-table-migration",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetTableMigrationRequest"
+   },
+   "output": {
+    "shape": "GetTableMigrationResponse"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    },
+    {
+     "shape": "NotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "BadRequestException"
+    }
+   ],
+   "readonly": true
+  },
   "GetTablePolicy": {
    "name": "GetTablePolicy",
    "http": {
@@ -1131,6 +1380,41 @@
    ],
    "readonly": true
   },
+  "ListStorageLensConfigurations": {
+   "name": "ListStorageLensConfigurations",
+   "http": {
+    "method": "GET",
+    "requestUri": "/storagelens",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "ListStorageLensConfigurationsRequest"
+   },
+   "output": {
+    "shape": "ListStorageLensConfigurationsResponse"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    },
+    {
+     "shape": "NotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "BadRequestException"
+    }
+   ],
+   "readonly": true
+  },
   "ListTableBuckets": {
    "name": "ListTableBuckets",
    "http": {
@@ -1162,6 +1446,41 @@
     },
     {
      "shape": "ConflictException"
+    },
+    {
+     "shape": "BadRequestException"
+    }
+   ],
+   "readonly": true
+  },
+  "ListTableMigrations": {
+   "name": "ListTableMigrations",
+   "http": {
+    "method": "GET",
+    "requestUri": "/list-table-migrations",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "ListTableMigrationsRequest"
+   },
+   "output": {
+    "shape": "ListTableMigrationsResponse"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    },
+    {
+     "shape": "NotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
     },
     {
      "shape": "BadRequestException"
@@ -1239,6 +1558,84 @@
    ],
    "readonly": true
   },
+  "PutRows": {
+   "name": "PutRows",
+   "http": {
+    "method": "POST",
+    "requestUri": "/tables/rows",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "PutRowsRequest"
+   },
+   "output": {
+    "shape": "PutRowsResponse"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerErrorException"
+    },
+    {
+     "shape": "NotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "BadRequestException"
+    }
+   ],
+   "httpChecksum": {
+    "requestAlgorithmMember": "checksumAlgorithm",
+    "requestChecksumRequired": true
+   },
+   "staticContextParams": {
+    "IsPutRowsEndpoint": {
+     "value": true
+    }
+   }
+  },
+  "PutStorageLensConfiguration": {
+   "name": "PutStorageLensConfiguration",
+   "http": {
+    "method": "PUT",
+    "requestUri": "/storagelens/{storageLensId}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "PutStorageLensConfigurationRequest"
+   },
+   "output": {
+    "shape": "PutStorageLensConfigurationResponse"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "BadRequestException"
+    }
+   ],
+   "idempotent": true
+  },
   "PutTableBucketEncryption": {
    "name": "PutTableBucketEncryption",
    "http": {
@@ -1248,6 +1645,38 @@
    },
    "input": {
     "shape": "PutTableBucketEncryptionRequest"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    },
+    {
+     "shape": "NotFoundException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "BadRequestException"
+    }
+   ],
+   "idempotent": true
+  },
+  "PutTableBucketLogging": {
+   "name": "PutTableBucketLogging",
+   "http": {
+    "method": "PUT",
+    "requestUri": "/buckets/{tableBucketARN}/logging",
+    "responseCode": 204
+   },
+   "input": {
+    "shape": "PutTableBucketLoggingRequest"
    },
    "errors": [
     {
@@ -1600,6 +2029,80 @@
     }
    ]
   },
+  "StartTableMigration": {
+   "name": "StartTableMigration",
+   "http": {
+    "method": "POST",
+    "requestUri": "/start-table-migration",
+    "responseCode": 202
+   },
+   "input": {
+    "shape": "StartTableMigrationRequest"
+   },
+   "output": {
+    "shape": "StartTableMigrationResponse"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    },
+    {
+     "shape": "NotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "BadRequestException"
+    }
+   ]
+  },
+  "SyncTableMigration": {
+   "name": "SyncTableMigration",
+   "http": {
+    "method": "POST",
+    "requestUri": "/sync-table-migration",
+    "responseCode": 202
+   },
+   "input": {
+    "shape": "SyncTableMigrationRequest"
+   },
+   "output": {
+    "shape": "SyncTableMigrationResponse"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    },
+    {
+     "shape": "NotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "BadRequestException"
+    }
+   ]
+  },
   "TagResource": {
    "name": "TagResource",
    "http": {
@@ -1703,6 +2206,43 @@
      "shape": "BadRequestException"
     }
    ]
+  },
+  "UpdateTableMigration": {
+   "name": "UpdateTableMigration",
+   "http": {
+    "method": "POST",
+    "requestUri": "/update-table-migration",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "UpdateTableMigrationRequest"
+   },
+   "output": {
+    "shape": "UpdateTableMigrationResponse"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    },
+    {
+     "shape": "NotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "BadRequestException"
+    }
+   ]
   }
  },
  "shapes": {
@@ -1725,6 +2265,12 @@
    "min": 12,
    "pattern": "[0-9].*"
   },
+  "AwsOrgARN": {
+   "type": "string",
+   "max": 2048,
+   "min": 1,
+   "pattern": "arn:aws[-a-z0-9]*:organizations::[0-9]{12}:organization/[a-z]-[a-z0-9]+"
+  },
   "BadRequestException": {
    "type": "structure",
    "members": {
@@ -1738,9 +2284,71 @@
    },
    "exception": true
   },
+  "Blob": {
+   "type": "blob"
+  },
   "Boolean": {
    "type": "boolean",
    "box": true
+  },
+  "ChannelErrorCode": {
+   "type": "string",
+   "enum": [
+    "kms_key_disabled",
+    "kms_access_denied",
+    "kms_key_not_found"
+   ]
+  },
+  "ChannelId": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[a-z0-9-]+"
+  },
+  "ChannelState": {
+   "type": "string",
+   "enum": [
+    "active",
+    "failing"
+   ]
+  },
+  "ChecksumAlgorithm": {
+   "type": "string",
+   "enum": [
+    "CRC32",
+    "CRC32C",
+    "CRC64NVME",
+    "SHA1",
+    "SHA256"
+   ]
+  },
+  "ChecksumCRC64NVME": {
+   "type": "string",
+   "max": 12,
+   "min": 12,
+   "pattern": "[A-Za-z0-9+/]{11}="
+  },
+  "CompleteTableMigrationRequest": {
+   "type": "structure",
+   "required": [
+    "tableARN"
+   ],
+   "members": {
+    "tableARN": {
+     "shape": "TableARN",
+     "location": "querystring",
+     "locationName": "tableARN"
+    }
+   }
+  },
+  "CompressionCodec": {
+   "type": "string",
+   "enum": [
+    "zstd",
+    "snappy",
+    "gzip",
+    "uncompressed"
+   ]
   },
   "ConflictException": {
    "type": "structure",
@@ -1880,6 +2488,38 @@
     }
    }
   },
+  "DataFileFormat": {
+   "type": "string",
+   "enum": [
+    "parquet"
+   ]
+  },
+  "DataMigrationOverview": {
+   "type": "structure",
+   "required": [
+    "maintenanceSettings",
+    "migrationPolicies"
+   ],
+   "members": {
+    "maintenanceSettings": {
+     "shape": "MaintenanceSettings"
+    },
+    "migrationPolicies": {
+     "shape": "MigrationPolicies"
+    }
+   }
+  },
+  "DataMigrationSettings": {
+   "type": "structure",
+   "members": {
+    "maintenanceSettings": {
+     "shape": "MaintenanceSettings"
+    },
+    "migrationPolicies": {
+     "shape": "MigrationPolicies"
+    }
+   }
+  },
   "DeleteNamespaceRequest": {
    "type": "structure",
    "required": [
@@ -1896,6 +2536,19 @@
      "shape": "NamespaceName",
      "location": "uri",
      "locationName": "namespace"
+    }
+   }
+  },
+  "DeleteStorageLensConfigurationRequest": {
+   "type": "structure",
+   "required": [
+    "storageLensId"
+   ],
+   "members": {
+    "storageLensId": {
+     "shape": "StorageLensConfigurationId",
+     "location": "uri",
+     "locationName": "storageLensId"
     }
    }
   },
@@ -2043,6 +2696,60 @@
     }
    }
   },
+  "DestinationTable": {
+   "type": "structure",
+   "required": [
+    "tableBucketARN",
+    "namespace",
+    "name"
+   ],
+   "members": {
+    "tableBucketARN": {
+     "shape": "TableBucketARN"
+    },
+    "namespace": {
+     "shape": "NamespaceName"
+    },
+    "name": {
+     "shape": "TableName"
+    },
+    "encryptionConfiguration": {
+     "shape": "EncryptionConfiguration"
+    },
+    "storageClassConfiguration": {
+     "shape": "StorageClassConfiguration"
+    },
+    "tags": {
+     "shape": "Tags"
+    },
+    "properties": {
+     "shape": "MigrationTableProperties"
+    },
+    "schema": {
+     "shape": "IcebergSchemaV2"
+    },
+    "icebergSortOrder": {
+     "shape": "IcebergSortOrder"
+    }
+   }
+  },
+  "DisassociateTableReplicationRequest": {
+   "type": "structure",
+   "required": [
+    "tableArn"
+   ],
+   "members": {
+    "tableArn": {
+     "shape": "TableARN",
+     "location": "querystring",
+     "locationName": "tableArn"
+    }
+   }
+  },
+  "DisassociateTableReplicationResponse": {
+   "type": "structure",
+   "members": {}
+  },
   "Document": {
    "type": "structure",
    "members": {},
@@ -2071,6 +2778,24 @@
   "ErrorMessage": {
    "type": "string"
   },
+  "FindingCategory": {
+   "type": "string",
+   "enum": [
+    "access",
+    "metadata",
+    "data",
+    "internal"
+   ]
+  },
+  "FindingCategoryCounts": {
+   "type": "map",
+   "key": {
+    "shape": "FindingCategory"
+   },
+   "value": {
+    "shape": "Long"
+   }
+  },
   "ForbiddenException": {
    "type": "structure",
    "members": {
@@ -2083,6 +2808,48 @@
     "senderFault": true
    },
    "exception": true
+  },
+  "GetChannelRequest": {
+   "type": "structure",
+   "required": [
+    "tableARN"
+   ],
+   "members": {
+    "tableARN": {
+     "shape": "TableARN",
+     "contextParam": {
+      "name": "TableResourceArn"
+     },
+     "location": "querystring",
+     "locationName": "tableArn"
+    },
+    "channelId": {
+     "shape": "ChannelId",
+     "location": "querystring",
+     "locationName": "channelId"
+    }
+   }
+  },
+  "GetChannelResponse": {
+   "type": "structure",
+   "required": [
+    "state",
+    "approximateNumberOfBufferedRows"
+   ],
+   "members": {
+    "state": {
+     "shape": "ChannelState"
+    },
+    "approximateNumberOfBufferedRows": {
+     "shape": "Long"
+    },
+    "errorCode": {
+     "shape": "ChannelErrorCode"
+    },
+    "errorMessage": {
+     "shape": "String"
+    }
+   }
   },
   "GetNamespaceRequest": {
    "type": "structure",
@@ -2132,6 +2899,30 @@
     }
    }
   },
+  "GetStorageLensConfigurationRequest": {
+   "type": "structure",
+   "required": [
+    "storageLensId"
+   ],
+   "members": {
+    "storageLensId": {
+     "shape": "StorageLensConfigurationId",
+     "location": "uri",
+     "locationName": "storageLensId"
+    }
+   }
+  },
+  "GetStorageLensConfigurationResponse": {
+   "type": "structure",
+   "required": [
+    "storageLensConfiguration"
+   ],
+   "members": {
+    "storageLensConfiguration": {
+     "shape": "StorageLensConfiguration"
+    }
+   }
+  },
   "GetTableBucketEncryptionRequest": {
    "type": "structure",
    "required": [
@@ -2153,6 +2944,30 @@
    "members": {
     "encryptionConfiguration": {
      "shape": "EncryptionConfiguration"
+    }
+   }
+  },
+  "GetTableBucketLoggingRequest": {
+   "type": "structure",
+   "required": [
+    "tableBucketARN"
+   ],
+   "members": {
+    "tableBucketARN": {
+     "shape": "TableBucketARN",
+     "location": "uri",
+     "locationName": "tableBucketARN"
+    }
+   }
+  },
+  "GetTableBucketLoggingResponse": {
+   "type": "structure",
+   "required": [
+    "tableBucketLoggingStatus"
+   ],
+   "members": {
+    "tableBucketLoggingStatus": {
+     "shape": "TableBucketLoggingStatus"
     }
    }
   },
@@ -2488,6 +3303,99 @@
     }
    }
   },
+  "GetTableMigrationRequest": {
+   "type": "structure",
+   "members": {
+    "migrationId": {
+     "shape": "MigrationId",
+     "location": "querystring",
+     "locationName": "migrationId"
+    },
+    "tableARN": {
+     "shape": "TableARN",
+     "location": "querystring",
+     "locationName": "tableARN"
+    }
+   }
+  },
+  "GetTableMigrationResponse": {
+   "type": "structure",
+   "required": [
+    "migrationId",
+    "tableBucketARN",
+    "namespace",
+    "name",
+    "type",
+    "state",
+    "roleARN",
+    "reviewMigrationPlan",
+    "createdAt",
+    "stateUpdatedAt",
+    "sourceType",
+    "source",
+    "dataMigration",
+    "migrationOutput"
+   ],
+   "members": {
+    "migrationId": {
+     "shape": "MigrationId"
+    },
+    "tableBucketARN": {
+     "shape": "TableBucketARN"
+    },
+    "namespace": {
+     "shape": "NamespaceName"
+    },
+    "tableARN": {
+     "shape": "TableARN"
+    },
+    "name": {
+     "shape": "TableName"
+    },
+    "type": {
+     "shape": "MigrationType"
+    },
+    "state": {
+     "shape": "MigrationState"
+    },
+    "roleARN": {
+     "shape": "RoleArn"
+    },
+    "reviewMigrationPlan": {
+     "shape": "Boolean"
+    },
+    "hasValidPlan": {
+     "shape": "Boolean"
+    },
+    "createdAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "stateUpdatedAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "failureReason": {
+     "shape": "MigrationFailureReason"
+    },
+    "planningStats": {
+     "shape": "PlanningStats"
+    },
+    "migrationStats": {
+     "shape": "MigrationStats"
+    },
+    "sourceType": {
+     "shape": "MigrationSourceType"
+    },
+    "source": {
+     "shape": "SourceConfiguration"
+    },
+    "dataMigration": {
+     "shape": "DataMigrationOverview"
+    },
+    "migrationOutput": {
+     "shape": "MigrationOutputOverview"
+    }
+   }
+  },
   "GetTablePolicyRequest": {
    "type": "structure",
    "required": [
@@ -2768,6 +3676,40 @@
     }
    }
   },
+  "GlueTableSource": {
+   "type": "structure",
+   "required": [
+    "catalogId",
+    "databaseName",
+    "tableName"
+   ],
+   "members": {
+    "catalogId": {
+     "shape": "GlueTableSourceCatalogIdString"
+    },
+    "databaseName": {
+     "shape": "GlueTableSourceDatabaseNameString"
+    },
+    "tableName": {
+     "shape": "GlueTableSourceTableNameString"
+    }
+   }
+  },
+  "GlueTableSourceCatalogIdString": {
+   "type": "string",
+   "max": 255,
+   "min": 1
+  },
+  "GlueTableSourceDatabaseNameString": {
+   "type": "string",
+   "max": 255,
+   "min": 1
+  },
+  "GlueTableSourceTableNameString": {
+   "type": "string",
+   "max": 255,
+   "min": 1
+  },
   "IAMRole": {
    "type": "string",
    "max": 2048,
@@ -2976,6 +3918,13 @@
     }
    }
   },
+  "IncompatibleValuesPolicy": {
+   "type": "string",
+   "enum": [
+    "fail",
+    "setNull"
+   ]
+  },
   "Integer": {
    "type": "integer",
    "box": true
@@ -3076,6 +4025,30 @@
     }
    }
   },
+  "ListStorageLensConfigurationsRequest": {
+   "type": "structure",
+   "members": {
+    "nextToken": {
+     "shape": "NextToken",
+     "location": "querystring",
+     "locationName": "nextToken"
+    }
+   }
+  },
+  "ListStorageLensConfigurationsResponse": {
+   "type": "structure",
+   "required": [
+    "storageLensConfigurations"
+   ],
+   "members": {
+    "nextToken": {
+     "shape": "NextToken"
+    },
+    "storageLensConfigurations": {
+     "shape": "StorageLensConfigurationSummaryList"
+    }
+   }
+  },
   "ListTableBucketsLimit": {
    "type": "integer",
    "box": true,
@@ -3122,6 +4095,71 @@
      "shape": "TableBucketSummaryList"
     },
     "continuationToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "ListTableMigrationsLimit": {
+   "type": "integer",
+   "box": true,
+   "max": 1000,
+   "min": 1
+  },
+  "ListTableMigrationsRequest": {
+   "type": "structure",
+   "members": {
+    "tableBucketARN": {
+     "shape": "TableBucketARN",
+     "location": "querystring",
+     "locationName": "tableBucketARN"
+    },
+    "namespace": {
+     "shape": "NamespaceName",
+     "location": "querystring",
+     "locationName": "namespace"
+    },
+    "name": {
+     "shape": "TableName",
+     "location": "querystring",
+     "locationName": "name"
+    },
+    "tableARN": {
+     "shape": "TableARN",
+     "location": "querystring",
+     "locationName": "tableARN"
+    },
+    "state": {
+     "shape": "MigrationState",
+     "location": "querystring",
+     "locationName": "state"
+    },
+    "hasValidPlan": {
+     "shape": "Boolean",
+     "location": "querystring",
+     "locationName": "hasValidPlan"
+    },
+    "maxResults": {
+     "shape": "ListTableMigrationsLimit",
+     "location": "querystring",
+     "locationName": "maxResults"
+    },
+    "nextToken": {
+     "shape": "NextToken",
+     "location": "querystring",
+     "locationName": "nextToken"
+    }
+   }
+  },
+  "ListTableMigrationsResponse": {
+   "type": "structure",
+   "required": [
+    "migrations"
+   ],
+   "members": {
+    "migrations": {
+     "shape": "MigrationSummaryList"
+    },
+    "nextToken": {
      "shape": "NextToken"
     }
    }
@@ -3205,9 +4243,49 @@
     }
    }
   },
+  "LoggingEnabled": {
+   "type": "structure",
+   "required": [
+    "targetBucket",
+    "targetPrefix",
+    "targetObjectKeyFormat"
+   ],
+   "members": {
+    "targetBucket": {
+     "shape": "LoggingTargetBucket"
+    },
+    "targetPrefix": {
+     "shape": "LoggingTargetPrefix"
+    },
+    "targetObjectKeyFormat": {
+     "shape": "TargetObjectKeyFormat"
+    }
+   }
+  },
+  "LoggingTargetBucket": {
+   "type": "string",
+   "max": 63,
+   "min": 3
+  },
+  "LoggingTargetPrefix": {
+   "type": "string",
+   "max": 1024,
+   "min": 0
+  },
   "Long": {
    "type": "long",
    "box": true
+  },
+  "MaintenanceSettings": {
+   "type": "structure",
+   "members": {
+    "icebergCompaction": {
+     "shape": "MigrationCompactionSettings"
+    },
+    "icebergSnapshotManagement": {
+     "shape": "MigrationSnapshotManagementSettings"
+    }
+   }
   },
   "MaintenanceStatus": {
    "type": "string",
@@ -3241,6 +4319,262 @@
     "senderFault": true
    },
    "exception": true
+  },
+  "MigrationCompactionSettings": {
+   "type": "structure",
+   "members": {
+    "targetFileSizeMB": {
+     "shape": "MigrationTargetFileSizeMB"
+    },
+    "strategy": {
+     "shape": "IcebergCompactionStrategy"
+    }
+   }
+  },
+  "MigrationFailureCode": {
+   "type": "string",
+   "enum": [
+    "rolePermissions",
+    "sourcePermissions",
+    "destinationPermissions",
+    "resourceNotFound",
+    "sourceNotSupported",
+    "objectMigrationReport",
+    "objectCompatibilityReport",
+    "tableCompatibilityReport",
+    "internalError",
+    "reportBucketNotSupported"
+   ]
+  },
+  "MigrationFailureDetail": {
+   "type": "string",
+   "max": 1024,
+   "min": 1
+  },
+  "MigrationFailureReason": {
+   "type": "structure",
+   "required": [
+    "code"
+   ],
+   "members": {
+    "code": {
+     "shape": "MigrationFailureCode"
+    },
+    "detail": {
+     "shape": "MigrationFailureDetail"
+    }
+   }
+  },
+  "MigrationId": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[a-z0-9-]+"
+  },
+  "MigrationMinSnapshotsToKeep": {
+   "type": "integer",
+   "box": true,
+   "min": 3
+  },
+  "MigrationOutputConfiguration": {
+   "type": "structure",
+   "required": [
+    "bucket"
+   ],
+   "members": {
+    "bucket": {
+     "shape": "S3BucketARN"
+    },
+    "prefixes": {
+     "shape": "MigrationReportPrefixes"
+    }
+   }
+  },
+  "MigrationOutputOverview": {
+   "type": "structure",
+   "required": [
+    "bucket",
+    "tableCompatibilityReport",
+    "objectCompatibilityReport",
+    "objectMigrationReport"
+   ],
+   "members": {
+    "bucket": {
+     "shape": "S3BucketARN"
+    },
+    "tableCompatibilityReport": {
+     "shape": "ReportOverview"
+    },
+    "objectCompatibilityReport": {
+     "shape": "ReportOverview"
+    },
+    "objectMigrationReport": {
+     "shape": "ReportOverview"
+    }
+   }
+  },
+  "MigrationPolicies": {
+   "type": "structure",
+   "members": {
+    "unmatchedSourceFieldsPolicy": {
+     "shape": "UnmatchedSourceFieldsPolicy"
+    },
+    "incompatibleValuesPolicy": {
+     "shape": "IncompatibleValuesPolicy"
+    }
+   }
+  },
+  "MigrationReportPrefix": {
+   "type": "string",
+   "max": 512,
+   "min": 0
+  },
+  "MigrationReportPrefixes": {
+   "type": "structure",
+   "members": {
+    "tableCompatibilityReport": {
+     "shape": "MigrationReportPrefix"
+    },
+    "objectCompatibilityReport": {
+     "shape": "MigrationReportPrefix"
+    },
+    "objectMigrationReport": {
+     "shape": "MigrationReportPrefix"
+    }
+   }
+  },
+  "MigrationRequestedState": {
+   "type": "string",
+   "enum": [
+    "queued",
+    "cancelled"
+   ]
+  },
+  "MigrationSnapshotManagementSettings": {
+   "type": "structure",
+   "members": {
+    "minSnapshotsToKeep": {
+     "shape": "MigrationMinSnapshotsToKeep"
+    },
+    "maxSnapshotAgeHours": {
+     "shape": "PositiveInteger"
+    }
+   }
+  },
+  "MigrationSourceType": {
+   "type": "string",
+   "enum": [
+    "glueTable"
+   ]
+  },
+  "MigrationState": {
+   "type": "string",
+   "enum": [
+    "new",
+    "planning",
+    "pendingReview",
+    "queued",
+    "migrating",
+    "succeeded",
+    "failed",
+    "cancelling",
+    "cancelled"
+   ]
+  },
+  "MigrationStats": {
+   "type": "structure",
+   "members": {
+    "objectsMigrated": {
+     "shape": "Long"
+    },
+    "objectsFailedMigration": {
+     "shape": "Long"
+    },
+    "objectsPendingMigration": {
+     "shape": "Long"
+    }
+   }
+  },
+  "MigrationSummary": {
+   "type": "structure",
+   "required": [
+    "migrationId",
+    "tableBucketARN",
+    "namespace",
+    "name",
+    "type",
+    "state",
+    "createdAt",
+    "stateUpdatedAt"
+   ],
+   "members": {
+    "migrationId": {
+     "shape": "MigrationId"
+    },
+    "tableBucketARN": {
+     "shape": "TableBucketARN"
+    },
+    "namespace": {
+     "shape": "NamespaceName"
+    },
+    "tableARN": {
+     "shape": "TableARN"
+    },
+    "name": {
+     "shape": "TableName"
+    },
+    "type": {
+     "shape": "MigrationType"
+    },
+    "state": {
+     "shape": "MigrationState"
+    },
+    "hasValidPlan": {
+     "shape": "Boolean"
+    },
+    "createdAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "stateUpdatedAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    }
+   }
+  },
+  "MigrationSummaryList": {
+   "type": "list",
+   "member": {
+    "shape": "MigrationSummary"
+   }
+  },
+  "MigrationTableProperties": {
+   "type": "structure",
+   "members": {
+    "writeFormat": {
+     "shape": "DataFileFormat"
+    },
+    "icebergFormatVersion": {
+     "shape": "Integer"
+    },
+    "compressionCodec": {
+     "shape": "CompressionCodec"
+    },
+    "dictionaryEncoding": {
+     "shape": "Boolean"
+    }
+   }
+  },
+  "MigrationTargetFileSizeMB": {
+   "type": "integer",
+   "box": true,
+   "max": 512,
+   "min": 64
+  },
+  "MigrationType": {
+   "type": "string",
+   "enum": [
+    "start",
+    "sync"
+   ]
   },
   "NamespaceId": {
    "type": "string"
@@ -3316,11 +4650,134 @@
     "ICEBERG"
    ]
   },
+  "PartitionDateSource": {
+   "type": "string",
+   "enum": [
+    "EventTime",
+    "DeliveryTime"
+   ]
+  },
+  "PartitionedPrefix": {
+   "type": "structure",
+   "required": [
+    "partitionDateSource"
+   ],
+   "members": {
+    "partitionDateSource": {
+     "shape": "PartitionDateSource"
+    }
+   }
+  },
+  "PayloadFormat": {
+   "type": "string",
+   "enum": [
+    "JSON",
+    "AVRO"
+   ]
+  },
+  "PlanningStats": {
+   "type": "structure",
+   "members": {
+    "objectsScanned": {
+     "shape": "Long"
+    },
+    "objectsPlanned": {
+     "shape": "Long"
+    },
+    "partitionCount": {
+     "shape": "Long"
+    }
+   }
+  },
   "PositiveInteger": {
    "type": "integer",
    "box": true,
    "max": 2147483647,
    "min": 1
+  },
+  "PutRowsRequest": {
+   "type": "structure",
+   "required": [
+    "tableARN",
+    "payload",
+    "payloadFormat"
+   ],
+   "members": {
+    "tableARN": {
+     "shape": "TableARN",
+     "contextParam": {
+      "name": "TableResourceArn"
+     },
+     "location": "querystring",
+     "locationName": "tableArn"
+    },
+    "channelId": {
+     "shape": "ChannelId",
+     "location": "querystring",
+     "locationName": "channelId"
+    },
+    "payload": {
+     "shape": "Blob"
+    },
+    "payloadFormat": {
+     "shape": "PayloadFormat",
+     "location": "header",
+     "locationName": "x-amz-payload-format"
+    },
+    "checksumAlgorithm": {
+     "shape": "ChecksumAlgorithm",
+     "location": "header",
+     "locationName": "x-amz-sdk-checksum-algorithm"
+    }
+   },
+   "payload": "payload"
+  },
+  "PutRowsResponse": {
+   "type": "structure",
+   "required": [
+    "acceptedRows"
+   ],
+   "members": {
+    "acceptedRows": {
+     "shape": "PutRowsResponseAcceptedRowsLong"
+    }
+   }
+  },
+  "PutRowsResponseAcceptedRowsLong": {
+   "type": "long",
+   "box": true,
+   "min": 0
+  },
+  "PutStorageLensConfigurationRequest": {
+   "type": "structure",
+   "required": [
+    "storageLensId",
+    "storageLensConfiguration"
+   ],
+   "members": {
+    "storageLensId": {
+     "shape": "StorageLensConfigurationId",
+     "location": "uri",
+     "locationName": "storageLensId"
+    },
+    "storageLensConfiguration": {
+     "shape": "StorageLensConfiguration"
+    },
+    "tags": {
+     "shape": "Tags"
+    }
+   }
+  },
+  "PutStorageLensConfigurationResponse": {
+   "type": "structure",
+   "required": [
+    "arn"
+   ],
+   "members": {
+    "arn": {
+     "shape": "StorageLensARN"
+    }
+   }
   },
   "PutTableBucketEncryptionRequest": {
    "type": "structure",
@@ -3336,6 +4793,23 @@
     },
     "encryptionConfiguration": {
      "shape": "EncryptionConfiguration"
+    }
+   }
+  },
+  "PutTableBucketLoggingRequest": {
+   "type": "structure",
+   "required": [
+    "tableBucketARN",
+    "tableBucketLoggingStatus"
+   ],
+   "members": {
+    "tableBucketARN": {
+     "shape": "TableBucketARN",
+     "location": "uri",
+     "locationName": "tableBucketARN"
+    },
+    "tableBucketLoggingStatus": {
+     "shape": "TableBucketLoggingStatus"
     }
    }
   },
@@ -3564,6 +5038,18 @@
     }
    }
   },
+  "Region": {
+   "type": "string",
+   "max": 30,
+   "min": 5,
+   "pattern": "[a-z0-9-]+"
+  },
+  "RegionList": {
+   "type": "list",
+   "member": {
+    "shape": "Region"
+   }
+  },
   "RenameTableRequest": {
    "type": "structure",
    "required": [
@@ -3668,15 +5154,83 @@
     "failed"
    ]
   },
+  "ReportObjectKey": {
+   "type": "string",
+   "max": 1024,
+   "min": 1
+  },
+  "ReportOverview": {
+   "type": "structure",
+   "members": {
+    "prefix": {
+     "shape": "MigrationReportPrefix"
+    },
+    "key": {
+     "shape": "ReportObjectKey"
+    },
+    "checksumCRC64NVME": {
+     "shape": "ChecksumCRC64NVME"
+    },
+    "invalidFindings": {
+     "shape": "FindingCategoryCounts"
+    }
+   }
+  },
   "ResourceArn": {
    "type": "string",
    "max": 2048,
    "min": 1,
-   "pattern": "arn:aws[-a-z0-9]*:[a-z0-9]+:[-a-z0-9]*:[0-9]{12}:bucket/.+"
+   "pattern": "arn:aws[-a-z0-9]*:[a-z0-9]+:[-a-z0-9]*:[0-9]{12}:(bucket|storage-lens)/.+"
   },
   "ResourcePolicy": {
    "type": "string",
    "max": 20480,
+   "min": 1
+  },
+  "RoleArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 20,
+   "pattern": "arn:aws[-a-z0-9]*:iam::[0-9]{12}:role/.+"
+  },
+  "S3BucketARN": {
+   "type": "string",
+   "max": 1024,
+   "min": 12,
+   "pattern": "arn:aws[-a-z0-9]*:s3[a-z]*:[-a-z0-9]*:([0-9]{12})?:.+"
+  },
+  "S3BucketDestination": {
+   "type": "structure",
+   "required": [
+    "format",
+    "outputSchemaVersion",
+    "accountId",
+    "arn"
+   ],
+   "members": {
+    "format": {
+     "shape": "StorageLensOutputFormat"
+    },
+    "outputSchemaVersion": {
+     "shape": "StorageLensOutputSchemaVersion"
+    },
+    "accountId": {
+     "shape": "AccountId"
+    },
+    "arn": {
+     "shape": "S3BucketARN"
+    },
+    "prefix": {
+     "shape": "S3BucketDestinationPrefixString"
+    },
+    "encryption": {
+     "shape": "EncryptionConfiguration"
+    }
+   }
+  },
+  "S3BucketDestinationPrefixString": {
+   "type": "string",
+   "max": 1024,
    "min": 1
   },
   "SSEAlgorithm": {
@@ -3751,6 +5305,79 @@
     "struct"
    ]
   },
+  "ServiceUnavailableException": {
+   "type": "structure",
+   "members": {
+    "message": {
+     "shape": "ErrorMessage"
+    }
+   },
+   "error": {
+    "httpStatusCode": 503
+   },
+   "exception": true,
+   "fault": true,
+   "retryable": {
+    "throttling": false
+   }
+  },
+  "SourceConfiguration": {
+   "type": "structure",
+   "members": {
+    "glueTable": {
+     "shape": "GlueTableSource"
+    }
+   },
+   "union": true
+  },
+  "StartTableMigrationRequest": {
+   "type": "structure",
+   "required": [
+    "roleARN",
+    "destinationTable",
+    "sourceType",
+    "source",
+    "migrationOutput"
+   ],
+   "members": {
+    "roleARN": {
+     "shape": "RoleArn"
+    },
+    "destinationTable": {
+     "shape": "DestinationTable"
+    },
+    "sourceType": {
+     "shape": "MigrationSourceType"
+    },
+    "source": {
+     "shape": "SourceConfiguration"
+    },
+    "dataMigration": {
+     "shape": "DataMigrationSettings"
+    },
+    "reviewMigrationPlan": {
+     "shape": "Boolean"
+    },
+    "migrationOutput": {
+     "shape": "MigrationOutputConfiguration"
+    }
+   }
+  },
+  "StartTableMigrationResponse": {
+   "type": "structure",
+   "required": [
+    "migrationId",
+    "state"
+   ],
+   "members": {
+    "migrationId": {
+     "shape": "MigrationId"
+    },
+    "state": {
+     "shape": "MigrationState"
+    }
+   }
+  },
   "StorageClass": {
    "type": "string",
    "enum": [
@@ -3769,8 +5396,204 @@
     }
    }
   },
+  "StorageLensARN": {
+   "type": "string",
+   "max": 1024,
+   "min": 4,
+   "pattern": "arn:aws[-a-z0-9]*:[a-z0-9]+:[-a-z0-9]*:[0-9]{12}:storage-lens/.+"
+  },
+  "StorageLensAwsOrg": {
+   "type": "structure",
+   "members": {
+    "arn": {
+     "shape": "AwsOrgARN"
+    }
+   }
+  },
+  "StorageLensConfiguration": {
+   "type": "structure",
+   "required": [
+    "id",
+    "advancedMetricsCategories",
+    "isEnabled"
+   ],
+   "members": {
+    "id": {
+     "shape": "StorageLensConfigurationId"
+    },
+    "advancedMetricsCategories": {
+     "shape": "StorageLensMetricsCategoryList"
+    },
+    "include": {
+     "shape": "StorageLensScope"
+    },
+    "exclude": {
+     "shape": "StorageLensScope"
+    },
+    "dataExport": {
+     "shape": "StorageLensDataExport"
+    },
+    "isEnabled": {
+     "shape": "Boolean"
+    },
+    "awsOrg": {
+     "shape": "StorageLensAwsOrg"
+    },
+    "storageLensArn": {
+     "shape": "StorageLensARN"
+    }
+   }
+  },
+  "StorageLensConfigurationId": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9-_.]+"
+  },
+  "StorageLensConfigurationItem": {
+   "type": "structure",
+   "required": [
+    "isEnabled"
+   ],
+   "members": {
+    "isEnabled": {
+     "shape": "Boolean"
+    }
+   }
+  },
+  "StorageLensConfigurationSummary": {
+   "type": "structure",
+   "required": [
+    "homeRegion",
+    "id",
+    "storageLensArn"
+   ],
+   "members": {
+    "homeRegion": {
+     "shape": "Region"
+    },
+    "id": {
+     "shape": "StorageLensConfigurationId"
+    },
+    "storageLensArn": {
+     "shape": "StorageLensARN"
+    },
+    "isEnabled": {
+     "shape": "Boolean"
+    }
+   }
+  },
+  "StorageLensConfigurationSummaryList": {
+   "type": "list",
+   "member": {
+    "shape": "StorageLensConfigurationSummary"
+   }
+  },
+  "StorageLensDataExport": {
+   "type": "structure",
+   "members": {
+    "cloudWatchMetrics": {
+     "shape": "StorageLensConfigurationItem"
+    },
+    "s3BucketDestination": {
+     "shape": "S3BucketDestination"
+    },
+    "storageLensTableDestination": {
+     "shape": "StorageLensTableDestination"
+    }
+   }
+  },
+  "StorageLensMetricsCategoryList": {
+   "type": "list",
+   "member": {
+    "shape": "StorageLensMetricsCategoryType"
+   }
+  },
+  "StorageLensMetricsCategoryType": {
+   "type": "string",
+   "enum": [
+    "ActivityMetrics",
+    "MaintenanceMetrics",
+    "StorageMetrics"
+   ]
+  },
+  "StorageLensOutputFormat": {
+   "type": "string",
+   "enum": [
+    "CSV",
+    "Parquet"
+   ]
+  },
+  "StorageLensOutputSchemaVersion": {
+   "type": "string",
+   "enum": [
+    "V_1"
+   ]
+  },
+  "StorageLensScope": {
+   "type": "structure",
+   "members": {
+    "tableBuckets": {
+     "shape": "TableBucketARNList"
+    },
+    "regions": {
+     "shape": "RegionList"
+    }
+   }
+  },
+  "StorageLensTableDestination": {
+   "type": "structure",
+   "required": [
+    "isEnabled"
+   ],
+   "members": {
+    "isEnabled": {
+     "shape": "Boolean"
+    },
+    "encryption": {
+     "shape": "EncryptionConfiguration"
+    }
+   }
+  },
   "String": {
    "type": "string"
+  },
+  "SyncTableMigrationRequest": {
+   "type": "structure",
+   "required": [
+    "roleARN",
+    "tableARN",
+    "migrationOutput"
+   ],
+   "members": {
+    "roleARN": {
+     "shape": "RoleArn"
+    },
+    "tableARN": {
+     "shape": "TableARN"
+    },
+    "reviewMigrationPlan": {
+     "shape": "Boolean"
+    },
+    "migrationOutput": {
+     "shape": "MigrationOutputConfiguration"
+    }
+   }
+  },
+  "SyncTableMigrationResponse": {
+   "type": "structure",
+   "required": [
+    "migrationId",
+    "state"
+   ],
+   "members": {
+    "migrationId": {
+     "shape": "MigrationId"
+    },
+    "state": {
+     "shape": "MigrationState"
+    }
+   }
   },
   "SyntheticTimestamp_date_time": {
    "type": "timestamp",
@@ -3786,8 +5609,22 @@
    "type": "string",
    "pattern": "(arn:aws[-a-z0-9]*:[a-z0-9]+:[-a-z0-9]*:[0-9]{12}:bucket/[a-z0-9_-]{3,63})"
   },
+  "TableBucketARNList": {
+   "type": "list",
+   "member": {
+    "shape": "TableBucketARN"
+   }
+  },
   "TableBucketId": {
    "type": "string"
+  },
+  "TableBucketLoggingStatus": {
+   "type": "structure",
+   "members": {
+    "loggingEnabled": {
+     "shape": "LoggingEnabled"
+    }
+   }
   },
   "TableBucketMaintenanceConfiguration": {
    "type": "map",
@@ -4185,6 +6022,17 @@
     "shape": "TagValue"
    }
   },
+  "TargetObjectKeyFormat": {
+   "type": "structure",
+   "required": [
+    "partitionedPrefix"
+   ],
+   "members": {
+    "partitionedPrefix": {
+     "shape": "PartitionedPrefix"
+    }
+   }
+  },
   "TooManyRequestsException": {
    "type": "structure",
    "members": {
@@ -4197,6 +6045,13 @@
     "senderFault": true
    },
    "exception": true
+  },
+  "UnmatchedSourceFieldsPolicy": {
+   "type": "string",
+   "enum": [
+    "fail",
+    "drop"
+   ]
   },
   "UntagResourceRequest": {
    "type": "structure",
@@ -4278,6 +6133,53 @@
     },
     "metadataLocation": {
      "shape": "MetadataLocation"
+    }
+   }
+  },
+  "UpdateTableMigrationRequest": {
+   "type": "structure",
+   "required": [
+    "requestedState"
+   ],
+   "members": {
+    "tableARN": {
+     "shape": "TableARN",
+     "location": "querystring",
+     "locationName": "tableARN"
+    },
+    "migrationId": {
+     "shape": "MigrationId",
+     "location": "querystring",
+     "locationName": "migrationId"
+    },
+    "requestedState": {
+     "shape": "MigrationRequestedState"
+    },
+    "updateDescription": {
+     "shape": "UpdateTableMigrationRequestUpdateDescriptionString"
+    }
+   }
+  },
+  "UpdateTableMigrationRequestUpdateDescriptionString": {
+   "type": "string",
+   "max": 1024,
+   "min": 0
+  },
+  "UpdateTableMigrationResponse": {
+   "type": "structure",
+   "required": [
+    "migrationId",
+    "state"
+   ],
+   "members": {
+    "migrationId": {
+     "shape": "MigrationId"
+    },
+    "state": {
+     "shape": "MigrationState"
+    },
+    "tableARN": {
+     "shape": "TableARN"
     }
    }
   },

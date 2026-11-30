@@ -16,7 +16,7 @@
 #
 # Coverage (v0, awsJson only): 56 operations — 56 with a generated method,
 #   0 skipped (input has a non-string-keyed map or free-form document member).
-#   160 structs (124 @derive(Json)), 27 enums, 48 error variants.
+#   160 structs (123 @derive(Json)), 28 enums, 48 error variants.
 #   8 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -307,6 +307,13 @@ enum OriginType:
     EXTERNAL
     AWS_CLOUDHSM
     EXTERNAL_KEY_STORE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ResourceOwnerType:
+    SELF
+    OTHER_ACCOUNTS_VIA_RAM
     Unknown(str value)
 
 @derive(Json)
@@ -1062,10 +1069,13 @@ struct ListKeyRotationsResponse:
     Optional[str] NextMarker
     Optional[bool] Truncated
 
-@derive(Json)
+# no @derive(Json): member(s) ResourceOwners: list[ResourceOwnerType] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct ListKeysRequest:
     Optional[int64] Limit
     Optional[str] Marker
+    Optional[list[ResourceOwnerType]] ResourceOwners
 
 # no @derive(Json): member(s) Keys: list[KeyListEntry] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2059,6 +2069,23 @@ def grant_constraints_to_json(GrantConstraints v) -> str:
         parts.append("\"SourceArn\":" + kms_json_str(u4))
     return kms_json_obj(parts)
 
+# Serialize ListKeysRequest to a compact JSON object (declaration order).
+def list_keys_request_to_json(ListKeysRequest v) -> str:
+    list[str] parts = []
+    if v.Limit.is_some():
+        auto u0 = v.Limit.unwrap()
+        parts.append("\"Limit\":" + str(u0))
+    if v.Marker.is_some():
+        auto u1 = v.Marker.unwrap()
+        parts.append("\"Marker\":" + kms_json_str(u1))
+    if v.ResourceOwners.is_some():
+        auto u2 = v.ResourceOwners.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(x3.to_json())
+        parts.append("\"ResourceOwners\":" + kms_json_arr(e3))
+    return kms_json_obj(parts)
+
 # Serialize ReEncryptRequest to a compact JSON object (declaration order).
 def re_encrypt_request_to_json(ReEncryptRequest v) -> str:
     list[str] parts = []
@@ -2435,7 +2462,7 @@ struct KMSClient:
     # ListKeys
     # errors: DependencyTimeoutException, InvalidMarkerException, KMSInternalException
     def list_keys(self, ListKeysRequest input) -> str:
-        auto body = input.to_json()
+        auto body = list_keys_request_to_json(input)
         return awsjson.awsjson_request_now(kms_protocol(), self.creds, self.region, "ListKeys", body)
 
     # ListResourceTags
@@ -2621,7 +2648,7 @@ struct KMSClient:
     def paginate_list_keys(self, ListKeysRequest input):
         auto host = endpoints.regional_host(kms_protocol().service, self.region)
         while True:
-            auto body = input.to_json()
+            auto body = list_keys_request_to_json(input)
             auto raw = awsjson.awsjson_request_now(kms_protocol(), self.creds, self.region, "ListKeys", body)
             auto page = core.send(host, raw)
             yield page

@@ -1463,6 +1463,9 @@
    "members": {
     "inheritance": {
      "shape": "EnabledBaselineInheritanceDrift"
+    },
+    "source": {
+     "shape": "EnabledBaselineSourceDrift"
     }
    }
   },
@@ -1490,6 +1493,9 @@
      "shape": "EnabledBaselineEnablementStatuses"
     },
     "inheritanceDriftStatuses": {
+     "shape": "EnabledBaselineDriftStatuses"
+    },
+    "sourceDriftStatuses": {
      "shape": "EnabledBaselineDriftStatuses"
     }
    }
@@ -1556,6 +1562,14 @@
    },
    "max": 5,
    "min": 1
+  },
+  "EnabledBaselineSourceDrift": {
+   "type": "structure",
+   "members": {
+    "status": {
+     "shape": "EnabledBaselineDriftStatus"
+    }
+   }
   },
   "EnabledBaselineSummary": {
    "type": "structure",

@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 108 operations — 108 with a generated method,
+# Coverage (rest-json): 133 operations — 133 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   486 structs (299 @derive(Json)), 65 enums, 10 error variants.
-#   19 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   543 structs (353 @derive(Json)), 73 enums, 10 error variants.
+#   21 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -224,6 +224,36 @@ enum DataRetentionMode:
     aws_review
     provider_data_share
     inherit
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DataRetentionStorageDestination:
+    customer_managed
+    amazon_managed
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DataRetentionStorageModelProvider:
+    anthropic
+    openai
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DataRetentionStorageResourceStatus:
+    pending
+    active
+    access_denied
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DataRetentionStorageScope:
+    account
+    organization
+    project
     Unknown(str value)
 
 @derive(Json)
@@ -543,6 +573,13 @@ enum PerformanceConfigLatency:
 
 @derive(Json)
 @json(open)
+enum ProjectStatus:
+    active
+    archived
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum PromptRouterType:
     custom
     default
@@ -614,6 +651,33 @@ enum Status:
     INCOMPATIBLE_ENDPOINT
     Unknown(str value)
 
+@derive(Json)
+@json(open)
+enum TrustedAccessProgramOptIn:
+    inherit
+    enabled
+    disabled
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TrustedAccessProgramScope:
+    organization
+    account
+    project
+    program_default
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TrustedAccessProgramStatus:
+    requestable
+    eligible
+    enabled
+    disabled
+    revoked
+    Unknown(str value)
+
 # --- shapes ----------------------------------------------------------------
 
 @derive(Json)
@@ -673,6 +737,23 @@ struct AdvancedPromptOptimizationOutputConfig:
 struct AgreementAvailability:
     AgreementStatus status
     Optional[str] errorMessage
+
+# rest-json request for ArchiveProjectRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ArchiveProjectRequest:
+    str projectIdentifier
+
+@derive(Json)
+struct ArchiveProjectResponse:
+    str id
+    str arn
+    str name
+    ProjectStatus status
+    @json(timestamp="iso8601")
+    DateTime createdAt
+    @json(timestamp="iso8601")
+    Optional[DateTime] archivedAt
+    ProjectDataRetention dataRetention
 
 # no @derive(Json): member(s) datasetMetricConfigs: list[EvaluationDatasetMetricConfig], evaluatorModelConfig: EvaluatorModelConfig, customMetricConfig: AutomatedEvaluationCustomMetricConfig not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1642,6 +1723,25 @@ struct CreateModelInvocationJobRequest:
 struct CreateModelInvocationJobResponse:
     str jobArn
 
+# rest-json request for CreateProjectRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateProjectRequest:
+    str name
+    Optional[list[Tag]] tags
+    Optional[ProjectDataRetention] dataRetention
+
+@derive(Json)
+struct CreateProjectResponse:
+    str id
+    str arn
+    str name
+    ProjectStatus status
+    @json(timestamp="iso8601")
+    DateTime createdAt
+    @json(timestamp="iso8601")
+    Optional[DateTime] archivedAt
+    ProjectDataRetention dataRetention
+
 # rest-json request for CreatePromptRouterRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct CreatePromptRouterRequest:
@@ -1739,6 +1839,23 @@ struct DataProcessingDetails:
     Optional[DateTime] creationTime
     @json(timestamp="iso8601")
     Optional[DateTime] lastModifiedTime
+
+@derive(Json)
+struct DataRetentionStorageConfiguration:
+    str kmsKeyArn
+    str s3BucketArn
+    str s3BucketOwner
+
+# rest-json request for DeleteAccountDataRetentionStorageRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteAccountDataRetentionStorageRequest:
+    # wire string of the DataRetentionStorageModelProvider enum (uri binding)
+    str modelProvider
+
+@derive(Json)
+struct DeleteAccountDataRetentionStorageResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 # rest-json request for DeleteAutomatedReasoningPolicyBuildWorkflowRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1864,6 +1981,29 @@ struct DeleteModelInvocationLoggingConfigurationRequest:
 
 @derive(Json)
 struct DeleteModelInvocationLoggingConfigurationResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+# rest-json request for DeleteOrganizationDataRetentionStorageRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteOrganizationDataRetentionStorageRequest:
+    # wire string of the DataRetentionStorageModelProvider enum (uri binding)
+    str modelProvider
+
+@derive(Json)
+struct DeleteOrganizationDataRetentionStorageResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+# rest-json request for DeleteProjectDataRetentionStorageRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteProjectDataRetentionStorageRequest:
+    str projectIdentifier
+    # wire string of the DataRetentionStorageModelProvider enum (uri binding)
+    str modelProvider
+
+@derive(Json)
+struct DeleteProjectDataRetentionStorageResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
@@ -2142,6 +2282,24 @@ struct GetAccountDataRetentionResponse:
     @json(timestamp="iso8601")
     Optional[DateTime] updatedAt
 
+# rest-json request for GetAccountDataRetentionStorageRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetAccountDataRetentionStorageRequest:
+    # wire string of the DataRetentionStorageModelProvider enum (uri binding)
+    str modelProvider
+
+@derive(Json)
+struct GetAccountDataRetentionStorageResponse:
+    # wire name "scope" differs from field; derive rename is a #346 follow-up
+    DataRetentionStorageScope scope_
+    DataRetentionStorageModelProvider modelProvider
+    DataRetentionStorageDestination storageDestination
+    Optional[DataRetentionStorageConfiguration] storageConfiguration
+    @json(timestamp="iso8601")
+    DateTime updatedAt
+    Optional[DataRetentionStorageResourceStatus] kmsKeyStatus
+    Optional[DataRetentionStorageResourceStatus] s3BucketStatus
+
 # rest-json request for GetAdvancedPromptOptimizationJobRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetAdvancedPromptOptimizationJobRequest:
@@ -2360,6 +2518,7 @@ struct GetFoundationModelAvailabilityResponse:
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetFoundationModelRequest:
     str modelIdentifier
+    Optional[str] projectIdentifier
 
 # no @derive(Json): member(s) modelDetails: FoundationModelDetails not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2421,6 +2580,7 @@ struct GetImportedModelResponse:
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetInferenceProfileRequest:
     str inferenceProfileIdentifier
+    Optional[str] projectIdentifier
 
 # no @derive(Json): member(s) models: list[InferenceProfileModel] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2564,6 +2724,61 @@ struct GetModelInvocationLoggingConfigurationRequest:
 struct GetModelInvocationLoggingConfigurationResponse:
     Optional[LoggingConfig] loggingConfig
 
+# rest-json request for GetOrganizationDataRetentionStorageRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetOrganizationDataRetentionStorageRequest:
+    # wire string of the DataRetentionStorageModelProvider enum (uri binding)
+    str modelProvider
+
+@derive(Json)
+struct GetOrganizationDataRetentionStorageResponse:
+    # wire name "scope" differs from field; derive rename is a #346 follow-up
+    DataRetentionStorageScope scope_
+    DataRetentionStorageModelProvider modelProvider
+    DataRetentionStorageDestination storageDestination
+    Optional[DataRetentionStorageConfiguration] storageConfiguration
+    @json(timestamp="iso8601")
+    DateTime updatedAt
+    Optional[DataRetentionStorageResourceStatus] kmsKeyStatus
+    Optional[DataRetentionStorageResourceStatus] s3BucketStatus
+
+# rest-json request for GetProjectDataRetentionStorageRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetProjectDataRetentionStorageRequest:
+    str projectIdentifier
+    # wire string of the DataRetentionStorageModelProvider enum (uri binding)
+    str modelProvider
+
+@derive(Json)
+struct GetProjectDataRetentionStorageResponse:
+    # wire name "scope" differs from field; derive rename is a #346 follow-up
+    DataRetentionStorageScope scope_
+    DataRetentionStorageModelProvider modelProvider
+    DataRetentionStorageDestination storageDestination
+    Optional[DataRetentionStorageConfiguration] storageConfiguration
+    @json(timestamp="iso8601")
+    DateTime updatedAt
+    Optional[DataRetentionStorageResourceStatus] kmsKeyStatus
+    Optional[DataRetentionStorageResourceStatus] s3BucketStatus
+    str projectArn
+
+# rest-json request for GetProjectRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetProjectRequest:
+    str projectIdentifier
+
+@derive(Json)
+struct GetProjectResponse:
+    str id
+    str arn
+    str name
+    ProjectStatus status
+    @json(timestamp="iso8601")
+    DateTime createdAt
+    @json(timestamp="iso8601")
+    Optional[DateTime] archivedAt
+    ProjectDataRetention dataRetention
+
 # rest-json request for GetPromptRouterRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetPromptRouterRequest:
@@ -2616,6 +2831,63 @@ struct GetResourcePolicyRequest:
 @derive(Json)
 struct GetResourcePolicyResponse:
     Optional[str] resourcePolicy
+
+# rest-json request for GetTrustedAccessProgramAccountEnrollmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetTrustedAccessProgramAccountEnrollmentRequest:
+    str programIdentifier
+
+@derive(Json)
+struct GetTrustedAccessProgramAccountEnrollmentResponse:
+    TrustedAccessProgramOptIn optIn
+    @json(timestamp="iso8601")
+    Optional[DateTime] updatedAt
+
+# rest-json request for GetTrustedAccessProgramOrganizationEnrollmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetTrustedAccessProgramOrganizationEnrollmentRequest:
+    str programIdentifier
+
+@derive(Json)
+struct GetTrustedAccessProgramOrganizationEnrollmentResponse:
+    TrustedAccessProgramOptIn optIn
+    @json(timestamp="iso8601")
+    Optional[DateTime] updatedAt
+
+# rest-json request for GetTrustedAccessProgramProjectEnrollmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetTrustedAccessProgramProjectEnrollmentRequest:
+    str programIdentifier
+    str projectIdentifier
+
+@derive(Json)
+struct GetTrustedAccessProgramProjectEnrollmentResponse:
+    TrustedAccessProgramOptIn optIn
+    @json(timestamp="iso8601")
+    Optional[DateTime] updatedAt
+
+# rest-json request for GetTrustedAccessProgramRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetTrustedAccessProgramRequest:
+    str programIdentifier
+    Optional[str] projectIdentifier
+
+@derive(Json)
+struct GetTrustedAccessProgramResponse:
+    str programId
+    str name
+    str description
+    str providerName
+    str detailsUrl
+    Optional[str] enrollmentUrl
+    TrustedAccessProgramStatus status
+    Optional[str] statusReason
+    TrustedAccessProgramScope source
+    Optional[TrustedAccessProgramScope] eligibilityScope
+    TrustedAccessResolutionContext resolvedFor
+    TrustedAccessProgramOptIn optIn
+    @json(timestamp="iso8601")
+    Optional[DateTime] updatedAt
 
 # rest-json request for GetUseCaseForModelAccessRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -3214,6 +3486,7 @@ struct ListFoundationModelsRequest:
     Optional[str] byOutputModality
     # wire string of the InferenceType enum (querystring binding)
     Optional[str] byInferenceType
+    Optional[str] projectIdentifier
 
 # no @derive(Json): member(s) modelSummaries: list[FoundationModelSummary] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -3261,6 +3534,7 @@ struct ListInferenceProfilesRequest:
     Optional[str] nextToken
     # wire string of the InferenceProfileType enum (querystring binding)
     Optional[str] typeEquals
+    Optional[str] projectIdentifier
 
 # no @derive(Json): member(s) inferenceProfileSummaries: list[InferenceProfileSummary] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -3369,6 +3643,21 @@ struct ListModelInvocationJobsResponse:
     Optional[str] nextToken
     Optional[list[ModelInvocationJobSummary]] invocationJobSummaries
 
+# rest-json request for ListProjectsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListProjectsRequest:
+    Optional[str] nextToken
+    Optional[int64] maxResults
+    # wire string of the ProjectStatus enum (querystring binding)
+    Optional[str] statusFilter
+
+# no @derive(Json): member(s) projectSummaries: list[ProjectSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListProjectsResponse:
+    list[ProjectSummary] projectSummaries
+    Optional[str] nextToken
+
 # rest-json request for ListPromptRoutersRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct ListPromptRoutersRequest:
@@ -3416,6 +3705,20 @@ struct ListTagsForResourceRequest:
 # (zaplang-io/zap#424).
 struct ListTagsForResourceResponse:
     Optional[list[Tag]] tags
+
+# rest-json request for ListTrustedAccessProgramsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListTrustedAccessProgramsRequest:
+    Optional[str] projectIdentifier
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) programSummaries: list[TrustedAccessProgramSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListTrustedAccessProgramsResponse:
+    list[TrustedAccessProgramSummary] programSummaries
+    Optional[str] nextToken
 
 @derive(Json)
 struct LoggingConfig:
@@ -3606,6 +3909,22 @@ struct PerformanceConfiguration:
 struct PricingTerm:
     list[DimensionalPriceRate] rateCard
 
+@derive(Json)
+struct ProjectDataRetention:
+    DataRetentionMode mode
+
+@derive(Json)
+struct ProjectSummary:
+    str id
+    str arn
+    str name
+    ProjectStatus status
+    @json(timestamp="iso8601")
+    DateTime createdAt
+    @json(timestamp="iso8601")
+    Optional[DateTime] archivedAt
+    ProjectDataRetention dataRetention
+
 # no @derive(Json): member(s) models: list[PromptRouterTargetModel] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -3658,6 +3977,26 @@ struct PutAccountDataRetentionResponse:
     @json(timestamp="iso8601")
     Optional[DateTime] updatedAt
 
+# rest-json request for PutAccountDataRetentionStorageRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutAccountDataRetentionStorageRequest:
+    # wire string of the DataRetentionStorageModelProvider enum (uri binding)
+    str modelProvider
+    DataRetentionStorageDestination storageDestination
+    Optional[DataRetentionStorageConfiguration] storageConfiguration
+
+@derive(Json)
+struct PutAccountDataRetentionStorageResponse:
+    # wire name "scope" differs from field; derive rename is a #346 follow-up
+    DataRetentionStorageScope scope_
+    DataRetentionStorageModelProvider modelProvider
+    DataRetentionStorageDestination storageDestination
+    Optional[DataRetentionStorageConfiguration] storageConfiguration
+    @json(timestamp="iso8601")
+    DateTime updatedAt
+    Optional[DataRetentionStorageResourceStatus] kmsKeyStatus
+    Optional[DataRetentionStorageResourceStatus] s3BucketStatus
+
 # rest-json request for PutEnforcedGuardrailConfigurationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct PutEnforcedGuardrailConfigurationRequest:
@@ -3681,6 +4020,48 @@ struct PutModelInvocationLoggingConfigurationResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
+# rest-json request for PutOrganizationDataRetentionStorageRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutOrganizationDataRetentionStorageRequest:
+    # wire string of the DataRetentionStorageModelProvider enum (uri binding)
+    str modelProvider
+    DataRetentionStorageDestination storageDestination
+    Optional[DataRetentionStorageConfiguration] storageConfiguration
+
+@derive(Json)
+struct PutOrganizationDataRetentionStorageResponse:
+    # wire name "scope" differs from field; derive rename is a #346 follow-up
+    DataRetentionStorageScope scope_
+    DataRetentionStorageModelProvider modelProvider
+    DataRetentionStorageDestination storageDestination
+    Optional[DataRetentionStorageConfiguration] storageConfiguration
+    @json(timestamp="iso8601")
+    DateTime updatedAt
+    Optional[DataRetentionStorageResourceStatus] kmsKeyStatus
+    Optional[DataRetentionStorageResourceStatus] s3BucketStatus
+
+# rest-json request for PutProjectDataRetentionStorageRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutProjectDataRetentionStorageRequest:
+    str projectIdentifier
+    # wire string of the DataRetentionStorageModelProvider enum (uri binding)
+    str modelProvider
+    DataRetentionStorageDestination storageDestination
+    Optional[DataRetentionStorageConfiguration] storageConfiguration
+
+@derive(Json)
+struct PutProjectDataRetentionStorageResponse:
+    # wire name "scope" differs from field; derive rename is a #346 follow-up
+    DataRetentionStorageScope scope_
+    DataRetentionStorageModelProvider modelProvider
+    DataRetentionStorageDestination storageDestination
+    Optional[DataRetentionStorageConfiguration] storageConfiguration
+    @json(timestamp="iso8601")
+    DateTime updatedAt
+    Optional[DataRetentionStorageResourceStatus] kmsKeyStatus
+    Optional[DataRetentionStorageResourceStatus] s3BucketStatus
+    str projectArn
+
 # rest-json request for PutResourcePolicyRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct PutResourcePolicyRequest:
@@ -3690,6 +4071,43 @@ struct PutResourcePolicyRequest:
 @derive(Json)
 struct PutResourcePolicyResponse:
     Optional[str] resourceArn
+
+# rest-json request for PutTrustedAccessProgramAccountEnrollmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutTrustedAccessProgramAccountEnrollmentRequest:
+    str programIdentifier
+    TrustedAccessProgramOptIn optIn
+
+@derive(Json)
+struct PutTrustedAccessProgramAccountEnrollmentResponse:
+    TrustedAccessProgramOptIn optIn
+    @json(timestamp="iso8601")
+    DateTime updatedAt
+
+# rest-json request for PutTrustedAccessProgramOrganizationEnrollmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutTrustedAccessProgramOrganizationEnrollmentRequest:
+    str programIdentifier
+    TrustedAccessProgramOptIn optIn
+
+@derive(Json)
+struct PutTrustedAccessProgramOrganizationEnrollmentResponse:
+    TrustedAccessProgramOptIn optIn
+    @json(timestamp="iso8601")
+    DateTime updatedAt
+
+# rest-json request for PutTrustedAccessProgramProjectEnrollmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutTrustedAccessProgramProjectEnrollmentRequest:
+    str programIdentifier
+    str projectIdentifier
+    TrustedAccessProgramOptIn optIn
+
+@derive(Json)
+struct PutTrustedAccessProgramProjectEnrollmentResponse:
+    TrustedAccessProgramOptIn optIn
+    @json(timestamp="iso8601")
+    DateTime updatedAt
 
 # rest-json request for PutUseCaseForModelAccessRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -3881,6 +4299,34 @@ struct StartAutomatedReasoningPolicyTestWorkflowRequest:
 struct StartAutomatedReasoningPolicyTestWorkflowResponse:
     str policyArn
 
+# rest-json request for StartTrustedAccessProgramAccountApplicationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StartTrustedAccessProgramAccountApplicationRequest:
+    str programIdentifier
+
+@derive(Json)
+struct StartTrustedAccessProgramAccountApplicationResponse:
+    TrustedAccessProgramApplicationResult result
+
+# rest-json request for StartTrustedAccessProgramOrganizationApplicationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StartTrustedAccessProgramOrganizationApplicationRequest:
+    str programIdentifier
+
+@derive(Json)
+struct StartTrustedAccessProgramOrganizationApplicationResponse:
+    TrustedAccessProgramApplicationResult result
+
+# rest-json request for StartTrustedAccessProgramProjectApplicationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StartTrustedAccessProgramProjectApplicationRequest:
+    str programIdentifier
+    str projectIdentifier
+
+@derive(Json)
+struct StartTrustedAccessProgramProjectApplicationResponse:
+    TrustedAccessProgramApplicationResult result
+
 @derive(Json)
 struct StatusDetails:
     Optional[ValidationDetails] validationDetails
@@ -3998,6 +4444,39 @@ struct TrainingDetails:
 struct TrainingMetrics:
     Optional[float64] trainingLoss
 
+@derive(Json)
+struct TrustedAccessProgramApplicationResult:
+    Optional[TrustedAccessProgramProviderHandoff] providerHandoff
+
+@derive(Json)
+struct TrustedAccessProgramProviderHandoff:
+    Optional[str] enrollmentUrl
+    str applicationToken
+    @json(timestamp="iso8601")
+    DateTime applicationTokenExpiresAt
+
+@derive(Json)
+struct TrustedAccessProgramSummary:
+    str programId
+    str name
+    str description
+    str providerName
+    str detailsUrl
+    Optional[str] enrollmentUrl
+    TrustedAccessProgramStatus status
+    Optional[str] statusReason
+    TrustedAccessProgramScope source
+    Optional[TrustedAccessProgramScope] eligibilityScope
+    TrustedAccessResolutionContext resolvedFor
+    TrustedAccessProgramOptIn optIn
+    @json(timestamp="iso8601")
+    Optional[DateTime] updatedAt
+
+@derive(Json)
+struct TrustedAccessResolutionContext:
+    str accountId
+    Optional[str] projectArn
+
 # rest-json request for UntagResourceRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct UntagResourceRequest:
@@ -4105,6 +4584,25 @@ struct UpdateMarketplaceModelEndpointRequest:
 # (zaplang-io/zap#424).
 struct UpdateMarketplaceModelEndpointResponse:
     MarketplaceModelEndpoint marketplaceModelEndpoint
+
+# rest-json request for UpdateProjectRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateProjectRequest:
+    str projectIdentifier
+    Optional[str] name
+    Optional[ProjectDataRetention] dataRetention
+
+@derive(Json)
+struct UpdateProjectResponse:
+    str id
+    str arn
+    str name
+    ProjectStatus status
+    @json(timestamp="iso8601")
+    DateTime createdAt
+    @json(timestamp="iso8601")
+    Optional[DateTime] archivedAt
+    ProjectDataRetention dataRetention
 
 # rest-json request for UpdateProvisionedModelThroughputRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -4301,15 +4799,48 @@ struct PutAccountDataRetentionDocument:
     DataRetentionMode mode
 
 @derive(Json)
+struct PutAccountDataRetentionStorageDocument:
+    # document members of PutAccountDataRetentionStorage
+    DataRetentionStorageDestination storageDestination
+    Optional[DataRetentionStorageConfiguration] storageConfiguration
+
+@derive(Json)
 struct PutModelInvocationLoggingConfigurationDocument:
     # document members of PutModelInvocationLoggingConfiguration
     LoggingConfig loggingConfig
+
+@derive(Json)
+struct PutOrganizationDataRetentionStorageDocument:
+    # document members of PutOrganizationDataRetentionStorage
+    DataRetentionStorageDestination storageDestination
+    Optional[DataRetentionStorageConfiguration] storageConfiguration
+
+@derive(Json)
+struct PutProjectDataRetentionStorageDocument:
+    # document members of PutProjectDataRetentionStorage
+    DataRetentionStorageDestination storageDestination
+    Optional[DataRetentionStorageConfiguration] storageConfiguration
 
 @derive(Json)
 struct PutResourcePolicyDocument:
     # document members of PutResourcePolicy
     str resourceArn
     str resourcePolicy
+
+@derive(Json)
+struct PutTrustedAccessProgramAccountEnrollmentDocument:
+    # document members of PutTrustedAccessProgramAccountEnrollment
+    TrustedAccessProgramOptIn optIn
+
+@derive(Json)
+struct PutTrustedAccessProgramOrganizationEnrollmentDocument:
+    # document members of PutTrustedAccessProgramOrganizationEnrollment
+    TrustedAccessProgramOptIn optIn
+
+@derive(Json)
+struct PutTrustedAccessProgramProjectEnrollmentDocument:
+    # document members of PutTrustedAccessProgramProjectEnrollment
+    TrustedAccessProgramOptIn optIn
 
 @derive(Json)
 struct PutUseCaseForModelAccessDocument:
@@ -4335,6 +4866,12 @@ struct UpdateAutomatedReasoningPolicyTestCaseDocument:
 struct UpdateCustomModelDeploymentDocument:
     # document members of UpdateCustomModelDeployment
     str modelArn
+
+@derive(Json)
+struct UpdateProjectDocument:
+    # document members of UpdateProject
+    Optional[str] name
+    Optional[ProjectDataRetention] dataRetention
 
 @derive(Json)
 struct UpdateProvisionedModelThroughputDocument:
@@ -5303,6 +5840,15 @@ struct BedrockClient:
     core.Credentials creds
     str region
 
+    # ArchiveProject  POST /projects/{projectIdentifier}/archive
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def archive_project(self, ArchiveProjectRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["projectIdentifier"] = input.projectIdentifier
+        auto b = binding.HttpBinding(method="POST", path_template="/projects/{projectIdentifier}/archive", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
+
     # BatchDeleteAdvancedPromptOptimizationJob  POST /advanced-prompt-optimization-job/batch-delete
     # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
     def batch_delete_advanced_prompt_optimization_job(self, BatchDeleteAdvancedPromptOptimizationJobRequest input) -> str:
@@ -5771,6 +6317,25 @@ struct BedrockClient:
         auto bp = restjson.rest_json_document(b, bedrock_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
 
+    # CreateProject  POST /projects
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, TooManyTagsException, ValidationException
+    def create_project(self, CreateProjectRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/projects", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"name\":" + bedrock_json_str(input.name))
+        if input.tags.is_some():
+            auto u0 = input.tags.unwrap()
+            list[str] e1 = []
+            for x1 in u0:
+                e1.append(x1.to_json())
+            parts.append("\"tags\":" + bedrock_json_arr(e1))
+        if input.dataRetention.is_some():
+            auto u2 = input.dataRetention.unwrap()
+            parts.append("\"dataRetention\":" + u2.to_json())
+        auto bp = restjson.rest_json_document(b, bedrock_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
+
     # CreatePromptRouter  POST /prompt-routers
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, TooManyTagsException, ValidationException
     def create_prompt_router(self, CreatePromptRouterRequest input) -> str:
@@ -5822,6 +6387,15 @@ struct BedrockClient:
             parts.append("\"tags\":" + bedrock_json_arr(e3))
         auto bp = restjson.rest_json_document(b, bedrock_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
+
+    # DeleteAccountDataRetentionStorage  DELETE /v1/data_retention/storage/{modelProvider}
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def delete_account_data_retention_storage(self, DeleteAccountDataRetentionStorageRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["modelProvider"] = input.modelProvider
+        auto b = binding.HttpBinding(method="DELETE", path_template="/v1/data_retention/storage/{modelProvider}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
 
     # DeleteAutomatedReasoningPolicy  DELETE /automated-reasoning-policies/{policyArn}
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceInUseException, ResourceNotFoundException, ThrottlingException, ValidationException
@@ -5944,6 +6518,25 @@ struct BedrockClient:
         auto b = binding.HttpBinding(method="DELETE", path_template="/logging/modelinvocations", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
 
+    # DeleteOrganizationDataRetentionStorage  DELETE /v1/data_retention/organization-storage/{modelProvider}
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def delete_organization_data_retention_storage(self, DeleteOrganizationDataRetentionStorageRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["modelProvider"] = input.modelProvider
+        auto b = binding.HttpBinding(method="DELETE", path_template="/v1/data_retention/organization-storage/{modelProvider}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
+
+    # DeleteProjectDataRetentionStorage  DELETE /v1/projects/{projectIdentifier}/data_retention/storage/{modelProvider}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_project_data_retention_storage(self, DeleteProjectDataRetentionStorageRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["projectIdentifier"] = input.projectIdentifier
+        labels["modelProvider"] = input.modelProvider
+        auto b = binding.HttpBinding(method="DELETE", path_template="/v1/projects/{projectIdentifier}/data_retention/storage/{modelProvider}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
+
     # DeletePromptRouter  DELETE /prompt-routers/{promptRouterArn}
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def delete_prompt_router(self, DeletePromptRouterRequest input) -> str:
@@ -5994,6 +6587,15 @@ struct BedrockClient:
     def get_account_data_retention(self) -> str:
         auto host = endpoints.regional_host(bedrock_service(), self.region)
         auto b = binding.HttpBinding(method="GET", path_template="/data-retention", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
+
+    # GetAccountDataRetentionStorage  GET /v1/data_retention/storage/{modelProvider}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_account_data_retention_storage(self, GetAccountDataRetentionStorageRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["modelProvider"] = input.modelProvider
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/data_retention/storage/{modelProvider}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
 
     # GetAdvancedPromptOptimizationJob  GET /advanced-prompt-optimization-jobs/{jobIdentifier}
@@ -6113,7 +6715,10 @@ struct BedrockClient:
         auto host = endpoints.regional_host(bedrock_service(), self.region)
         dict[str, str] labels = {}
         labels["modelIdentifier"] = input.modelIdentifier
-        auto b = binding.HttpBinding(method="GET", path_template="/foundation-models/{modelIdentifier}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        dict[str, str] query = {}
+        if input.projectIdentifier.is_some():
+            query["projectIdentifier"] = input.projectIdentifier.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/foundation-models/{modelIdentifier}", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
 
     # GetFoundationModelAvailability  GET /foundation-model-availability/{modelId}
@@ -6152,7 +6757,10 @@ struct BedrockClient:
         auto host = endpoints.regional_host(bedrock_service(), self.region)
         dict[str, str] labels = {}
         labels["inferenceProfileIdentifier"] = input.inferenceProfileIdentifier
-        auto b = binding.HttpBinding(method="GET", path_template="/inference-profiles/{inferenceProfileIdentifier}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        dict[str, str] query = {}
+        if input.projectIdentifier.is_some():
+            query["projectIdentifier"] = input.projectIdentifier.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/inference-profiles/{inferenceProfileIdentifier}", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
 
     # GetMarketplaceModelEndpoint  GET /marketplace-model/endpoints/{endpointArn}
@@ -6207,6 +6815,34 @@ struct BedrockClient:
         auto b = binding.HttpBinding(method="GET", path_template="/logging/modelinvocations", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
 
+    # GetOrganizationDataRetentionStorage  GET /v1/data_retention/organization-storage/{modelProvider}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_organization_data_retention_storage(self, GetOrganizationDataRetentionStorageRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["modelProvider"] = input.modelProvider
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/data_retention/organization-storage/{modelProvider}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
+
+    # GetProject  GET /projects/{projectIdentifier}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_project(self, GetProjectRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["projectIdentifier"] = input.projectIdentifier
+        auto b = binding.HttpBinding(method="GET", path_template="/projects/{projectIdentifier}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
+
+    # GetProjectDataRetentionStorage  GET /v1/projects/{projectIdentifier}/data_retention/storage/{modelProvider}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_project_data_retention_storage(self, GetProjectDataRetentionStorageRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["projectIdentifier"] = input.projectIdentifier
+        labels["modelProvider"] = input.modelProvider
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/projects/{projectIdentifier}/data_retention/storage/{modelProvider}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
+
     # GetPromptRouter  GET /prompt-routers/{promptRouterArn}
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def get_prompt_router(self, GetPromptRouterRequest input) -> str:
@@ -6232,6 +6868,46 @@ struct BedrockClient:
         dict[str, str] labels = {}
         labels["resourceArn"] = input.resourceArn
         auto b = binding.HttpBinding(method="GET", path_template="/resource-policy/{resourceArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
+
+    # GetTrustedAccessProgram  GET /trusted-access-programs/{programIdentifier}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_trusted_access_program(self, GetTrustedAccessProgramRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["programIdentifier"] = input.programIdentifier
+        dict[str, str] query = {}
+        if input.projectIdentifier.is_some():
+            query["projectIdentifier"] = input.projectIdentifier.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/trusted-access-programs/{programIdentifier}", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
+
+    # GetTrustedAccessProgramAccountEnrollment  GET /trusted-access-programs/{programIdentifier}/account-enrollment
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_trusted_access_program_account_enrollment(self, GetTrustedAccessProgramAccountEnrollmentRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["programIdentifier"] = input.programIdentifier
+        auto b = binding.HttpBinding(method="GET", path_template="/trusted-access-programs/{programIdentifier}/account-enrollment", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
+
+    # GetTrustedAccessProgramOrganizationEnrollment  GET /trusted-access-programs/{programIdentifier}/organization-enrollment
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_trusted_access_program_organization_enrollment(self, GetTrustedAccessProgramOrganizationEnrollmentRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["programIdentifier"] = input.programIdentifier
+        auto b = binding.HttpBinding(method="GET", path_template="/trusted-access-programs/{programIdentifier}/organization-enrollment", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
+
+    # GetTrustedAccessProgramProjectEnrollment  GET /trusted-access-programs/{programIdentifier}/project-enrollment/{projectIdentifier}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_trusted_access_program_project_enrollment(self, GetTrustedAccessProgramProjectEnrollmentRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["programIdentifier"] = input.programIdentifier
+        labels["projectIdentifier"] = input.projectIdentifier
+        auto b = binding.HttpBinding(method="GET", path_template="/trusted-access-programs/{programIdentifier}/project-enrollment/{projectIdentifier}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
 
     # GetUseCaseForModelAccess  GET /use-case-for-model-access
@@ -6438,6 +7114,8 @@ struct BedrockClient:
             query["byOutputModality"] = input.byOutputModality.unwrap_or("")
         if input.byInferenceType.is_some():
             query["byInferenceType"] = input.byInferenceType.unwrap_or("")
+        if input.projectIdentifier.is_some():
+            query["projectIdentifier"] = input.projectIdentifier.unwrap_or("")
         auto b = binding.HttpBinding(method="GET", path_template="/foundation-models", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
 
@@ -6490,6 +7168,8 @@ struct BedrockClient:
             query["nextToken"] = input.nextToken.unwrap_or("")
         if input.typeEquals.is_some():
             query["type"] = input.typeEquals.unwrap_or("")
+        if input.projectIdentifier.is_some():
+            query["projectIdentifier"] = input.projectIdentifier.unwrap_or("")
         auto b = binding.HttpBinding(method="GET", path_template="/inference-profiles", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
 
@@ -6616,6 +7296,20 @@ struct BedrockClient:
         auto b = binding.HttpBinding(method="GET", path_template="/model-invocation-jobs", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
 
+    # ListProjects  GET /projects
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_projects(self, ListProjectsRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] query = {}
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.statusFilter.is_some():
+            query["statusFilter"] = input.statusFilter.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/projects", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
+
     # ListPromptRouters  GET /prompt-routers
     # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
     def list_prompt_routers(self, ListPromptRoutersRequest input) -> str:
@@ -6667,12 +7361,37 @@ struct BedrockClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
 
+    # ListTrustedAccessPrograms  GET /trusted-access-programs
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_trusted_access_programs(self, ListTrustedAccessProgramsRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] query = {}
+        if input.projectIdentifier.is_some():
+            query["projectIdentifier"] = input.projectIdentifier.unwrap_or("")
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/trusted-access-programs", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
+
     # PutAccountDataRetention  PUT /data-retention
     # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
     def put_account_data_retention(self, PutAccountDataRetentionRequest input) -> str:
         auto host = endpoints.regional_host(bedrock_service(), self.region)
         auto b = binding.HttpBinding(method="PUT", path_template="/data-retention", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = PutAccountDataRetentionDocument(mode=input.mode)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
+
+    # PutAccountDataRetentionStorage  PUT /v1/data_retention/storage/{modelProvider}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ThrottlingException, ValidationException
+    def put_account_data_retention_storage(self, PutAccountDataRetentionStorageRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["modelProvider"] = input.modelProvider
+        auto b = binding.HttpBinding(method="PUT", path_template="/v1/data_retention/storage/{modelProvider}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = PutAccountDataRetentionStorageDocument(storageDestination=input.storageDestination, storageConfiguration=input.storageConfiguration)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
 
@@ -6698,12 +7417,69 @@ struct BedrockClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
 
+    # PutOrganizationDataRetentionStorage  PUT /v1/data_retention/organization-storage/{modelProvider}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ThrottlingException, ValidationException
+    def put_organization_data_retention_storage(self, PutOrganizationDataRetentionStorageRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["modelProvider"] = input.modelProvider
+        auto b = binding.HttpBinding(method="PUT", path_template="/v1/data_retention/organization-storage/{modelProvider}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = PutOrganizationDataRetentionStorageDocument(storageDestination=input.storageDestination, storageConfiguration=input.storageConfiguration)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
+
+    # PutProjectDataRetentionStorage  PUT /v1/projects/{projectIdentifier}/data_retention/storage/{modelProvider}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def put_project_data_retention_storage(self, PutProjectDataRetentionStorageRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["projectIdentifier"] = input.projectIdentifier
+        labels["modelProvider"] = input.modelProvider
+        auto b = binding.HttpBinding(method="PUT", path_template="/v1/projects/{projectIdentifier}/data_retention/storage/{modelProvider}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = PutProjectDataRetentionStorageDocument(storageDestination=input.storageDestination, storageConfiguration=input.storageConfiguration)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
+
     # PutResourcePolicy  POST /resource-policy
     # errors: AccessDeniedException, ConflictException, InternalServerException, ThrottlingException, ValidationException
     def put_resource_policy(self, PutResourcePolicyRequest input) -> str:
         auto host = endpoints.regional_host(bedrock_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/resource-policy", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = PutResourcePolicyDocument(resourceArn=input.resourceArn, resourcePolicy=input.resourcePolicy)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
+
+    # PutTrustedAccessProgramAccountEnrollment  PUT /trusted-access-programs/{programIdentifier}/account-enrollment
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def put_trusted_access_program_account_enrollment(self, PutTrustedAccessProgramAccountEnrollmentRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["programIdentifier"] = input.programIdentifier
+        auto b = binding.HttpBinding(method="PUT", path_template="/trusted-access-programs/{programIdentifier}/account-enrollment", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = PutTrustedAccessProgramAccountEnrollmentDocument(optIn=input.optIn)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
+
+    # PutTrustedAccessProgramOrganizationEnrollment  PUT /trusted-access-programs/{programIdentifier}/organization-enrollment
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def put_trusted_access_program_organization_enrollment(self, PutTrustedAccessProgramOrganizationEnrollmentRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["programIdentifier"] = input.programIdentifier
+        auto b = binding.HttpBinding(method="PUT", path_template="/trusted-access-programs/{programIdentifier}/organization-enrollment", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = PutTrustedAccessProgramOrganizationEnrollmentDocument(optIn=input.optIn)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
+
+    # PutTrustedAccessProgramProjectEnrollment  PUT /trusted-access-programs/{programIdentifier}/project-enrollment/{projectIdentifier}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def put_trusted_access_program_project_enrollment(self, PutTrustedAccessProgramProjectEnrollmentRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["programIdentifier"] = input.programIdentifier
+        labels["projectIdentifier"] = input.projectIdentifier
+        auto b = binding.HttpBinding(method="PUT", path_template="/trusted-access-programs/{programIdentifier}/project-enrollment/{projectIdentifier}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = PutTrustedAccessProgramProjectEnrollmentDocument(optIn=input.optIn)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
 
@@ -6761,6 +7537,34 @@ struct BedrockClient:
             parts.append("\"clientRequestToken\":" + bedrock_json_str(u2))
         auto bp = restjson.rest_json_document(b, bedrock_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
+
+    # StartTrustedAccessProgramAccountApplication  POST /trusted-access-programs/{programIdentifier}/account-application
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def start_trusted_access_program_account_application(self, StartTrustedAccessProgramAccountApplicationRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["programIdentifier"] = input.programIdentifier
+        auto b = binding.HttpBinding(method="POST", path_template="/trusted-access-programs/{programIdentifier}/account-application", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
+
+    # StartTrustedAccessProgramOrganizationApplication  POST /trusted-access-programs/{programIdentifier}/organization-application
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def start_trusted_access_program_organization_application(self, StartTrustedAccessProgramOrganizationApplicationRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["programIdentifier"] = input.programIdentifier
+        auto b = binding.HttpBinding(method="POST", path_template="/trusted-access-programs/{programIdentifier}/organization-application", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
+
+    # StartTrustedAccessProgramProjectApplication  POST /trusted-access-programs/{programIdentifier}/project-application/{projectIdentifier}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def start_trusted_access_program_project_application(self, StartTrustedAccessProgramProjectApplicationRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["programIdentifier"] = input.programIdentifier
+        labels["projectIdentifier"] = input.projectIdentifier
+        auto b = binding.HttpBinding(method="POST", path_template="/trusted-access-programs/{programIdentifier}/project-application/{projectIdentifier}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_service(), self.region, host)
 
     # StopAdvancedPromptOptimizationJob  POST /advanced-prompt-optimization-jobs/{jobIdentifier}/stop
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
@@ -6939,6 +7743,17 @@ struct BedrockClient:
             auto u0 = input.clientRequestToken.unwrap()
             parts.append("\"clientRequestToken\":" + bedrock_json_str(u0))
         auto bp = restjson.rest_json_document(b, bedrock_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
+
+    # UpdateProject  POST /projects/{projectIdentifier}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def update_project(self, UpdateProjectRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        dict[str, str] labels = {}
+        labels["projectIdentifier"] = input.projectIdentifier
+        auto b = binding.HttpBinding(method="POST", path_template="/projects/{projectIdentifier}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = UpdateProjectDocument(name=input.name, dataRetention=input.dataRetention)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, bedrock_service(), self.region, host)
 
     # UpdateProvisionedModelThroughput  PATCH /provisioned-model-throughput/{provisionedModelId}
@@ -7173,6 +7988,19 @@ struct BedrockClient:
                 break
             input.nextToken = Optional.Some(np.token)
 
+    # Paginator for ListProjects — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: projectSummaries).
+    def paginate_list_projects(self, ListProjectsRequest input):
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        while True:
+            auto raw = self.list_projects(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
     # Paginator for ListPromptRouters — yields each Response page, threading the
     # nextToken -> nextToken continuation token until it is absent (result key: promptRouterSummaries).
     def paginate_list_prompt_routers(self, ListPromptRoutersRequest input):
@@ -7192,6 +8020,19 @@ struct BedrockClient:
         auto host = endpoints.regional_host(bedrock_service(), self.region)
         while True:
             auto raw = self.list_provisioned_model_throughputs(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListTrustedAccessPrograms — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: programSummaries).
+    def paginate_list_trusted_access_programs(self, ListTrustedAccessProgramsRequest input):
+        auto host = endpoints.regional_host(bedrock_service(), self.region)
+        while True:
+            auto raw = self.list_trusted_access_programs(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "nextToken")

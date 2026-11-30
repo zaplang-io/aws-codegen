@@ -885,6 +885,9 @@
      "shape": "ValidationException"
     },
     {
+     "shape": "ThrottlingException"
+    },
+    {
      "shape": "AccessDeniedException"
     }
    ],
@@ -1667,6 +1670,9 @@
     },
     {
      "shape": "ValidationException"
+    },
+    {
+     "shape": "ThrottlingException"
     },
     {
      "shape": "AccessDeniedException"
@@ -2590,9 +2596,9 @@
   },
   "ClientToken": {
    "type": "string",
-   "max": 63,
+   "max": 64,
    "min": 1,
-   "pattern": "[A-Za-z0-9_.-]{0,63}"
+   "pattern": "[A-Za-z0-9_.-]{1,64}"
   },
   "CloudWatchAlarmArn": {
    "type": "string",
@@ -5473,7 +5479,18 @@
   },
   "ListTestTemplatesRequest": {
    "type": "structure",
-   "members": {}
+   "members": {
+    "maxResults": {
+     "shape": "MaxResults",
+     "location": "querystring",
+     "locationName": "maxResults"
+    },
+    "nextToken": {
+     "shape": "NextToken",
+     "location": "querystring",
+     "locationName": "nextToken"
+    }
+   }
   },
   "ListTestTemplatesResponse": {
    "type": "structure",
@@ -5483,6 +5500,9 @@
    "members": {
     "testTemplates": {
      "shape": "TestTemplateSummaryList"
+    },
+    "nextToken": {
+     "shape": "NextToken"
     }
    }
   },
@@ -7874,6 +7894,9 @@
     "policy": {
      "shape": "TestRunPolicySnapshot"
     },
+    "effectivePolicyValues": {
+     "shape": "TestRunEffectivePolicyValues"
+    },
     "reportOutput": {
      "shape": "ReportGenerationResult"
     },
@@ -7966,6 +7989,35 @@
    "type": "string",
    "max": 1024,
    "min": 1
+  },
+  "TestRunEffectivePolicyValues": {
+   "type": "structure",
+   "members": {
+    "availabilitySlo": {
+     "shape": "SloSource"
+    },
+    "multiAzRto": {
+     "shape": "TargetSource"
+    },
+    "multiAzRpo": {
+     "shape": "TargetSource"
+    },
+    "multiAzDrApproach": {
+     "shape": "DisasterRecoverySource"
+    },
+    "multiRegionRto": {
+     "shape": "TargetSource"
+    },
+    "multiRegionRpo": {
+     "shape": "TargetSource"
+    },
+    "multiRegionDrApproach": {
+     "shape": "DisasterRecoverySource"
+    },
+    "dataRecoveryTimeBetweenBackups": {
+     "shape": "TargetSource"
+    }
+   }
   },
   "TestRunEvent": {
    "type": "structure",

@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 21 operations — 21 with a generated method,
+# Coverage (rest-json): 22 operations — 22 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   51 structs (30 @derive(Json)), 3 enums, 6 error variants.
+#   54 structs (32 @derive(Json)), 4 enums, 6 error variants.
 #   4 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -67,6 +67,13 @@ enum LifeCycleState:
     error
     updating
     misconfigured
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum NetworkOrigin:
+    AWS_NETWORK
+    EXTERNAL_NETWORK
     Unknown(str value)
 
 # --- shapes ----------------------------------------------------------------
@@ -130,6 +137,21 @@ struct CreateFileSystemResponse:
     Optional[str] ownerId
     Optional[list[Tag]] tags
     Optional[str] name
+
+# rest-json request for CreateMountSessionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateMountSessionRequest:
+    str fileSystemId
+    Optional[str] preferredAvailabilityZoneId
+    Optional[NetworkOrigin] networkOrigin
+
+# no @derive(Json): member(s) endpoints: list[MountSessionEndpoint] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateMountSessionResponse:
+    Optional[str] fileSystemId
+    Optional[str] preferredAvailabilityZoneId
+    Optional[list[MountSessionEndpoint]] endpoints
 
 # rest-json request for CreateMountTargetRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -384,6 +406,15 @@ struct ListTagsForResourceResponse:
     Optional[list[Tag]] tags
     Optional[str] nextToken
 
+@derive(Json)
+struct MountSessionEndpoint:
+    Optional[str] availabilityZoneId
+    Optional[str] ipv4Address
+    Optional[str] ipv6Address
+    Optional[int64] port
+    Optional[str] mountToken
+    Optional[DateTime] issuedAt
+
 # no @derive(Json): member(s) secondaryGids: list[int64] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -549,6 +580,12 @@ def s3files_error_name(S3FilesErrorKind k) -> str:
 # operation's input, serialized with @derive(Json)).
 
 @derive(Json)
+struct CreateMountSessionDocument:
+    # document members of CreateMountSession
+    Optional[str] preferredAvailabilityZoneId
+    Optional[NetworkOrigin] networkOrigin
+
+@derive(Json)
 struct PutFileSystemPolicyDocument:
     # document members of PutFileSystemPolicy
     str policy
@@ -659,6 +696,17 @@ struct S3FilesClient:
             auto u5 = input.acceptBucketWarning.unwrap()
             parts.append("\"acceptBucketWarning\":" + json.dumps(JsonValue.Bool(u5)))
         auto bp = restjson.rest_json_document(b, s3files_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, s3files_service(), self.region, host)
+
+    # CreateMountSession  POST /file-systems/{fileSystemId}/mount-sessions
+    # errors: ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def create_mount_session(self, CreateMountSessionRequest input) -> str:
+        auto host = endpoints.regional_host(s3files_service(), self.region)
+        dict[str, str] labels = {}
+        labels["fileSystemId"] = input.fileSystemId
+        auto b = binding.HttpBinding(method="POST", path_template="/file-systems/{fileSystemId}/mount-sessions", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = CreateMountSessionDocument(preferredAvailabilityZoneId=input.preferredAvailabilityZoneId, networkOrigin=input.networkOrigin)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, s3files_service(), self.region, host)
 
     # CreateMountTarget  PUT /mount-targets

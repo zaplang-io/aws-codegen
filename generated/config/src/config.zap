@@ -16,7 +16,7 @@
 #
 # Coverage (v0, awsJson only): 102 operations — 102 with a generated method,
 #   0 skipped (input has a non-string-keyed map or free-form document member).
-#   357 structs (205 @derive(Json)), 32 enums, 57 error variants.
+#   361 structs (208 @derive(Json)), 34 enums, 57 error variants.
 #   34 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -117,8 +117,18 @@ enum ConformancePackState:
     CREATE_IN_PROGRESS
     CREATE_COMPLETE
     CREATE_FAILED
+    UPDATE_IN_PROGRESS
+    UPDATE_COMPLETE
+    UPDATE_FAILED
     DELETE_IN_PROGRESS
     DELETE_FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ConformancePackType:
+    CUSTOM
+    MANAGED
     Unknown(str value)
 
 @derive(Json)
@@ -232,6 +242,13 @@ enum Owner:
     CUSTOM_LAMBDA
     AWS
     CUSTOM_POLICY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum Provider:
+    AZURE
+    GCP
     Unknown(str value)
 
 @derive(Json)
@@ -1211,7 +1228,7 @@ struct ConfigurationRecorderSummary:
     str name
     Optional[str] servicePrincipal
     RecordingScope recordingScope
-    Optional[str] provider
+    Optional[Provider] provider
 
 @derive(Json)
 struct ConflictException:
@@ -1255,6 +1272,9 @@ struct ConformancePackDetail:
     Optional[DateTime] LastUpdateRequestedTime
     Optional[str] CreatedBy
     Optional[TemplateSSMDocumentDetails] TemplateSSMDocumentDetails
+    Optional[ConformancePackType] Type
+    Optional[ConformancePackSource] Source
+    Optional[ConformancePackScope] Scope
 
 # no @derive(Json): member(s) ConfigRuleNames: list[str], ResourceIds: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1287,15 +1307,25 @@ struct ConformancePackRuleCompliance:
     Optional[list[str]] Controls
 
 @derive(Json)
+struct ConformancePackScope:
+    str TagKey
+    Optional[str] TagValue
+
+@derive(Json)
+struct ConformancePackSource:
+    str SourceIdentifier
+
+@derive(Json)
 struct ConformancePackStatusDetail:
     str ConformancePackName
     str ConformancePackId
     str ConformancePackArn
     ConformancePackState ConformancePackState
-    str StackArn
+    Optional[str] StackArn
     Optional[str] ConformancePackStatusReason
     DateTime LastUpdateRequestedTime
     Optional[DateTime] LastUpdateCompletedTime
+    Optional[ConformancePackType] Type
 
 @derive(Json)
 struct ConformancePackTemplateValidationException:
@@ -1312,6 +1342,7 @@ struct Connector:
 @derive(Json)
 struct ConnectorConfiguration:
     Optional[AzureConnectorConfiguration] azure
+    Optional[GcpConnectorConfiguration] gcp
 
 # no @derive(Json): member(s) filterValues: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1324,8 +1355,10 @@ struct ConnectorFilter:
 struct ConnectorSummary:
     str arn
     str name
-    str provider
-    str tenantIdentifier
+    Provider provider
+    Optional[str] tenantIdentifier
+    Optional[str] gcpOrganizationId
+    Optional[str] serviceAccountEmail
     DateTime createdTime
 
 @derive(Json)
@@ -1643,11 +1676,12 @@ struct DescribeConformancePackComplianceResponse:
     list[ConformancePackRuleCompliance] ConformancePackRuleComplianceList
     Optional[str] NextToken
 
-# no @derive(Json): member(s) ConformancePackNames: list[str] not derivable (list/map collections);
+# no @derive(Json): member(s) ConformancePackNames: list[str], Filters: DescribeConformancePacksFilters not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct DescribeConformancePackStatusRequest:
     Optional[list[str]] ConformancePackNames
+    Optional[DescribeConformancePacksFilters] Filters
     Optional[int64] Limit
     Optional[str] NextToken
 
@@ -1658,11 +1692,18 @@ struct DescribeConformancePackStatusResponse:
     Optional[list[ConformancePackStatusDetail]] ConformancePackStatusDetails
     Optional[str] NextToken
 
-# no @derive(Json): member(s) ConformancePackNames: list[str] not derivable (list/map collections);
+# no @derive(Json): member(s) Types: list[ConformancePackType] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeConformancePacksFilters:
+    Optional[list[ConformancePackType]] Types
+
+# no @derive(Json): member(s) ConformancePackNames: list[str], Filters: DescribeConformancePacksFilters not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct DescribeConformancePacksRequest:
     Optional[list[str]] ConformancePackNames
+    Optional[DescribeConformancePacksFilters] Filters
     Optional[int64] Limit
     Optional[str] NextToken
 
@@ -1925,6 +1966,12 @@ struct FailedRemediationExceptionBatch:
 @derive(Json)
 struct FieldInfo:
     Optional[str] Name
+
+@derive(Json)
+struct GcpConnectorConfiguration:
+    Optional[str] gcpOrganizationId
+    str serviceAccountEmail
+    str workloadIdentityPoolProvider
 
 @derive(Json)
 struct GetAggregateComplianceDetailsByConfigRuleRequest:
@@ -2736,6 +2783,8 @@ struct PutConformancePackRequest:
     Optional[list[ConformancePackInputParameter]] ConformancePackInputParameters
     Optional[TemplateSSMDocumentDetails] TemplateSSMDocumentDetails
     Optional[list[Tag]] Tags
+    Optional[ConformancePackSource] Source
+    Optional[ConformancePackScope] Scope
 
 @derive(Json)
 struct PutConformancePackResponse:
@@ -4021,12 +4070,26 @@ def describe_conformance_pack_status_request_to_json(DescribeConformancePackStat
         for x1 in u0:
             e1.append(config_json_str(x1))
         parts.append("\"ConformancePackNames\":" + config_json_arr(e1))
+    if v.Filters.is_some():
+        auto u2 = v.Filters.unwrap()
+        parts.append("\"Filters\":" + describe_conformance_packs_filters_to_json(u2))
     if v.Limit.is_some():
-        auto u2 = v.Limit.unwrap()
-        parts.append("\"Limit\":" + str(u2))
+        auto u3 = v.Limit.unwrap()
+        parts.append("\"Limit\":" + str(u3))
     if v.NextToken.is_some():
-        auto u3 = v.NextToken.unwrap()
-        parts.append("\"NextToken\":" + config_json_str(u3))
+        auto u4 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + config_json_str(u4))
+    return config_json_obj(parts)
+
+# Serialize DescribeConformancePacksFilters to a compact JSON object (declaration order).
+def describe_conformance_packs_filters_to_json(DescribeConformancePacksFilters v) -> str:
+    list[str] parts = []
+    if v.Types.is_some():
+        auto u0 = v.Types.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"Types\":" + config_json_arr(e1))
     return config_json_obj(parts)
 
 # Serialize DescribeConformancePacksRequest to a compact JSON object (declaration order).
@@ -4038,12 +4101,15 @@ def describe_conformance_packs_request_to_json(DescribeConformancePacksRequest v
         for x1 in u0:
             e1.append(config_json_str(x1))
         parts.append("\"ConformancePackNames\":" + config_json_arr(e1))
+    if v.Filters.is_some():
+        auto u2 = v.Filters.unwrap()
+        parts.append("\"Filters\":" + describe_conformance_packs_filters_to_json(u2))
     if v.Limit.is_some():
-        auto u2 = v.Limit.unwrap()
-        parts.append("\"Limit\":" + str(u2))
+        auto u3 = v.Limit.unwrap()
+        parts.append("\"Limit\":" + str(u3))
     if v.NextToken.is_some():
-        auto u3 = v.NextToken.unwrap()
-        parts.append("\"NextToken\":" + config_json_str(u3))
+        auto u4 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + config_json_str(u4))
     return config_json_obj(parts)
 
 # Serialize DescribeDeliveryChannelStatusRequest to a compact JSON object (declaration order).
@@ -4607,6 +4673,12 @@ def put_conformance_pack_request_to_json(PutConformancePackRequest v) -> str:
         for x8 in u7:
             e8.append(x8.to_json())
         parts.append("\"Tags\":" + config_json_arr(e8))
+    if v.Source.is_some():
+        auto u9 = v.Source.unwrap()
+        parts.append("\"Source\":" + u9.to_json())
+    if v.Scope.is_some():
+        auto u10 = v.Scope.unwrap()
+        parts.append("\"Scope\":" + u10.to_json())
     return config_json_obj(parts)
 
 # Serialize PutConnectorRequest to a compact JSON object (declaration order).

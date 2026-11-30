@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 404 operations — 393 with a generated method,
+# Coverage (rest-json): 405 operations — 394 with a generated method,
 #   11 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   1362 structs (780 @derive(Json)), 174 enums, 29 error variants.
+#   1388 structs (787 @derive(Json)), 189 enums, 29 error variants.
 #   83 paginators generated (6 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -54,6 +54,7 @@ enum ActionType:
     UPDATE_CASE
     ASSIGN_SLA
     END_ASSOCIATED_TASKS
+    END_ASSOCIATED_EMAILS
     SUBMIT_AUTO_EVALUATION
     EXTRACT_INFORMATION
     SEND_IN_APP_NOTIFICATION
@@ -160,6 +161,20 @@ enum AttachmentScope:
     CHAT
     CASE
     TASK
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AutoEvaluationParticipantSelectionMode:
+    ALL
+    SPECIFIC
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AutoEvaluationParticipantType:
+    AI_AGENT
+    LEX_BOT
     Unknown(str value)
 
 @derive(Json)
@@ -336,6 +351,8 @@ enum ContactParticipantRole:
     SYSTEM
     CUSTOM_BOT
     CUSTOMER
+    LEX_BOT
+    AI_AGENT
     Unknown(str value)
 
 @derive(Json)
@@ -484,11 +501,69 @@ enum EntityType:
 
 @derive(Json)
 @json(open)
+enum EvaluationEnablementStatus:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum EvaluationFormAIVersionStatus:
     LATEST
     PREVIEW
     ACTIVE
     DEPRECATED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum EvaluationFormAiMetricsField:
+    AI_SESSION_IS_HANDED_OFF
+    AI_SESSION_SELF_SERVICE_DURATION
+    AI_SESSION_GOAL_SUCCESS_RATE
+    AI_SESSION_COMPLETENESS_SCORE
+    AI_SESSION_FAITHFULNESS_SCORE
+    AI_AGENT_MAX_PROMPT_LATENCY
+    AI_AGENT_INVOCATION_SUCCESS
+    AI_AGENT_GOAL_SUCCESS
+    AI_TOOL_MAX_LATENCY
+    AI_TOOL_SELECTION_ACCURACY
+    AI_TOOL_PARAMETER_ACCURACY
+    AI_TOOL_UTILIZATION_ACCURACY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum EvaluationFormAutomatedParticipantRole:
+    LEX_BOT
+    AI_AGENT
+    SYSTEM
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum EvaluationFormContactField:
+    CATEGORIES
+    AGENT_ARN
+    QUEUE_ARN
+    ROUTING_PROFILE_ARN
+    CHANNEL
+    INITIATION_METHOD
+    IS_QUEUED
+    OVERALL_CUSTOMER_SENTIMENT_SCORE
+    OVERALL_AGENT_SENTIMENT_SCORE
+    CUSTOMER_SENTIMENT_SCORE_WITHOUT_AGENT
+    CUSTOMER_SENTIMENT_SCORE_WITH_AGENT
+    NON_TALK_TIME
+    NON_TALK_TIME_PERCENTAGE
+    NUMBER_OF_INTERRUPTIONS
+    CONTACT_DURATION
+    AGENT_INTERACTION_DURATION
+    CUSTOMER_HOLD_TIME
+    LONGEST_HOLD_DURATION
+    NUMBER_OF_HOLDS
+    AGENT_INTERACTION_AND_HOLD_DURATION
+    RECORDING_MEDIA_STREAM_TYPES
     Unknown(str value)
 
 @derive(Json)
@@ -507,11 +582,37 @@ enum EvaluationFormItemEnablementOperator:
 
 @derive(Json)
 @json(open)
+enum EvaluationFormItemEnablementSourceType:
+    QUESTION_REF_ID
+    CONTACT
+    EVALUATION_METADATA
+    FORM_METADATA
+    AI_METRICS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum EvaluationFormItemEnablementSourceValueType:
+    OPTION_REF_ID
+    STRING_VALUE
+    NUMERIC_VALUE
+    BOOLEAN_VALUE
+    DATETIME_VALUE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum EvaluationFormItemSourceValuesComparator:
     IN
     NOT_IN
     ALL_IN
     EXACT
+    GREATER_THAN
+    LESS_THAN
+    GREATER_THAN_OR_EQUAL_TO
+    LESS_THAN_OR_EQUAL_TO
+    EQUAL_TO
+    NOT_EQUAL_TO
     Unknown(str value)
 
 @derive(Json)
@@ -527,6 +628,102 @@ enum EvaluationFormLanguageCode:
     ko_KR
     zh_CN
     ms_MY
+    af_ZA
+    sq_AL
+    am_ET
+    ar_AE
+    ar_SA
+    hy_AM
+    eu_ES
+    be_BY
+    bs_BA
+    bg_BG
+    ca_ES
+    ckb_IR
+    ckb_IQ
+    zh_TW
+    hr_HR
+    cs_CZ
+    da_DK
+    nl_BE
+    nl_NL
+    en_AU
+    en_IN
+    en_IE
+    en_NZ
+    en_AB
+    en_SG
+    en_ZA
+    en_GB
+    en_WL
+    fa_IR
+    fa_AF
+    fi_FI
+    fr_BE
+    fr_CA
+    ga_IE
+    gl_ES
+    ka_GE
+    de_AT
+    de_CH
+    el_GR
+    gu_IN
+    ht_HT
+    he_IL
+    hi_IN
+    hu_HU
+    is_IS
+    id_ID
+    jv_ID
+    km_KH
+    kn_IN
+    kk_KZ
+    lo_LA
+    lv_LV
+    lt_LT
+    mk_MK
+    ml_IN
+    mr_IN
+    ne_NP
+    no_NO
+    or_IN
+    ps_AF
+    pl_PL
+    pt_PT
+    pa_IN
+    ro_RO
+    ru_RU
+    sr_RS
+    si_LK
+    sk_SK
+    sl_SI
+    es_MX
+    es_US
+    su_ID
+    sw_BI
+    sw_KE
+    sw_RW
+    sw_TZ
+    sw_UG
+    sv_SE
+    tl_PH
+    ta_IN
+    te_IN
+    th_TH
+    tr_TR
+    uk_UA
+    uz_UZ
+    vi_VN
+    zu_ZA
+    my_MM
+    so_SO
+    yue_HK
+    et_EE
+    hmn
+    lg_UG
+    cy_GB
+    xh_ZA
+    bn_BD
     Unknown(str value)
 
 @derive(Json)
@@ -541,6 +738,7 @@ enum EvaluationFormMultiSelectQuestionDisplayMode:
 enum EvaluationFormQuestionAutomationAnswerSourceType:
     CONTACT_LENS_DATA
     GEN_AI
+    CONDITION
     Unknown(str value)
 
 @derive(Json)
@@ -599,9 +797,18 @@ enum EvaluationFormVersionStatus:
 
 @derive(Json)
 @json(open)
+enum EvaluationItemResolutionStatus:
+    PENDING
+    RESOLVED
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum EvaluationQuestionAnswerAnalysisType:
     CONTACT_LENS_DATA
     GEN_AI
+    CONDITION
     Unknown(str value)
 
 @derive(Json)
@@ -657,6 +864,7 @@ enum EventSourceName:
     OnSchedulePublish
     OnScheduleUpdate
     OnScheduleTimeOffRequestActivity
+    OnAIAgentLogAvailable
     Unknown(str value)
 
 @derive(Json)
@@ -704,6 +912,10 @@ enum FileUseCaseType:
     EMAIL_MESSAGE_PLAIN_TEXT_REDACTED
     ATTACHMENT
     VOICE_RECORDING
+    VOICEMAIL_RECORDING
+    VOICEMAIL_RECORDING_REDACTED
+    VOICEMAIL_ANALYSIS
+    VOICEMAIL_ANALYSIS_REDACTED
     Unknown(str value)
 
 @derive(Json)
@@ -1067,6 +1279,18 @@ enum NumericQuestionPropertyAutomationLabel:
     LONGEST_HOLD_DURATION
     NUMBER_OF_HOLDS
     AGENT_INTERACTION_AND_HOLD_DURATION
+    AI_SESSION_SELF_SERVICE_DURATION
+    AI_SESSION_GOAL_SUCCESS_RATE
+    AI_SESSION_COMPLETENESS_SCORE
+    AI_SESSION_FAITHFULNESS_SCORE
+    AI_AGENT_MAX_PROMPT_LATENCY
+    AI_TOOL_MAX_LATENCY
+    AI_TOOL_SELECTION_ACCURACY
+    AI_TOOL_PARAMETER_ACCURACY
+    AI_TOOL_UTILIZATION_ACCURACY
+    AI_AGENT_CONVERSATION_TURNS
+    AI_AGENT_CONTEXT_FIDELITY_SCORE
+    LEX_BOT_INTENTS_SUCCESS_RATE
     Unknown(str value)
 
 @derive(Json)
@@ -1144,6 +1368,42 @@ enum ParticipantType:
 enum PerformanceCategoryName:
     NEEDS_IMPROVEMENT
     EXCEEDS_EXPECTATIONS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PersonaCommunicationStyle:
+    STANDARD
+    VERBOSE
+    CONCISE
+    TERSE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PersonaCooperativeness:
+    NEUTRAL
+    COOPERATIVE
+    UNCOOPERATIVE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PersonaEmotionalState:
+    NEUTRAL
+    FRUSTRATED
+    ANGRY
+    ANXIOUS
+    HAPPY
+    CONFUSED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PersonaVoiceEngine:
+    STANDARD
+    NEURAL
+    GENERATIVE
     Unknown(str value)
 
 @derive(Json)
@@ -1425,6 +1685,13 @@ enum Policy:
 
 @derive(Json)
 @json(open)
+enum PreEvaluationFilterResourceType:
+    CONTACT
+    CONTACT_EVALUATION
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum PropertyValidationExceptionReason:
     INVALID_FORMAT
     UNIQUE_CONSTRAINT_VIOLATED
@@ -1536,6 +1803,16 @@ enum RealTimeContactAnalysisSupportedChannel:
 
 @derive(Json)
 @json(open)
+enum RecordType:
+    INITIATION
+    EXECUTION_START
+    OBSERVATION
+    COMPLETION
+    MESSAGE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum RecordingStatus:
     AVAILABLE
     DELETED
@@ -1575,6 +1852,10 @@ enum ReferenceType:
     EMAIL_MESSAGE_PLAIN_TEXT
     EMAIL_MESSAGE_PLAIN_TEXT_REDACTED
     EMAIL_MESSAGE_REDACTED
+    VOICEMAIL_RECORDING
+    VOICEMAIL_RECORDING_REDACTED
+    VOICEMAIL_ANALYSIS
+    VOICEMAIL_ANALYSIS_REDACTED
     Unknown(str value)
 
 @derive(Json)
@@ -1838,6 +2119,7 @@ enum ViewType:
 enum Visibility:
     ALL
     ASSIGNED
+    PUBLIC
     NONE
     Unknown(str value)
 
@@ -2512,6 +2794,14 @@ struct AutoEvaluationDetails:
     bool AutoEvaluationEnabled
     Optional[AutoEvaluationStatus] AutoEvaluationStatus
 
+# no @derive(Json): member(s) ParticipantIdentifiers: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AutoEvaluationParticipantSelection:
+    AutoEvaluationParticipantType ParticipantType
+    AutoEvaluationParticipantSelectionMode SelectionMode
+    Optional[list[str]] ParticipantIdentifiers
+
 @derive(Json)
 struct AutomaticFailConfiguration:
     Optional[str] TargetSection
@@ -2740,6 +3030,11 @@ struct CalculationComponent:
 struct Campaign:
     Optional[str] CampaignId
 
+@derive(Json)
+struct CaseEntry:
+    Optional[str] CaseId
+    Optional[str] CaseReferenceNumber
+
 # no @derive(Json): member(s) TargetFieldValues: list[FieldValueUnion] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -2749,6 +3044,20 @@ struct CaseSlaConfiguration:
     Optional[str] FieldId
     Optional[list[FieldValueUnion]] TargetFieldValues
     int64 TargetSlaMinutes
+
+# no @derive(Json): member(s) TagConditions: list[TagCondition] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CategoriesAttributeAndCondition:
+    Optional[list[TagCondition]] TagConditions
+
+# no @derive(Json): member(s) OrConditions: list[CategoriesAttributeAndCondition], AndCondition: CategoriesAttributeAndCondition not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CategoriesAttributeFilter:
+    Optional[list[CategoriesAttributeAndCondition]] OrConditions
+    Optional[CategoriesAttributeAndCondition] AndCondition
+    Optional[TagCondition] TagCondition
 
 @derive(Json)
 struct ChatContactMetrics:
@@ -2864,7 +3173,7 @@ struct ConnectionData:
     Optional[Attendee] Attendee
     Optional[Meeting] Meeting
 
-# no @derive(Json): member(s) AgentInfo: AgentInfo, WisdomInfo: WisdomInfo, Tags: dict[str, str], RoutingCriteria: RoutingCriteria, QualityMetrics: QualityMetrics, AdditionalEmailRecipients: AdditionalEmailRecipients, SegmentAttributes: dict[str, SegmentAttributeValue], Recordings: list[RecordingInfo], ContactEvaluations: dict[str, ContactEvaluation], OutboundStrategy: OutboundStrategy, Attributes: dict[str, str], NextContacts: list[NextContactEntry] not derivable (list/map collections);
+# no @derive(Json): member(s) AgentInfo: AgentInfo, WisdomInfo: WisdomInfo, Tags: dict[str, str], RoutingCriteria: RoutingCriteria, QualityMetrics: QualityMetrics, AdditionalEmailRecipients: AdditionalEmailRecipients, SegmentAttributes: dict[str, SegmentAttributeValue], Recordings: list[RecordingInfo], ContactEvaluations: dict[str, ContactEvaluation], Cases: list[CaseEntry], OutboundStrategy: OutboundStrategy, Attributes: dict[str, str], NextContacts: list[NextContactEntry], ContactLens: ContactLens not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct Contact:
@@ -2911,11 +3220,14 @@ struct Contact:
     Optional[str] DisconnectReason
     Optional[dict[str, ContactEvaluation]] ContactEvaluations
     Optional[TaskTemplateInfoV2] TaskTemplateInfo
+    Optional[list[CaseEntry]] Cases
     Optional[ContactDetails] ContactDetails
     Optional[OutboundStrategy] OutboundStrategy
     Optional[dict[str, str]] Attributes
     Optional[list[NextContactEntry]] NextContacts
     Optional[GlobalResiliencyMetadata] GlobalResiliencyMetadata
+    Optional[ContactLens] ContactLens
+    Optional[VoicemailInfo] VoicemailInfo
 
 # no @derive(Json): member(s) Transcript: Transcript not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2931,6 +3243,11 @@ struct ContactAnalysisReference:
     Optional[str] Arn
     Optional[AnalyticsMode] AnalyticsMode
     Optional[bool] IsRedacted
+
+@derive(Json)
+struct ContactAnalysisReferenceState:
+    Optional[str] Status
+    Optional[str] StatusReason
 
 @derive(Json)
 struct ContactConfiguration:
@@ -3163,6 +3480,37 @@ struct ContactFlowVersionSummary:
     Optional[DateTime] LastModifiedTime
     Optional[str] LastModifiedRegion
 
+# no @derive(Json): member(s) ConversationalAnalytics: ConversationalAnalytics not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ContactLens:
+    Optional[ConversationalAnalytics] ConversationalAnalytics
+
+# no @derive(Json): member(s) AnalyticsModes: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ContactLensChannelConfiguration:
+    Optional[list[str]] AnalyticsModes
+
+# no @derive(Json): member(s) Entities: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ContactLensRedactionConfiguration:
+    Optional[str] Behavior
+    Optional[str] Policy
+    Optional[list[str]] Entities
+    Optional[str] MaskMode
+
+@derive(Json)
+struct ContactLensSentimentConfiguration:
+    Optional[str] Behavior
+
+# no @derive(Json): member(s) SummaryModes: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ContactLensSummaryConfiguration:
+    Optional[list[str]] SummaryModes
+
 @derive(Json)
 struct ContactMetricInfo:
     ContactMetricName Name
@@ -3259,6 +3607,25 @@ struct ControlPlaneUserAttributeFilter:
     Optional[AttributeAndCondition] AndCondition
     Optional[TagCondition] TagCondition
     Optional[HierarchyGroupCondition] HierarchyGroupCondition
+
+# no @derive(Json): member(s) Configuration: ConversationalAnalyticsConfiguration not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ConversationalAnalytics:
+    Optional[ConversationalAnalyticsConfiguration] Configuration
+    Optional[ContactAnalysisReferenceState] ContactAnalysisReferenceState
+
+# no @derive(Json): member(s) LanguageLocales: list[str], ChannelConfiguration: ContactLensChannelConfiguration, RedactionConfiguration: ContactLensRedactionConfiguration, SummaryConfiguration: ContactLensSummaryConfiguration not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ConversationalAnalyticsConfiguration:
+    Optional[bool] Enabled
+    Optional[str] LanguageLocale
+    Optional[list[str]] LanguageLocales
+    Optional[ContactLensChannelConfiguration] ChannelConfiguration
+    Optional[ContactLensRedactionConfiguration] RedactionConfiguration
+    Optional[ContactLensSummaryConfiguration] SummaryConfiguration
+    Optional[ContactLensSentimentConfiguration] SentimentConfiguration
 
 # rest-json request for CreateAgentStatusRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -3797,6 +4164,7 @@ struct CreateTestCaseRequest:
     str Content
     Optional[TestCaseEntryPoint] EntryPoint
     Optional[str] InitializationData
+    Optional[SyntheticCustomerConfiguration] SyntheticCustomerConfiguration
     Optional[TestCaseStatus] Status
     Optional[str] TestCaseId
     Optional[dict[str, str]] Tags
@@ -4182,6 +4550,18 @@ struct DefaultVocabulary:
     VocabularyLanguageCode LanguageCode
     str VocabularyId
     str VocabularyName
+
+# rest-json request for DeleteAllEntitySessionsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteAllEntitySessionsRequest:
+    str InstanceId
+    str EntityId
+    str EntityType
+
+@derive(Json)
+struct DeleteAllEntitySessionsResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 # rest-json request for DeleteAttachedFileRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -5314,6 +5694,11 @@ struct EncryptionConfig:
     str KeyId
 
 @derive(Json)
+struct EndAssociatedEmailsActionDefinition:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
 struct EndAssociatedTasksActionDefinition:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
@@ -5351,7 +5736,7 @@ struct EvaluateDataTableValuesResponse:
     list[DataTableEvaluatedValue] Values
     Optional[str] NextToken
 
-# no @derive(Json): member(s) Metadata: EvaluationMetadata, Answers: dict[str, EvaluationAnswerOutput], Notes: dict[str, EvaluationNote], Scores: dict[str, EvaluationScore], Tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) Metadata: EvaluationMetadata, Answers: dict[str, EvaluationAnswerOutput], Notes: dict[str, EvaluationNote], Scores: dict[str, EvaluationScore], Tags: dict[str, str], ItemEnablementStatus: dict[str, EvaluationEnablementStatus], SourceValues: list[EvaluationResolvedSource] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct Evaluation:
@@ -5366,6 +5751,9 @@ struct Evaluation:
     DateTime LastModifiedTime
     Optional[EvaluationType] EvaluationType
     Optional[dict[str, str]] Tags
+    Optional[dict[str, EvaluationEnablementStatus]] ItemEnablementStatus
+    Optional[EvaluationItemResolutionStatus] SourceResolutionStatus
+    Optional[list[EvaluationResolvedSource]] SourceValues
 
 @derive(Json)
 struct EvaluationAcknowledgement:
@@ -5519,13 +5907,22 @@ struct EvaluationFormItemEnablementExpression:
 
 @derive(Json)
 struct EvaluationFormItemEnablementSource:
-    str Type
+    EvaluationFormItemEnablementSourceType Type
     Optional[str] RefId
+    Optional[EvaluationFormContactField] ContactField
+    Optional[str] ContactAttributeKey
+    Optional[str] SegmentAttributeKey
+    Optional[str] EvaluationMetadataField
+    Optional[EvaluationFormAiMetricsField] AiMetricsField
 
 @derive(Json)
 struct EvaluationFormItemEnablementSourceValue:
-    str Type
+    EvaluationFormItemEnablementSourceValueType Type
     Optional[str] RefId
+    Optional[str] StringValue
+    Optional[float64] NumericValue
+    Optional[bool] BooleanValue
+    Optional[DateTime] DateTimeValue
 
 @derive(Json)
 struct EvaluationFormLanguageConfiguration:
@@ -5677,10 +6074,11 @@ struct EvaluationFormSearchSummary:
     Optional[bool] AutoEvaluationEnabled
     Optional[EvaluationFormLanguageCode] EvaluationFormLanguage
     Optional[ContactInteractionType] ContactInteractionType
+    Optional[EvaluationFormAutomatedParticipantRole] AutomatedParticipantRole
     Optional[dict[str, str]] Tags
     Optional[str] AIVersion
 
-# no @derive(Json): member(s) Items: list[EvaluationFormItem], ScoreThresholds: list[EvaluationFormScoreThreshold] not derivable (list/map collections);
+# no @derive(Json): member(s) Items: list[EvaluationFormItem], ScoreThresholds: list[EvaluationFormScoreThreshold], Enablement: EvaluationFormItemEnablementConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct EvaluationFormSection:
@@ -5691,6 +6089,7 @@ struct EvaluationFormSection:
     Optional[float64] Weight
     Optional[bool] IsExcludedFromScoring
     Optional[list[EvaluationFormScoreThreshold]] ScoreThresholds
+    Optional[EvaluationFormItemEnablementConfiguration] Enablement
 
 # no @derive(Json): member(s) Options: list[EvaluationFormSingleSelectQuestionAutomationOption] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -5700,9 +6099,12 @@ struct EvaluationFormSingleSelectQuestionAutomation:
     Optional[str] DefaultOptionRefId
     Optional[EvaluationFormQuestionAutomationAnswerSource] AnswerSource
 
-@derive(Json)
+# no @derive(Json): member(s) AutomationRule: SingleSelectQuestionAutomationRule not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct EvaluationFormSingleSelectQuestionAutomationOption:
     Optional[SingleSelectQuestionRuleCategoryAutomation] RuleCategory
+    Optional[SingleSelectQuestionAutomationRule] AutomationRule
 
 @derive(Json)
 struct EvaluationFormSingleSelectQuestionOption:
@@ -5738,6 +6140,7 @@ struct EvaluationFormSummary:
 @derive(Json)
 struct EvaluationFormTargetConfiguration:
     ContactInteractionType ContactInteractionType
+    Optional[EvaluationFormAutomatedParticipantRole] AutomatedParticipantRole
 
 @derive(Json)
 struct EvaluationFormTextQuestionAutomation:
@@ -5810,6 +6213,14 @@ struct EvaluationQuestionAnswerAnalysisDetails:
 @derive(Json)
 struct EvaluationQuestionInputDetails:
     Optional[EvaluationTranscriptType] TranscriptType
+
+# no @derive(Json): member(s) Values: list[EvaluationFormItemEnablementSourceValue] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct EvaluationResolvedSource:
+    EvaluationFormItemEnablementSource Source
+    EvaluationItemResolutionStatus Status
+    Optional[list[EvaluationFormItemEnablementSourceValue]] Values
 
 # no @derive(Json): member(s) ReviewNotificationRecipients: list[EvaluationReviewNotificationRecipient] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -5962,6 +6373,7 @@ struct ExecutionRecord:
     Optional[ExecutionRecordStatus] Status
     Optional[DateTime] Timestamp
     Optional[str] Record
+    Optional[RecordType] RecordType
 
 @derive(Json)
 struct Expiry:
@@ -6679,6 +7091,8 @@ struct IntegrationAssociationSummary:
     Optional[str] SourceApplicationUrl
     Optional[str] SourceApplicationName
     Optional[SourceType] SourceType
+    Optional[DateTime] LastModifiedTime
+    Optional[str] LastModifiedRegion
 
 @derive(Json)
 struct InternalServiceException:
@@ -7491,6 +7905,7 @@ struct ListRealtimeContactAnalysisSegmentsV2Request:
     Optional[str] NextToken
     RealTimeContactAnalysisOutputType OutputType
     list[RealTimeContactAnalysisSegmentType] SegmentTypes
+    Optional[RealTimeContactAnalysisSegmentsFilter] ListFilter
 
 # no @derive(Json): member(s) Segments: list[RealtimeContactAnalysisSegment] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -8434,7 +8849,7 @@ struct PostAcceptTimeoutConfig:
 
 @derive(Json)
 struct PreEvaluationFilter:
-    str ResourceType
+    PreEvaluationFilterResourceType ResourceType
     str FilterType
     str FilterKey
     str FilterValue
@@ -8734,6 +9149,7 @@ struct RealTimeContactAnalysisAttachment:
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct RealTimeContactAnalysisCategoryDetails:
+    Optional[str] RuleId
     list[RealTimeContactAnalysisPointOfInterest] PointsOfInterest
 
 @derive(Json)
@@ -8821,6 +9237,12 @@ struct RealTimeContactAnalysisSegmentTranscript:
     RealTimeContactAnalysisTimeData Time
     Optional[RealTimeContactAnalysisTranscriptItemRedaction] Redaction
     Optional[RealTimeContactAnalysisSentimentLabel] Sentiment
+
+# no @derive(Json): member(s) CategoriesAttributeFilter: CategoriesAttributeFilter not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct RealTimeContactAnalysisSegmentsFilter:
+    Optional[CategoriesAttributeFilter] CategoriesAttributeFilter
 
 @derive(Json)
 struct RealTimeContactAnalysisTimeData:
@@ -8933,6 +9355,10 @@ struct ReferenceSummary:
     Optional[DateReference] Date
     Optional[EmailReference] Email
     Optional[ContactAnalysisReference] ContactAnalysis
+    Optional[VoicemailRecordingReference] VoicemailRecording
+    Optional[VoicemailRecordingReference] VoicemailRecordingRedacted
+    Optional[VoicemailAnalysisReference] VoicemailAnalysis
+    Optional[VoicemailAnalysisReference] VoicemailAnalysisRedacted
 
 # rest-json request for ReleasePhoneNumberRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -9157,7 +9583,7 @@ struct Rule:
     str LastUpdatedBy
     Optional[dict[str, str]] Tags
 
-# no @derive(Json): member(s) TaskAction: TaskActionDefinition, SendNotificationAction: SendNotificationActionDefinition, CreateCaseAction: CreateCaseActionDefinition, UpdateCaseAction: UpdateCaseActionDefinition, AssignSlaAction: AssignSlaActionDefinition, ExtractInformationAction: ExtractInformationActionDefinition, SendInAppNotificationAction: SendInAppNotificationActionDefinition not derivable (list/map collections);
+# no @derive(Json): member(s) TaskAction: TaskActionDefinition, SendNotificationAction: SendNotificationActionDefinition, CreateCaseAction: CreateCaseActionDefinition, UpdateCaseAction: UpdateCaseActionDefinition, AssignSlaAction: AssignSlaActionDefinition, SubmitAutoEvaluationAction: SubmitAutoEvaluationActionDefinition, ExtractInformationAction: ExtractInformationActionDefinition, SendInAppNotificationAction: SendInAppNotificationActionDefinition not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct RuleAction:
@@ -9170,6 +9596,7 @@ struct RuleAction:
     Optional[UpdateCaseActionDefinition] UpdateCaseAction
     Optional[AssignSlaActionDefinition] AssignSlaAction
     Optional[EndAssociatedTasksActionDefinition] EndAssociatedTasksAction
+    Optional[EndAssociatedEmailsActionDefinition] EndAssociatedEmailsAction
     Optional[SubmitAutoEvaluationActionDefinition] SubmitAutoEvaluationAction
     Optional[ExtractInformationActionDefinition] ExtractInformationAction
     Optional[SendInAppNotificationActionDefinition] SendInAppNotificationAction
@@ -9251,6 +9678,15 @@ struct S3Config:
     str BucketName
     str BucketPrefix
     Optional[EncryptionConfig] EncryptionConfig
+
+@derive(Json)
+struct ScenarioKnownInput:
+    str InputName
+    str InputValue
+
+@derive(Json)
+struct ScenarioStopConditions:
+    Optional[int64] MaxTurns
 
 # rest-json request for SearchAgentStatusesRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -9983,6 +10419,13 @@ struct SignInDistribution:
     str Region
     bool Enabled
 
+# no @derive(Json): member(s) Condition: EvaluationFormItemEnablementCondition not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SingleSelectQuestionAutomationRule:
+    EvaluationFormItemEnablementCondition Condition
+    str OptionRefId
+
 @derive(Json)
 struct SingleSelectQuestionRuleCategoryAutomation:
     str Category
@@ -10092,6 +10535,7 @@ struct StartContactEvaluationRequest:
     str InstanceId
     str ContactId
     str EvaluationFormId
+    Optional[EvaluationContactParticipant] ContactParticipant
     Optional[AutoEvaluationConfiguration] AutoEvaluationConfiguration
     Optional[str] ClientToken
     Optional[dict[str, str]] Tags
@@ -10388,9 +10832,12 @@ struct StringReference:
     Optional[str] Name
     Optional[str] Value
 
-@derive(Json)
+# no @derive(Json): member(s) ParticipantSelection: AutoEvaluationParticipantSelection not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct SubmitAutoEvaluationActionDefinition:
     str EvaluationFormId
+    Optional[AutoEvaluationParticipantSelection] ParticipantSelection
 
 # rest-json request for SubmitContactEvaluationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -10433,6 +10880,36 @@ struct SuspendContactRecordingRequest:
 struct SuspendContactRecordingResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
+
+# no @derive(Json): member(s) Scenario: SyntheticCustomerScenario not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SyntheticCustomerConfiguration:
+    bool Enabled
+    Optional[SyntheticCustomerPersona] Persona
+    Optional[SyntheticCustomerScenario] Scenario
+
+@derive(Json)
+struct SyntheticCustomerPersona:
+    Optional[str] Name
+    Optional[PersonaCommunicationStyle] CommunicationStyle
+    Optional[str] Language
+    Optional[str] Voice
+    Optional[PersonaVoiceEngine] VoiceEngine
+    Optional[str] DomainKnowledge
+    Optional[PersonaEmotionalState] EmotionalState
+    Optional[PersonaCooperativeness] Cooperativeness
+
+# no @derive(Json): member(s) KnownInputs: list[ScenarioKnownInput] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SyntheticCustomerScenario:
+    Optional[str] Name
+    Optional[str] Goal
+    Optional[str] ExpectedOutcome
+    Optional[str] InitialQuery
+    Optional[ScenarioStopConditions] StopConditions
+    Optional[list[ScenarioKnownInput]] KnownInputs
 
 @derive(Json)
 struct TagCondition:
@@ -10555,7 +11032,7 @@ struct TemplatedMessageConfig:
     str MessageTemplateId
     TemplateAttributes TemplateAttributes
 
-# no @derive(Json): member(s) Tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) EntryPoint: TestCaseEntryPoint, SyntheticCustomerConfiguration: SyntheticCustomerConfiguration, Tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct TestCase:
@@ -10565,6 +11042,7 @@ struct TestCase:
     Optional[str] Content
     Optional[TestCaseEntryPoint] EntryPoint
     Optional[str] InitializationData
+    Optional[SyntheticCustomerConfiguration] SyntheticCustomerConfiguration
     Optional[str] Description
     Optional[TestCaseStatus] Status
     Optional[DateTime] LastModifiedTime
@@ -10572,7 +11050,9 @@ struct TestCase:
     Optional[dict[str, str]] Tags
     Optional[str] TestCaseSha256
 
-@derive(Json)
+# no @derive(Json): member(s) VoiceCallEntryPointParameters: VoiceCallEntryPointParameters not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct TestCaseEntryPoint:
     Optional[TestCaseEntryPointType] Type
     Optional[VoiceCallEntryPointParameters] VoiceCallEntryPointParameters
@@ -11384,6 +11864,7 @@ struct UpdateTestCaseRequest:
     Optional[str] Content
     Optional[TestCaseEntryPoint] EntryPoint
     Optional[str] InitializationData
+    Optional[SyntheticCustomerConfiguration] SyntheticCustomerConfiguration
     Optional[str] Name
     Optional[str] Description
     Optional[TestCaseStatus] Status
@@ -11873,11 +12354,14 @@ struct VocabularySummary:
     DateTime LastModifiedTime
     Optional[str] FailureReason
 
-@derive(Json)
+# no @derive(Json): member(s) TranscriptionLanguageCodes: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct VoiceCallEntryPointParameters:
     Optional[str] SourcePhoneNumber
     Optional[str] DestinationPhoneNumber
     Optional[str] FlowId
+    Optional[list[str]] TranscriptionLanguageCodes
 
 @derive(Json)
 struct VoiceEnhancementConfig:
@@ -11888,6 +12372,24 @@ struct VoiceEnhancementConfig:
 struct VoiceRecordingConfiguration:
     Optional[VoiceRecordingTrack] VoiceRecordingTrack
     Optional[str] IvrRecordingTrack
+
+@derive(Json)
+struct VoicemailAnalysisReference:
+    Optional[str] Name
+    Optional[str] Value
+    Optional[ReferenceStatus] Status
+    Optional[str] Arn
+
+@derive(Json)
+struct VoicemailInfo:
+    Optional[int64] NumberOfVoicemails
+
+@derive(Json)
+struct VoicemailRecordingReference:
+    Optional[str] Name
+    Optional[str] Value
+    Optional[ReferenceStatus] Status
+    Optional[str] Arn
 
 # no @derive(Json): member(s) Attributes: ContentAttributes not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -12393,6 +12895,13 @@ struct DeactivateEvaluationFormDocument:
     int64 EvaluationFormVersion
 
 @derive(Json)
+struct DeleteAllEntitySessionsDocument:
+    # document members of DeleteAllEntitySessions
+    str InstanceId
+    str EntityId
+    str EntityType
+
+@derive(Json)
 struct DisassociateAnalyticsDataSetDocument:
     # document members of DisassociateAnalyticsDataSet
     str DataSetId
@@ -12790,16 +13299,6 @@ struct UpdateRoutingProfileNameDocument:
     Optional[str] Description
 
 @derive(Json)
-struct UpdateTestCaseDocument:
-    # document members of UpdateTestCase
-    Optional[str] Content
-    Optional[TestCaseEntryPoint] EntryPoint
-    Optional[str] InitializationData
-    Optional[str] Name
-    Optional[str] Description
-    Optional[TestCaseStatus] Status
-
-@derive(Json)
 struct UpdateUserHierarchyDocument:
     # document members of UpdateUserHierarchy
     Optional[str] HierarchyGroupId
@@ -13095,6 +13594,34 @@ def calculation_component_to_json(CalculationComponent v) -> str:
         for x3 in u2:
             e3.append(metric_filter_to_json(x3))
         parts.append("\"MetricFilters\":" + connect_json_arr(e3))
+    return connect_json_obj(parts)
+
+# Serialize CategoriesAttributeAndCondition to a compact JSON object (declaration order).
+def categories_attribute_and_condition_to_json(CategoriesAttributeAndCondition v) -> str:
+    list[str] parts = []
+    if v.TagConditions.is_some():
+        auto u0 = v.TagConditions.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"TagConditions\":" + connect_json_arr(e1))
+    return connect_json_obj(parts)
+
+# Serialize CategoriesAttributeFilter to a compact JSON object (declaration order).
+def categories_attribute_filter_to_json(CategoriesAttributeFilter v) -> str:
+    list[str] parts = []
+    if v.OrConditions.is_some():
+        auto u0 = v.OrConditions.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(categories_attribute_and_condition_to_json(x1))
+        parts.append("\"OrConditions\":" + connect_json_arr(e1))
+    if v.AndCondition.is_some():
+        auto u2 = v.AndCondition.unwrap()
+        parts.append("\"AndCondition\":" + categories_attribute_and_condition_to_json(u2))
+    if v.TagCondition.is_some():
+        auto u3 = v.TagCondition.unwrap()
+        parts.append("\"TagCondition\":" + u3.to_json())
     return connect_json_obj(parts)
 
 # Serialize ChatParticipantRoleConfig to a compact JSON object (declaration order).
@@ -13786,6 +14313,9 @@ def evaluation_form_section_to_json(EvaluationFormSection v) -> str:
         for x5 in u4:
             e5.append(x5.to_json())
         parts.append("\"ScoreThresholds\":" + connect_json_arr(e5))
+    if v.Enablement.is_some():
+        auto u6 = v.Enablement.unwrap()
+        parts.append("\"Enablement\":" + evaluation_form_item_enablement_configuration_to_json(u6))
     return connect_json_obj(parts)
 
 # Serialize EvaluationFormSingleSelectQuestionAutomation to a compact JSON object (declaration order).
@@ -13795,7 +14325,7 @@ def evaluation_form_single_select_question_automation_to_json(EvaluationFormSing
         auto u0 = v.Options.unwrap()
         list[str] e1 = []
         for x1 in u0:
-            e1.append(x1.to_json())
+            e1.append(evaluation_form_single_select_question_automation_option_to_json(x1))
         parts.append("\"Options\":" + connect_json_arr(e1))
     if v.DefaultOptionRefId.is_some():
         auto u2 = v.DefaultOptionRefId.unwrap()
@@ -13803,6 +14333,17 @@ def evaluation_form_single_select_question_automation_to_json(EvaluationFormSing
     if v.AnswerSource.is_some():
         auto u3 = v.AnswerSource.unwrap()
         parts.append("\"AnswerSource\":" + u3.to_json())
+    return connect_json_obj(parts)
+
+# Serialize EvaluationFormSingleSelectQuestionAutomationOption to a compact JSON object (declaration order).
+def evaluation_form_single_select_question_automation_option_to_json(EvaluationFormSingleSelectQuestionAutomationOption v) -> str:
+    list[str] parts = []
+    if v.RuleCategory.is_some():
+        auto u0 = v.RuleCategory.unwrap()
+        parts.append("\"RuleCategory\":" + u0.to_json())
+    if v.AutomationRule.is_some():
+        auto u1 = v.AutomationRule.unwrap()
+        parts.append("\"AutomationRule\":" + single_select_question_automation_rule_to_json(u1))
     return connect_json_obj(parts)
 
 # Serialize EvaluationFormSingleSelectQuestionProperties to a compact JSON object (declaration order).
@@ -14478,6 +15019,14 @@ def quick_connect_search_filter_to_json(QuickConnectSearchFilter v) -> str:
         parts.append("\"TagFilter\":" + control_plane_tag_filter_to_json(u0))
     return connect_json_obj(parts)
 
+# Serialize RealTimeContactAnalysisSegmentsFilter to a compact JSON object (declaration order).
+def real_time_contact_analysis_segments_filter_to_json(RealTimeContactAnalysisSegmentsFilter v) -> str:
+    list[str] parts = []
+    if v.CategoriesAttributeFilter.is_some():
+        auto u0 = v.CategoriesAttributeFilter.unwrap()
+        parts.append("\"CategoriesAttributeFilter\":" + categories_attribute_filter_to_json(u0))
+    return connect_json_obj(parts)
+
 # Serialize RecommenderConfig to a compact JSON object (declaration order).
 def recommender_config_to_json(RecommenderConfig v) -> str:
     list[str] parts = []
@@ -14856,6 +15405,13 @@ def sign_in_config_to_json(SignInConfig v) -> str:
     parts.append("\"Distributions\":" + connect_json_arr(e0))
     return connect_json_obj(parts)
 
+# Serialize SingleSelectQuestionAutomationRule to a compact JSON object (declaration order).
+def single_select_question_automation_rule_to_json(SingleSelectQuestionAutomationRule v) -> str:
+    list[str] parts = []
+    parts.append("\"Condition\":" + evaluation_form_item_enablement_condition_to_json(v.Condition))
+    parts.append("\"OptionRefId\":" + connect_json_str(v.OptionRefId))
+    return connect_json_obj(parts)
+
 # Serialize SummaryConfiguration to a compact JSON object (declaration order).
 def summary_configuration_to_json(SummaryConfiguration v) -> str:
     list[str] parts = []
@@ -14863,6 +15419,44 @@ def summary_configuration_to_json(SummaryConfiguration v) -> str:
     for x0 in v.SummaryModes:
         e0.append(x0.to_json())
     parts.append("\"SummaryModes\":" + connect_json_arr(e0))
+    return connect_json_obj(parts)
+
+# Serialize SyntheticCustomerConfiguration to a compact JSON object (declaration order).
+def synthetic_customer_configuration_to_json(SyntheticCustomerConfiguration v) -> str:
+    list[str] parts = []
+    parts.append("\"Enabled\":" + json.dumps(JsonValue.Bool(v.Enabled)))
+    if v.Persona.is_some():
+        auto u0 = v.Persona.unwrap()
+        parts.append("\"Persona\":" + u0.to_json())
+    if v.Scenario.is_some():
+        auto u1 = v.Scenario.unwrap()
+        parts.append("\"Scenario\":" + synthetic_customer_scenario_to_json(u1))
+    return connect_json_obj(parts)
+
+# Serialize SyntheticCustomerScenario to a compact JSON object (declaration order).
+def synthetic_customer_scenario_to_json(SyntheticCustomerScenario v) -> str:
+    list[str] parts = []
+    if v.Name.is_some():
+        auto u0 = v.Name.unwrap()
+        parts.append("\"Name\":" + connect_json_str(u0))
+    if v.Goal.is_some():
+        auto u1 = v.Goal.unwrap()
+        parts.append("\"Goal\":" + connect_json_str(u1))
+    if v.ExpectedOutcome.is_some():
+        auto u2 = v.ExpectedOutcome.unwrap()
+        parts.append("\"ExpectedOutcome\":" + connect_json_str(u2))
+    if v.InitialQuery.is_some():
+        auto u3 = v.InitialQuery.unwrap()
+        parts.append("\"InitialQuery\":" + connect_json_str(u3))
+    if v.StopConditions.is_some():
+        auto u4 = v.StopConditions.unwrap()
+        parts.append("\"StopConditions\":" + u4.to_json())
+    if v.KnownInputs.is_some():
+        auto u5 = v.KnownInputs.unwrap()
+        list[str] e6 = []
+        for x6 in u5:
+            e6.append(x6.to_json())
+        parts.append("\"KnownInputs\":" + connect_json_arr(e6))
     return connect_json_obj(parts)
 
 # Serialize TaskTemplateConstraints to a compact JSON object (declaration order).
@@ -14946,6 +15540,20 @@ def templated_message_config_to_json(TemplatedMessageConfig v) -> str:
     parts.append("\"KnowledgeBaseId\":" + connect_json_str(v.KnowledgeBaseId))
     parts.append("\"MessageTemplateId\":" + connect_json_str(v.MessageTemplateId))
     parts.append("\"TemplateAttributes\":" + template_attributes_to_json(v.TemplateAttributes))
+    return connect_json_obj(parts)
+
+# Serialize TestCaseEntryPoint to a compact JSON object (declaration order).
+def test_case_entry_point_to_json(TestCaseEntryPoint v) -> str:
+    list[str] parts = []
+    if v.Type.is_some():
+        auto u0 = v.Type.unwrap()
+        parts.append("\"Type\":" + u0.to_json())
+    if v.VoiceCallEntryPointParameters.is_some():
+        auto u1 = v.VoiceCallEntryPointParameters.unwrap()
+        parts.append("\"VoiceCallEntryPointParameters\":" + voice_call_entry_point_parameters_to_json(u1))
+    if v.ChatEntryPointParameters.is_some():
+        auto u2 = v.ChatEntryPointParameters.unwrap()
+        parts.append("\"ChatEntryPointParameters\":" + u2.to_json())
     return connect_json_obj(parts)
 
 # Serialize TestCaseSearchCriteria to a compact JSON object (declaration order).
@@ -15205,6 +15813,26 @@ def view_search_filter_to_json(ViewSearchFilter v) -> str:
     if v.AttributeFilter.is_some():
         auto u0 = v.AttributeFilter.unwrap()
         parts.append("\"AttributeFilter\":" + control_plane_attribute_filter_to_json(u0))
+    return connect_json_obj(parts)
+
+# Serialize VoiceCallEntryPointParameters to a compact JSON object (declaration order).
+def voice_call_entry_point_parameters_to_json(VoiceCallEntryPointParameters v) -> str:
+    list[str] parts = []
+    if v.SourcePhoneNumber.is_some():
+        auto u0 = v.SourcePhoneNumber.unwrap()
+        parts.append("\"SourcePhoneNumber\":" + connect_json_str(u0))
+    if v.DestinationPhoneNumber.is_some():
+        auto u1 = v.DestinationPhoneNumber.unwrap()
+        parts.append("\"DestinationPhoneNumber\":" + connect_json_str(u1))
+    if v.FlowId.is_some():
+        auto u2 = v.FlowId.unwrap()
+        parts.append("\"FlowId\":" + connect_json_str(u2))
+    if v.TranscriptionLanguageCodes.is_some():
+        auto u3 = v.TranscriptionLanguageCodes.unwrap()
+        list[str] e4 = []
+        for x4 in u3:
+            e4.append(connect_json_str(x4))
+        parts.append("\"TranscriptionLanguageCodes\":" + connect_json_arr(e4))
     return connect_json_obj(parts)
 
 # Serialize WebNotificationContent to a compact JSON object (declaration order).
@@ -16589,19 +17217,22 @@ struct ConnectClient:
         parts.append("\"Content\":" + connect_json_str(input.Content))
         if input.EntryPoint.is_some():
             auto u1 = input.EntryPoint.unwrap()
-            parts.append("\"EntryPoint\":" + u1.to_json())
+            parts.append("\"EntryPoint\":" + test_case_entry_point_to_json(u1))
         if input.InitializationData.is_some():
             auto u2 = input.InitializationData.unwrap()
             parts.append("\"InitializationData\":" + connect_json_str(u2))
+        if input.SyntheticCustomerConfiguration.is_some():
+            auto u3 = input.SyntheticCustomerConfiguration.unwrap()
+            parts.append("\"SyntheticCustomerConfiguration\":" + synthetic_customer_configuration_to_json(u3))
         if input.Status.is_some():
-            auto u3 = input.Status.unwrap()
-            parts.append("\"Status\":" + u3.to_json())
+            auto u4 = input.Status.unwrap()
+            parts.append("\"Status\":" + u4.to_json())
         if input.Tags.is_some():
-            auto u4 = input.Tags.unwrap()
-            list[str] m5 = []
-            for k5 in sorted(u4.keys()):
-                m5.append(connect_json_str(k5) + ":" + connect_json_str(u4[k5]))
-            parts.append("\"Tags\":" + connect_json_obj(m5))
+            auto u5 = input.Tags.unwrap()
+            list[str] m6 = []
+            for k6 in sorted(u5.keys()):
+                m6.append(connect_json_str(k6) + ":" + connect_json_str(u5[k6]))
+            parts.append("\"Tags\":" + connect_json_obj(m6))
         auto bp = restjson.rest_json_document(b, connect_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, connect_service(), self.region, host)
 
@@ -16845,6 +17476,15 @@ struct ConnectClient:
         labels["EvaluationFormId"] = input.EvaluationFormId
         auto b = binding.HttpBinding(method="POST", path_template="/evaluation-forms/{InstanceId}/{EvaluationFormId}/deactivate", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = DeactivateEvaluationFormDocument(EvaluationFormVersion=input.EvaluationFormVersion)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, connect_service(), self.region, host)
+
+    # DeleteAllEntitySessions  POST /auth/sessions/delete-all-entity-sessions
+    # errors: AccessDeniedException, InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException
+    def delete_all_entity_sessions(self, DeleteAllEntitySessionsRequest input) -> str:
+        auto host = endpoints.regional_host(connect_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/auth/sessions/delete-all-entity-sessions", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = DeleteAllEntitySessionsDocument(InstanceId=input.InstanceId, EntityId=input.EntityId, EntityType=input.EntityType)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, connect_service(), self.region, host)
 
@@ -18904,6 +19544,9 @@ struct ConnectClient:
         for x2 in input.SegmentTypes:
             e2.append(x2.to_json())
         parts.append("\"SegmentTypes\":" + connect_json_arr(e2))
+        if input.ListFilter.is_some():
+            auto u3 = input.ListFilter.unwrap()
+            parts.append("\"ListFilter\":" + real_time_contact_analysis_segments_filter_to_json(u3))
         auto bp = restjson.rest_json_document(b, connect_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, connect_service(), self.region, host)
 
@@ -20221,18 +20864,21 @@ struct ConnectClient:
         list[str] parts = []
         parts.append("\"ContactId\":" + connect_json_str(input.ContactId))
         parts.append("\"EvaluationFormId\":" + connect_json_str(input.EvaluationFormId))
+        if input.ContactParticipant.is_some():
+            auto u0 = input.ContactParticipant.unwrap()
+            parts.append("\"ContactParticipant\":" + u0.to_json())
         if input.AutoEvaluationConfiguration.is_some():
-            auto u0 = input.AutoEvaluationConfiguration.unwrap()
-            parts.append("\"AutoEvaluationConfiguration\":" + u0.to_json())
+            auto u1 = input.AutoEvaluationConfiguration.unwrap()
+            parts.append("\"AutoEvaluationConfiguration\":" + u1.to_json())
         if input.ClientToken.is_some():
-            auto u1 = input.ClientToken.unwrap()
-            parts.append("\"ClientToken\":" + connect_json_str(u1))
+            auto u2 = input.ClientToken.unwrap()
+            parts.append("\"ClientToken\":" + connect_json_str(u2))
         if input.Tags.is_some():
-            auto u2 = input.Tags.unwrap()
-            list[str] m3 = []
-            for k3 in sorted(u2.keys()):
-                m3.append(connect_json_str(k3) + ":" + connect_json_str(u2[k3]))
-            parts.append("\"Tags\":" + connect_json_obj(m3))
+            auto u3 = input.Tags.unwrap()
+            list[str] m4 = []
+            for k4 in sorted(u3.keys()):
+                m4.append(connect_json_str(k4) + ":" + connect_json_str(u3[k4]))
+            parts.append("\"Tags\":" + connect_json_obj(m4))
         auto bp = restjson.rest_json_document(b, connect_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, connect_service(), self.region, host)
 
@@ -21590,8 +22236,29 @@ struct ConnectClient:
             auto qt1 = input.LastModifiedRegion.unwrap_or("")
             headers["x-amz-last-modified-region"] = qt1
         auto b = binding.HttpBinding(method="POST", path_template="/test-cases/{InstanceId}/{TestCaseId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto doc = UpdateTestCaseDocument(Content=input.Content, EntryPoint=input.EntryPoint, InitializationData=input.InitializationData, Name=input.Name, Description=input.Description, Status=input.Status)
-        auto bp = restjson.rest_json_document(b, doc.to_json())
+        list[str] parts = []
+        if input.Content.is_some():
+            auto u0 = input.Content.unwrap()
+            parts.append("\"Content\":" + connect_json_str(u0))
+        if input.EntryPoint.is_some():
+            auto u1 = input.EntryPoint.unwrap()
+            parts.append("\"EntryPoint\":" + test_case_entry_point_to_json(u1))
+        if input.InitializationData.is_some():
+            auto u2 = input.InitializationData.unwrap()
+            parts.append("\"InitializationData\":" + connect_json_str(u2))
+        if input.SyntheticCustomerConfiguration.is_some():
+            auto u3 = input.SyntheticCustomerConfiguration.unwrap()
+            parts.append("\"SyntheticCustomerConfiguration\":" + synthetic_customer_configuration_to_json(u3))
+        if input.Name.is_some():
+            auto u4 = input.Name.unwrap()
+            parts.append("\"Name\":" + connect_json_str(u4))
+        if input.Description.is_some():
+            auto u5 = input.Description.unwrap()
+            parts.append("\"Description\":" + connect_json_str(u5))
+        if input.Status.is_some():
+            auto u6 = input.Status.unwrap()
+            parts.append("\"Status\":" + u6.to_json())
+        auto bp = restjson.rest_json_document(b, connect_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, connect_service(), self.region, host)
 
     # UpdateTrafficDistribution  PUT /traffic-distribution/{Id}

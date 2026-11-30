@@ -14,10 +14,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (v0, awsJson only): 306 operations — 301 with a generated method,
+# Coverage (v0, awsJson only): 318 operations — 313 with a generated method,
 #   5 skipped (input has a non-string-keyed map or free-form document member).
-#   1134 structs (632 @derive(Json)), 144 enums, 49 error variants.
-#   37 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   1185 structs (672 @derive(Json)), 155 enums, 49 error variants.
+#   38 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -85,6 +85,17 @@ enum AuthenticationType:
 
 @derive(Json)
 @json(open)
+enum AutoUpgradeStatus:
+    OBSERVING
+    UPGRADING
+    UPGRADE_SUCCEEDED
+    UPGRADE_FAILED
+    STOPPED
+    WAITING_FOR_CONSENT
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum BackfillErrorCode:
     ENCRYPTED_PARTITION_ERROR
     INTERNAL_ERROR
@@ -109,6 +120,13 @@ enum BlueprintStatus:
     ACTIVE
     UPDATING
     FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CatalogDiscoveryMode:
+    OPTED_IN
+    OPTED_OUT
     Unknown(str value)
 
 @derive(Json)
@@ -411,6 +429,14 @@ enum CrawlerLineageSettings:
 
 @derive(Json)
 @json(open)
+enum CrawlerProvisioningStatus:
+    PROVISIONING
+    PROVISIONED
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum CrawlerState:
     READY
     RUNNING
@@ -481,6 +507,36 @@ enum DataQualityEncryptionMode:
 enum DataQualityEngine:
     SPARK
     PYTHON
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DataQualityEvaluationConfigLevel:
+    CATALOG
+    DATABASE
+    TABLE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DataQualityEvaluationConfigManagedRuleset:
+    SIMPLE
+    ADVANCED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DataQualityEvaluationConfigTrigger:
+    ONCE
+    SCHEDULE
+    METADATA_CHANGE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DataQualityEvaluationRunMode:
+    ON_DEMAND
+    EVALUATION_CONFIG
     Unknown(str value)
 
 @derive(Json)
@@ -708,6 +764,13 @@ enum GlueRecordType:
 enum GlueResourceType:
     JOB
     SESSION
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum GovernanceMode:
+    IAM_ONLY
+    LAKE_FORMATION
     Unknown(str value)
 
 @derive(Json)
@@ -954,6 +1017,7 @@ enum OAuth2GrantType:
     CLIENT_CREDENTIALS
     JWT_BEARER
     REFRESH_TOKEN
+    TOKEN_EXCHANGE
     Unknown(str value)
 
 @derive(Json)
@@ -1186,13 +1250,13 @@ enum SchemaVersionStatus:
 
 @derive(Json)
 @json(open)
-enum SearchFilterOperator:
-    equals
-    greaterThan
-    greaterThanOrEquals
-    lessThan
-    lessThanOrEquals
-    notExists
+enum SearchFilterComparator:
+    EQUALS
+    GREATER_THAN
+    GREATER_THAN_OR_EQUALS
+    LESS_THAN
+    LESS_THAN_OR_EQUALS
+    NOT_EXISTS
     Unknown(str value)
 
 @derive(Json)
@@ -1297,6 +1361,18 @@ enum StatisticEvaluationLevel:
 
 @derive(Json)
 @json(open)
+enum Status:
+    OBSERVING
+    WAITING_FOR_CONSENT
+    UPGRADING
+    SUCCEEDED
+    FAILED
+    TIMEOUT
+    STOPPED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum SubObjectSourceType:
     HIVE_PARQUET
     HIVE_ORC
@@ -1304,6 +1380,13 @@ enum SubObjectSourceType:
     HIVE_JSON
     PLAIN_PARQUET
     ICEBERG
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SyncStatus:
+    ENABLED
+    DISABLED
     Unknown(str value)
 
 @derive(Json)
@@ -1455,6 +1538,13 @@ enum UpdateCatalogBehavior:
 
 @derive(Json)
 @json(open)
+enum UpgradeConsent:
+    APPROVE
+    DECLINE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ViewDialect:
     REDSHIFT
     ATHENA
@@ -1486,6 +1576,16 @@ enum WorkerType:
     R_2X
     R_4X
     R_8X
+    G_1X_GRAVITON
+    G_2X_GRAVITON
+    G_4X_GRAVITON
+    G_8X_GRAVITON
+    G_12X_GRAVITON
+    G_16X_GRAVITON
+    R_1X_GRAVITON
+    R_2X_GRAVITON
+    R_4X_GRAVITON
+    R_8X_GRAVITON
     Unknown(str value)
 
 @derive(Json)
@@ -1611,13 +1711,33 @@ struct AssetFormEntry:
     Optional[str] Content
 
 @derive(Json)
-struct AssetTypeFormReference:
-    str FormTypeIdentifier
+struct AssetFormInput:
+    Optional[str] FormTypeIdentifier
+    Optional[str] Content
+
+@derive(Json)
+struct AssetTypeFormOutput:
+    Optional[str] FormTypeId
 
 @derive(Json)
 struct AssetTypeItem:
     Optional[str] Id
     Optional[str] Name
+
+@derive(Json)
+struct AssetsExport:
+    Optional[ExportSetting] S3TablesExport
+
+@derive(Json)
+struct AssetsExportResult:
+    Optional[ExportSetting] S3TablesExport
+    Optional[S3TablesExportState] S3TablesExportState
+
+@derive(Json)
+struct AssetsSyncConfiguration:
+    SyncStatus Status
+    Optional[int64] RefreshIntervalMinutes
+    Optional[ManagedCrawlerDetails] ManagedCrawlerDetails
 
 # no @derive(Json): member(s) GlossaryTermIdentifiers: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1633,9 +1753,9 @@ struct AssociateGlossaryTermsRequest:
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct AssociateGlossaryTermsResponse:
-    Optional[str] AssetIdentifier
+    Optional[str] AssetId
     Optional[str] IterableFormName
-    Optional[str] ItemIdentifier
+    Optional[str] ItemId
     Optional[list[str]] GlossaryTerms
 
 # no @derive(Json): member(s) OutputSchemas: list[GlueSchema] not derivable (list/map collections);
@@ -1668,16 +1788,17 @@ struct AuthConfiguration:
     Optional[dict[str, Property]] BasicAuthenticationProperties
     Optional[dict[str, Property]] CustomAuthenticationProperties
 
-# no @derive(Json): member(s) OAuth2Properties: OAuth2Properties not derivable (list/map collections);
+# no @derive(Json): member(s) CredentialBrokerProperties: CredentialBrokerProperties, OAuth2Properties: OAuth2Properties not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct AuthenticationConfiguration:
     Optional[AuthenticationType] AuthenticationType
     Optional[str] SecretArn
     Optional[str] KmsKeyArn
+    Optional[CredentialBrokerProperties] CredentialBrokerProperties
     Optional[OAuth2Properties] OAuth2Properties
 
-# no @derive(Json): member(s) OAuth2Properties: OAuth2PropertiesInput, CustomAuthenticationCredentials: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) OAuth2Properties: OAuth2PropertiesInput, CredentialBrokerProperties: CredentialBrokerProperties, CustomAuthenticationCredentials: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct AuthenticationConfigurationInput:
@@ -1685,6 +1806,7 @@ struct AuthenticationConfigurationInput:
     Optional[OAuth2PropertiesInput] OAuth2Properties
     Optional[str] SecretArn
     Optional[str] KmsKeyArn
+    Optional[CredentialBrokerProperties] CredentialBrokerProperties
     Optional[BasicAuthenticationCredentials] BasicAuthenticationCredentials
     Optional[dict[str, str]] CustomAuthenticationCredentials
 
@@ -1697,6 +1819,13 @@ struct AuthorizationCodeProperties:
 struct AutoDataQuality:
     Optional[bool] IsEnabled
     Optional[str] EvaluationContext
+
+@derive(Json)
+struct AutoUpgradeMetadata:
+    Optional[str] TargetVersion
+    Optional[str] SourceVersion
+    Optional[AutoUpgradeStatus] Status
+    Optional[str] AnalysisId
 
 # no @derive(Json): member(s) Partitions: list[PartitionValueList] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2193,6 +2322,11 @@ struct CatalogDeltaSource:
     str Table
     Optional[dict[str, str]] AdditionalDeltaOptions
     Optional[list[GlueSchema]] OutputSchemas
+
+@derive(Json)
+struct CatalogDiscoveryError:
+    Optional[str] ErrorCode
+    Optional[str] ErrorMessage
 
 @derive(Json)
 struct CatalogEntry:
@@ -2816,6 +2950,9 @@ struct CrawlerMetrics:
     Optional[int64] TablesCreated
     Optional[int64] TablesUpdated
     Optional[int64] TablesDeleted
+    Optional[int64] AssetsCreated
+    Optional[int64] AssetsUpdated
+    Optional[int64] AssetsDeleted
 
 # no @derive(Json): member(s) Crawls: list[Crawl] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2835,7 +2972,7 @@ struct CrawlerRunningException:
 struct CrawlerStoppingException:
     Optional[str] Message
 
-# no @derive(Json): member(s) S3Targets: list[S3Target], JdbcTargets: list[JdbcTarget], MongoDBTargets: list[MongoDBTarget], DynamoDBTargets: list[DynamoDBTarget], CatalogTargets: list[CatalogTarget], DeltaTargets: list[DeltaTarget], IcebergTargets: list[IcebergTarget], HudiTargets: list[HudiTarget] not derivable (list/map collections);
+# no @derive(Json): member(s) S3Targets: list[S3Target], JdbcTargets: list[JdbcTarget], MongoDBTargets: list[MongoDBTarget], DynamoDBTargets: list[DynamoDBTarget], CatalogTargets: list[CatalogTarget], DeltaTargets: list[DeltaTarget], IcebergTargets: list[IcebergTarget], HudiTargets: list[HudiTarget], LineageTargets: list[LineageTarget] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CrawlerTargets:
@@ -2847,6 +2984,7 @@ struct CrawlerTargets:
     Optional[list[DeltaTarget]] DeltaTargets
     Optional[list[IcebergTarget]] IcebergTargets
     Optional[list[HudiTarget]] HudiTargets
+    Optional[list[LineageTarget]] LineageTargets
 
 @derive(Json)
 struct CrawlsFilter:
@@ -2978,6 +3116,32 @@ struct CreateCustomEntityTypeRequest:
 @derive(Json)
 struct CreateCustomEntityTypeResponse:
     Optional[str] Name
+
+# no @derive(Json): member(s) DataSource: DataQualityEvaluationConfigDataSource, Triggers: list[DataQualityEvaluationConfigTrigger], AdditionalDataSources: dict[str, DataSource], Tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateDataQualityEvaluationConfigRequest:
+    str Name
+    DataQualityEvaluationConfigLevel Level
+    DataQualityEvaluationConfigDataSource DataSource
+    Optional[str] RulesetName
+    Optional[DataQualityEvaluationConfigManagedRuleset] ManagedRulesetName
+    Optional[list[DataQualityEvaluationConfigTrigger]] Triggers
+    Optional[str] ScheduleExpression
+    Optional[DateTime] StartAt
+    Optional[DateTime] EndAt
+    str Role
+    Optional[int64] NumberOfWorkers
+    Optional[int64] Timeout
+    Optional[DataQualityEvaluationConfigAdditionalRunOptions] AdditionalRunOptions
+    Optional[dict[str, DataSource]] AdditionalDataSources
+    Optional[dict[str, str]] Tags
+    Optional[str] ClientToken
+
+@derive(Json)
+struct CreateDataQualityEvaluationConfigResponse:
+    Optional[str] Name
+    Optional[DataQualityEvaluationRunMode] EvaluationRunMode
 
 # no @derive(Json): member(s) Tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -3455,6 +3619,14 @@ struct CreateXMLClassifierRequest:
     str Name
     Optional[str] RowTag
 
+# no @derive(Json): member(s) Scopes: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CredentialBrokerProperties:
+    Optional[str] CredentialProviderArn
+    Optional[OAuth2GrantType] OAuth2GrantType
+    Optional[list[str]] Scopes
+
 # no @derive(Json): member(s) Header: list[str], CustomDatatypes: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -3585,6 +3757,58 @@ struct DataQualityEncryption:
     Optional[str] KmsKeyArn
 
 @derive(Json)
+struct DataQualityEvaluationConfigAdditionalRunOptions:
+    Optional[bool] CloudWatchMetricsEnabled
+    Optional[str] ResultsS3Prefix
+    Optional[DQCompositeRuleEvaluationMethod] CompositeRuleEvaluationMethod
+    Optional[RowLevelResultsOptions] RowLevelResults
+    Optional[ProfilingResultsOptions] ProfilingResults
+    Optional[ObservationConfiguration] ObservationScope
+    Optional[ObservationMode] ObservationMode
+    Optional[DataQualityRuleResultsOptions] DataQualityRuleResults
+    Optional[ObservationResultsOptions] ObservationResults
+    Optional[str] CustomLogGroupPrefix
+
+# no @derive(Json): member(s) GlueTables: DataQualityEvaluationConfigGlueTables not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DataQualityEvaluationConfigDataSource:
+    Optional[DataQualityEvaluationConfigGlueTables] GlueTables
+
+# no @derive(Json): member(s) AdditionalOptions: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DataQualityEvaluationConfigGlueTables:
+    str CatalogId
+    Optional[str] DatabaseName
+    Optional[str] TableNamePattern
+    Optional[str] PreProcessingQuery
+    Optional[str] ConnectionName
+    Optional[dict[str, str]] AdditionalOptions
+
+@derive(Json)
+struct DataQualityEvaluationConfigListDataSource:
+    Optional[DataQualityEvaluationConfigListGlueTables] GlueTables
+
+@derive(Json)
+struct DataQualityEvaluationConfigListDetails:
+    Optional[str] Name
+    Optional[DataQualityEvaluationRunMode] EvaluationRunMode
+    Optional[DateTime] CreatedOn
+    Optional[DateTime] LastModifiedOn
+    Optional[DataQualityEvaluationConfigLevel] Level
+    Optional[DataQualityEvaluationConfigListDataSource] DataSource
+    Optional[str] RulesetName
+    Optional[DataQualityEvaluationConfigManagedRuleset] ManagedRulesetName
+    Optional[bool] PauseRuns
+
+@derive(Json)
+struct DataQualityEvaluationConfigListGlueTables:
+    str CatalogId
+    Optional[str] DatabaseName
+    Optional[str] TableNamePattern
+
+@derive(Json)
 struct DataQualityEvaluationRunAdditionalRunOptions:
     Optional[bool] CloudWatchMetricsEnabled
     Optional[str] ResultsS3Prefix
@@ -3596,6 +3820,15 @@ struct DataQualityEvaluationRunAdditionalRunOptions:
     Optional[ObservationMode] ObservationMode
     Optional[DataQualityRuleResultsOptions] DataQualityRuleResults
     Optional[ObservationResultsOptions] ObservationResults
+
+@derive(Json)
+struct DataQualityExport:
+    Optional[ExportSetting] S3TablesExport
+
+@derive(Json)
+struct DataQualityExportResult:
+    Optional[ExportSetting] S3TablesExport
+    Optional[S3TablesExportState] S3TablesExportState
 
 # no @derive(Json): member(s) AdditionalOptions: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -3627,6 +3860,8 @@ struct DataQualityObservation:
 # (zaplang-io/zap#424).
 struct DataQualityResult:
     Optional[str] ResultId
+    Optional[DataQualityEvaluationRunMode] EvaluationRunMode
+    Optional[str] DataQualityEvaluationConfig
     Optional[str] ProfileId
     Optional[float64] Score
     Optional[DataSource] DataSource
@@ -3647,6 +3882,8 @@ struct DataQualityResult:
 # (zaplang-io/zap#424).
 struct DataQualityResultDescription:
     Optional[str] ResultId
+    Optional[DataQualityEvaluationRunMode] EvaluationRunMode
+    Optional[str] DataQualityEvaluationConfig
     Optional[DataSource] DataSource
     Optional[str] JobName
     Optional[str] JobRunId
@@ -3661,12 +3898,16 @@ struct DataQualityResultFilterCriteria:
     Optional[str] JobRunId
     Optional[DateTime] StartedAfter
     Optional[DateTime] StartedBefore
+    Optional[DataQualityEvaluationRunMode] EvaluationRunMode
+    Optional[str] DataQualityEvaluationConfig
 
 # no @derive(Json): member(s) DataSource: DataSource, Dimensions: dict[str, str], Tags: dict[str, str], RuleResults: list[DataQualityRuleResult], AnalyzerResults: list[DataQualityAnalyzerResult], Observations: list[DataQualityObservation], Descriptors: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct DataQualityResultV2Item:
     str ResultId
+    Optional[DataQualityEvaluationRunMode] EvaluationRunMode
+    Optional[str] DataQualityEvaluationConfig
     Optional[DataSource] DataSource
     Optional[dict[str, str]] Dimensions
     Optional[dict[str, str]] Tags
@@ -3687,6 +3928,8 @@ struct DataQualityResultV2Item:
 # (zaplang-io/zap#424).
 struct DataQualityResultsV2Description:
     Optional[str] ResultId
+    Optional[DataQualityEvaluationRunMode] EvaluationRunMode
+    Optional[str] DataQualityEvaluationConfig
     Optional[DataSource] DataSource
     Optional[DateTime] ResultPublishedOn
     Optional[dict[str, str]] Dimensions
@@ -3702,6 +3945,8 @@ struct DataQualityResultsV2FilterCriteria:
     Optional[DateTime] PublishedBefore
     Optional[dict[str, str]] Dimensions
     Optional[str] EvaluationContext
+    Optional[DataQualityEvaluationRunMode] EvaluationRunMode
+    Optional[str] DataQualityEvaluationConfig
 
 @derive(Json)
 struct DataQualityRuleRecommendationRunAdditionalRunOptions:
@@ -3898,15 +4143,6 @@ struct DeleteAssetResponse:
     Optional[str] reserved
 
 @derive(Json)
-struct DeleteAssetTypeRequest:
-    str Identifier
-
-@derive(Json)
-struct DeleteAssetTypeResponse:
-    # empty shape in the model; reserved field keeps it valid (sends nothing)
-    Optional[str] reserved
-
-@derive(Json)
 struct DeleteAttachmentRequest:
     str AssetIdentifier
     Optional[str] IterableFormName
@@ -3915,9 +4151,10 @@ struct DeleteAttachmentRequest:
 
 @derive(Json)
 struct DeleteAttachmentResponse:
-    Optional[str] AssetIdentifier
+    Optional[str] AssetId
     Optional[str] IterableFormName
-    Optional[str] ItemIdentifier
+    Optional[str] ItemId
+    Optional[str] AttachmentName
 
 @derive(Json)
 struct DeleteBlueprintRequest:
@@ -4018,6 +4255,15 @@ struct DeleteCustomEntityTypeRequest:
 @derive(Json)
 struct DeleteCustomEntityTypeResponse:
     Optional[str] Name
+
+@derive(Json)
+struct DeleteDataQualityEvaluationConfigRequest:
+    str Name
+
+@derive(Json)
+struct DeleteDataQualityEvaluationConfigResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 @derive(Json)
 struct DeleteDataQualityRulesetRequest:
@@ -4456,9 +4702,9 @@ struct DisassociateGlossaryTermsRequest:
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct DisassociateGlossaryTermsResponse:
-    Optional[str] AssetIdentifier
+    Optional[str] AssetId
     Optional[str] IterableFormName
-    Optional[str] ItemIdentifier
+    Optional[str] ItemId
     Optional[list[str]] GlossaryTerms
 
 # no @derive(Json): member(s) BinEdges: list[str], Count: list[int64] not derivable (list/map collections);
@@ -4661,6 +4907,7 @@ struct FederatedCatalog:
     Optional[str] Identifier
     Optional[str] ConnectionName
     Optional[str] ConnectionType
+    Optional[SyncConfiguration] SyncConfiguration
 
 @derive(Json)
 struct FederatedDatabase:
@@ -4812,6 +5059,7 @@ struct FindMatchesTaskRunProperties:
 struct FormTypeItem:
     Optional[str] Id
     Optional[str] Name
+    Optional[DateTime] UpdatedAt
 
 @derive(Json)
 struct GetAssetInput:
@@ -4836,13 +5084,13 @@ struct GetAssetOutput:
 struct GetAssetTypeRequest:
     str Identifier
 
-# no @derive(Json): member(s) Forms: dict[str, AssetTypeFormReference] not derivable (list/map collections);
+# no @derive(Json): member(s) Forms: dict[str, AssetTypeFormOutput] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetAssetTypeResponse:
     Optional[str] Id
     Optional[str] Name
-    Optional[dict[str, AssetTypeFormReference]] Forms
+    Optional[dict[str, AssetTypeFormOutput]] Forms
 
 @derive(Json)
 struct GetBlueprintRequest:
@@ -4875,6 +5123,18 @@ struct GetBlueprintRunsRequest:
 struct GetBlueprintRunsResponse:
     Optional[list[BlueprintRun]] BlueprintRuns
     Optional[str] NextToken
+
+@derive(Json)
+struct GetCatalogDiscoveryInput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+# no @derive(Json): member(s) Errors: list[CatalogDiscoveryError] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetCatalogDiscoveryOutput:
+    Optional[CatalogDiscoveryMode] Mode
+    Optional[list[CatalogDiscoveryError]] Errors
 
 @derive(Json)
 struct GetCatalogImportStatusRequest:
@@ -5114,12 +5374,39 @@ struct GetDataCatalogExportConfigurationInput:
 
 @derive(Json)
 struct GetDataCatalogExportConfigurationOutput:
-    Optional[ExportSetting] ExportSetting
-    Optional[ExportStatus] Status
-    Optional[ExportEncryptionConfiguration] EncryptionConfiguration
-    Optional[str] S3TableBucketArn
     Optional[DateTime] CreatedAt
     Optional[DateTime] UpdatedAt
+    Optional[S3TablesConfigurationResult] S3TablesConfiguration
+    Optional[AssetsExportResult] Assets
+    Optional[LineageExportResult] Lineage
+    Optional[DataQualityExportResult] DataQuality
+
+@derive(Json)
+struct GetDataQualityEvaluationConfigRequest:
+    str Name
+
+# no @derive(Json): member(s) DataSource: DataQualityEvaluationConfigDataSource, Triggers: list[DataQualityEvaluationConfigTrigger], AdditionalDataSources: dict[str, DataSource] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetDataQualityEvaluationConfigResponse:
+    Optional[str] Name
+    Optional[DataQualityEvaluationRunMode] EvaluationRunMode
+    Optional[DateTime] CreatedOn
+    Optional[DateTime] LastModifiedOn
+    Optional[DataQualityEvaluationConfigLevel] Level
+    Optional[DataQualityEvaluationConfigDataSource] DataSource
+    Optional[str] RulesetName
+    Optional[DataQualityEvaluationConfigManagedRuleset] ManagedRulesetName
+    Optional[list[DataQualityEvaluationConfigTrigger]] Triggers
+    Optional[str] ScheduleExpression
+    Optional[DateTime] StartAt
+    Optional[DateTime] EndAt
+    Optional[bool] PauseRuns
+    Optional[str] Role
+    Optional[int64] NumberOfWorkers
+    Optional[int64] Timeout
+    Optional[DataQualityEvaluationConfigAdditionalRunOptions] AdditionalRunOptions
+    Optional[dict[str, DataSource]] AdditionalDataSources
 
 @derive(Json)
 struct GetDataQualityModelRequest:
@@ -5154,6 +5441,8 @@ struct GetDataQualityResultRequest:
 # (zaplang-io/zap#424).
 struct GetDataQualityResultResponse:
     Optional[str] ResultId
+    Optional[DataQualityEvaluationRunMode] EvaluationRunMode
+    Optional[str] DataQualityEvaluationConfig
     Optional[str] ProfileId
     Optional[float64] Score
     Optional[DataSource] DataSource
@@ -5178,6 +5467,8 @@ struct GetDataQualityResultV2Request:
 # (zaplang-io/zap#424).
 struct GetDataQualityResultV2Response:
     Optional[str] ResultId
+    Optional[DataQualityEvaluationRunMode] EvaluationRunMode
+    Optional[str] DataQualityEvaluationConfig
     Optional[DataSource] DataSource
     Optional[str] ProfileId
     Optional[dict[str, str]] Dimensions
@@ -5350,6 +5641,7 @@ struct GetFormTypeResponse:
     Optional[str] Id
     Optional[str] Name
     Optional[str] Schema
+    Optional[DateTime] UpdatedAt
 
 @derive(Json)
 struct GetGlossaryRequest:
@@ -5360,6 +5652,8 @@ struct GetGlossaryResponse:
     Optional[str] Id
     Optional[str] Name
     Optional[str] Description
+    Optional[DateTime] CreatedAt
+    Optional[DateTime] UpdatedAt
 
 @derive(Json)
 struct GetGlossaryTermRequest:
@@ -5372,6 +5666,8 @@ struct GetGlossaryTermResponse:
     Optional[str] Name
     Optional[str] ShortDescription
     Optional[str] LongDescription
+    Optional[DateTime] CreatedAt
+    Optional[DateTime] UpdatedAt
 
 @derive(Json)
 struct GetGlueIdentityCenterConfigurationRequest:
@@ -5457,6 +5753,23 @@ struct GetJobRunsResponse:
     Optional[str] NextToken
 
 @derive(Json)
+struct GetJobUpgradeAnalysisRequest:
+    str analysisId
+    str jobName
+
+@derive(Json)
+struct GetJobUpgradeAnalysisResponse:
+    str jobName
+    str analysisId
+    Status status
+    Optional[str] sourceVersion
+    str targetVersion
+    Optional[str] analysisType
+    Optional[str] autoUpgradeEvaluationSummary
+    Optional[str] errorMessage
+    Optional[str] autoUpgradeEligibilitySummary
+
+@derive(Json)
 struct GetJobsRequest:
     Optional[str] NextToken
     Optional[int64] MaxResults
@@ -5467,6 +5780,24 @@ struct GetJobsRequest:
 struct GetJobsResponse:
     Optional[list[Job]] Jobs
     Optional[str] NextToken
+
+@derive(Json)
+struct GetLineageNodeRequest:
+    str Identifier
+
+# no @derive(Json): member(s) UpstreamNodes: list[LineageNodeReference], DownstreamNodes: list[LineageNodeReference], FormsOutput: list[LineageForm] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetLineageNodeResponse:
+    str Id
+    str TypeName
+    Optional[str] SourceIdentifier
+    Optional[DateTime] EventTimestamp
+    Optional[str] Name
+    Optional[str] Description
+    Optional[list[LineageNodeReference]] UpstreamNodes
+    Optional[list[LineageNodeReference]] DownstreamNodes
+    Optional[list[LineageForm]] FormsOutput
 
 @derive(Json)
 struct GetMLTaskRunRequest:
@@ -5804,6 +6135,21 @@ struct GetSystemLogsForSessionResponse:
     Optional[str] SystemLogsUrl
 
 @derive(Json)
+struct GetSystemTableRequest:
+    str SystemTableType
+
+# no @derive(Json): member(s) AdditionalConfiguration: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetSystemTableResponse:
+    Optional[str] SystemTableType
+    Optional[str] Status
+    Optional[str] TableArn
+    Optional[str] StatusDetails
+    Optional[SystemTableEncryptionConfiguration] EncryptionConfiguration
+    Optional[dict[str, str]] AdditionalConfiguration
+
+@derive(Json)
 struct GetTableOptimizerRequest:
     str CatalogId
     str DatabaseName
@@ -6097,12 +6443,16 @@ struct GlossaryItem:
     Optional[str] Id
     Optional[str] Name
     Optional[str] Description
+    Optional[DateTime] CreatedAt
+    Optional[DateTime] UpdatedAt
 
 @derive(Json)
 struct GlossaryTermItem:
     Optional[str] Id
     Optional[str] Name
     Optional[str] ShortDescription
+    Optional[DateTime] CreatedAt
+    Optional[DateTime] UpdatedAt
 
 @derive(Json)
 struct GlueEncryptionException:
@@ -6621,6 +6971,7 @@ struct Job:
     Optional[SourceControlDetails] SourceControlDetails
     Optional[str] MaintenanceWindow
     Optional[str] ProfileName
+    Optional[AutoUpgradeMetadata] AutoUpgradeMetadata
 
 @derive(Json)
 struct JobBookmarkEntry:
@@ -6826,6 +7177,34 @@ struct LineageConfiguration:
     Optional[CrawlerLineageSettings] CrawlerLineageSettings
 
 @derive(Json)
+struct LineageExport:
+    Optional[ExportSetting] S3TablesExport
+
+@derive(Json)
+struct LineageExportResult:
+    Optional[ExportSetting] S3TablesExport
+    Optional[S3TablesExportState] S3TablesExportState
+
+@derive(Json)
+struct LineageForm:
+    Optional[str] TypeName
+    Optional[str] Content
+
+@derive(Json)
+struct LineageNodeReference:
+    Optional[str] Id
+
+@derive(Json)
+struct LineageSyncConfiguration:
+    SyncStatus Status
+    Optional[int64] RefreshIntervalMinutes
+    Optional[ManagedCrawlerDetails] ManagedCrawlerDetails
+
+@derive(Json)
+struct LineageTarget:
+    str ConnectionName
+
+@derive(Json)
 struct ListAssetTypesRequest:
     Optional[int64] MaxResults
     Optional[str] NextToken
@@ -6920,6 +7299,19 @@ struct ListCustomEntityTypesRequest:
 # (zaplang-io/zap#424).
 struct ListCustomEntityTypesResponse:
     Optional[list[CustomEntityType]] CustomEntityTypes
+    Optional[str] NextToken
+
+@derive(Json)
+struct ListDataQualityEvaluationConfigsRequest:
+    Optional[DataQualityEvaluationConfigLevel] Level
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) DataQualityEvaluationConfigs: list[DataQualityEvaluationConfigListDetails] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListDataQualityEvaluationConfigsResponse:
+    Optional[list[DataQualityEvaluationConfigListDetails]] DataQualityEvaluationConfigs
     Optional[str] NextToken
 
 # no @derive(Json): member(s) Filter: DataQualityResultFilterCriteria not derivable (list/map collections);
@@ -7362,6 +7754,12 @@ struct MLUserDataEncryption:
     MLUserDataEncryptionModeString MlUserDataEncryptionMode
     Optional[str] KmsKeyId
 
+@derive(Json)
+struct ManagedCrawlerDetails:
+    Optional[str] CrawlerArn
+    CrawlerProvisioningStatus Status
+    Optional[ErrorDetail] Error
+
 # no @derive(Json): member(s) FromPath: list[str], Children: list[Mapping] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -7723,6 +8121,15 @@ struct PhysicalConnectionRequirements:
     Optional[str] AvailabilityZone
 
 @derive(Json)
+struct PostLineageEventRequest:
+    str Event
+
+@derive(Json)
+struct PostLineageEventResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
 struct PostgreSQLCatalogSource:
     str Name
     str Database
@@ -7815,15 +8222,15 @@ struct PublishDataQualityResultV2Request:
 struct PublishDataQualityResultV2Response:
     str ResultId
 
-# no @derive(Json): member(s) Forms: dict[str, AssetFormEntry] not derivable (list/map collections);
+# no @derive(Json): member(s) Forms: dict[str, AssetFormInput] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct PutAssetRequest:
-    str AssetTypeId
+    Optional[str] AssetTypeIdentifier
     str Identifier
     str Name
     Optional[str] Description
-    dict[str, AssetFormEntry] Forms
+    dict[str, AssetFormInput] Forms
     Optional[str] ClientToken
 
 # no @derive(Json): member(s) Forms: dict[str, AssetFormEntry] not derivable (list/map collections);
@@ -7833,24 +8240,9 @@ struct PutAssetResponse:
     str Id
     str Name
     Optional[str] Description
+    str AssetTypeId
     Optional[DateTime] CreatedAt
     Optional[dict[str, AssetFormEntry]] Forms
-
-# no @derive(Json): member(s) Forms: dict[str, AssetTypeFormReference] not derivable (list/map collections);
-# serialized (when used in a request) by an explicit `<shape>_to_json`
-# (zaplang-io/zap#424).
-struct PutAssetTypeRequest:
-    str Name
-    dict[str, AssetTypeFormReference] Forms
-    Optional[str] ClientToken
-
-# no @derive(Json): member(s) Forms: dict[str, AssetTypeFormReference] not derivable (list/map collections);
-# serialized (when used in a request) by an explicit `<shape>_to_json`
-# (zaplang-io/zap#424).
-struct PutAssetTypeResponse:
-    Optional[str] Id
-    Optional[str] Name
-    Optional[dict[str, AssetTypeFormReference]] Forms
 
 @derive(Json)
 struct PutAttachmentRequest:
@@ -7859,16 +8251,28 @@ struct PutAttachmentRequest:
     Optional[str] ItemIdentifier
     str AttachmentName
     str Content
-    str FormTypeId
+    Optional[str] FormTypeIdentifier
     Optional[str] ClientToken
 
 @derive(Json)
 struct PutAttachmentResponse:
-    Optional[str] AssetIdentifier
+    Optional[str] AssetId
     Optional[str] IterableFormName
-    Optional[str] ItemIdentifier
+    Optional[str] ItemId
     Optional[str] AttachmentName
+    Optional[str] Content
     Optional[str] FormTypeId
+
+@derive(Json)
+struct PutCatalogDiscoveryInput:
+    Optional[CatalogDiscoveryMode] Mode
+
+# no @derive(Json): member(s) Errors: list[CatalogDiscoveryError] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PutCatalogDiscoveryOutput:
+    Optional[CatalogDiscoveryMode] Mode
+    Optional[list[CatalogDiscoveryError]] Errors
 
 @derive(Json)
 struct PutDataCatalogEncryptionSettingsRequest:
@@ -7882,14 +8286,18 @@ struct PutDataCatalogEncryptionSettingsResponse:
 
 @derive(Json)
 struct PutDataCatalogExportConfigurationInput:
-    ExportSetting ExportSetting
-    Optional[ExportEncryptionConfiguration] EncryptionConfiguration
     Optional[str] ClientToken
+    Optional[S3TablesConfiguration] S3TablesConfiguration
+    Optional[AssetsExport] Assets
+    Optional[LineageExport] Lineage
+    Optional[DataQualityExport] DataQuality
 
 @derive(Json)
 struct PutDataCatalogExportConfigurationOutput:
-    Optional[ExportSetting] ExportSetting
-    Optional[ExportEncryptionConfiguration] EncryptionConfiguration
+    Optional[S3TablesConfiguration] S3TablesConfiguration
+    Optional[AssetsExport] Assets
+    Optional[LineageExport] Lineage
+    Optional[DataQualityExport] DataQuality
 
 @derive(Json)
 struct PutDataQualityProfileAnnotationRequest:
@@ -8145,6 +8553,7 @@ struct ResourceNumberLimitExceededException:
 struct ResourceUri:
     Optional[ResourceType] ResourceType
     Optional[str] Uri
+    Optional[DateTime] LastModified
 
 @derive(Json)
 struct ResponseConfiguration:
@@ -8515,6 +8924,19 @@ struct S3SourceAdditionalOptions:
     Optional[int64] BoundedSize
     Optional[int64] BoundedFiles
 
+@derive(Json)
+struct S3TablesConfiguration:
+    Optional[ExportEncryptionConfiguration] EncryptionConfiguration
+
+@derive(Json)
+struct S3TablesConfigurationResult:
+    Optional[str] TableBucketArn
+    Optional[ExportEncryptionConfiguration] EncryptionConfiguration
+
+@derive(Json)
+struct S3TablesExportState:
+    Optional[ExportStatus] Status
+
 # no @derive(Json): member(s) Exclusions: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -8613,7 +9035,7 @@ struct SearchAssetsOutput:
 @derive(Json)
 struct SearchAttributeFilter:
     str Attribute
-    SearchFilterOperator Operator
+    Optional[SearchFilterComparator] Comparator
     Optional[SearchFilterValue] Value
 
 # no @derive(Json): member(s) AndAllFilters: list[SearchFilterClause], OrAnyFilters: list[SearchFilterClause] not derivable (list/map collections);
@@ -8643,8 +9065,9 @@ struct SearchMapFilterValue:
 @derive(Json)
 struct SearchResultItem:
     Optional[str] Id
-    Optional[str] AssetName
-    Optional[str] AssetDescription
+    Optional[str] Name
+    Optional[str] Description
+    Optional[DateTime] CreatedAt
     Optional[DateTime] UpdatedAt
     Optional[str] AssetTypeId
 
@@ -9029,6 +9452,17 @@ struct StartJobRunResponse:
     Optional[str] JobRunId
 
 @derive(Json)
+struct StartJobUpgradeAnalysisRequest:
+    str jobName
+    Optional[str] analysisId
+    Optional[UpgradeConsent] upgradeConsent
+
+@derive(Json)
+struct StartJobUpgradeAnalysisResponse:
+    Optional[str] analysisId
+    Optional[str] jobName
+
+@derive(Json)
 struct StartMLEvaluationTaskRunRequest:
     str TransformId
 
@@ -9188,6 +9622,16 @@ struct StopCrawlerScheduleResponse:
     Optional[str] reserved
 
 @derive(Json)
+struct StopJobUpgradeAnalysisRequest:
+    str jobName
+    str analysisId
+
+@derive(Json)
+struct StopJobUpgradeAnalysisResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
 struct StopMaterializedViewRefreshTaskRunRequest:
     str CatalogId
     str DatabaseName
@@ -9268,6 +9712,17 @@ struct SubObjectStatistics:
 struct SupportedDialect:
     Optional[ViewDialect] Dialect
     Optional[str] DialectVersion
+
+@derive(Json)
+struct SyncConfiguration:
+    str RoleArn
+    Optional[AssetsSyncConfiguration] AssetsSyncConfiguration
+    Optional[LineageSyncConfiguration] LineageSyncConfiguration
+
+@derive(Json)
+struct SystemTableEncryptionConfiguration:
+    str EncryptionType
+    Optional[str] KmsKeyArn
 
 # no @derive(Json): member(s) StorageDescriptor: StorageDescriptor, PartitionKeys: list[Column], Parameters: dict[str, str], ViewDefinition: ViewDefinition, IcebergTableMetadata: IcebergTableMetadata, Status: TableStatus not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -9763,6 +10218,48 @@ struct UpdateCsvClassifierRequest:
     Optional[list[str]] CustomDatatypes
     Optional[CsvSerdeOption] Serde
 
+# no @derive(Json): member(s) DataSource: DataQualityEvaluationConfigDataSource, Triggers: list[DataQualityEvaluationConfigTrigger], AdditionalDataSources: dict[str, DataSource] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateDataQualityEvaluationConfigRequest:
+    str Name
+    Optional[DataQualityEvaluationConfigDataSource] DataSource
+    Optional[str] RulesetName
+    Optional[DataQualityEvaluationConfigManagedRuleset] ManagedRulesetName
+    Optional[list[DataQualityEvaluationConfigTrigger]] Triggers
+    Optional[str] ScheduleExpression
+    Optional[DateTime] StartAt
+    Optional[DateTime] EndAt
+    Optional[bool] PauseRuns
+    Optional[str] Role
+    Optional[int64] NumberOfWorkers
+    Optional[int64] Timeout
+    Optional[DataQualityEvaluationConfigAdditionalRunOptions] AdditionalRunOptions
+    Optional[dict[str, DataSource]] AdditionalDataSources
+
+# no @derive(Json): member(s) DataSource: DataQualityEvaluationConfigDataSource, Triggers: list[DataQualityEvaluationConfigTrigger], AdditionalDataSources: dict[str, DataSource] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateDataQualityEvaluationConfigResponse:
+    Optional[str] Name
+    Optional[DataQualityEvaluationRunMode] EvaluationRunMode
+    Optional[DateTime] CreatedOn
+    Optional[DateTime] LastModifiedOn
+    Optional[DataQualityEvaluationConfigLevel] Level
+    Optional[DataQualityEvaluationConfigDataSource] DataSource
+    Optional[str] RulesetName
+    Optional[DataQualityEvaluationConfigManagedRuleset] ManagedRulesetName
+    Optional[list[DataQualityEvaluationConfigTrigger]] Triggers
+    Optional[str] ScheduleExpression
+    Optional[DateTime] StartAt
+    Optional[DateTime] EndAt
+    Optional[bool] PauseRuns
+    Optional[str] Role
+    Optional[int64] NumberOfWorkers
+    Optional[int64] Timeout
+    Optional[DataQualityEvaluationConfigAdditionalRunOptions] AdditionalRunOptions
+    Optional[dict[str, DataSource]] AdditionalDataSources
+
 @derive(Json)
 struct UpdateDataQualityRulesetRequest:
     str Name
@@ -10003,6 +10500,20 @@ struct UpdateSourceControlFromJobRequest:
 struct UpdateSourceControlFromJobResponse:
     Optional[str] JobName
 
+# no @derive(Json): member(s) AdditionalConfiguration: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateSystemTableRequest:
+    str SystemTableType
+    str Action
+    Optional[SystemTableEncryptionConfiguration] EncryptionConfiguration
+    Optional[dict[str, str]] AdditionalConfiguration
+
+@derive(Json)
+struct UpdateSystemTableResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
 @derive(Json)
 struct UpdateTableOptimizerRequest:
     str CatalogId
@@ -10121,6 +10632,8 @@ struct UserDefinedFunction:
     Optional[PrincipalType] OwnerType
     Optional[DateTime] CreateTime
     Optional[list[ResourceUri]] ResourceUris
+    Optional[str] ArtifactLocation
+    Optional[GovernanceMode] GovernanceMode
     Optional[str] CatalogId
 
 # no @derive(Json): member(s) ResourceUris: list[ResourceUri] not derivable (list/map collections);
@@ -10133,6 +10646,8 @@ struct UserDefinedFunctionInput:
     Optional[FunctionType] FunctionType
     Optional[PrincipalType] OwnerType
     Optional[list[ResourceUri]] ResourceUris
+    Optional[str] ArtifactLocation
+    Optional[GovernanceMode] GovernanceMode
 
 @derive(Json)
 struct ValidationException:
@@ -11238,6 +11753,12 @@ def crawler_targets_to_json(CrawlerTargets v) -> str:
         for x15 in u14:
             e15.append(hudi_target_to_json(x15))
         parts.append("\"HudiTargets\":" + glue_json_arr(e15))
+    if v.LineageTargets.is_some():
+        auto u16 = v.LineageTargets.unwrap()
+        list[str] e17 = []
+        for x17 in u16:
+            e17.append(x17.to_json())
+        parts.append("\"LineageTargets\":" + glue_json_arr(e17))
     return glue_json_obj(parts)
 
 # Serialize CreateBlueprintRequest to a compact JSON object (declaration order).
@@ -11427,6 +11948,60 @@ def create_custom_entity_type_request_to_json(CreateCustomEntityTypeRequest v) -
         for k3 in sorted(u2.keys()):
             m3.append(glue_json_str(k3) + ":" + glue_json_str(u2[k3]))
         parts.append("\"Tags\":" + glue_json_obj(m3))
+    return glue_json_obj(parts)
+
+# Serialize CreateDataQualityEvaluationConfigRequest to a compact JSON object (declaration order).
+def create_data_quality_evaluation_config_request_to_json(CreateDataQualityEvaluationConfigRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"Name\":" + glue_json_str(v.Name))
+    parts.append("\"Level\":" + v.Level.to_json())
+    parts.append("\"DataSource\":" + data_quality_evaluation_config_data_source_to_json(v.DataSource))
+    if v.RulesetName.is_some():
+        auto u0 = v.RulesetName.unwrap()
+        parts.append("\"RulesetName\":" + glue_json_str(u0))
+    if v.ManagedRulesetName.is_some():
+        auto u1 = v.ManagedRulesetName.unwrap()
+        parts.append("\"ManagedRulesetName\":" + u1.to_json())
+    if v.Triggers.is_some():
+        auto u2 = v.Triggers.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(x3.to_json())
+        parts.append("\"Triggers\":" + glue_json_arr(e3))
+    if v.ScheduleExpression.is_some():
+        auto u4 = v.ScheduleExpression.unwrap()
+        parts.append("\"ScheduleExpression\":" + glue_json_str(u4))
+    if v.StartAt.is_some():
+        auto u5 = v.StartAt.unwrap()
+        parts.append("\"StartAt\":" + str(datetime.to_timestamp(u5)))
+    if v.EndAt.is_some():
+        auto u6 = v.EndAt.unwrap()
+        parts.append("\"EndAt\":" + str(datetime.to_timestamp(u6)))
+    parts.append("\"Role\":" + glue_json_str(v.Role))
+    if v.NumberOfWorkers.is_some():
+        auto u7 = v.NumberOfWorkers.unwrap()
+        parts.append("\"NumberOfWorkers\":" + str(u7))
+    if v.Timeout.is_some():
+        auto u8 = v.Timeout.unwrap()
+        parts.append("\"Timeout\":" + str(u8))
+    if v.AdditionalRunOptions.is_some():
+        auto u9 = v.AdditionalRunOptions.unwrap()
+        parts.append("\"AdditionalRunOptions\":" + u9.to_json())
+    if v.AdditionalDataSources.is_some():
+        auto u10 = v.AdditionalDataSources.unwrap()
+        list[str] m11 = []
+        for k11 in sorted(u10.keys()):
+            m11.append(glue_json_str(k11) + ":" + data_source_to_json(u10[k11]))
+        parts.append("\"AdditionalDataSources\":" + glue_json_obj(m11))
+    if v.Tags.is_some():
+        auto u12 = v.Tags.unwrap()
+        list[str] m13 = []
+        for k13 in sorted(u12.keys()):
+            m13.append(glue_json_str(k13) + ":" + glue_json_str(u12[k13]))
+        parts.append("\"Tags\":" + glue_json_obj(m13))
+    if v.ClientToken.is_some():
+        auto u14 = v.ClientToken.unwrap()
+        parts.append("\"ClientToken\":" + glue_json_str(u14))
     return glue_json_obj(parts)
 
 # Serialize CreateDataQualityRulesetRequest to a compact JSON object (declaration order).
@@ -11955,6 +12530,38 @@ def data_quality_analyzer_result_to_json(DataQualityAnalyzerResult v) -> str:
         parts.append("\"EvaluatedDistributions\":" + glue_json_obj(m6))
     return glue_json_obj(parts)
 
+# Serialize DataQualityEvaluationConfigDataSource to a compact JSON object (declaration order).
+def data_quality_evaluation_config_data_source_to_json(DataQualityEvaluationConfigDataSource v) -> str:
+    list[str] parts = []
+    if v.GlueTables.is_some():
+        auto u0 = v.GlueTables.unwrap()
+        parts.append("\"GlueTables\":" + data_quality_evaluation_config_glue_tables_to_json(u0))
+    return glue_json_obj(parts)
+
+# Serialize DataQualityEvaluationConfigGlueTables to a compact JSON object (declaration order).
+def data_quality_evaluation_config_glue_tables_to_json(DataQualityEvaluationConfigGlueTables v) -> str:
+    list[str] parts = []
+    parts.append("\"CatalogId\":" + glue_json_str(v.CatalogId))
+    if v.DatabaseName.is_some():
+        auto u0 = v.DatabaseName.unwrap()
+        parts.append("\"DatabaseName\":" + glue_json_str(u0))
+    if v.TableNamePattern.is_some():
+        auto u1 = v.TableNamePattern.unwrap()
+        parts.append("\"TableNamePattern\":" + glue_json_str(u1))
+    if v.PreProcessingQuery.is_some():
+        auto u2 = v.PreProcessingQuery.unwrap()
+        parts.append("\"PreProcessingQuery\":" + glue_json_str(u2))
+    if v.ConnectionName.is_some():
+        auto u3 = v.ConnectionName.unwrap()
+        parts.append("\"ConnectionName\":" + glue_json_str(u3))
+    if v.AdditionalOptions.is_some():
+        auto u4 = v.AdditionalOptions.unwrap()
+        list[str] m5 = []
+        for k5 in sorted(u4.keys()):
+            m5.append(glue_json_str(k5) + ":" + glue_json_str(u4[k5]))
+        parts.append("\"AdditionalOptions\":" + glue_json_obj(m5))
+    return glue_json_obj(parts)
+
 # Serialize DataQualityGlueTable to a compact JSON object (declaration order).
 def data_quality_glue_table_to_json(DataQualityGlueTable v) -> str:
     list[str] parts = []
@@ -12006,6 +12613,12 @@ def data_quality_result_filter_criteria_to_json(DataQualityResultFilterCriteria 
     if v.StartedBefore.is_some():
         auto u4 = v.StartedBefore.unwrap()
         parts.append("\"StartedBefore\":" + str(datetime.to_timestamp(u4)))
+    if v.EvaluationRunMode.is_some():
+        auto u5 = v.EvaluationRunMode.unwrap()
+        parts.append("\"EvaluationRunMode\":" + u5.to_json())
+    if v.DataQualityEvaluationConfig.is_some():
+        auto u6 = v.DataQualityEvaluationConfig.unwrap()
+        parts.append("\"DataQualityEvaluationConfig\":" + glue_json_str(u6))
     return glue_json_obj(parts)
 
 # Serialize DataQualityResultsV2FilterCriteria to a compact JSON object (declaration order).
@@ -12029,6 +12642,12 @@ def data_quality_results_v2_filter_criteria_to_json(DataQualityResultsV2FilterCr
     if v.EvaluationContext.is_some():
         auto u5 = v.EvaluationContext.unwrap()
         parts.append("\"EvaluationContext\":" + glue_json_str(u5))
+    if v.EvaluationRunMode.is_some():
+        auto u6 = v.EvaluationRunMode.unwrap()
+        parts.append("\"EvaluationRunMode\":" + u6.to_json())
+    if v.DataQualityEvaluationConfig.is_some():
+        auto u7 = v.DataQualityEvaluationConfig.unwrap()
+        parts.append("\"DataQualityEvaluationConfig\":" + glue_json_str(u7))
     return glue_json_obj(parts)
 
 # Serialize DataQualityRuleRecommendationRunFilter to a compact JSON object (declaration order).
@@ -13638,32 +14257,21 @@ def publish_data_quality_result_v2_request_to_json(PublishDataQualityResultV2Req
 # Serialize PutAssetRequest to a compact JSON object (declaration order).
 def put_asset_request_to_json(PutAssetRequest v) -> str:
     list[str] parts = []
-    parts.append("\"AssetTypeId\":" + glue_json_str(v.AssetTypeId))
+    if v.AssetTypeIdentifier.is_some():
+        auto u0 = v.AssetTypeIdentifier.unwrap()
+        parts.append("\"AssetTypeIdentifier\":" + glue_json_str(u0))
     parts.append("\"Identifier\":" + glue_json_str(v.Identifier))
     parts.append("\"Name\":" + glue_json_str(v.Name))
     if v.Description.is_some():
-        auto u0 = v.Description.unwrap()
-        parts.append("\"Description\":" + glue_json_str(u0))
-    list[str] m1 = []
-    for k1 in sorted(v.Forms.keys()):
-        m1.append(glue_json_str(k1) + ":" + v.Forms[k1].to_json())
-    parts.append("\"Forms\":" + glue_json_obj(m1))
+        auto u1 = v.Description.unwrap()
+        parts.append("\"Description\":" + glue_json_str(u1))
+    list[str] m2 = []
+    for k2 in sorted(v.Forms.keys()):
+        m2.append(glue_json_str(k2) + ":" + v.Forms[k2].to_json())
+    parts.append("\"Forms\":" + glue_json_obj(m2))
     if v.ClientToken.is_some():
-        auto u2 = v.ClientToken.unwrap()
-        parts.append("\"ClientToken\":" + glue_json_str(u2))
-    return glue_json_obj(parts)
-
-# Serialize PutAssetTypeRequest to a compact JSON object (declaration order).
-def put_asset_type_request_to_json(PutAssetTypeRequest v) -> str:
-    list[str] parts = []
-    parts.append("\"Name\":" + glue_json_str(v.Name))
-    list[str] m0 = []
-    for k0 in sorted(v.Forms.keys()):
-        m0.append(glue_json_str(k0) + ":" + v.Forms[k0].to_json())
-    parts.append("\"Forms\":" + glue_json_obj(m0))
-    if v.ClientToken.is_some():
-        auto u1 = v.ClientToken.unwrap()
-        parts.append("\"ClientToken\":" + glue_json_str(u1))
+        auto u3 = v.ClientToken.unwrap()
+        parts.append("\"ClientToken\":" + glue_json_str(u3))
     return glue_json_obj(parts)
 
 # Serialize PutWorkflowRunPropertiesRequest to a compact JSON object (declaration order).
@@ -14544,6 +15152,57 @@ def update_csv_classifier_request_to_json(UpdateCsvClassifierRequest v) -> str:
         parts.append("\"Serde\":" + u10.to_json())
     return glue_json_obj(parts)
 
+# Serialize UpdateDataQualityEvaluationConfigRequest to a compact JSON object (declaration order).
+def update_data_quality_evaluation_config_request_to_json(UpdateDataQualityEvaluationConfigRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"Name\":" + glue_json_str(v.Name))
+    if v.DataSource.is_some():
+        auto u0 = v.DataSource.unwrap()
+        parts.append("\"DataSource\":" + data_quality_evaluation_config_data_source_to_json(u0))
+    if v.RulesetName.is_some():
+        auto u1 = v.RulesetName.unwrap()
+        parts.append("\"RulesetName\":" + glue_json_str(u1))
+    if v.ManagedRulesetName.is_some():
+        auto u2 = v.ManagedRulesetName.unwrap()
+        parts.append("\"ManagedRulesetName\":" + u2.to_json())
+    if v.Triggers.is_some():
+        auto u3 = v.Triggers.unwrap()
+        list[str] e4 = []
+        for x4 in u3:
+            e4.append(x4.to_json())
+        parts.append("\"Triggers\":" + glue_json_arr(e4))
+    if v.ScheduleExpression.is_some():
+        auto u5 = v.ScheduleExpression.unwrap()
+        parts.append("\"ScheduleExpression\":" + glue_json_str(u5))
+    if v.StartAt.is_some():
+        auto u6 = v.StartAt.unwrap()
+        parts.append("\"StartAt\":" + str(datetime.to_timestamp(u6)))
+    if v.EndAt.is_some():
+        auto u7 = v.EndAt.unwrap()
+        parts.append("\"EndAt\":" + str(datetime.to_timestamp(u7)))
+    if v.PauseRuns.is_some():
+        auto u8 = v.PauseRuns.unwrap()
+        parts.append("\"PauseRuns\":" + json.dumps(JsonValue.Bool(u8)))
+    if v.Role.is_some():
+        auto u9 = v.Role.unwrap()
+        parts.append("\"Role\":" + glue_json_str(u9))
+    if v.NumberOfWorkers.is_some():
+        auto u10 = v.NumberOfWorkers.unwrap()
+        parts.append("\"NumberOfWorkers\":" + str(u10))
+    if v.Timeout.is_some():
+        auto u11 = v.Timeout.unwrap()
+        parts.append("\"Timeout\":" + str(u11))
+    if v.AdditionalRunOptions.is_some():
+        auto u12 = v.AdditionalRunOptions.unwrap()
+        parts.append("\"AdditionalRunOptions\":" + u12.to_json())
+    if v.AdditionalDataSources.is_some():
+        auto u13 = v.AdditionalDataSources.unwrap()
+        list[str] m14 = []
+        for k14 in sorted(u13.keys()):
+            m14.append(glue_json_str(k14) + ":" + data_source_to_json(u13[k14]))
+        parts.append("\"AdditionalDataSources\":" + glue_json_obj(m14))
+    return glue_json_obj(parts)
+
 # Serialize UpdateDatabaseRequest to a compact JSON object (declaration order).
 def update_database_request_to_json(UpdateDatabaseRequest v) -> str:
     list[str] parts = []
@@ -14658,6 +15317,22 @@ def update_partition_request_to_json(UpdatePartitionRequest v) -> str:
     parts.append("\"PartitionInput\":" + partition_input_to_json(v.PartitionInput))
     return glue_json_obj(parts)
 
+# Serialize UpdateSystemTableRequest to a compact JSON object (declaration order).
+def update_system_table_request_to_json(UpdateSystemTableRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"SystemTableType\":" + glue_json_str(v.SystemTableType))
+    parts.append("\"Action\":" + glue_json_str(v.Action))
+    if v.EncryptionConfiguration.is_some():
+        auto u0 = v.EncryptionConfiguration.unwrap()
+        parts.append("\"EncryptionConfiguration\":" + u0.to_json())
+    if v.AdditionalConfiguration.is_some():
+        auto u1 = v.AdditionalConfiguration.unwrap()
+        list[str] m2 = []
+        for k2 in sorted(u1.keys()):
+            m2.append(glue_json_str(k2) + ":" + glue_json_str(u1[k2]))
+        parts.append("\"AdditionalConfiguration\":" + glue_json_obj(m2))
+    return glue_json_obj(parts)
+
 # Serialize UpdateTableRequest to a compact JSON object (declaration order).
 def update_table_request_to_json(UpdateTableRequest v) -> str:
     list[str] parts = []
@@ -14761,6 +15436,12 @@ def user_defined_function_input_to_json(UserDefinedFunctionInput v) -> str:
         for x6 in u5:
             e6.append(x6.to_json())
         parts.append("\"ResourceUris\":" + glue_json_arr(e6))
+    if v.ArtifactLocation.is_some():
+        auto u7 = v.ArtifactLocation.unwrap()
+        parts.append("\"ArtifactLocation\":" + glue_json_str(u7))
+    if v.GovernanceMode.is_some():
+        auto u8 = v.GovernanceMode.unwrap()
+        parts.append("\"GovernanceMode\":" + u8.to_json())
     return glue_json_obj(parts)
 
 # Serialize ViewDefinitionInput to a compact JSON object (declaration order).
@@ -15022,6 +15703,12 @@ struct GlueClient:
         auto body = create_custom_entity_type_request_to_json(input)
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "CreateCustomEntityType", body)
 
+    # CreateDataQualityEvaluationConfig
+    # errors: AccessDeniedException, AlreadyExistsException, EntityNotFoundException, IdempotentParameterMismatchException, InternalServiceException, InvalidInputException, OperationTimeoutException, ResourceNumberLimitExceededException
+    def create_data_quality_evaluation_config(self, CreateDataQualityEvaluationConfigRequest input) -> str:
+        auto body = create_data_quality_evaluation_config_request_to_json(input)
+        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "CreateDataQualityEvaluationConfig", body)
+
     # CreateDataQualityRuleset
     # errors: AlreadyExistsException, InternalServiceException, InvalidInputException, OperationTimeoutException, ResourceNumberLimitExceededException
     def create_data_quality_ruleset(self, CreateDataQualityRulesetRequest input) -> str:
@@ -15166,12 +15853,6 @@ struct GlueClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "DeleteAsset", body)
 
-    # DeleteAssetType
-    # errors: AccessDeniedException, ConcurrentModificationException, InternalServiceException, InvalidInputException, ThrottlingException
-    def delete_asset_type(self, DeleteAssetTypeRequest input) -> str:
-        auto body = input.to_json()
-        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "DeleteAssetType", body)
-
     # DeleteAttachment
     # errors: AccessDeniedException, ConcurrentModificationException, EntityNotFoundException, InternalServiceException, InvalidInputException, ThrottlingException
     def delete_attachment(self, DeleteAttachmentRequest input) -> str:
@@ -15238,6 +15919,12 @@ struct GlueClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "DeleteCustomEntityType", body)
 
+    # DeleteDataQualityEvaluationConfig
+    # errors: AccessDeniedException, EntityNotFoundException, InternalServiceException, InvalidInputException, OperationTimeoutException
+    def delete_data_quality_evaluation_config(self, DeleteDataQualityEvaluationConfigRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "DeleteDataQualityEvaluationConfig", body)
+
     # DeleteDataQualityRuleset
     # errors: EntityNotFoundException, InternalServiceException, InvalidInputException, OperationTimeoutException
     def delete_data_quality_ruleset(self, DeleteDataQualityRulesetRequest input) -> str:
@@ -15269,7 +15956,7 @@ struct GlueClient:
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "DeleteGlossary", body)
 
     # DeleteGlossaryTerm
-    # errors: AccessDeniedException, ConcurrentModificationException, InternalServiceException, InvalidInputException, ThrottlingException
+    # errors: AccessDeniedException, ConcurrentModificationException, ConflictException, InternalServiceException, InvalidInputException, ThrottlingException
     def delete_glossary_term(self, DeleteGlossaryTermRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "DeleteGlossaryTerm", body)
@@ -15466,6 +16153,12 @@ struct GlueClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "GetCatalog", body)
 
+    # GetCatalogDiscovery
+    # errors: AccessDeniedException, InternalServiceException, ThrottlingException
+    def get_catalog_discovery(self) -> str:
+        auto body = "{}"
+        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "GetCatalogDiscovery", body)
+
     # GetCatalogImportStatus
     # errors: InternalServiceException, OperationTimeoutException
     def get_catalog_import_status(self, GetCatalogImportStatusRequest input) -> str:
@@ -15569,10 +16262,16 @@ struct GlueClient:
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "GetDataCatalogEncryptionSettings", body)
 
     # GetDataCatalogExportConfiguration
-    # errors: EntityNotFoundException, InternalServiceException, InvalidInputException, ThrottlingException
+    # errors: AccessDeniedException, EntityNotFoundException, InternalServiceException, InvalidInputException, ThrottlingException
     def get_data_catalog_export_configuration(self) -> str:
         auto body = "{}"
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "GetDataCatalogExportConfiguration", body)
+
+    # GetDataQualityEvaluationConfig
+    # errors: AccessDeniedException, EntityNotFoundException, InternalServiceException, InvalidInputException, OperationTimeoutException
+    def get_data_quality_evaluation_config(self, GetDataQualityEvaluationConfigRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "GetDataQualityEvaluationConfig", body)
 
     # GetDataQualityModel
     # errors: EntityNotFoundException, InternalServiceException, InvalidInputException, OperationTimeoutException
@@ -15659,13 +16358,13 @@ struct GlueClient:
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "GetFormType", body)
 
     # GetGlossary
-    # errors: AccessDeniedException, EntityNotFoundException, InternalServiceException, ThrottlingException
+    # errors: AccessDeniedException, EntityNotFoundException, InternalServiceException, InvalidInputException, ThrottlingException
     def get_glossary(self, GetGlossaryRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "GetGlossary", body)
 
     # GetGlossaryTerm
-    # errors: AccessDeniedException, EntityNotFoundException, InternalServiceException, ThrottlingException
+    # errors: AccessDeniedException, EntityNotFoundException, InternalServiceException, InvalidInputException, ThrottlingException
     def get_glossary_term(self, GetGlossaryTermRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "GetGlossaryTerm", body)
@@ -15712,11 +16411,23 @@ struct GlueClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "GetJobRuns", body)
 
+    # GetJobUpgradeAnalysis
+    # errors: AccessDeniedException, EntityNotFoundException, InternalServiceException, InvalidInputException, OperationNotSupportedException
+    def get_job_upgrade_analysis(self, GetJobUpgradeAnalysisRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "GetJobUpgradeAnalysis", body)
+
     # GetJobs
     # errors: EntityNotFoundException, InternalServiceException, InvalidInputException, OperationTimeoutException
     def get_jobs(self, GetJobsRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "GetJobs", body)
+
+    # GetLineageNode
+    # errors: AccessDeniedException, EntityNotFoundException, InternalServiceException, InvalidInputException, ThrottlingException
+    def get_lineage_node(self, GetLineageNodeRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "GetLineageNode", body)
 
     # GetMLTaskRun
     # errors: EntityNotFoundException, InternalServiceException, InvalidInputException, OperationTimeoutException
@@ -15861,6 +16572,12 @@ struct GlueClient:
     def get_system_logs_for_session(self, GetSystemLogsForSessionRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "GetSystemLogsForSession", body)
+
+    # GetSystemTable
+    # errors: AccessDeniedException, InternalServiceException, InvalidInputException, OperationNotSupportedException, OperationTimeoutException
+    def get_system_table(self, GetSystemTableRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "GetSystemTable", body)
 
     # GetTable
     # errors: EntityNotFoundException, FederationSourceException, FederationSourceRetryableException, GlueEncryptionException, InternalServiceException, InvalidInputException, OperationTimeoutException, ResourceNotReadyException
@@ -16017,6 +16734,12 @@ struct GlueClient:
     def list_custom_entity_types(self, ListCustomEntityTypesRequest input) -> str:
         auto body = list_custom_entity_types_request_to_json(input)
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "ListCustomEntityTypes", body)
+
+    # ListDataQualityEvaluationConfigs
+    # errors: AccessDeniedException, InternalServiceException, InvalidInputException, OperationTimeoutException
+    def list_data_quality_evaluation_configs(self, ListDataQualityEvaluationConfigsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "ListDataQualityEvaluationConfigs", body)
 
     # ListDataQualityResults
     # errors: InternalServiceException, InvalidInputException, OperationTimeoutException
@@ -16186,6 +16909,12 @@ struct GlueClient:
         auto body = modify_integration_request_to_json(input)
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "ModifyIntegration", body)
 
+    # PostLineageEvent
+    # errors: AccessDeniedException, ConflictException, InternalServiceException, InvalidInputException, ResourceNumberLimitExceededException, ThrottlingException
+    def post_lineage_event(self, PostLineageEventRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "PostLineageEvent", body)
+
     # PublishDataQualityResultV2
     # errors: IdempotentParameterMismatchException, InternalServiceException, InvalidInputException, OperationTimeoutException, ResourceNumberLimitExceededException
     def publish_data_quality_result_v2(self, PublishDataQualityResultV2Request input) -> str:
@@ -16198,17 +16927,17 @@ struct GlueClient:
         auto body = put_asset_request_to_json(input)
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "PutAsset", body)
 
-    # PutAssetType
-    # errors: AccessDeniedException, ConcurrentModificationException, EntityNotFoundException, InternalServiceException, InvalidInputException, ThrottlingException
-    def put_asset_type(self, PutAssetTypeRequest input) -> str:
-        auto body = put_asset_type_request_to_json(input)
-        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "PutAssetType", body)
-
     # PutAttachment
     # errors: AccessDeniedException, ConcurrentModificationException, EntityNotFoundException, InternalServiceException, InvalidInputException, ThrottlingException
     def put_attachment(self, PutAttachmentRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "PutAttachment", body)
+
+    # PutCatalogDiscovery
+    # errors: AccessDeniedException, ConflictException, InternalServiceException, InvalidInputException, ThrottlingException
+    def put_catalog_discovery(self, PutCatalogDiscoveryInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "PutCatalogDiscovery", body)
 
     # PutDataCatalogEncryptionSettings
     # errors: InternalServiceException, InvalidInputException, OperationTimeoutException
@@ -16366,6 +17095,12 @@ struct GlueClient:
         auto body = start_job_run_request_to_json(input)
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "StartJobRun", body)
 
+    # StartJobUpgradeAnalysis
+    # errors: AccessDeniedException, EntityNotFoundException, InternalServiceException, InvalidInputException, OperationNotSupportedException, ResourceNumberLimitExceededException, ValidationException
+    def start_job_upgrade_analysis(self, StartJobUpgradeAnalysisRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "StartJobUpgradeAnalysis", body)
+
     # StartMLEvaluationTaskRun
     # errors: ConcurrentRunsExceededException, EntityNotFoundException, InternalServiceException, InvalidInputException, MLTransformNotReadyException, OperationTimeoutException
     def start_ml_evaluation_task_run(self, StartMLEvaluationTaskRunRequest input) -> str:
@@ -16419,6 +17154,12 @@ struct GlueClient:
     def stop_crawler_schedule(self, StopCrawlerScheduleRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "StopCrawlerSchedule", body)
+
+    # StopJobUpgradeAnalysis
+    # errors: AccessDeniedException, EntityNotFoundException, InternalServiceException, InvalidInputException, OperationNotSupportedException, ThrottlingException
+    def stop_job_upgrade_analysis(self, StopJobUpgradeAnalysisRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "StopJobUpgradeAnalysis", body)
 
     # StopMaterializedViewRefreshTaskRun
     # errors: AccessDeniedException, InvalidInputException, MaterializedViewRefreshTaskNotRunningException, MaterializedViewRefreshTaskStoppingException, OperationTimeoutException
@@ -16510,6 +17251,12 @@ struct GlueClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "UpdateCrawlerSchedule", body)
 
+    # UpdateDataQualityEvaluationConfig
+    # errors: AccessDeniedException, ConcurrentModificationException, EntityNotFoundException, InternalServiceException, InvalidInputException, OperationTimeoutException
+    def update_data_quality_evaluation_config(self, UpdateDataQualityEvaluationConfigRequest input) -> str:
+        auto body = update_data_quality_evaluation_config_request_to_json(input)
+        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "UpdateDataQualityEvaluationConfig", body)
+
     # UpdateDataQualityRuleset
     # errors: AlreadyExistsException, EntityNotFoundException, IdempotentParameterMismatchException, InternalServiceException, InvalidInputException, OperationTimeoutException, ResourceNumberLimitExceededException
     def update_data_quality_ruleset(self, UpdateDataQualityRulesetRequest input) -> str:
@@ -16593,6 +17340,12 @@ struct GlueClient:
     def update_source_control_from_job(self, UpdateSourceControlFromJobRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "UpdateSourceControlFromJob", body)
+
+    # UpdateSystemTable
+    # errors: AccessDeniedException, ConcurrentModificationException, InternalServiceException, InvalidInputException, OperationNotSupportedException, OperationTimeoutException, ResourceNumberLimitExceededException, ThrottlingException
+    def update_system_table(self, UpdateSystemTableRequest input) -> str:
+        auto body = update_system_table_request_to_json(input)
+        return awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "UpdateSystemTable", body)
 
     # UpdateTable
     # errors: AlreadyExistsException, ConcurrentModificationException, EntityNotFoundException, FederationSourceException, FederationSourceRetryableException, GlueEncryptionException, InternalServiceException, InvalidInputException, OperationTimeoutException, ResourceNotReadyException, ResourceNumberLimitExceededException
@@ -16917,6 +17670,20 @@ struct GlueClient:
         while True:
             auto body = input.to_json()
             auto raw = awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "ListConnectionTypes", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListDataQualityEvaluationConfigs — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: DataQualityEvaluationConfigs).
+    def paginate_list_data_quality_evaluation_configs(self, ListDataQualityEvaluationConfigsRequest input):
+        auto host = endpoints.regional_host(glue_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(glue_protocol(), self.creds, self.region, "ListDataQualityEvaluationConfigs", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")

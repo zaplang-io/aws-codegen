@@ -4022,6 +4022,9 @@
     },
     "ConnectionType": {
      "shape": "ConnectionType"
+    },
+    "Integrations": {
+     "shape": "IntegrationRequestList"
     }
    }
   },
@@ -5399,6 +5402,55 @@
   },
   "IntegerOptional": {
    "type": "integer"
+  },
+  "Integration": {
+   "type": "structure",
+   "members": {
+    "IntegrationType": {
+     "shape": "IntegrationType"
+    },
+    "Status": {
+     "shape": "IntegrationStatus"
+    }
+   }
+  },
+  "IntegrationList": {
+   "type": "list",
+   "member": {
+    "shape": "Integration",
+    "locationName": "Integration"
+   }
+  },
+  "IntegrationRequest": {
+   "type": "structure",
+   "members": {
+    "IntegrationType": {
+     "shape": "IntegrationType"
+    }
+   }
+  },
+  "IntegrationRequestList": {
+   "type": "list",
+   "member": {
+    "shape": "IntegrationRequest",
+    "locationName": "IntegrationRequest"
+   }
+  },
+  "IntegrationStatus": {
+   "type": "string",
+   "enum": [
+    "enabled",
+    "disabled",
+    "enabling",
+    "disabling",
+    "failed"
+   ]
+  },
+  "IntegrationType": {
+   "type": "string",
+   "enum": [
+    "dynamodb"
+   ]
   },
   "InvalidARNFault": {
    "type": "structure",
@@ -7338,6 +7390,9 @@
     },
     "Migration": {
      "shape": "MigrationSummary"
+    },
+    "Integrations": {
+     "shape": "IntegrationList"
     }
    }
   },

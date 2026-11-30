@@ -16,7 +16,7 @@
 #
 # Coverage (v0, awsJson only): 19 operations — 19 with a generated method,
 #   0 skipped (input has a non-string-keyed map or free-form document member).
-#   92 structs (50 @derive(Json)), 14 enums, 7 error variants.
+#   100 structs (58 @derive(Json)), 19 enums, 7 error variants.
 #   3 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -78,6 +78,24 @@ enum ComputeNodeGroupStatus:
 
 @derive(Json)
 @json(open)
+enum DeepHealthCheckOnStartProfile:
+    NONE
+    QUICK
+    MEDIUM
+    LONG
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DeepHealthCheckOnStartRepairAction:
+    AUTO
+    REPLACE
+    ISOLATE
+    NONE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum EndpointType:
     SLURMCTLD
     SLURMDBD
@@ -89,6 +107,29 @@ enum EndpointType:
 enum ExecutionPolicy:
     FIRST_BOOT_ONLY
     EVERY_BOOT
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum HealthMonitoringMode:
+    NONE
+    STANDARD
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum HealthMonitoringRepairAction:
+    AUTO
+    REPLACE
+    ISOLATE
+    NONE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum LaunchTemplateMode:
+    CUSTOM
+    MANAGED
     Unknown(str value)
 
 @derive(Json)
@@ -207,7 +248,7 @@ struct Cluster:
     Optional[list[Endpoint]] endpoints
     Optional[list[ErrorInfo]] errorInfo
 
-# no @derive(Json): member(s) slurmCustomSettings: list[SlurmCustomSetting], slurmdbdCustomSettings: list[SlurmdbdCustomSetting], cgroupCustomSettings: list[CgroupCustomSetting] not derivable (list/map collections);
+# no @derive(Json): member(s) slurmCustomSettings: list[SlurmCustomSetting], slurmdbdCustomSettings: list[SlurmdbdCustomSetting], cgroupCustomSettings: list[CgroupCustomSetting], jobSubmitPlugins: list[JobSubmitPlugin] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ClusterSlurmConfiguration:
@@ -215,12 +256,13 @@ struct ClusterSlurmConfiguration:
     Optional[list[SlurmCustomSetting]] slurmCustomSettings
     Optional[list[SlurmdbdCustomSetting]] slurmdbdCustomSettings
     Optional[list[CgroupCustomSetting]] cgroupCustomSettings
+    Optional[list[JobSubmitPlugin]] jobSubmitPlugins
     Optional[SlurmAuthKey] authKey
     Optional[JwtAuth] jwtAuth
     Optional[Accounting] accounting
     Optional[SlurmRest] slurmRest
 
-# no @derive(Json): member(s) slurmCustomSettings: list[SlurmCustomSetting], slurmdbdCustomSettings: list[SlurmdbdCustomSetting], cgroupCustomSettings: list[CgroupCustomSetting] not derivable (list/map collections);
+# no @derive(Json): member(s) slurmCustomSettings: list[SlurmCustomSetting], slurmdbdCustomSettings: list[SlurmdbdCustomSetting], cgroupCustomSettings: list[CgroupCustomSetting], jobSubmitPlugins: list[JobSubmitPlugin] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ClusterSlurmConfigurationRequest:
@@ -228,6 +270,7 @@ struct ClusterSlurmConfigurationRequest:
     Optional[list[SlurmCustomSetting]] slurmCustomSettings
     Optional[list[SlurmdbdCustomSetting]] slurmdbdCustomSettings
     Optional[list[CgroupCustomSetting]] cgroupCustomSettings
+    Optional[list[JobSubmitPlugin]] jobSubmitPlugins
     Optional[AccountingRequest] accounting
     Optional[SlurmRestRequest] slurmRest
 
@@ -242,10 +285,13 @@ struct ClusterSummary:
     DateTime modifiedAt
     ClusterStatus status
 
-# no @derive(Json): member(s) subnetIds: list[str], instanceConfigs: list[InstanceConfig], slurmConfiguration: ComputeNodeGroupSlurmConfiguration, nodeLifecycleActions: NodeLifecycleActions, errorInfo: list[ErrorInfo] not derivable (list/map collections);
+# no @derive(Json): member(s) securityGroupIds: list[str], subnetIds: list[str], instanceConfigs: list[InstanceConfig], slurmConfiguration: ComputeNodeGroupSlurmConfiguration, nodeLifecycleActions: NodeLifecycleActions, errorInfo: list[ErrorInfo] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ComputeNodeGroup:
+    Optional[str] amiId
+    Optional[list[str]] securityGroupIds
+    Optional[str] sshKeyName
     str name
     str id
     str arn
@@ -253,16 +299,17 @@ struct ComputeNodeGroup:
     DateTime createdAt
     DateTime modifiedAt
     ComputeNodeGroupStatus status
-    Optional[str] amiId
     list[str] subnetIds
     Optional[PurchaseOption] purchaseOption
-    CustomLaunchTemplate customLaunchTemplate
+    Optional[LaunchTemplateMode] launchTemplateMode
+    Optional[CustomLaunchTemplate] customLaunchTemplate
     str iamInstanceProfileArn
     ScalingConfiguration scalingConfiguration
     list[InstanceConfig] instanceConfigs
     Optional[SpotOptions] spotOptions
     Optional[ComputeNodeGroupSlurmConfiguration] slurmConfiguration
     Optional[NodeLifecycleActions] nodeLifecycleActions
+    Optional[InstanceHealthChecks] instanceHealthChecks
     Optional[list[ErrorInfo]] errorInfo
 
 @derive(Json)
@@ -321,22 +368,26 @@ struct CreateClusterRequest:
 struct CreateClusterResponse:
     Optional[Cluster] cluster
 
-# no @derive(Json): member(s) subnetIds: list[str], instanceConfigs: list[InstanceConfig], slurmConfiguration: ComputeNodeGroupSlurmConfigurationRequest, nodeLifecycleActions: NodeLifecycleActionsRequest, tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) securityGroupIds: list[str], subnetIds: list[str], instanceConfigs: list[InstanceConfig], slurmConfiguration: ComputeNodeGroupSlurmConfigurationRequest, nodeLifecycleActions: NodeLifecycleActionsRequest, tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CreateComputeNodeGroupRequest:
+    Optional[str] amiId
+    Optional[list[str]] securityGroupIds
+    Optional[str] sshKeyName
     str clusterIdentifier
     str computeNodeGroupName
-    Optional[str] amiId
     list[str] subnetIds
     Optional[PurchaseOption] purchaseOption
-    CustomLaunchTemplate customLaunchTemplate
+    Optional[LaunchTemplateMode] launchTemplateMode
+    Optional[CustomLaunchTemplate] customLaunchTemplate
     str iamInstanceProfileArn
     ScalingConfigurationRequest scalingConfiguration
     list[InstanceConfig] instanceConfigs
     Optional[SpotOptions] spotOptions
     Optional[ComputeNodeGroupSlurmConfigurationRequest] slurmConfiguration
     Optional[NodeLifecycleActionsRequest] nodeLifecycleActions
+    Optional[InstanceHealthChecksRequest] instanceHealthChecks
     Optional[str] clientToken
     Optional[dict[str, str]] tags
 
@@ -367,6 +418,15 @@ struct CreateQueueResponse:
 struct CustomLaunchTemplate:
     str id
     str version
+
+@derive(Json)
+struct DeepHealthCheckOnStart:
+    Optional[DeepHealthCheckOnStartProfile] profile
+    Optional[DeepHealthCheckOnStartRepairAction] repairAction
+
+@derive(Json)
+struct DeepHealthChecks:
+    Optional[DeepHealthCheckOnStart] onStart
 
 @derive(Json)
 struct DeleteClusterRequest:
@@ -446,12 +506,39 @@ struct GetQueueResponse:
     Optional[Queue] queue
 
 @derive(Json)
+struct HealthMonitoring:
+    Optional[HealthMonitoringMode] mode
+    Optional[HealthMonitoringRepairAction] repairAction
+
+@derive(Json)
 struct InstanceConfig:
     Optional[str] instanceType
 
 @derive(Json)
+struct InstanceHealthChecks:
+    Optional[HealthMonitoring] healthMonitoring
+    Optional[DeepHealthChecks] deepHealthChecks
+
+@derive(Json)
+struct InstanceHealthChecksRequest:
+    Optional[HealthMonitoring] healthMonitoring
+    Optional[DeepHealthChecks] deepHealthChecks
+
+@derive(Json)
 struct InternalServerException:
     str message
+
+@derive(Json)
+struct JobSubmitPlugin:
+    str name
+    str type
+    JobSubmitScriptSource scriptSource
+
+@derive(Json)
+struct JobSubmitScriptSource:
+    str scriptLocation
+    Optional[str] s3VersionId
+    Optional[str] checksum
 
 @derive(Json)
 struct JwtAuth:
@@ -613,6 +700,7 @@ struct RegisterComputeNodeGroupInstanceResponse:
     Optional[str] computeNodeGroupName
     Optional[NodeLifecycleActions] nodeLifecycleActions
     Optional[str] schedulerVersion
+    Optional[InstanceHealthChecks] instanceHealthChecks
 
 @derive(Json)
 struct ResourceNotFoundException:
@@ -730,7 +818,7 @@ struct UpdateClusterRequest:
 struct UpdateClusterResponse:
     Optional[Cluster] cluster
 
-# no @derive(Json): member(s) slurmCustomSettings: list[SlurmCustomSetting], slurmdbdCustomSettings: list[SlurmdbdCustomSetting], cgroupCustomSettings: list[CgroupCustomSetting] not derivable (list/map collections);
+# no @derive(Json): member(s) slurmCustomSettings: list[SlurmCustomSetting], slurmdbdCustomSettings: list[SlurmdbdCustomSetting], cgroupCustomSettings: list[CgroupCustomSetting], jobSubmitPlugins: list[JobSubmitPlugin] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct UpdateClusterSlurmConfigurationRequest:
@@ -738,17 +826,21 @@ struct UpdateClusterSlurmConfigurationRequest:
     Optional[list[SlurmCustomSetting]] slurmCustomSettings
     Optional[list[SlurmdbdCustomSetting]] slurmdbdCustomSettings
     Optional[list[CgroupCustomSetting]] cgroupCustomSettings
+    Optional[list[JobSubmitPlugin]] jobSubmitPlugins
     Optional[UpdateAccountingRequest] accounting
     Optional[UpdateSlurmRestRequest] slurmRest
 
-# no @derive(Json): member(s) subnetIds: list[str], slurmConfiguration: UpdateComputeNodeGroupSlurmConfigurationRequest, nodeLifecycleActions: UpdateNodeLifecycleActionsRequest not derivable (list/map collections);
+# no @derive(Json): member(s) securityGroupIds: list[str], subnetIds: list[str], slurmConfiguration: UpdateComputeNodeGroupSlurmConfigurationRequest, nodeLifecycleActions: UpdateNodeLifecycleActionsRequest not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct UpdateComputeNodeGroupRequest:
+    Optional[str] amiId
+    Optional[list[str]] securityGroupIds
+    Optional[str] sshKeyName
     str clusterIdentifier
     str computeNodeGroupIdentifier
-    Optional[str] amiId
     Optional[list[str]] subnetIds
+    Optional[LaunchTemplateMode] launchTemplateMode
     Optional[CustomLaunchTemplate] customLaunchTemplate
     Optional[PurchaseOption] purchaseOption
     Optional[SpotOptions] spotOptions
@@ -756,6 +848,7 @@ struct UpdateComputeNodeGroupRequest:
     Optional[str] iamInstanceProfileArn
     Optional[UpdateComputeNodeGroupSlurmConfigurationRequest] slurmConfiguration
     Optional[UpdateNodeLifecycleActionsRequest] nodeLifecycleActions
+    Optional[UpdateInstanceHealthChecksRequest] instanceHealthChecks
     Optional[str] clientToken
 
 # no @derive(Json): member(s) computeNodeGroup: ComputeNodeGroup not derivable (list/map collections);
@@ -771,6 +864,11 @@ struct UpdateComputeNodeGroupSlurmConfigurationRequest:
     Optional[int64] scaleDownIdleTimeInSeconds
     Optional[list[SlurmCustomSetting]] slurmCustomSettings
     Optional[list[dict[str, str]]] gresCustomSettings
+
+@derive(Json)
+struct UpdateInstanceHealthChecksRequest:
+    Optional[HealthMonitoring] healthMonitoring
+    Optional[DeepHealthChecks] deepHealthChecks
 
 # no @derive(Json): member(s) stages: NodeLifecycleStages not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -945,12 +1043,18 @@ def cluster_slurm_configuration_request_to_json(ClusterSlurmConfigurationRequest
         for x6 in u5:
             e6.append(x6.to_json())
         parts.append("\"cgroupCustomSettings\":" + pcs_json_arr(e6))
+    if v.jobSubmitPlugins.is_some():
+        auto u7 = v.jobSubmitPlugins.unwrap()
+        list[str] e8 = []
+        for x8 in u7:
+            e8.append(x8.to_json())
+        parts.append("\"jobSubmitPlugins\":" + pcs_json_arr(e8))
     if v.accounting.is_some():
-        auto u7 = v.accounting.unwrap()
-        parts.append("\"accounting\":" + u7.to_json())
+        auto u9 = v.accounting.unwrap()
+        parts.append("\"accounting\":" + u9.to_json())
     if v.slurmRest.is_some():
-        auto u8 = v.slurmRest.unwrap()
-        parts.append("\"slurmRest\":" + u8.to_json())
+        auto u10 = v.slurmRest.unwrap()
+        parts.append("\"slurmRest\":" + u10.to_json())
     return pcs_json_obj(parts)
 
 # Serialize ComputeNodeGroupSlurmConfigurationRequest to a compact JSON object (declaration order).
@@ -1000,43 +1104,60 @@ def create_cluster_request_to_json(CreateClusterRequest v) -> str:
 # Serialize CreateComputeNodeGroupRequest to a compact JSON object (declaration order).
 def create_compute_node_group_request_to_json(CreateComputeNodeGroupRequest v) -> str:
     list[str] parts = []
-    parts.append("\"clusterIdentifier\":" + pcs_json_str(v.clusterIdentifier))
-    parts.append("\"computeNodeGroupName\":" + pcs_json_str(v.computeNodeGroupName))
     if v.amiId.is_some():
         auto u0 = v.amiId.unwrap()
         parts.append("\"amiId\":" + pcs_json_str(u0))
-    list[str] e1 = []
-    for x1 in v.subnetIds:
-        e1.append(pcs_json_str(x1))
-    parts.append("\"subnetIds\":" + pcs_json_arr(e1))
+    if v.securityGroupIds.is_some():
+        auto u1 = v.securityGroupIds.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(pcs_json_str(x2))
+        parts.append("\"securityGroupIds\":" + pcs_json_arr(e2))
+    if v.sshKeyName.is_some():
+        auto u3 = v.sshKeyName.unwrap()
+        parts.append("\"sshKeyName\":" + pcs_json_str(u3))
+    parts.append("\"clusterIdentifier\":" + pcs_json_str(v.clusterIdentifier))
+    parts.append("\"computeNodeGroupName\":" + pcs_json_str(v.computeNodeGroupName))
+    list[str] e4 = []
+    for x4 in v.subnetIds:
+        e4.append(pcs_json_str(x4))
+    parts.append("\"subnetIds\":" + pcs_json_arr(e4))
     if v.purchaseOption.is_some():
-        auto u2 = v.purchaseOption.unwrap()
-        parts.append("\"purchaseOption\":" + u2.to_json())
-    parts.append("\"customLaunchTemplate\":" + v.customLaunchTemplate.to_json())
+        auto u5 = v.purchaseOption.unwrap()
+        parts.append("\"purchaseOption\":" + u5.to_json())
+    if v.launchTemplateMode.is_some():
+        auto u6 = v.launchTemplateMode.unwrap()
+        parts.append("\"launchTemplateMode\":" + u6.to_json())
+    if v.customLaunchTemplate.is_some():
+        auto u7 = v.customLaunchTemplate.unwrap()
+        parts.append("\"customLaunchTemplate\":" + u7.to_json())
     parts.append("\"iamInstanceProfileArn\":" + pcs_json_str(v.iamInstanceProfileArn))
     parts.append("\"scalingConfiguration\":" + v.scalingConfiguration.to_json())
-    list[str] e3 = []
-    for x3 in v.instanceConfigs:
-        e3.append(x3.to_json())
-    parts.append("\"instanceConfigs\":" + pcs_json_arr(e3))
+    list[str] e8 = []
+    for x8 in v.instanceConfigs:
+        e8.append(x8.to_json())
+    parts.append("\"instanceConfigs\":" + pcs_json_arr(e8))
     if v.spotOptions.is_some():
-        auto u4 = v.spotOptions.unwrap()
-        parts.append("\"spotOptions\":" + u4.to_json())
+        auto u9 = v.spotOptions.unwrap()
+        parts.append("\"spotOptions\":" + u9.to_json())
     if v.slurmConfiguration.is_some():
-        auto u5 = v.slurmConfiguration.unwrap()
-        parts.append("\"slurmConfiguration\":" + compute_node_group_slurm_configuration_request_to_json(u5))
+        auto u10 = v.slurmConfiguration.unwrap()
+        parts.append("\"slurmConfiguration\":" + compute_node_group_slurm_configuration_request_to_json(u10))
     if v.nodeLifecycleActions.is_some():
-        auto u6 = v.nodeLifecycleActions.unwrap()
-        parts.append("\"nodeLifecycleActions\":" + node_lifecycle_actions_request_to_json(u6))
+        auto u11 = v.nodeLifecycleActions.unwrap()
+        parts.append("\"nodeLifecycleActions\":" + node_lifecycle_actions_request_to_json(u11))
+    if v.instanceHealthChecks.is_some():
+        auto u12 = v.instanceHealthChecks.unwrap()
+        parts.append("\"instanceHealthChecks\":" + u12.to_json())
     if v.clientToken.is_some():
-        auto u7 = v.clientToken.unwrap()
-        parts.append("\"clientToken\":" + pcs_json_str(u7))
+        auto u13 = v.clientToken.unwrap()
+        parts.append("\"clientToken\":" + pcs_json_str(u13))
     if v.tags.is_some():
-        auto u8 = v.tags.unwrap()
-        list[str] m9 = []
-        for k9 in sorted(u8.keys()):
-            m9.append(pcs_json_str(k9) + ":" + pcs_json_str(u8[k9]))
-        parts.append("\"tags\":" + pcs_json_obj(m9))
+        auto u14 = v.tags.unwrap()
+        list[str] m15 = []
+        for k15 in sorted(u14.keys()):
+            m15.append(pcs_json_str(k15) + ":" + pcs_json_str(u14[k15]))
+        parts.append("\"tags\":" + pcs_json_obj(m15))
     return pcs_json_obj(parts)
 
 # Serialize CreateQueueRequest to a compact JSON object (declaration order).
@@ -1199,52 +1320,73 @@ def update_cluster_slurm_configuration_request_to_json(UpdateClusterSlurmConfigu
         for x6 in u5:
             e6.append(x6.to_json())
         parts.append("\"cgroupCustomSettings\":" + pcs_json_arr(e6))
+    if v.jobSubmitPlugins.is_some():
+        auto u7 = v.jobSubmitPlugins.unwrap()
+        list[str] e8 = []
+        for x8 in u7:
+            e8.append(x8.to_json())
+        parts.append("\"jobSubmitPlugins\":" + pcs_json_arr(e8))
     if v.accounting.is_some():
-        auto u7 = v.accounting.unwrap()
-        parts.append("\"accounting\":" + u7.to_json())
+        auto u9 = v.accounting.unwrap()
+        parts.append("\"accounting\":" + u9.to_json())
     if v.slurmRest.is_some():
-        auto u8 = v.slurmRest.unwrap()
-        parts.append("\"slurmRest\":" + u8.to_json())
+        auto u10 = v.slurmRest.unwrap()
+        parts.append("\"slurmRest\":" + u10.to_json())
     return pcs_json_obj(parts)
 
 # Serialize UpdateComputeNodeGroupRequest to a compact JSON object (declaration order).
 def update_compute_node_group_request_to_json(UpdateComputeNodeGroupRequest v) -> str:
     list[str] parts = []
-    parts.append("\"clusterIdentifier\":" + pcs_json_str(v.clusterIdentifier))
-    parts.append("\"computeNodeGroupIdentifier\":" + pcs_json_str(v.computeNodeGroupIdentifier))
     if v.amiId.is_some():
         auto u0 = v.amiId.unwrap()
         parts.append("\"amiId\":" + pcs_json_str(u0))
-    if v.subnetIds.is_some():
-        auto u1 = v.subnetIds.unwrap()
+    if v.securityGroupIds.is_some():
+        auto u1 = v.securityGroupIds.unwrap()
         list[str] e2 = []
         for x2 in u1:
             e2.append(pcs_json_str(x2))
-        parts.append("\"subnetIds\":" + pcs_json_arr(e2))
+        parts.append("\"securityGroupIds\":" + pcs_json_arr(e2))
+    if v.sshKeyName.is_some():
+        auto u3 = v.sshKeyName.unwrap()
+        parts.append("\"sshKeyName\":" + pcs_json_str(u3))
+    parts.append("\"clusterIdentifier\":" + pcs_json_str(v.clusterIdentifier))
+    parts.append("\"computeNodeGroupIdentifier\":" + pcs_json_str(v.computeNodeGroupIdentifier))
+    if v.subnetIds.is_some():
+        auto u4 = v.subnetIds.unwrap()
+        list[str] e5 = []
+        for x5 in u4:
+            e5.append(pcs_json_str(x5))
+        parts.append("\"subnetIds\":" + pcs_json_arr(e5))
+    if v.launchTemplateMode.is_some():
+        auto u6 = v.launchTemplateMode.unwrap()
+        parts.append("\"launchTemplateMode\":" + u6.to_json())
     if v.customLaunchTemplate.is_some():
-        auto u3 = v.customLaunchTemplate.unwrap()
-        parts.append("\"customLaunchTemplate\":" + u3.to_json())
+        auto u7 = v.customLaunchTemplate.unwrap()
+        parts.append("\"customLaunchTemplate\":" + u7.to_json())
     if v.purchaseOption.is_some():
-        auto u4 = v.purchaseOption.unwrap()
-        parts.append("\"purchaseOption\":" + u4.to_json())
+        auto u8 = v.purchaseOption.unwrap()
+        parts.append("\"purchaseOption\":" + u8.to_json())
     if v.spotOptions.is_some():
-        auto u5 = v.spotOptions.unwrap()
-        parts.append("\"spotOptions\":" + u5.to_json())
+        auto u9 = v.spotOptions.unwrap()
+        parts.append("\"spotOptions\":" + u9.to_json())
     if v.scalingConfiguration.is_some():
-        auto u6 = v.scalingConfiguration.unwrap()
-        parts.append("\"scalingConfiguration\":" + u6.to_json())
+        auto u10 = v.scalingConfiguration.unwrap()
+        parts.append("\"scalingConfiguration\":" + u10.to_json())
     if v.iamInstanceProfileArn.is_some():
-        auto u7 = v.iamInstanceProfileArn.unwrap()
-        parts.append("\"iamInstanceProfileArn\":" + pcs_json_str(u7))
+        auto u11 = v.iamInstanceProfileArn.unwrap()
+        parts.append("\"iamInstanceProfileArn\":" + pcs_json_str(u11))
     if v.slurmConfiguration.is_some():
-        auto u8 = v.slurmConfiguration.unwrap()
-        parts.append("\"slurmConfiguration\":" + update_compute_node_group_slurm_configuration_request_to_json(u8))
+        auto u12 = v.slurmConfiguration.unwrap()
+        parts.append("\"slurmConfiguration\":" + update_compute_node_group_slurm_configuration_request_to_json(u12))
     if v.nodeLifecycleActions.is_some():
-        auto u9 = v.nodeLifecycleActions.unwrap()
-        parts.append("\"nodeLifecycleActions\":" + update_node_lifecycle_actions_request_to_json(u9))
+        auto u13 = v.nodeLifecycleActions.unwrap()
+        parts.append("\"nodeLifecycleActions\":" + update_node_lifecycle_actions_request_to_json(u13))
+    if v.instanceHealthChecks.is_some():
+        auto u14 = v.instanceHealthChecks.unwrap()
+        parts.append("\"instanceHealthChecks\":" + u14.to_json())
     if v.clientToken.is_some():
-        auto u10 = v.clientToken.unwrap()
-        parts.append("\"clientToken\":" + pcs_json_str(u10))
+        auto u15 = v.clientToken.unwrap()
+        parts.append("\"clientToken\":" + pcs_json_str(u15))
     return pcs_json_obj(parts)
 
 # Serialize UpdateComputeNodeGroupSlurmConfigurationRequest to a compact JSON object (declaration order).

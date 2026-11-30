@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 45 operations — 43 with a generated method,
+# Coverage (rest-json): 58 operations — 56 with a generated method,
 #   2 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   128 structs (76 @derive(Json)), 27 enums, 8 error variants.
-#   6 paginators generated (2 paginated ops skipped) from paginators-1.json.
+#   198 structs (113 @derive(Json)), 31 enums, 8 error variants.
+#   8 paginators generated (2 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -55,10 +55,32 @@ enum Action:
 
 @derive(Json)
 @json(open)
+enum AzureEventHubTier:
+    Standard
+    Premium
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AzureTelemetryType:
+    ResourceLogs
+    Metrics
+    FlowLogs
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum CentralizationFailureReason:
     TRUSTED_ACCESS_NOT_ENABLED
     DESTINATION_ACCOUNT_NOT_IN_ORGANIZATION
     INTERNAL_SERVER_ERROR
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CentralizeWithDataProtection:
+    ENABLED
+    DISABLED
     Unknown(str value)
 
 @derive(Json)
@@ -130,6 +152,9 @@ enum LogType:
     ALB_ACCESS_LOGS
     ALB_CONNECTION_LOGS
     ALB_HEALTH_CHECK_LOGS
+    FLOW_LOGS
+    ALERT_LOGS
+    TLS_LOGS
     Unknown(str value)
 
 @derive(Json)
@@ -181,6 +206,8 @@ enum ResourceType:
     AWS__S3__Bucket
     AWS__Bedrock__KnowledgeBase
     AWS__XRay__TransactionSearchConfig
+    AWS__CloudWatchOmni
+    AWS__NetworkFirewall__Firewall
     Unknown(str value)
 
 @derive(Json)
@@ -287,6 +314,15 @@ enum TelemetryType:
     Insights
     Unknown(str value)
 
+@derive(Json)
+@json(open)
+enum ThirdPartyTelemetryEnrichmentStatus:
+    Initializing
+    Running
+    Stopped
+    Impaired
+    Unknown(str value)
+
 # --- shapes ----------------------------------------------------------------
 
 @derive(Json)
@@ -317,6 +353,191 @@ struct AdvancedFieldSelector:
     Optional[list[str]] NotStartsWith
     Optional[list[str]] NotEndsWith
 
+@derive(Json)
+struct AllSubscriptions:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
+struct AzureAwsManagedFlowLogs:
+    int64 RetentionDays
+
+@derive(Json)
+struct AzureConnectorConfiguration:
+    str TenantIdentifier
+    str ClientIdentifier
+
+# no @derive(Json): member(s) ResourceTypes: AzureResourceTypesQuery, Regions: AzureRegionsQuery, ResourceIds: AzureResourceIdsQuery, EventHubs: AzureEventHubsQuery not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureConnectorQuery:
+    Optional[AzureManagementGroupsQuery] ManagementGroups
+    Optional[AzureSubscriptionsQuery] Subscriptions
+    Optional[AzureResourceTypesQuery] ResourceTypes
+    Optional[AzureRegionsQuery] Regions
+    Optional[AzureResourceIdsQuery] ResourceIds
+    Optional[AzureEventHubsQuery] EventHubs
+
+# no @derive(Json): member(s) ManagementGroups: list[AzureManagementGroupSummary], Subscriptions: list[AzureSubscriptionSummary], ResourceTypes: list[str], Regions: list[str], ResourceIds: list[AzureResourceIdentifierSummary], EventHubs: list[AzureEventHubSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureConnectorQueryResults:
+    Optional[list[AzureManagementGroupSummary]] ManagementGroups
+    Optional[list[AzureSubscriptionSummary]] Subscriptions
+    Optional[list[str]] ResourceTypes
+    Optional[list[str]] Regions
+    Optional[list[AzureResourceIdentifierSummary]] ResourceIds
+    Optional[list[AzureEventHubSummary]] EventHubs
+
+# no @derive(Json): member(s) StorageAccounts: list[AzureFlowLogStorageAccountScope] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureCustomerManagedFlowLogs:
+    list[AzureFlowLogStorageAccountScope] StorageAccounts
+
+@derive(Json)
+struct AzureEventHubConfiguration:
+    AzureEventHubTier Tier
+    int64 PartitionCount
+
+@derive(Json)
+struct AzureEventHubSummary:
+    str ResourceId
+    str EventHubName
+    str NamespaceName
+    str FullyQualifiedNamespace
+    Optional[str] Region
+    Optional[str] SubscriptionId
+
+# no @derive(Json): member(s) Scope: AzureQueryScope not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureEventHubsQuery:
+    Optional[AzureQueryScope] Scope
+    Optional[str] NamespaceName
+    Optional[str] Region
+
+# no @derive(Json): member(s) StorageAccountIds: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureFlowLogStorageAccountScope:
+    str Region
+    list[str] StorageAccountIds
+
+# no @derive(Json): member(s) CustomerManaged: AzureCustomerManagedFlowLogs not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureFlowLogsInfrastructure:
+    Optional[AzureCustomerManagedFlowLogs] CustomerManaged
+    Optional[AzureAwsManagedFlowLogs] AwsManaged
+
+# no @derive(Json): member(s) EventHubs: list[AzureEventHubConfiguration], FlowLogs: AzureFlowLogsInfrastructure not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureInfrastructure:
+    Optional[str] SubscriptionId
+    Optional[list[AzureEventHubConfiguration]] EventHubs
+    Optional[AzureFlowLogsInfrastructure] FlowLogs
+
+@derive(Json)
+struct AzureManagementGroupSummary:
+    str Id
+    Optional[str] Name
+    Optional[str] DisplayName
+
+@derive(Json)
+struct AzureManagementGroupsQuery:
+    Optional[str] ParentManagementGroupId
+
+# no @derive(Json): member(s) SubscriptionIds: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureQueryScope:
+    Optional[str] ManagementGroupId
+    Optional[list[str]] SubscriptionIds
+
+# no @derive(Json): member(s) Scope: AzureQueryScope not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureRegionsQuery:
+    Optional[AzureQueryScope] Scope
+
+# no @derive(Json): member(s) ResourceIds: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureResourceIdScope:
+    str Region
+    list[str] ResourceIds
+
+# no @derive(Json): member(s) Tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureResourceIdentifierSummary:
+    str ResourceId
+    Optional[str] ResourceType
+    Optional[str] Region
+    Optional[str] SubscriptionId
+    Optional[dict[str, str]] Tags
+
+# no @derive(Json): member(s) Scope: AzureQueryScope, TagFilters: list[TagFilter] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureResourceIdsQuery:
+    Optional[AzureQueryScope] Scope
+    Optional[str] ResourceType
+    Optional[str] Region
+    Optional[list[TagFilter]] TagFilters
+
+# no @derive(Json): member(s) Scope: AzureQueryScope not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureResourceTypesQuery:
+    Optional[AzureQueryScope] Scope
+
+# no @derive(Json): member(s) Subscriptions: AzureSubscriptionScope, Regions: list[str], ResourceTypes: list[str], TagFilters: list[TagFilter], Resources: list[AzureResourceIdScope] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureScope:
+    Optional[AzureSubscriptionScope] Subscriptions
+    Optional[list[str]] Regions
+    Optional[list[str]] ResourceTypes
+    Optional[list[TagFilter]] TagFilters
+    Optional[list[AzureResourceIdScope]] Resources
+
+# no @derive(Json): member(s) TelemetryTypes: list[AzureTelemetryType], Scope: AzureScope not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureScopeItem:
+    list[AzureTelemetryType] TelemetryTypes
+    AzureScope Scope
+
+# no @derive(Json): member(s) Ids: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AzureSubscriptionScope:
+    Optional[AllSubscriptions] All
+    Optional[list[str]] Ids
+
+@derive(Json)
+struct AzureSubscriptionSummary:
+    str SubscriptionId
+    Optional[str] DisplayName
+    Optional[str] State
+    Optional[str] ManagementGroupId
+
+@derive(Json)
+struct AzureSubscriptionsQuery:
+    Optional[str] ManagementGroupId
+
+@derive(Json)
+struct AzureTelemetrySourceConfigurationInput:
+    str AwsConfigConnectorArn
+
+@derive(Json)
+struct AzureTelemetrySourceConfigurationOutput:
+    Optional[str] AwsConfigConnectorArn
+    Optional[str] ServiceLinkedRecorderArn
+
 # no @derive(Json): member(s) Source: CentralizationRuleSource not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -330,6 +551,7 @@ struct CentralizationRuleDestination:
     Optional[str] Account
     Optional[DestinationLogsConfiguration] DestinationLogsConfiguration
     Optional[DestinationMetricsConfiguration] DestinationMetricsConfiguration
+    Optional[DestinationProfilesConfiguration] DestinationProfilesConfiguration
 
 # no @derive(Json): member(s) Regions: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -339,6 +561,7 @@ struct CentralizationRuleSource:
     Optional[str] Scope
     Optional[SourceLogsConfiguration] SourceLogsConfiguration
     Optional[SourceMetricsConfiguration] SourceMetricsConfiguration
+    Optional[SourceProfilesConfiguration] SourceProfilesConfiguration
     Optional[SourceContextGraphConfiguration] SourceContextGraphConfiguration
 
 @derive(Json)
@@ -384,6 +607,38 @@ struct ConflictException:
     Optional[str] ResourceId
     Optional[str] ResourceType
 
+@derive(Json)
+struct Connector:
+    str Arn
+    str Provider
+    ConnectorConfiguration ConnectorConfiguration
+    str RoleArn
+    Optional[str] Name
+    Optional[int64] CreatedTimeStamp
+
+@derive(Json)
+struct ConnectorConfiguration:
+    Optional[AzureConnectorConfiguration] Azure
+
+# no @derive(Json): member(s) Azure: AzureConnectorQuery not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ConnectorQuery:
+    Optional[AzureConnectorQuery] Azure
+
+# no @derive(Json): member(s) Azure: AzureConnectorQueryResults not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ConnectorQueryResults:
+    Optional[AzureConnectorQueryResults] Azure
+
+@derive(Json)
+struct ConnectorSummary:
+    str Arn
+    str Provider
+    Optional[str] Name
+    Optional[int64] CreatedTimeStamp
+
 # rest-json request for CreateCentralizationRuleForOrganizationInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct CreateCentralizationRuleForOrganizationInput:
@@ -394,6 +649,19 @@ struct CreateCentralizationRuleForOrganizationInput:
 @derive(Json)
 struct CreateCentralizationRuleForOrganizationOutput:
     Optional[str] RuleArn
+
+# rest-json request for CreateConnectorInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateConnectorInput:
+    ConnectorConfiguration ConnectorConfiguration
+    str RoleArn
+    str Name
+    Optional[dict[str, str]] Tags
+    Optional[str] ClientToken
+
+@derive(Json)
+struct CreateConnectorOutput:
+    Connector Connector
 
 # rest-json request for CreateDatasetIntegrationInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -469,6 +737,16 @@ struct DatasetIntegrationSummary:
 struct DeleteCentralizationRuleForOrganizationInput:
     str RuleIdentifier
 
+# rest-json request for DeleteConnectorInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteConnectorInput:
+    str ConnectorIdentifier
+
+@derive(Json)
+struct DeleteConnectorOutput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
 # rest-json request for DeleteDatasetIntegrationInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct DeleteDatasetIntegrationInput:
@@ -510,6 +788,10 @@ struct DestinationLogsConfiguration:
 @derive(Json)
 struct DestinationMetricsConfiguration:
     Optional[MetricsBackupConfiguration] BackupConfiguration
+
+@derive(Json)
+struct DestinationProfilesConfiguration:
+    Optional[ProfilesBackupConfiguration] BackupConfiguration
 
 @derive(Json)
 struct ELBLoadBalancerLoggingParameters:
@@ -557,6 +839,44 @@ struct GetCentralizationRuleForOrganizationOutput:
     Optional[TagPropagationFailureReason] TagPropagationFailureReason
     Optional[ContextGraphStatus] ContextGraphStatus
     Optional[CentralizationRule] CentralizationRule
+
+# rest-json request for GetConnectorInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetConnectorInput:
+    str ConnectorIdentifier
+
+@derive(Json)
+struct GetConnectorOutput:
+    Connector Connector
+
+# rest-json request for GetConnectorTelemetryManifestInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetConnectorTelemetryManifestInput:
+    str ConnectorIdentifier
+
+# no @derive(Json): member(s) Manifest: TelemetryManifest not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetConnectorTelemetryManifestOutput:
+    TelemetryManifest Manifest
+    int64 Version
+    Optional[int64] LastUpdateTimeStamp
+
+# rest-json request for GetConnectorTelemetrySetupInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetConnectorTelemetrySetupInput:
+    str ConnectorIdentifier
+    Optional[str] Format
+
+# no @derive(Json): member(s) Artifacts: list[SetupArtifact], RequiredPermissionsToApply: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetConnectorTelemetrySetupOutput:
+    list[SetupArtifact] Artifacts
+    Optional[list[str]] RequiredPermissionsToApply
+    str Format
+    Optional[str] Provider
+    Optional[int64] ManifestVersion
 
 # rest-json request for GetDatasetIntegrationInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -654,6 +974,22 @@ struct GetTelemetryRuleOutput:
     Optional[bool] IsReplicated
     Optional[list[RegionStatus]] RegionStatuses
 
+# rest-json request for GetThirdPartyTelemetryEnrichmentInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetThirdPartyTelemetryEnrichmentInput:
+    str TelemetryEnrichmentIdentifier
+
+# no @derive(Json): member(s) Tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetThirdPartyTelemetryEnrichmentOutput:
+    Optional[str] Arn
+    str Name
+    ThirdPartyTelemetryEnrichmentStatus Status
+    Optional[str] StatusReason
+    TelemetrySourceConfigurationOutput TelemetrySourceConfiguration
+    Optional[dict[str, str]] Tags
+
 @derive(Json)
 struct IntegrationSummary:
     Optional[str] Arn
@@ -686,6 +1022,19 @@ struct ListCentralizationRulesForOrganizationInput:
 # (zaplang-io/zap#424).
 struct ListCentralizationRulesForOrganizationOutput:
     Optional[list[CentralizationRuleSummary]] CentralizationRuleSummaries
+    Optional[str] NextToken
+
+# rest-json request for ListConnectorsInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListConnectorsInput:
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) ConnectorSummaries: list[ConnectorSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListConnectorsOutput:
+    list[ConnectorSummary] ConnectorSummaries
     Optional[str] NextToken
 
 # rest-json request for ListDatasetIntegrationsInput: members bind to the URI/query/headers or the
@@ -734,6 +1083,21 @@ struct ListResourceTelemetryInput:
 # (zaplang-io/zap#424).
 struct ListResourceTelemetryOutput:
     Optional[list[TelemetryConfiguration]] TelemetryConfigurations
+    Optional[str] NextToken
+
+# rest-json request for ListResourcesByConnectorInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListResourcesByConnectorInput:
+    str ConnectorIdentifier
+    ConnectorQuery Selector
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Results: ConnectorQueryResults not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListResourcesByConnectorOutput:
+    ConnectorQueryResults Results
     Optional[str] NextToken
 
 # rest-json request for ListS3TableIntegrationsInput: members bind to the URI/query/headers or the
@@ -803,6 +1167,21 @@ struct ListTelemetryRulesOutput:
     Optional[list[TelemetryRuleSummary]] TelemetryRuleSummaries
     Optional[str] NextToken
 
+# rest-json request for ListThirdPartyTelemetryEnrichmentsInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListThirdPartyTelemetryEnrichmentsInput:
+    Optional[ThirdPartyTelemetryEnrichmentStatus] Status
+    Optional[str] TelemetrySource
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) TelemetryEnrichments: list[ThirdPartyTelemetryEnrichmentSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListThirdPartyTelemetryEnrichmentsOutput:
+    Optional[list[ThirdPartyTelemetryEnrichmentSummary]] TelemetryEnrichments
+    Optional[str] NextToken
+
 # no @derive(Json): member(s) LogTypes: list[LogType] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -850,6 +1229,22 @@ struct PipelineOutputError:
     Optional[str] Message
 
 @derive(Json)
+struct ProfilesBackupConfiguration:
+    str Region
+
+# rest-json request for PutConnectorTelemetryManifestInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutConnectorTelemetryManifestInput:
+    str ConnectorIdentifier
+    TelemetryManifest Manifest
+    Optional[int64] ExpectedVersion
+    Optional[str] ClientToken
+
+@derive(Json)
+struct PutConnectorTelemetryManifestOutput:
+    int64 Version
+
+@derive(Json)
 struct Record:
     Optional[str] Data
     Optional[RecordFormat] Type
@@ -877,6 +1272,13 @@ struct ServiceQuotaExceededException:
     Optional[str] amznErrorType
 
 @derive(Json)
+struct SetupArtifact:
+    str FileName
+    str Content
+    str Format
+    Optional[str] ContentType
+
+@derive(Json)
 struct SingleHeader:
     Optional[str] Name
 
@@ -894,10 +1296,20 @@ struct SourceLogsConfiguration:
     Optional[str] LogGroupSelectionCriteria
     Optional[str] DataSourceSelectionCriteria
     EncryptedLogGroupStrategy EncryptedLogGroupStrategy
+    Optional[CentralizeWithDataProtection] CentralizeWithDataProtection
 
 @derive(Json)
 struct SourceMetricsConfiguration:
     Optional[str] MetricsSelectionCriteria
+
+@derive(Json)
+struct SourceProfilesConfiguration:
+    Optional[str] ProfilesSelectionCriteria
+
+@derive(Json)
+struct SourceProgress:
+    Optional[int64] Active
+    Optional[int64] Total
 
 @derive(Json)
 struct StartTelemetryEnrichmentOutput:
@@ -916,9 +1328,56 @@ struct StartTelemetryEvaluationInput:
     Optional[list[str]] Regions
     Optional[bool] AllRegions
 
+# rest-json request for StartTelemetryPipelineRefreshInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StartTelemetryPipelineRefreshInput:
+    str PipelineIdentifier
+
+@derive(Json)
+struct StartTelemetryPipelineRefreshOutput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+# rest-json request for StartThirdPartyTelemetryEnrichmentInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StartThirdPartyTelemetryEnrichmentInput:
+    str Name
+    TelemetrySourceConfigurationInput TelemetrySourceConfiguration
+    Optional[dict[str, str]] Tags
+
+# no @derive(Json): member(s) Tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct StartThirdPartyTelemetryEnrichmentOutput:
+    str Arn
+    str Name
+    ThirdPartyTelemetryEnrichmentStatus Status
+    Optional[str] StatusReason
+    TelemetrySourceConfigurationOutput TelemetrySourceConfiguration
+    Optional[dict[str, str]] Tags
+
 @derive(Json)
 struct StopTelemetryEnrichmentOutput:
     Optional[TelemetryEnrichmentStatus] Status
+
+# rest-json request for StopThirdPartyTelemetryEnrichmentInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StopThirdPartyTelemetryEnrichmentInput:
+    str TelemetryEnrichmentIdentifier
+
+@derive(Json)
+struct StopThirdPartyTelemetryEnrichmentOutput:
+    str Name
+    str TelemetrySource
+    ThirdPartyTelemetryEnrichmentStatus Status
+    Optional[str] StatusReason
+
+# no @derive(Json): member(s) Values: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct TagFilter:
+    str Key
+    list[str] Values
 
 @derive(Json)
 struct TagPropagationConfiguration:
@@ -958,7 +1417,26 @@ struct TelemetryDestinationConfiguration:
     Optional[MskMonitoringParameters] MskMonitoringParameters
     Optional[str] KmsKeyArn
 
-# no @derive(Json): member(s) Tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) Source: TelemetryManifestSource, Infrastructure: TelemetryManifestInfrastructure not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct TelemetryManifest:
+    TelemetryManifestSource Source
+    Optional[TelemetryManifestInfrastructure] Infrastructure
+
+# no @derive(Json): member(s) Azure: AzureInfrastructure not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct TelemetryManifestInfrastructure:
+    Optional[AzureInfrastructure] Azure
+
+# no @derive(Json): member(s) Azure: list[AzureScopeItem] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct TelemetryManifestSource:
+    Optional[list[AzureScopeItem]] Azure
+
+# no @derive(Json): member(s) Tags: dict[str, str], ConfigurationSummary: ConfigurationSummary not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct TelemetryPipeline:
@@ -970,6 +1448,9 @@ struct TelemetryPipeline:
     Optional[TelemetryPipelineStatus] Status
     Optional[TelemetryPipelineStatusReason] StatusReason
     Optional[dict[str, str]] Tags
+    Optional[int64] LastRefreshTimeStamp
+    Optional[SourceProgress] SourceProgress
+    Optional[ConfigurationSummary] ConfigurationSummary
 
 @derive(Json)
 struct TelemetryPipelineConfiguration:
@@ -1017,6 +1498,14 @@ struct TelemetryRuleSummary:
     Optional[TelemetryType] TelemetryType
     Optional[list[TelemetrySourceType]] TelemetrySourceTypes
 
+@derive(Json)
+struct TelemetrySourceConfigurationInput:
+    Optional[AzureTelemetrySourceConfigurationInput] Azure
+
+@derive(Json)
+struct TelemetrySourceConfigurationOutput:
+    Optional[AzureTelemetrySourceConfigurationOutput] Azure
+
 # rest-json request for TestTelemetryPipelineInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct TestTelemetryPipelineInput:
@@ -1029,6 +1518,12 @@ struct TestTelemetryPipelineInput:
 # (zaplang-io/zap#424).
 struct TestTelemetryPipelineOutput:
     Optional[list[PipelineOutput]] Results
+
+@derive(Json)
+struct ThirdPartyTelemetryEnrichmentSummary:
+    Optional[str] Name
+    Optional[str] TelemetrySource
+    Optional[ThirdPartyTelemetryEnrichmentStatus] Status
 
 @derive(Json)
 struct TooManyRequestsException:
@@ -1228,6 +1723,11 @@ struct DeleteCentralizationRuleForOrganizationDocument:
     str RuleIdentifier
 
 @derive(Json)
+struct DeleteConnectorDocument:
+    # document members of DeleteConnector
+    str ConnectorIdentifier
+
+@derive(Json)
 struct DeleteDatasetIntegrationDocument:
     # document members of DeleteDatasetIntegration
     str Arn
@@ -1258,6 +1758,22 @@ struct GetCentralizationRuleForOrganizationDocument:
     str RuleIdentifier
 
 @derive(Json)
+struct GetConnectorDocument:
+    # document members of GetConnector
+    str ConnectorIdentifier
+
+@derive(Json)
+struct GetConnectorTelemetryManifestDocument:
+    # document members of GetConnectorTelemetryManifest
+    str ConnectorIdentifier
+
+@derive(Json)
+struct GetConnectorTelemetrySetupDocument:
+    # document members of GetConnectorTelemetrySetup
+    str ConnectorIdentifier
+    Optional[str] Format
+
+@derive(Json)
 struct GetDatasetIntegrationDocument:
     # document members of GetDatasetIntegration
     str Arn
@@ -1283,10 +1799,21 @@ struct GetTelemetryRuleForOrganizationDocument:
     str RuleIdentifier
 
 @derive(Json)
+struct GetThirdPartyTelemetryEnrichmentDocument:
+    # document members of GetThirdPartyTelemetryEnrichment
+    str TelemetryEnrichmentIdentifier
+
+@derive(Json)
 struct ListCentralizationRulesForOrganizationDocument:
     # document members of ListCentralizationRulesForOrganization
     Optional[str] RuleNamePrefix
     Optional[bool] AllRegions
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+@derive(Json)
+struct ListConnectorsDocument:
+    # document members of ListConnectors
     Optional[int64] MaxResults
     Optional[str] NextToken
 
@@ -1319,6 +1846,24 @@ struct ListTelemetryRulesDocument:
     Optional[str] RuleNamePrefix
     Optional[int64] MaxResults
     Optional[str] NextToken
+
+@derive(Json)
+struct ListThirdPartyTelemetryEnrichmentsDocument:
+    # document members of ListThirdPartyTelemetryEnrichments
+    Optional[ThirdPartyTelemetryEnrichmentStatus] Status
+    Optional[str] TelemetrySource
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+@derive(Json)
+struct StartTelemetryPipelineRefreshDocument:
+    # document members of StartTelemetryPipelineRefresh
+    str PipelineIdentifier
+
+@derive(Json)
+struct StopThirdPartyTelemetryEnrichmentDocument:
+    # document members of StopThirdPartyTelemetryEnrichment
+    str TelemetryEnrichmentIdentifier
 
 @derive(Json)
 struct UpdateDatasetIntegrationDocument:
@@ -1421,6 +1966,206 @@ def advanced_field_selector_to_json(AdvancedFieldSelector v) -> str:
         parts.append("\"NotEndsWith\":" + observabilityadmin_json_arr(e11))
     return observabilityadmin_json_obj(parts)
 
+# Serialize AzureConnectorQuery to a compact JSON object (declaration order).
+def azure_connector_query_to_json(AzureConnectorQuery v) -> str:
+    list[str] parts = []
+    if v.ManagementGroups.is_some():
+        auto u0 = v.ManagementGroups.unwrap()
+        parts.append("\"ManagementGroups\":" + u0.to_json())
+    if v.Subscriptions.is_some():
+        auto u1 = v.Subscriptions.unwrap()
+        parts.append("\"Subscriptions\":" + u1.to_json())
+    if v.ResourceTypes.is_some():
+        auto u2 = v.ResourceTypes.unwrap()
+        parts.append("\"ResourceTypes\":" + azure_resource_types_query_to_json(u2))
+    if v.Regions.is_some():
+        auto u3 = v.Regions.unwrap()
+        parts.append("\"Regions\":" + azure_regions_query_to_json(u3))
+    if v.ResourceIds.is_some():
+        auto u4 = v.ResourceIds.unwrap()
+        parts.append("\"ResourceIds\":" + azure_resource_ids_query_to_json(u4))
+    if v.EventHubs.is_some():
+        auto u5 = v.EventHubs.unwrap()
+        parts.append("\"EventHubs\":" + azure_event_hubs_query_to_json(u5))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize AzureCustomerManagedFlowLogs to a compact JSON object (declaration order).
+def azure_customer_managed_flow_logs_to_json(AzureCustomerManagedFlowLogs v) -> str:
+    list[str] parts = []
+    list[str] e0 = []
+    for x0 in v.StorageAccounts:
+        e0.append(azure_flow_log_storage_account_scope_to_json(x0))
+    parts.append("\"StorageAccounts\":" + observabilityadmin_json_arr(e0))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize AzureEventHubsQuery to a compact JSON object (declaration order).
+def azure_event_hubs_query_to_json(AzureEventHubsQuery v) -> str:
+    list[str] parts = []
+    if v.Scope.is_some():
+        auto u0 = v.Scope.unwrap()
+        parts.append("\"Scope\":" + azure_query_scope_to_json(u0))
+    if v.NamespaceName.is_some():
+        auto u1 = v.NamespaceName.unwrap()
+        parts.append("\"NamespaceName\":" + observabilityadmin_json_str(u1))
+    if v.Region.is_some():
+        auto u2 = v.Region.unwrap()
+        parts.append("\"Region\":" + observabilityadmin_json_str(u2))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize AzureFlowLogStorageAccountScope to a compact JSON object (declaration order).
+def azure_flow_log_storage_account_scope_to_json(AzureFlowLogStorageAccountScope v) -> str:
+    list[str] parts = []
+    parts.append("\"Region\":" + observabilityadmin_json_str(v.Region))
+    list[str] e0 = []
+    for x0 in v.StorageAccountIds:
+        e0.append(observabilityadmin_json_str(x0))
+    parts.append("\"StorageAccountIds\":" + observabilityadmin_json_arr(e0))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize AzureFlowLogsInfrastructure to a compact JSON object (declaration order).
+def azure_flow_logs_infrastructure_to_json(AzureFlowLogsInfrastructure v) -> str:
+    list[str] parts = []
+    if v.CustomerManaged.is_some():
+        auto u0 = v.CustomerManaged.unwrap()
+        parts.append("\"CustomerManaged\":" + azure_customer_managed_flow_logs_to_json(u0))
+    if v.AwsManaged.is_some():
+        auto u1 = v.AwsManaged.unwrap()
+        parts.append("\"AwsManaged\":" + u1.to_json())
+    return observabilityadmin_json_obj(parts)
+
+# Serialize AzureInfrastructure to a compact JSON object (declaration order).
+def azure_infrastructure_to_json(AzureInfrastructure v) -> str:
+    list[str] parts = []
+    if v.SubscriptionId.is_some():
+        auto u0 = v.SubscriptionId.unwrap()
+        parts.append("\"SubscriptionId\":" + observabilityadmin_json_str(u0))
+    if v.EventHubs.is_some():
+        auto u1 = v.EventHubs.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(x2.to_json())
+        parts.append("\"EventHubs\":" + observabilityadmin_json_arr(e2))
+    if v.FlowLogs.is_some():
+        auto u3 = v.FlowLogs.unwrap()
+        parts.append("\"FlowLogs\":" + azure_flow_logs_infrastructure_to_json(u3))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize AzureQueryScope to a compact JSON object (declaration order).
+def azure_query_scope_to_json(AzureQueryScope v) -> str:
+    list[str] parts = []
+    if v.ManagementGroupId.is_some():
+        auto u0 = v.ManagementGroupId.unwrap()
+        parts.append("\"ManagementGroupId\":" + observabilityadmin_json_str(u0))
+    if v.SubscriptionIds.is_some():
+        auto u1 = v.SubscriptionIds.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(observabilityadmin_json_str(x2))
+        parts.append("\"SubscriptionIds\":" + observabilityadmin_json_arr(e2))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize AzureRegionsQuery to a compact JSON object (declaration order).
+def azure_regions_query_to_json(AzureRegionsQuery v) -> str:
+    list[str] parts = []
+    if v.Scope.is_some():
+        auto u0 = v.Scope.unwrap()
+        parts.append("\"Scope\":" + azure_query_scope_to_json(u0))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize AzureResourceIdScope to a compact JSON object (declaration order).
+def azure_resource_id_scope_to_json(AzureResourceIdScope v) -> str:
+    list[str] parts = []
+    parts.append("\"Region\":" + observabilityadmin_json_str(v.Region))
+    list[str] e0 = []
+    for x0 in v.ResourceIds:
+        e0.append(observabilityadmin_json_str(x0))
+    parts.append("\"ResourceIds\":" + observabilityadmin_json_arr(e0))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize AzureResourceIdsQuery to a compact JSON object (declaration order).
+def azure_resource_ids_query_to_json(AzureResourceIdsQuery v) -> str:
+    list[str] parts = []
+    if v.Scope.is_some():
+        auto u0 = v.Scope.unwrap()
+        parts.append("\"Scope\":" + azure_query_scope_to_json(u0))
+    if v.ResourceType.is_some():
+        auto u1 = v.ResourceType.unwrap()
+        parts.append("\"ResourceType\":" + observabilityadmin_json_str(u1))
+    if v.Region.is_some():
+        auto u2 = v.Region.unwrap()
+        parts.append("\"Region\":" + observabilityadmin_json_str(u2))
+    if v.TagFilters.is_some():
+        auto u3 = v.TagFilters.unwrap()
+        list[str] e4 = []
+        for x4 in u3:
+            e4.append(tag_filter_to_json(x4))
+        parts.append("\"TagFilters\":" + observabilityadmin_json_arr(e4))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize AzureResourceTypesQuery to a compact JSON object (declaration order).
+def azure_resource_types_query_to_json(AzureResourceTypesQuery v) -> str:
+    list[str] parts = []
+    if v.Scope.is_some():
+        auto u0 = v.Scope.unwrap()
+        parts.append("\"Scope\":" + azure_query_scope_to_json(u0))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize AzureScope to a compact JSON object (declaration order).
+def azure_scope_to_json(AzureScope v) -> str:
+    list[str] parts = []
+    if v.Subscriptions.is_some():
+        auto u0 = v.Subscriptions.unwrap()
+        parts.append("\"Subscriptions\":" + azure_subscription_scope_to_json(u0))
+    if v.Regions.is_some():
+        auto u1 = v.Regions.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(observabilityadmin_json_str(x2))
+        parts.append("\"Regions\":" + observabilityadmin_json_arr(e2))
+    if v.ResourceTypes.is_some():
+        auto u3 = v.ResourceTypes.unwrap()
+        list[str] e4 = []
+        for x4 in u3:
+            e4.append(observabilityadmin_json_str(x4))
+        parts.append("\"ResourceTypes\":" + observabilityadmin_json_arr(e4))
+    if v.TagFilters.is_some():
+        auto u5 = v.TagFilters.unwrap()
+        list[str] e6 = []
+        for x6 in u5:
+            e6.append(tag_filter_to_json(x6))
+        parts.append("\"TagFilters\":" + observabilityadmin_json_arr(e6))
+    if v.Resources.is_some():
+        auto u7 = v.Resources.unwrap()
+        list[str] e8 = []
+        for x8 in u7:
+            e8.append(azure_resource_id_scope_to_json(x8))
+        parts.append("\"Resources\":" + observabilityadmin_json_arr(e8))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize AzureScopeItem to a compact JSON object (declaration order).
+def azure_scope_item_to_json(AzureScopeItem v) -> str:
+    list[str] parts = []
+    list[str] e0 = []
+    for x0 in v.TelemetryTypes:
+        e0.append(x0.to_json())
+    parts.append("\"TelemetryTypes\":" + observabilityadmin_json_arr(e0))
+    parts.append("\"Scope\":" + azure_scope_to_json(v.Scope))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize AzureSubscriptionScope to a compact JSON object (declaration order).
+def azure_subscription_scope_to_json(AzureSubscriptionScope v) -> str:
+    list[str] parts = []
+    if v.All.is_some():
+        auto u0 = v.All.unwrap()
+        parts.append("\"All\":" + u0.to_json())
+    if v.Ids.is_some():
+        auto u1 = v.Ids.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(observabilityadmin_json_str(x2))
+        parts.append("\"Ids\":" + observabilityadmin_json_arr(e2))
+    return observabilityadmin_json_obj(parts)
+
 # Serialize CentralizationRule to a compact JSON object (declaration order).
 def centralization_rule_to_json(CentralizationRule v) -> str:
     list[str] parts = []
@@ -1444,9 +2189,12 @@ def centralization_rule_source_to_json(CentralizationRuleSource v) -> str:
     if v.SourceMetricsConfiguration.is_some():
         auto u3 = v.SourceMetricsConfiguration.unwrap()
         parts.append("\"SourceMetricsConfiguration\":" + u3.to_json())
+    if v.SourceProfilesConfiguration.is_some():
+        auto u4 = v.SourceProfilesConfiguration.unwrap()
+        parts.append("\"SourceProfilesConfiguration\":" + u4.to_json())
     if v.SourceContextGraphConfiguration.is_some():
-        auto u4 = v.SourceContextGraphConfiguration.unwrap()
-        parts.append("\"SourceContextGraphConfiguration\":" + u4.to_json())
+        auto u5 = v.SourceContextGraphConfiguration.unwrap()
+        parts.append("\"SourceContextGraphConfiguration\":" + u5.to_json())
     return observabilityadmin_json_obj(parts)
 
 # Serialize CloudtrailParameters to a compact JSON object (declaration order).
@@ -1456,6 +2204,14 @@ def cloudtrail_parameters_to_json(CloudtrailParameters v) -> str:
     for x0 in v.AdvancedEventSelectors:
         e0.append(advanced_event_selector_to_json(x0))
     parts.append("\"AdvancedEventSelectors\":" + observabilityadmin_json_arr(e0))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize ConnectorQuery to a compact JSON object (declaration order).
+def connector_query_to_json(ConnectorQuery v) -> str:
+    list[str] parts = []
+    if v.Azure.is_some():
+        auto u0 = v.Azure.unwrap()
+        parts.append("\"Azure\":" + azure_connector_query_to_json(u0))
     return observabilityadmin_json_obj(parts)
 
 # Serialize Filter to a compact JSON object (declaration order).
@@ -1500,6 +2256,16 @@ def logging_filter_to_json(LoggingFilter v) -> str:
         parts.append("\"DefaultBehavior\":" + u2.to_json())
     return observabilityadmin_json_obj(parts)
 
+# Serialize TagFilter to a compact JSON object (declaration order).
+def tag_filter_to_json(TagFilter v) -> str:
+    list[str] parts = []
+    parts.append("\"Key\":" + observabilityadmin_json_str(v.Key))
+    list[str] e0 = []
+    for x0 in v.Values:
+        e0.append(observabilityadmin_json_str(x0))
+    parts.append("\"Values\":" + observabilityadmin_json_arr(e0))
+    return observabilityadmin_json_obj(parts)
+
 # Serialize TelemetryDestinationConfiguration to a compact JSON object (declaration order).
 def telemetry_destination_configuration_to_json(TelemetryDestinationConfiguration v) -> str:
     list[str] parts = []
@@ -1533,6 +2299,34 @@ def telemetry_destination_configuration_to_json(TelemetryDestinationConfiguratio
     if v.KmsKeyArn.is_some():
         auto u9 = v.KmsKeyArn.unwrap()
         parts.append("\"KmsKeyArn\":" + observabilityadmin_json_str(u9))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize TelemetryManifest to a compact JSON object (declaration order).
+def telemetry_manifest_to_json(TelemetryManifest v) -> str:
+    list[str] parts = []
+    parts.append("\"Source\":" + telemetry_manifest_source_to_json(v.Source))
+    if v.Infrastructure.is_some():
+        auto u0 = v.Infrastructure.unwrap()
+        parts.append("\"Infrastructure\":" + telemetry_manifest_infrastructure_to_json(u0))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize TelemetryManifestInfrastructure to a compact JSON object (declaration order).
+def telemetry_manifest_infrastructure_to_json(TelemetryManifestInfrastructure v) -> str:
+    list[str] parts = []
+    if v.Azure.is_some():
+        auto u0 = v.Azure.unwrap()
+        parts.append("\"Azure\":" + azure_infrastructure_to_json(u0))
+    return observabilityadmin_json_obj(parts)
+
+# Serialize TelemetryManifestSource to a compact JSON object (declaration order).
+def telemetry_manifest_source_to_json(TelemetryManifestSource v) -> str:
+    list[str] parts = []
+    if v.Azure.is_some():
+        auto u0 = v.Azure.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(azure_scope_item_to_json(x1))
+        parts.append("\"Azure\":" + observabilityadmin_json_arr(e1))
     return observabilityadmin_json_obj(parts)
 
 # Serialize TelemetryRule to a compact JSON object (declaration order).
@@ -1607,6 +2401,27 @@ struct ObservabilityAdminClient:
             for k1 in sorted(u0.keys()):
                 m1.append(observabilityadmin_json_str(k1) + ":" + observabilityadmin_json_str(u0[k1]))
             parts.append("\"Tags\":" + observabilityadmin_json_obj(m1))
+        auto bp = restjson.rest_json_document(b, observabilityadmin_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
+
+    # CreateConnector  POST /CreateConnector
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, TooManyRequestsException, ValidationException
+    def create_connector(self, CreateConnectorInput input) -> str:
+        auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/CreateConnector", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"ConnectorConfiguration\":" + input.ConnectorConfiguration.to_json())
+        parts.append("\"RoleArn\":" + observabilityadmin_json_str(input.RoleArn))
+        parts.append("\"Name\":" + observabilityadmin_json_str(input.Name))
+        if input.Tags.is_some():
+            auto u0 = input.Tags.unwrap()
+            list[str] m1 = []
+            for k1 in sorted(u0.keys()):
+                m1.append(observabilityadmin_json_str(k1) + ":" + observabilityadmin_json_str(u0[k1]))
+            parts.append("\"Tags\":" + observabilityadmin_json_obj(m1))
+        if input.ClientToken.is_some():
+            auto u2 = input.ClientToken.unwrap()
+            parts.append("\"ClientToken\":" + observabilityadmin_json_str(u2))
         auto bp = restjson.rest_json_document(b, observabilityadmin_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
 
@@ -1703,6 +2518,15 @@ struct ObservabilityAdminClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
 
+    # DeleteConnector  POST /DeleteConnector
+    # errors: AccessDeniedException, InternalServerException, InvalidStateException, ResourceNotFoundException, TooManyRequestsException, ValidationException
+    def delete_connector(self, DeleteConnectorInput input) -> str:
+        auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/DeleteConnector", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = DeleteConnectorDocument(ConnectorIdentifier=input.ConnectorIdentifier)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
+
     # DeleteDatasetIntegration  POST /DeleteDatasetIntegration
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, TooManyRequestsException, ValidationException
     def delete_dataset_integration(self, DeleteDatasetIntegrationInput input) -> str:
@@ -1754,6 +2578,33 @@ struct ObservabilityAdminClient:
         auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/GetCentralizationRuleForOrganization", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = GetCentralizationRuleForOrganizationDocument(RuleIdentifier=input.RuleIdentifier)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
+
+    # GetConnector  POST /GetConnector
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, TooManyRequestsException, ValidationException
+    def get_connector(self, GetConnectorInput input) -> str:
+        auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/GetConnector", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = GetConnectorDocument(ConnectorIdentifier=input.ConnectorIdentifier)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
+
+    # GetConnectorTelemetryManifest  POST /GetConnectorTelemetryManifest
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, TooManyRequestsException, ValidationException
+    def get_connector_telemetry_manifest(self, GetConnectorTelemetryManifestInput input) -> str:
+        auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/GetConnectorTelemetryManifest", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = GetConnectorTelemetryManifestDocument(ConnectorIdentifier=input.ConnectorIdentifier)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
+
+    # GetConnectorTelemetrySetup  POST /GetConnectorTelemetrySetup
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, TooManyRequestsException, ValidationException
+    def get_connector_telemetry_setup(self, GetConnectorTelemetrySetupInput input) -> str:
+        auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/GetConnectorTelemetrySetup", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = GetConnectorTelemetrySetupDocument(ConnectorIdentifier=input.ConnectorIdentifier, Format=input.Format)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
 
@@ -1823,12 +2674,30 @@ struct ObservabilityAdminClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
 
+    # GetThirdPartyTelemetryEnrichment  POST /GetThirdPartyTelemetryEnrichment
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, TooManyRequestsException, ValidationException
+    def get_third_party_telemetry_enrichment(self, GetThirdPartyTelemetryEnrichmentInput input) -> str:
+        auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/GetThirdPartyTelemetryEnrichment", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = GetThirdPartyTelemetryEnrichmentDocument(TelemetryEnrichmentIdentifier=input.TelemetryEnrichmentIdentifier)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
+
     # ListCentralizationRulesForOrganization  POST /ListCentralizationRulesForOrganization
     # errors: AccessDeniedException, InternalServerException, TooManyRequestsException, ValidationException
     def list_centralization_rules_for_organization(self, ListCentralizationRulesForOrganizationInput input) -> str:
         auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/ListCentralizationRulesForOrganization", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = ListCentralizationRulesForOrganizationDocument(RuleNamePrefix=input.RuleNamePrefix, AllRegions=input.AllRegions, MaxResults=input.MaxResults, NextToken=input.NextToken)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
+
+    # ListConnectors  POST /ListConnectors
+    # errors: AccessDeniedException, InternalServerException, TooManyRequestsException, ValidationException
+    def list_connectors(self, ListConnectorsInput input) -> str:
+        auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/ListConnectors", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = ListConnectorsDocument(MaxResults=input.MaxResults, NextToken=input.NextToken)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
 
@@ -1839,6 +2708,23 @@ struct ObservabilityAdminClient:
         auto b = binding.HttpBinding(method="POST", path_template="/ListDatasetIntegrations", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = ListDatasetIntegrationsDocument(MaxResults=input.MaxResults, NextToken=input.NextToken)
         auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
+
+    # ListResourcesByConnector  POST /ListResourcesByConnector
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, TooManyRequestsException, ValidationException
+    def list_resources_by_connector(self, ListResourcesByConnectorInput input) -> str:
+        auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/ListResourcesByConnector", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"ConnectorIdentifier\":" + observabilityadmin_json_str(input.ConnectorIdentifier))
+        parts.append("\"Selector\":" + connector_query_to_json(input.Selector))
+        if input.MaxResults.is_some():
+            auto u0 = input.MaxResults.unwrap()
+            parts.append("\"MaxResults\":" + str(u0))
+        if input.NextToken.is_some():
+            auto u1 = input.NextToken.unwrap()
+            parts.append("\"NextToken\":" + observabilityadmin_json_str(u1))
+        auto bp = restjson.rest_json_document(b, observabilityadmin_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
 
     # ListS3TableIntegrations  POST /ListS3TableIntegrations
@@ -1907,6 +2793,32 @@ struct ObservabilityAdminClient:
         auto bp = restjson.rest_json_document(b, observabilityadmin_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
 
+    # ListThirdPartyTelemetryEnrichments  POST /ListThirdPartyTelemetryEnrichments
+    # errors: AccessDeniedException, InternalServerException, TooManyRequestsException, ValidationException
+    def list_third_party_telemetry_enrichments(self, ListThirdPartyTelemetryEnrichmentsInput input) -> str:
+        auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/ListThirdPartyTelemetryEnrichments", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = ListThirdPartyTelemetryEnrichmentsDocument(Status=input.Status, TelemetrySource=input.TelemetrySource, MaxResults=input.MaxResults, NextToken=input.NextToken)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
+
+    # PutConnectorTelemetryManifest  POST /PutConnectorTelemetryManifest
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, TooManyRequestsException, ValidationException
+    def put_connector_telemetry_manifest(self, PutConnectorTelemetryManifestInput input) -> str:
+        auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/PutConnectorTelemetryManifest", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"ConnectorIdentifier\":" + observabilityadmin_json_str(input.ConnectorIdentifier))
+        parts.append("\"Manifest\":" + telemetry_manifest_to_json(input.Manifest))
+        if input.ExpectedVersion.is_some():
+            auto u0 = input.ExpectedVersion.unwrap()
+            parts.append("\"ExpectedVersion\":" + str(u0))
+        if input.ClientToken.is_some():
+            auto u1 = input.ClientToken.unwrap()
+            parts.append("\"ClientToken\":" + observabilityadmin_json_str(u1))
+        auto bp = restjson.rest_json_document(b, observabilityadmin_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
+
     # StartTelemetryEnrichment  POST /StartTelemetryEnrichment
     # errors: AccessDeniedException, ConflictException, InternalServerException, TooManyRequestsException
     def start_telemetry_enrichment(self) -> str:
@@ -1950,6 +2862,32 @@ struct ObservabilityAdminClient:
         auto bp = restjson.rest_json_document(b, observabilityadmin_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
 
+    # StartTelemetryPipelineRefresh  POST /StartTelemetryPipelineRefresh
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, TooManyRequestsException, ValidationException
+    def start_telemetry_pipeline_refresh(self, StartTelemetryPipelineRefreshInput input) -> str:
+        auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/StartTelemetryPipelineRefresh", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = StartTelemetryPipelineRefreshDocument(PipelineIdentifier=input.PipelineIdentifier)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
+
+    # StartThirdPartyTelemetryEnrichment  POST /StartThirdPartyTelemetryEnrichment
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, TooManyRequestsException, ValidationException
+    def start_third_party_telemetry_enrichment(self, StartThirdPartyTelemetryEnrichmentInput input) -> str:
+        auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/StartThirdPartyTelemetryEnrichment", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"Name\":" + observabilityadmin_json_str(input.Name))
+        parts.append("\"TelemetrySourceConfiguration\":" + input.TelemetrySourceConfiguration.to_json())
+        if input.Tags.is_some():
+            auto u0 = input.Tags.unwrap()
+            list[str] m1 = []
+            for k1 in sorted(u0.keys()):
+                m1.append(observabilityadmin_json_str(k1) + ":" + observabilityadmin_json_str(u0[k1]))
+            parts.append("\"Tags\":" + observabilityadmin_json_obj(m1))
+        auto bp = restjson.rest_json_document(b, observabilityadmin_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
+
     # StopTelemetryEnrichment  POST /StopTelemetryEnrichment
     # errors: AccessDeniedException, ConflictException, InternalServerException, TooManyRequestsException
     def stop_telemetry_enrichment(self) -> str:
@@ -1970,6 +2908,15 @@ struct ObservabilityAdminClient:
         auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/StopTelemetryEvaluationForOrganization", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, observabilityadmin_service(), self.region, host)
+
+    # StopThirdPartyTelemetryEnrichment  POST /StopThirdPartyTelemetryEnrichment
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, TooManyRequestsException, ValidationException
+    def stop_third_party_telemetry_enrichment(self, StopThirdPartyTelemetryEnrichmentInput input) -> str:
+        auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/StopThirdPartyTelemetryEnrichment", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = StopThirdPartyTelemetryEnrichmentDocument(TelemetryEnrichmentIdentifier=input.TelemetryEnrichmentIdentifier)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, observabilityadmin_service(), self.region, host)
 
     # TagResource  POST /TagResource
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, TooManyRequestsException, ValidationException
@@ -2089,6 +3036,19 @@ struct ObservabilityAdminClient:
                 break
             input.NextToken = Optional.Some(np.token)
 
+    # Paginator for ListConnectors — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: ConnectorSummaries).
+    def paginate_list_connectors(self, ListConnectorsInput input):
+        auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
+        while True:
+            auto raw = self.list_connectors(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
     # Paginator for ListDatasetIntegrations — yields each Response page, threading the
     # NextToken -> NextToken continuation token until it is absent (result key: DatasetIntegrationSummaries).
     def paginate_list_dataset_integrations(self, ListDatasetIntegrationsInput input):
@@ -2147,6 +3107,19 @@ struct ObservabilityAdminClient:
         auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
         while True:
             auto raw = self.list_telemetry_rules_for_organization(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListThirdPartyTelemetryEnrichments — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: TelemetryEnrichments).
+    def paginate_list_third_party_telemetry_enrichments(self, ListThirdPartyTelemetryEnrichmentsInput input):
+        auto host = endpoints.regional_host(observabilityadmin_service(), self.region)
+        while True:
+            auto raw = self.list_third_party_telemetry_enrichments(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")

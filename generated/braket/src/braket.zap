@@ -17,7 +17,7 @@
 #
 # Coverage (rest-json): 17 operations — 17 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   71 structs (43 @derive(Json)), 13 enums, 9 error variants.
+#   72 structs (44 @derive(Json)), 14 enums, 9 error variants.
 #   4 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -62,6 +62,15 @@ enum DeviceStatus:
     ONLINE
     OFFLINE
     RETIRED
+    PAUSED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DeviceStatusReasonCode:
+    OUTSIDE_AVAILABILITY_WINDOW
+    MAINTENANCE
+    RESERVATION
     Unknown(str value)
 
 @derive(Json)
@@ -109,13 +118,6 @@ enum InstanceType:
     ml_c5n_4xlarge
     ml_c5n_9xlarge
     ml_c5n_18xlarge
-    ml_p2_xlarge
-    ml_p2_8xlarge
-    ml_p2_16xlarge
-    ml_p3_2xlarge
-    ml_p3_8xlarge
-    ml_p3_16xlarge
-    ml_p3dn_24xlarge
     ml_p4d_24xlarge
     ml_g4dn_xlarge
     ml_g4dn_2xlarge
@@ -354,6 +356,16 @@ struct DeviceRetiredException:
     Optional[str] message
 
 @derive(Json)
+struct DeviceStatusReason:
+    DeviceStatusReasonCode reason
+    @json(timestamp="iso8601")
+    Optional[DateTime] startedAt
+    @json(timestamp="iso8601")
+    Optional[DateTime] estimatedEndAt
+    @json(timestamp="iso8601")
+    DateTime updatedAt
+
+@derive(Json)
 struct DeviceSummary:
     str deviceArn
     str deviceName
@@ -379,6 +391,7 @@ struct GetDeviceResponse:
     str providerName
     DeviceType deviceType
     DeviceStatus deviceStatus
+    Optional[DeviceStatusReason] deviceStatusReason
     str deviceCapabilities
     Optional[list[DeviceQueueInfo]] deviceQueueInfo
 

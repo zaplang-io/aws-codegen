@@ -15,11 +15,11 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (ec2): 811 operations — 811 with a generated method,
+# Coverage (ec2): 861 operations — 861 with a generated method,
 #   0 skipped (a member type is not yet serializable (nesting/map)).
-#   2547 structs (plain carriers), 447 enums, 0 error variants.
-#   0 paginators generated (174 paginated ops skipped) from paginators-1.json.
-#   0 waiters generated (43 skipped) from waiters-2.json.
+#   2705 structs (plain carriers), 481 enums, 0 error variants.
+#   0 paginators generated (188 paginated ops skipped) from paginators-1.json.
+#   0 waiters generated (55 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
 # method); enum-typed members are carried as their plain wire string.
 # ===========================================================================
@@ -114,6 +114,13 @@ enum ActivityStatus:
     pending_fulfillment
     pending_termination
     fulfilled
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AdditionalKeyExchangeRequirement:
+    required
+    optional
     Unknown(str value)
 
 @derive(Json)
@@ -1173,6 +1180,21 @@ enum FindingsFound:
 
 @derive(Json)
 @json(open)
+enum FirewallMode:
+    monitor
+    enforce
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FirewallOnboardingStatus:
+    pending
+    active
+    disabling
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum FleetActivityStatus:
     error
     pending_fulfillment
@@ -1253,6 +1275,48 @@ enum FleetType:
 
 @derive(Json)
 @json(open)
+enum FlexCostAllocationAssociationMode:
+    direct
+    scope_
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FlexCostAllocationCostDimension:
+    data_transfer
+    data_processing
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FlexCostAllocationNetworkResourceScopeType:
+    account
+    vpc
+    subnet
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FlexCostAllocationNetworkResourceType:
+    natgw
+    pcx
+    ec2
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FlexCostAllocationReportingGranularity:
+    eni
+    ec2
+    subnet
+    vpc
+    account
+    peering_id
+    cidr
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum FlexibleEnaQueuesSupport:
     unsupported
     supported
@@ -1267,6 +1331,9 @@ enum FlowLogsResourceType:
     TransitGateway
     TransitGatewayAttachment
     RegionalNatGateway
+    CoreNetwork
+    CoreNetworkEdge
+    CoreNetworkAttachment
     Unknown(str value)
 
 @derive(Json)
@@ -3258,6 +3325,8 @@ enum IpamPolicyResourceType:
     eip
     rds
     rnat
+    lambda_network_connector
+    igw_firewall
     Unknown(str value)
 
 @derive(Json)
@@ -3287,6 +3356,7 @@ enum IpamPoolAllocationResourceType:
     subnet
     eip
     anycast_ip_list
+    virtual_edge_network_gateway_allowed_advertisement
     Unknown(str value)
 
 @derive(Json)
@@ -3294,6 +3364,7 @@ enum IpamPoolAllocationResourceType:
 enum IpamPoolAwsService:
     ec2
     global_services
+    virtual_edge_network
     Unknown(str value)
 
 @derive(Json)
@@ -3505,6 +3576,7 @@ enum IpamRoutingPolicyRegistrationState:
     update_complete
     delete_in_progress
     delete_complete
+    disable_complete
     Unknown(str value)
 
 @derive(Json)
@@ -3917,6 +3989,14 @@ enum MulticastSupportValue:
 
 @derive(Json)
 @json(open)
+enum MultipathResilienceStatus:
+    pending
+    enabled
+    disabled
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum NatGatewayAddressStatus:
     assigning
     unassigning
@@ -3969,6 +4049,16 @@ enum NetworkCardInterfaceType:
     efa
     efa_only
     secondary
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum NetworkFirewallConnectivityType:
+    flexible
+    outbound_only
+    bidirectional
+    exclude
+    az_unsupported
     Unknown(str value)
 
 @derive(Json)
@@ -4133,6 +4223,13 @@ enum PeriodType:
     three_hours
     one_day
     one_week
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PermissionType:
+    vpc_endpoint
+    transit_gateway_attachment
     Unknown(str value)
 
 @derive(Json)
@@ -4339,6 +4436,7 @@ enum ResourceType:
     elastic_gpu
     export_image_task
     export_instance_task
+    fca_policy
     fleet
     fpga_image
     host_reservation
@@ -4438,6 +4536,13 @@ enum ResourceType:
     capacity_reservation_cancellation_quote
     application_status_check
     capacity_reservation_modification_quote
+    secondary_network_acl
+    secondary_network_acl_association
+    metric_category
+    virtual_edge_network_gateway
+    virtual_edge_network_gateway_route_table
+    virtual_edge_network_gateway_route_table_association
+    virtual_edge_network_route_server_peer
     Unknown(str value)
 
 @derive(Json)
@@ -4611,6 +4716,55 @@ enum SecondaryInterfaceStatus:
 
 @derive(Json)
 @json(open)
+enum SecondaryNetworkAclAddressType:
+    ipv4
+    ipv6
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SecondaryNetworkAclAssociationState:
+    create_in_progress
+    create_complete
+    create_failed
+    update_in_progress
+    update_complete
+    update_failed
+    delete_in_progress
+    delete_complete
+    delete_failed
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SecondaryNetworkAclEntryAction:
+    allow
+    deny
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SecondaryNetworkAclEntryDirection:
+    ingress
+    egress
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SecondaryNetworkAclState:
+    create_in_progress
+    create_complete
+    create_failed
+    update_in_progress
+    update_complete
+    update_failed
+    delete_in_progress
+    delete_complete
+    delete_failed
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum SecondaryNetworkCidrBlockAssociationState:
     associating
     associated
@@ -4629,6 +4783,13 @@ enum SecondaryNetworkState:
     delete_in_progress
     delete_complete
     delete_failed
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SecondaryNetworkType:
+    rdma
+    virtual_edge
     Unknown(str value)
 
 @derive(Json)
@@ -4701,6 +4862,8 @@ enum ServiceManaged:
     nlb
     rnat
     rds
+    lambda_network_connector
+    igw_firewall
     Unknown(str value)
 
 @derive(Json)
@@ -4926,6 +5089,7 @@ enum SupportabilityScore:
     high
     medium
     low
+    unsupported
     Unknown(str value)
 
 @derive(Json)
@@ -5093,6 +5257,7 @@ enum TransitGatewayAttachmentResourceType:
     tgw_peering
     network_function
     client_vpn
+    sse_connect
     Unknown(str value)
 
 @derive(Json)
@@ -5186,6 +5351,14 @@ enum TransitGatewayNatRuleState:
     activated
     deactivated
     deleting
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TransitGatewayPeeringAttachmentMultipathResilienceStatus:
+    pending
+    enabled
+    disabled
     Unknown(str value)
 
 @derive(Json)
@@ -5306,6 +5479,7 @@ enum UnlimitedSupportedInstanceFamily:
     t3a
     t4g
     t8i
+    t9g
     Unknown(str value)
 
 @derive(Json)
@@ -5371,6 +5545,161 @@ enum VerifiedAccessEndpointType:
 enum VerifiedAccessLogDeliveryStatusCode:
     success
     failed
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkGatewayAllowedAdvertisementState:
+    create_in_progress
+    create_complete
+    create_failed
+    delete_in_progress
+    delete_complete
+    delete_failed
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkGatewayAllowedAdvertisementType:
+    internet
+    aws_global_network
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkGatewayRouteAnnouncementTarget:
+    local
+    aws_global_network
+    internet
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkGatewayRouteBorderScope:
+    region
+    continental
+    global
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkGatewayRouteFilteredReason:
+    route_propagation_disabled
+    prefix_not_allowed
+    bogon_or_martian
+    prefix_length_exceeded
+    prefix_limit_exceeded
+    transit_violation
+    dampened
+    another_route_preferred
+    private_prefix_requires_community
+    invalid_prepend_value
+    invalid_scope_community_value
+    internal_error
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkGatewayRouteOrigin:
+    create_virtual_edge_network_gateway_route
+    route_server_peer_endpoint_1
+    route_server_peer_endpoint_2
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkGatewayRouteReachabilityScope:
+    internet
+    aws_global_network
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkGatewayRouteStatus:
+    active
+    mismatch
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkGatewayRouteTableAddressType:
+    ipv4
+    ipv6
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkGatewayRouteTableAssociationState:
+    create_in_progress
+    create_complete
+    create_failed
+    update_in_progress
+    update_complete
+    update_failed
+    delete_in_progress
+    delete_complete
+    delete_failed
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkGatewayRouteTableState:
+    create_in_progress
+    create_complete
+    create_failed
+    update_in_progress
+    update_complete
+    update_failed
+    delete_in_progress
+    delete_complete
+    delete_failed
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkGatewayRouteTargetType:
+    blackhole
+    internet
+    subnet
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkGatewayState:
+    create_in_progress
+    create_complete
+    create_failed
+    update_in_progress
+    update_complete
+    update_failed
+    delete_in_progress
+    delete_complete
+    delete_failed
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkRouteServerPeerEndpoint:
+    endpoint_1
+    endpoint_2
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkRouteServerPeerLivenessDetection:
+    bgp_keepalive
+    bfd
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VirtualEdgeNetworkRouteServerPeerState:
+    create_in_progress
+    create_complete
+    create_failed
+    delete_in_progress
+    delete_complete
+    delete_failed
     Unknown(str value)
 
 @derive(Json)
@@ -5686,6 +6015,13 @@ struct AcceptTransitGatewayPeeringAttachmentRequest:
 struct AcceptTransitGatewayPeeringAttachmentResult:
     Optional[TransitGatewayPeeringAttachment] TransitGatewayPeeringAttachment
 
+struct AcceptTransitGatewaySseConnectAttachmentRequest:
+    str TransitGatewayAttachmentId
+    Optional[bool] DryRun
+
+struct AcceptTransitGatewaySseConnectAttachmentResult:
+    Optional[TransitGatewayAttachment] TransitGatewayAttachment
+
 struct AcceptTransitGatewayVpcAttachmentRequest:
     str TransitGatewayAttachmentId
     Optional[bool] DryRun
@@ -5697,6 +6033,7 @@ struct AcceptVpcEndpointConnectionsRequest:
     Optional[bool] DryRun
     str ServiceId
     list[str] VpcEndpointIds
+    Optional[list[str]] TransitGatewayAttachmentIds
 
 struct AcceptVpcEndpointConnectionsResult:
     Optional[list[UnsuccessfulItem]] Unsuccessful
@@ -5747,12 +6084,18 @@ struct AccountVpcEncryptionControlExclusions:
     Optional[str] Lambda
     Optional[str] VpcLattice
     Optional[str] ElasticFileSystem
+    Optional[str] GlobalAccelerator
+    Optional[str] ApiGatewayV2
 
 struct ActiveInstance:
     Optional[str] InstanceId
     Optional[str] InstanceType
     Optional[str] SpotInstanceRequestId
     Optional[str] InstanceHealth
+
+struct ActiveVpnTunnelAdditionalKeyExchange:
+    Optional[int64] AdditionalKeyExchangeRound
+    Optional[int64] KeyExchangeMethod
 
 struct ActiveVpnTunnelStatus:
     Optional[str] Phase1EncryptionAlgorithm
@@ -5764,6 +6107,8 @@ struct ActiveVpnTunnelStatus:
     Optional[str] IkeVersion
     Optional[str] ProvisioningStatus
     Optional[str] ProvisioningStatusReason
+    Optional[list[ActiveVpnTunnelAdditionalKeyExchange]] Phase1AdditionalKeyExchanges
+    Optional[list[ActiveVpnTunnelAdditionalKeyExchange]] Phase2AdditionalKeyExchanges
 
 struct AddIpamOperatingRegion:
     Optional[str] RegionName
@@ -5780,6 +6125,7 @@ struct AddedPrincipal:
     Optional[str] Principal
     Optional[str] ServicePermissionId
     Optional[str] ServiceId
+    Optional[str] PermissionType
 
 struct AdditionalDetail:
     Optional[str] AdditionalDetailType
@@ -5790,6 +6136,12 @@ struct AdditionalDetail:
     Optional[list[RuleGroupRuleOptionsPair]] RuleGroupRuleOptionsPairs
     Optional[str] ServiceName
     Optional[list[AnalysisComponent]] LoadBalancers
+
+struct AdditionalKeyExchangeMethodsListValue:
+    Optional[int64] Value
+
+struct AdditionalKeyExchangeMethodsRequestListValue:
+    Optional[int64] Value
 
 struct Address:
     Optional[str] AllocationId
@@ -5891,6 +6243,7 @@ struct AllowedPrincipal:
     Optional[str] ServicePermissionId
     Optional[list[Tag]] Tags
     Optional[str] ServiceId
+    Optional[str] PermissionType
 
 struct AlternatePathHint:
     Optional[str] ComponentId
@@ -6165,6 +6518,14 @@ struct AssociateIpamResourceDiscoveryRequest:
 struct AssociateIpamResourceDiscoveryResult:
     Optional[IpamResourceDiscoveryAssociation] IpamResourceDiscoveryAssociation
 
+struct AssociateKmsKeyIdRequest:
+    Optional[str] SnapshotId
+    str KmsKeyId
+    Optional[bool] DryRun
+
+struct AssociateKmsKeyIdResult:
+    Optional[bool] Return
+
 struct AssociateNatGatewayAddressRequest:
     str NatGatewayId
     list[str] AllocationIds
@@ -6176,6 +6537,17 @@ struct AssociateNatGatewayAddressRequest:
 struct AssociateNatGatewayAddressResult:
     Optional[str] NatGatewayId
     Optional[list[NatGatewayAddress]] NatGatewayAddresses
+
+struct AssociateNetworkingFlexCostAllocationPolicyRequest:
+    str FcaPolicyId
+    Optional[list[str]] NetworkResourceIds
+    Optional[FlexCostAllocationNetworkResourceScope] NetworkResourceScope
+    Optional[str] ClientToken
+    Optional[bool] DryRun
+
+struct AssociateNetworkingFlexCostAllocationPolicyResult:
+    Optional[list[FlexCostAllocationPolicyAssociationDescription]] FcaPolicyAssociations
+    Optional[list[FlexCostAllocationOperationFailure]] FcaPolicyAssociationFailures
 
 struct AssociateRouteServerRequest:
     str RouteServerId
@@ -6267,6 +6639,9 @@ struct AssociateVpcCidrBlockResult:
     Optional[VpcIpv6CidrBlockAssociation] Ipv6CidrBlockAssociation
     Optional[VpcCidrBlockAssociation] CidrBlockAssociation
     Optional[str] VpcId
+
+struct AssociatedKmsKey:
+    Optional[str] KmsKeyId
 
 struct AssociatedRole:
     Optional[str] AssociatedRoleArn
@@ -6694,6 +7069,9 @@ struct CapacityBlockExtensionOffering:
     Optional[str] Tenancy
     Optional[str] ZoneType
 
+struct CapacityBlockInstanceTypePreference:
+    Optional[str] InstanceType
+
 struct CapacityBlockOffering:
     Optional[str] CapacityBlockOfferingId
     Optional[str] InstanceType
@@ -6708,6 +7086,20 @@ struct CapacityBlockOffering:
     Optional[str] UltraserverType
     Optional[int64] UltraserverCount
     Optional[int64] CapacityBlockDurationMinutes
+    Optional[str] ZoneType
+    Optional[list[CapacityBlockOfferingSegment]] CapacityBlockOfferingSegments
+
+struct CapacityBlockOfferingSegment:
+    Optional[str] InstanceType
+    Optional[str] AvailabilityZone
+    Optional[str] AvailabilityZoneId
+    Optional[int64] InstanceCount
+    Optional[DateTime] StartDate
+    Optional[DateTime] EndDate
+    Optional[int64] CapacityBlockDurationHours
+    Optional[int64] CapacityBlockDurationMinutes
+    Optional[str] UpfrontFee
+    Optional[str] CurrencyCode
     Optional[str] ZoneType
 
 struct CapacityBlockStatus:
@@ -7907,6 +8299,15 @@ struct CreateManagedPrefixListRequest:
 struct CreateManagedPrefixListResult:
     Optional[ManagedPrefixList] PrefixList
 
+struct CreateMetricCategoryRequest:
+    list[str] Metrics
+    Optional[list[TagSpecification]] TagSpecifications
+    Optional[str] ClientToken
+    Optional[bool] DryRun
+
+struct CreateMetricCategoryResult:
+    Optional[MetricCategory] MetricCategory
+
 struct CreateNatGatewayRequest:
     Optional[str] AvailabilityMode
     Optional[str] AllocationId
@@ -8009,6 +8410,27 @@ struct CreateNetworkInterfaceRequest:
 struct CreateNetworkInterfaceResult:
     Optional[NetworkInterface] NetworkInterface
     Optional[str] ClientToken
+
+struct CreateNetworkingFlexCostAllocationPolicyRequest:
+    str NetworkResourceType
+    Optional[NatFlexCostAllocationPolicyDocument] NatFcaPolicyDocument
+    Optional[InstanceFlexCostAllocationPolicyDocument] InstanceFcaPolicyDocument
+    Optional[PcxFlexCostAllocationPolicyDocument] PcxFcaPolicyDocument
+    Optional[bool] ShowBackEnabled
+    Optional[str] Description
+    Optional[list[TagSpecification]] TagSpecifications
+    Optional[str] ClientToken
+    Optional[bool] DryRun
+
+struct CreateNetworkingFlexCostAllocationPolicyResult:
+    Optional[str] FcaPolicyId
+    Optional[str] FcaPolicyArn
+    Optional[DateTime] CreatedAt
+    Optional[DateTime] ExpectedEffectiveAt
+
+struct CreatePeeringConnectionOptionsRequest:
+    Optional[bool] AllowMultipathResilience
+    Optional[str] MultipathResilienceMode
 
 struct CreatePlacementGroupRequest:
     Optional[int64] PartitionCount
@@ -8129,12 +8551,46 @@ struct CreateRouteTableResult:
     Optional[RouteTable] RouteTable
     Optional[str] ClientToken
 
+struct CreateSecondaryNetworkAclAssociationRequest:
+    Optional[str] ClientToken
+    Optional[bool] DryRun
+    str SecondaryNetworkAclId
+    str SecondarySubnetId
+    Optional[list[TagSpecification]] TagSpecifications
+
+struct CreateSecondaryNetworkAclAssociationResult:
+    Optional[SecondaryNetworkAclAssociation] SecondaryNetworkAclAssociation
+    Optional[str] ClientToken
+
+struct CreateSecondaryNetworkAclEntriesRequest:
+    Optional[bool] DryRun
+    list[SecondaryNetworkAclEntryRequest] Entries
+    str SecondaryNetworkAclId
+
+struct CreateSecondaryNetworkAclEntriesResult:
+    Optional[list[SecondaryNetworkAclEntry]] SecondaryNetworkAclEntries
+
+struct CreateSecondaryNetworkAclRequest:
+    Optional[str] AddressType
+    Optional[str] ClientToken
+    Optional[bool] DryRun
+    str SecondaryNetworkId
+    Optional[list[TagSpecification]] TagSpecifications
+
+struct CreateSecondaryNetworkAclResult:
+    Optional[SecondaryNetworkAcl] SecondaryNetworkAcl
+    Optional[str] ClientToken
+
 struct CreateSecondaryNetworkRequest:
     Optional[str] ClientToken
     Optional[bool] DryRun
-    str Ipv4CidrBlock
+    Optional[str] Ipv4CidrBlock
     str NetworkType
+    Optional[str] VlanMode
     Optional[list[TagSpecification]] TagSpecifications
+    Optional[str] AvailabilityZone
+    Optional[str] AvailabilityZoneId
+    Optional[int64] DefaultNativeVlan
 
 struct CreateSecondaryNetworkResult:
     Optional[SecondaryNetwork] SecondaryNetwork
@@ -8145,9 +8601,10 @@ struct CreateSecondarySubnetRequest:
     Optional[str] AvailabilityZone
     Optional[str] AvailabilityZoneId
     Optional[bool] DryRun
-    str Ipv4CidrBlock
+    Optional[str] Ipv4CidrBlock
     str SecondaryNetworkId
     Optional[list[TagSpecification]] TagSpecifications
+    Optional[str] Ipv6CidrBlock
 
 struct CreateSecondarySubnetResult:
     Optional[SecondarySubnet] SecondarySubnet
@@ -8359,6 +8816,17 @@ struct CreateTransitGatewayMulticastDomainRequestOptions:
 struct CreateTransitGatewayMulticastDomainResult:
     Optional[TransitGatewayMulticastDomain] TransitGatewayMulticastDomain
 
+struct CreateTransitGatewayNetworkFunctionAttachmentRequest:
+    str TransitGatewayId
+    str ServiceName
+    Optional[list[str]] AvailabilityZones
+    Optional[list[str]] AvailabilityZoneIds
+    Optional[list[TagSpecification]] TagSpecifications
+    Optional[bool] DryRun
+
+struct CreateTransitGatewayNetworkFunctionAttachmentResult:
+    Optional[TransitGatewayNetworkFunctionAttachment] TransitGatewayNetworkFunctionAttachment
+
 struct CreateTransitGatewayPeeringAttachmentRequest:
     str TransitGatewayId
     str PeerTransitGatewayId
@@ -8370,6 +8838,8 @@ struct CreateTransitGatewayPeeringAttachmentRequest:
 
 struct CreateTransitGatewayPeeringAttachmentRequestOptions:
     Optional[str] DynamicRouting
+    Optional[bool] AllowMultipathResilience
+    Optional[str] MultipathResilienceMode
 
 struct CreateTransitGatewayPeeringAttachmentResult:
     Optional[TransitGatewayPeeringAttachment] TransitGatewayPeeringAttachment
@@ -8572,6 +9042,75 @@ struct CreateVerifiedAccessTrustProviderRequest:
 struct CreateVerifiedAccessTrustProviderResult:
     Optional[VerifiedAccessTrustProvider] VerifiedAccessTrustProvider
 
+struct CreateVirtualEdgeNetworkGatewayAllowedAdvertisementRequest:
+    str VirtualEdgeNetworkGatewayId
+    Optional[bool] DryRun
+    Optional[str] IpamPoolId
+    Optional[str] Ipv4CidrBlock
+    Optional[int64] Ipv4NetmaskLength
+    Optional[str] Ipv6CidrBlock
+    Optional[int64] Ipv6NetmaskLength
+    Optional[list[str]] Types
+
+struct CreateVirtualEdgeNetworkGatewayAllowedAdvertisementResult:
+    Optional[VirtualEdgeNetworkGatewayAllowedAdvertisement] VirtualEdgeNetworkGatewayAllowedAdvertisement
+
+struct CreateVirtualEdgeNetworkGatewayRequest:
+    Optional[str] ClientToken
+    Optional[bool] DryRun
+    str SecondaryNetworkId
+    Optional[list[TagSpecification]] TagSpecifications
+
+struct CreateVirtualEdgeNetworkGatewayResult:
+    Optional[VirtualEdgeNetworkGateway] VirtualEdgeNetworkGateway
+    Optional[str] ClientToken
+
+struct CreateVirtualEdgeNetworkGatewayRouteTableAssociationRequest:
+    Optional[VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest] BgpOptions
+    Optional[str] ClientToken
+    str VirtualEdgeNetworkGatewayRouteTableId
+    Optional[bool] DryRun
+    str SecondarySubnetId
+    Optional[list[TagSpecification]] TagSpecifications
+
+struct CreateVirtualEdgeNetworkGatewayRouteTableAssociationResult:
+    Optional[VirtualEdgeNetworkGatewayRouteTableAssociation] VirtualEdgeNetworkGatewayRouteTableAssociation
+    Optional[str] ClientToken
+
+struct CreateVirtualEdgeNetworkGatewayRouteTableRequest:
+    Optional[str] ClientToken
+    str VirtualEdgeNetworkGatewayId
+    Optional[str] AddressType
+    Optional[bool] DryRun
+    Optional[list[TagSpecification]] TagSpecifications
+
+struct CreateVirtualEdgeNetworkGatewayRouteTableResult:
+    Optional[VirtualEdgeNetworkGatewayRouteTable] VirtualEdgeNetworkGatewayRouteTable
+    Optional[str] ClientToken
+
+struct CreateVirtualEdgeNetworkGatewayRoutesRequest:
+    str VirtualEdgeNetworkGatewayRouteTableId
+    Optional[bool] DryRun
+    list[VirtualEdgeNetworkGatewayRouteRequest] Routes
+
+struct CreateVirtualEdgeNetworkGatewayRoutesResult:
+    Optional[list[VirtualEdgeNetworkGatewayRoute]] VirtualEdgeNetworkGatewayRoutes
+
+struct CreateVirtualEdgeNetworkRouteServerPeerRequest:
+    Optional[str] ClientToken
+    int64 AmazonSideAsn
+    VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest BgpOptions
+    Optional[bool] DryRun
+    Optional[str] Ipv4PeerAddressRange
+    Optional[str] Ipv6PeerAddressRange
+    str SecondarySubnetId
+    Optional[list[TagSpecification]] TagSpecifications
+    Optional[str] RouteServerEndpoint
+
+struct CreateVirtualEdgeNetworkRouteServerPeerResult:
+    Optional[VirtualEdgeNetworkRouteServerPeer] VirtualEdgeNetworkRouteServerPeer
+    Optional[str] ClientToken
+
 struct CreateVolumePermission:
     Optional[str] UserId
     Optional[str] Group
@@ -8669,6 +9208,7 @@ struct CreateVpcEndpointServiceConfigurationResult:
 struct CreateVpcPeeringConnectionRequest:
     Optional[str] PeerRegion
     Optional[list[TagSpecification]] TagSpecifications
+    Optional[CreatePeeringConnectionOptionsRequest] RequesterPeeringConnectionOptions
     Optional[bool] DryRun
     str VpcId
     Optional[str] PeerVpcId
@@ -9096,6 +9636,13 @@ struct DeleteManagedPrefixListRequest:
 struct DeleteManagedPrefixListResult:
     Optional[ManagedPrefixList] PrefixList
 
+struct DeleteMetricCategoryRequest:
+    str MetricCategoryId
+    Optional[bool] DryRun
+
+struct DeleteMetricCategoryResult:
+    Optional[str] MetricCategoryId
+
 struct DeleteNatGatewayRequest:
     Optional[bool] DryRun
     str NatGatewayId
@@ -9153,6 +9700,14 @@ struct DeleteNetworkInterfaceRequest:
     Optional[bool] DryRun
     str NetworkInterfaceId
 
+struct DeleteNetworkingFlexCostAllocationPoliciesRequest:
+    list[str] FcaPolicyIds
+    Optional[bool] DryRun
+
+struct DeleteNetworkingFlexCostAllocationPoliciesResult:
+    Optional[list[str]] Successful
+    Optional[list[FlexCostAllocationOperationFailure]] Failed
+
 struct DeletePlacementGroupRequest:
     Optional[bool] DryRun
     str GroupName
@@ -9208,6 +9763,32 @@ struct DeleteRouteServerResult:
 struct DeleteRouteTableRequest:
     Optional[bool] DryRun
     str RouteTableId
+
+struct DeleteSecondaryNetworkAclAssociationRequest:
+    Optional[str] ClientToken
+    Optional[bool] DryRun
+    str SecondaryNetworkAclAssociationId
+
+struct DeleteSecondaryNetworkAclAssociationResult:
+    Optional[SecondaryNetworkAclAssociation] SecondaryNetworkAclAssociation
+    Optional[str] ClientToken
+
+struct DeleteSecondaryNetworkAclEntriesRequest:
+    Optional[bool] DryRun
+    Optional[list[SecondaryNetworkAclEntryKeyRequest]] Entries
+    str SecondaryNetworkAclId
+
+struct DeleteSecondaryNetworkAclEntriesResult:
+    Optional[list[SecondaryNetworkAclEntry]] SecondaryNetworkAclEntries
+
+struct DeleteSecondaryNetworkAclRequest:
+    Optional[str] ClientToken
+    Optional[bool] DryRun
+    str SecondaryNetworkAclId
+
+struct DeleteSecondaryNetworkAclResult:
+    Optional[SecondaryNetworkAcl] SecondaryNetworkAcl
+    Optional[str] ClientToken
 
 struct DeleteSecondaryNetworkRequest:
     Optional[str] ClientToken
@@ -9334,6 +9915,13 @@ struct DeleteTransitGatewayMulticastDomainRequest:
 struct DeleteTransitGatewayMulticastDomainResult:
     Optional[TransitGatewayMulticastDomain] TransitGatewayMulticastDomain
 
+struct DeleteTransitGatewayNetworkFunctionAttachmentRequest:
+    str TransitGatewayAttachmentId
+    Optional[bool] DryRun
+
+struct DeleteTransitGatewayNetworkFunctionAttachmentResult:
+    Optional[TransitGatewayNetworkFunctionAttachment] TransitGatewayNetworkFunctionAttachment
+
 struct DeleteTransitGatewayPeeringAttachmentRequest:
     str TransitGatewayAttachmentId
     Optional[bool] DryRun
@@ -9431,6 +10019,60 @@ struct DeleteVerifiedAccessTrustProviderRequest:
 
 struct DeleteVerifiedAccessTrustProviderResult:
     Optional[VerifiedAccessTrustProvider] VerifiedAccessTrustProvider
+
+struct DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementRequest:
+    str VirtualEdgeNetworkGatewayId
+    Optional[bool] DryRun
+    Optional[str] Ipv4CidrBlock
+    Optional[str] Ipv6CidrBlock
+
+struct DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementResult:
+    Optional[VirtualEdgeNetworkGatewayAllowedAdvertisement] VirtualEdgeNetworkGatewayAllowedAdvertisement
+
+struct DeleteVirtualEdgeNetworkGatewayRequest:
+    Optional[str] ClientToken
+    str VirtualEdgeNetworkGatewayId
+    Optional[bool] DryRun
+
+struct DeleteVirtualEdgeNetworkGatewayResult:
+    Optional[VirtualEdgeNetworkGateway] VirtualEdgeNetworkGateway
+    Optional[str] ClientToken
+
+struct DeleteVirtualEdgeNetworkGatewayRouteTableAssociationRequest:
+    Optional[str] ClientToken
+    str VirtualEdgeNetworkGatewayRouteTableAssociationId
+    Optional[bool] DryRun
+
+struct DeleteVirtualEdgeNetworkGatewayRouteTableAssociationResult:
+    Optional[VirtualEdgeNetworkGatewayRouteTableAssociation] VirtualEdgeNetworkGatewayRouteTableAssociation
+    Optional[str] ClientToken
+
+struct DeleteVirtualEdgeNetworkGatewayRouteTableRequest:
+    Optional[str] ClientToken
+    str VirtualEdgeNetworkGatewayRouteTableId
+    Optional[bool] DryRun
+
+struct DeleteVirtualEdgeNetworkGatewayRouteTableResult:
+    Optional[VirtualEdgeNetworkGatewayRouteTable] VirtualEdgeNetworkGatewayRouteTable
+    Optional[str] ClientToken
+
+struct DeleteVirtualEdgeNetworkGatewayRoutesRequest:
+    str VirtualEdgeNetworkGatewayRouteTableId
+    Optional[bool] DryRun
+    Optional[list[str]] Ipv4DestinationCidrBlocks
+    Optional[list[str]] Ipv6DestinationCidrBlocks
+
+struct DeleteVirtualEdgeNetworkGatewayRoutesResult:
+    Optional[list[VirtualEdgeNetworkGatewayRoute]] VirtualEdgeNetworkGatewayRoutes
+
+struct DeleteVirtualEdgeNetworkRouteServerPeerRequest:
+    Optional[str] ClientToken
+    str VirtualEdgeNetworkRouteServerPeerId
+    Optional[bool] DryRun
+
+struct DeleteVirtualEdgeNetworkRouteServerPeerResult:
+    Optional[VirtualEdgeNetworkRouteServerPeer] VirtualEdgeNetworkRouteServerPeer
+    Optional[str] ClientToken
 
 struct DeleteVolumeRequest:
     str VolumeId
@@ -9733,6 +10375,7 @@ struct DescribeCapacityBlockOfferingsRequest:
     Optional[str] UltraserverType
     Optional[int64] UltraserverCount
     Optional[bool] AllAvailabilityZones
+    Optional[list[CapacityBlockInstanceTypePreference]] InstanceTypePreferences
 
 struct DescribeCapacityBlockOfferingsResult:
     Optional[list[CapacityBlockOffering]] CapacityBlockOfferings
@@ -10706,6 +11349,17 @@ struct DescribeManagedPrefixListsResult:
     Optional[str] NextToken
     Optional[list[ManagedPrefixList]] PrefixLists
 
+struct DescribeMetricCategoriesRequest:
+    Optional[list[str]] MetricCategoryIds
+    Optional[list[Filter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+    Optional[bool] DryRun
+
+struct DescribeMetricCategoriesResult:
+    Optional[list[MetricCategory]] MetricCategories
+    Optional[str] NextToken
+
 struct DescribeMovingAddressesRequest:
     Optional[bool] DryRun
     Optional[list[str]] PublicIps
@@ -10822,6 +11476,28 @@ struct DescribeNetworkInterfacesRequest:
 
 struct DescribeNetworkInterfacesResult:
     Optional[list[NetworkInterface]] NetworkInterfaces
+    Optional[str] NextToken
+
+struct DescribeNetworkingFlexCostAllocationPoliciesRequest:
+    Optional[list[str]] FcaPolicyIds
+    Optional[int64] MaxResults
+    Optional[list[Filter]] Filters
+    Optional[str] NextToken
+    Optional[bool] DryRun
+
+struct DescribeNetworkingFlexCostAllocationPoliciesResult:
+    Optional[list[FlexCostAllocationPolicyDescription]] FlexCostAllocationPolicies
+    Optional[str] NextToken
+
+struct DescribeNetworkingFlexCostAllocationPolicyAssociationsRequest:
+    Optional[list[str]] FcaPolicyAssociationIds
+    Optional[int64] MaxResults
+    Optional[list[Filter]] Filters
+    Optional[str] NextToken
+    Optional[bool] DryRun
+
+struct DescribeNetworkingFlexCostAllocationPolicyAssociationsResult:
+    Optional[list[FlexCostAllocationPolicyAssociationDescription]] FcaPolicyAssociations
     Optional[str] NextToken
 
 struct DescribeOutpostLagsRequest:
@@ -11023,6 +11699,38 @@ struct DescribeSecondaryInterfacesRequest:
 
 struct DescribeSecondaryInterfacesResult:
     Optional[list[SecondaryInterface]] SecondaryInterfaces
+    Optional[str] NextToken
+
+struct DescribeSecondaryNetworkAclAssociationsRequest:
+    Optional[bool] DryRun
+    Optional[list[Filter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+    Optional[list[str]] SecondaryNetworkAclAssociationIds
+
+struct DescribeSecondaryNetworkAclAssociationsResult:
+    Optional[list[SecondaryNetworkAclAssociation]] SecondaryNetworkAclAssociations
+    Optional[str] NextToken
+
+struct DescribeSecondaryNetworkAclEntriesRequest:
+    Optional[bool] DryRun
+    Optional[list[Filter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+struct DescribeSecondaryNetworkAclEntriesResult:
+    Optional[list[SecondaryNetworkAclEntry]] SecondaryNetworkAclEntries
+    Optional[str] NextToken
+
+struct DescribeSecondaryNetworkAclsRequest:
+    Optional[bool] DryRun
+    Optional[list[Filter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+    Optional[list[str]] SecondaryNetworkAclIds
+
+struct DescribeSecondaryNetworkAclsResult:
+    Optional[list[SecondaryNetworkAcl]] SecondaryNetworkAcls
     Optional[str] NextToken
 
 struct DescribeSecondaryNetworksRequest:
@@ -11342,6 +12050,17 @@ struct DescribeTransitGatewayMulticastDomainsResult:
     Optional[list[TransitGatewayMulticastDomain]] TransitGatewayMulticastDomains
     Optional[str] NextToken
 
+struct DescribeTransitGatewayNetworkFunctionAttachmentsRequest:
+    Optional[list[str]] TransitGatewayAttachmentIds
+    Optional[list[Filter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+    Optional[bool] DryRun
+
+struct DescribeTransitGatewayNetworkFunctionAttachmentsResult:
+    Optional[list[TransitGatewayNetworkFunctionAttachment]] TransitGatewayNetworkFunctionAttachments
+    Optional[str] NextToken
+
 struct DescribeTransitGatewayPeeringAttachmentsRequest:
     Optional[list[str]] TransitGatewayAttachmentIds
     Optional[list[Filter]] Filters
@@ -11475,6 +12194,92 @@ struct DescribeVerifiedAccessTrustProvidersRequest:
 
 struct DescribeVerifiedAccessTrustProvidersResult:
     Optional[list[VerifiedAccessTrustProvider]] VerifiedAccessTrustProviders
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsRequest:
+    Optional[bool] DryRun
+    Optional[list[Filter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsResult:
+    Optional[list[VirtualEdgeNetworkGatewayAllowedAdvertisement]] VirtualEdgeNetworkGatewayAllowedAdvertisements
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsRequest:
+    Optional[list[str]] VirtualEdgeNetworkGatewayRouteTableAssociationIds
+    Optional[bool] DryRun
+    Optional[list[Filter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsResult:
+    Optional[list[VirtualEdgeNetworkGatewayRouteTableAssociation]] VirtualEdgeNetworkGatewayRouteTableAssociations
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkGatewayRouteTableFibRequest:
+    str VirtualEdgeNetworkGatewayRouteTableId
+    Optional[bool] DryRun
+    Optional[list[Filter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkGatewayRouteTableFibResult:
+    Optional[list[VirtualEdgeNetworkGatewayRouteFibEntry]] VirtualEdgeNetworkGatewayRoutes
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkGatewayRouteTableRibRequest:
+    str VirtualEdgeNetworkGatewayRouteTableId
+    Optional[bool] DryRun
+    Optional[list[Filter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkGatewayRouteTableRibResult:
+    Optional[list[VirtualEdgeNetworkGatewayRouteRibEntry]] VirtualEdgeNetworkGatewayRoutes
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkGatewayRouteTablesRequest:
+    Optional[list[str]] VirtualEdgeNetworkGatewayRouteTableIds
+    Optional[bool] DryRun
+    Optional[list[Filter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkGatewayRouteTablesResult:
+    Optional[list[VirtualEdgeNetworkGatewayRouteTable]] VirtualEdgeNetworkGatewayRouteTables
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkGatewayRoutesRequest:
+    Optional[bool] DryRun
+    Optional[list[Filter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkGatewayRoutesResult:
+    Optional[list[VirtualEdgeNetworkGatewayRoute]] VirtualEdgeNetworkGatewayRoutes
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkGatewaysRequest:
+    Optional[list[str]] VirtualEdgeNetworkGatewayIds
+    Optional[bool] DryRun
+    Optional[list[Filter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkGatewaysResult:
+    Optional[list[VirtualEdgeNetworkGateway]] VirtualEdgeNetworkGateways
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkRouteServerPeersRequest:
+    Optional[list[str]] VirtualEdgeNetworkRouteServerPeerIds
+    Optional[bool] DryRun
+    Optional[list[Filter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+struct DescribeVirtualEdgeNetworkRouteServerPeersResult:
+    Optional[list[VirtualEdgeNetworkRouteServerPeer]] VirtualEdgeNetworkRouteServerPeers
     Optional[str] NextToken
 
 struct DescribeVolumeAttributeRequest:
@@ -12062,6 +12867,14 @@ struct DisassociateIpamResourceDiscoveryRequest:
 struct DisassociateIpamResourceDiscoveryResult:
     Optional[IpamResourceDiscoveryAssociation] IpamResourceDiscoveryAssociation
 
+struct DisassociateKmsKeyIdRequest:
+    Optional[str] SnapshotId
+    str KmsKeyId
+    Optional[bool] DryRun
+
+struct DisassociateKmsKeyIdResult:
+    Optional[bool] Return
+
 struct DisassociateNatGatewayAddressRequest:
     str NatGatewayId
     list[str] AssociationIds
@@ -12071,6 +12884,14 @@ struct DisassociateNatGatewayAddressRequest:
 struct DisassociateNatGatewayAddressResult:
     Optional[str] NatGatewayId
     Optional[list[NatGatewayAddress]] NatGatewayAddresses
+
+struct DisassociateNetworkingFlexCostAllocationPolicyRequest:
+    list[str] FcaPolicyAssociationIds
+    Optional[bool] DryRun
+
+struct DisassociateNetworkingFlexCostAllocationPolicyResult:
+    Optional[list[str]] FcaPolicyDisassociations
+    Optional[list[FlexCostAllocationOperationFailure]] FcaPolicyDisassociationFailures
 
 struct DisassociateRouteServerRequest:
     str RouteServerId
@@ -12929,6 +13750,62 @@ struct FleetSpotMaintenanceStrategies:
 struct FleetSpotMaintenanceStrategiesRequest:
     Optional[FleetSpotCapacityRebalanceRequest] CapacityRebalance
 
+struct FlexCostAllocationCidrMapping:
+    str CidrRange
+    str CidrLabel
+
+struct FlexCostAllocationCidrRangeSpecifications:
+    str PrefixesType
+    list[FlexCostAllocationCidrMapping] Prefixes
+
+struct FlexCostAllocationNetworkResourceScope:
+    str ResourceType
+    list[str] ResourceIds
+
+struct FlexCostAllocationOperationFailure:
+    Optional[str] ResourceId
+    Optional[str] FailureCode
+    Optional[str] FailureReason
+
+struct FlexCostAllocationPolicyAssociationDescription:
+    Optional[str] FcaPolicyAssociationId
+    Optional[str] FcaPolicyId
+    Optional[str] NetworkResourceId
+    Optional[str] OwnerAccount
+    Optional[DateTime] AssociatedAt
+    Optional[DateTime] ExpectedEffectiveAt
+    Optional[str] AssociationMode
+    Optional[str] ManagedBy
+
+struct FlexCostAllocationPolicyDescription:
+    Optional[str] FcaPolicyId
+    Optional[str] FcaPolicyArn
+    Optional[str] NetworkResourceType
+    Optional[NatFlexCostAllocationPolicyDocument] NatFcaPolicyDocument
+    Optional[InstanceFlexCostAllocationPolicyDocument] InstanceFcaPolicyDocument
+    Optional[PcxFlexCostAllocationPolicyDocument] PcxFcaPolicyDocument
+    Optional[bool] ShowBackEnabled
+    Optional[str] OwnerAccount
+    Optional[str] Description
+    Optional[int64] LatestVersion
+    Optional[DateTime] VersionExpectedEffectiveAt
+    Optional[DateTime] PolicyCreatedAt
+    Optional[DateTime] UpdatedAt
+    Optional[str] ManagedBy
+    Optional[list[Tag]] Tags
+
+struct FlexCostAllocationPolicyVersion:
+    Optional[str] FcaPolicyId
+    Optional[int64] Version
+    Optional[str] NetworkResourceType
+    Optional[NatFlexCostAllocationPolicyDocument] NatFcaPolicyDocument
+    Optional[InstanceFlexCostAllocationPolicyDocument] InstanceFcaPolicyDocument
+    Optional[PcxFlexCostAllocationPolicyDocument] PcxFcaPolicyDocument
+    Optional[bool] ShowBackEnabled
+    Optional[str] Description
+    Optional[DateTime] ExpectedEffectiveAt
+    Optional[DateTime] CreatedAt
+
 struct FlowLog:
     Optional[DateTime] CreationTime
     Optional[str] DeliverLogsErrorMessage
@@ -13577,6 +14454,14 @@ struct GetNetworkInsightsAccessScopeContentRequest:
 struct GetNetworkInsightsAccessScopeContentResult:
     Optional[NetworkInsightsAccessScopeContent] NetworkInsightsAccessScopeContent
 
+struct GetNetworkingFlexCostAllocationPolicyVersionsRequest:
+    str FcaPolicyId
+    Optional[list[int64]] VersionsToInclude
+    Optional[bool] DryRun
+
+struct GetNetworkingFlexCostAllocationPolicyVersionsResult:
+    Optional[list[FlexCostAllocationPolicyVersion]] FcaPolicyVersions
+
 struct GetPasswordDataRequest:
     str InstanceId
     Optional[bool] DryRun
@@ -14003,6 +14888,10 @@ struct IdFormat:
     Optional[DateTime] Deadline
     Optional[str] Resource
     Optional[bool] UseLongIds
+
+struct IgwFirewall:
+    Optional[str] FirewallArn
+    Optional[str] Status
 
 struct Image:
     Optional[str] PlatformDetails
@@ -14543,6 +15432,11 @@ struct InstanceFamilyCreditSpecification:
     Optional[str] InstanceFamily
     Optional[str] CpuCredits
 
+struct InstanceFlexCostAllocationPolicyDocument:
+    list[str] ReportingGranularity
+    list[str] Dimensions
+    Optional[FlexCostAllocationCidrRangeSpecifications] CidrRangeSpecifications
+
 struct InstanceImageMetadata:
     Optional[str] InstanceId
     Optional[str] InstanceType
@@ -14755,6 +15649,8 @@ struct InstanceSecondaryInterface:
     Optional[str] SecondarySubnetId
     Optional[str] SecondaryNetworkId
     Optional[str] InterfaceType
+    Optional[list[InstanceSecondaryInterfaceIpv6Address]] Ipv6Addresses
+    Optional[str] VlanMode
 
 struct InstanceSecondaryInterfaceAttachment:
     Optional[DateTime] AttachTime
@@ -14763,6 +15659,13 @@ struct InstanceSecondaryInterfaceAttachment:
     Optional[int64] DeviceIndex
     Optional[str] Status
     Optional[int64] NetworkCardIndex
+    Optional[int64] EnaQueueCount
+
+struct InstanceSecondaryInterfaceIpv6Address:
+    Optional[str] Ipv6Address
+
+struct InstanceSecondaryInterfaceIpv6AddressRequest:
+    Optional[str] Ipv6Address
 
 struct InstanceSecondaryInterfacePrivateIpAddress:
     Optional[str] PrivateIpAddress
@@ -14775,9 +15678,13 @@ struct InstanceSecondaryInterfaceSpecificationRequest:
     Optional[int64] DeviceIndex
     Optional[list[InstanceSecondaryInterfacePrivateIpAddressRequest]] PrivateIpAddresses
     Optional[int64] PrivateIpAddressCount
+    Optional[list[InstanceSecondaryInterfaceIpv6AddressRequest]] Ipv6Addresses
+    Optional[int64] Ipv6AddressCount
     Optional[str] SecondarySubnetId
     Optional[str] InterfaceType
     Optional[int64] NetworkCardIndex
+    Optional[int64] EnaQueueCount
+    Optional[str] VlanMode
 
 struct InstanceSpecification:
     str InstanceId
@@ -15630,6 +16537,10 @@ struct LaunchTemplateInstanceSecondaryInterfaceSpecification:
     Optional[str] SecondarySubnetId
     Optional[str] InterfaceType
     Optional[int64] NetworkCardIndex
+    Optional[list[LaunchTemplateSecondaryInterfaceIpv6Address]] Ipv6Addresses
+    Optional[int64] Ipv6AddressCount
+    Optional[int64] EnaQueueCount
+    Optional[str] VlanMode
 
 struct LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest:
     Optional[bool] DeleteOnTermination
@@ -15639,6 +16550,10 @@ struct LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest:
     Optional[str] SecondarySubnetId
     Optional[str] InterfaceType
     Optional[int64] NetworkCardIndex
+    Optional[list[LaunchTemplateSecondaryInterfaceIpv6AddressRequest]] Ipv6Addresses
+    Optional[int64] Ipv6AddressCount
+    Optional[int64] EnaQueueCount
+    Optional[str] VlanMode
 
 struct LaunchTemplateLicenseConfiguration:
     Optional[str] LicenseConfigurationArn
@@ -15696,6 +16611,12 @@ struct LaunchTemplatePrivateDnsNameOptionsRequest:
     Optional[bool] EnableResourceNameDnsARecord
     Optional[bool] EnableResourceNameDnsAAAARecord
 
+struct LaunchTemplateSecondaryInterfaceIpv6Address:
+    Optional[str] Ipv6Address
+
+struct LaunchTemplateSecondaryInterfaceIpv6AddressRequest:
+    Optional[str] Ipv6Address
+
 struct LaunchTemplateSpecification:
     Optional[str] LaunchTemplateId
     Optional[str] LaunchTemplateName
@@ -15736,9 +16657,11 @@ struct LaunchTemplateVersion:
 
 struct LaunchTemplatesMonitoring:
     Optional[bool] Enabled
+    Optional[list[str]] MetricCategoryIds
 
 struct LaunchTemplatesMonitoringRequest:
     Optional[bool] Enabled
+    Optional[list[str]] MetricCategoryIds
 
 struct LicenseConfiguration:
     Optional[str] LicenseConfigurationArn
@@ -15985,6 +16908,11 @@ struct MemoryMiBRequest:
     int64 Min
     Optional[int64] Max
 
+struct MetricCategory:
+    Optional[str] MetricCategoryId
+    Optional[list[str]] Metrics
+    Optional[list[Tag]] Tags
+
 struct MetricDataResult:
     Optional[CapacityManagerDimension] Dimension
     Optional[DateTime] Timestamp
@@ -16025,6 +16953,8 @@ struct ModifyAccountVpcEncryptionControlRequest:
     Optional[str] Lambda
     Optional[str] VpcLattice
     Optional[str] ElasticFileSystem
+    Optional[str] GlobalAccelerator
+    Optional[str] ApiGatewayV2
 
 struct ModifyAccountVpcEncryptionControlResult:
     Optional[AccountVpcEncryptionControl] AccountVpcEncryptionControl
@@ -16499,6 +17429,14 @@ struct ModifyManagedResourceVisibilityRequest:
 struct ModifyManagedResourceVisibilityResult:
     Optional[ManagedResourceVisibilitySettings] Visibility
 
+struct ModifyMetricCategoryRequest:
+    str MetricCategoryId
+    list[str] Metrics
+    Optional[bool] DryRun
+
+struct ModifyMetricCategoryResult:
+    Optional[MetricCategory] MetricCategory
+
 struct ModifyNetworkInterfaceAttributeRequest:
     Optional[EnaSrdSpecification] EnaSrdSpecification
     Optional[bool] EnablePrimaryIpv6
@@ -16511,6 +17449,22 @@ struct ModifyNetworkInterfaceAttributeRequest:
     Optional[AttributeBooleanValue] SourceDestCheck
     Optional[list[str]] Groups
     Optional[NetworkInterfaceAttachmentChanges] Attachment
+
+struct ModifyNetworkingFlexCostAllocationPolicyRequest:
+    str FcaPolicyId
+    Optional[NatFlexCostAllocationPolicyDocument] NatFcaPolicyDocument
+    Optional[InstanceFlexCostAllocationPolicyDocument] InstanceFcaPolicyDocument
+    Optional[PcxFlexCostAllocationPolicyDocument] PcxFcaPolicyDocument
+    Optional[bool] ShowBackEnabled
+    Optional[str] Description
+    Optional[str] ClientToken
+    Optional[bool] DryRun
+
+struct ModifyNetworkingFlexCostAllocationPolicyResult:
+    Optional[str] FcaPolicyId
+    Optional[DateTime] UpdatedAt
+    Optional[int64] Version
+    Optional[DateTime] VersionExpectedEffectiveAt
 
 struct ModifyPrivateDnsNameOptionsRequest:
     Optional[bool] DryRun
@@ -16661,6 +17615,17 @@ struct ModifyTransitGatewayMeteringPolicyRequest:
 struct ModifyTransitGatewayMeteringPolicyResult:
     Optional[TransitGatewayMeteringPolicy] TransitGatewayMeteringPolicy
 
+struct ModifyTransitGatewayNetworkFunctionAttachmentRequest:
+    str TransitGatewayAttachmentId
+    Optional[list[str]] AddAvailabilityZones
+    Optional[list[str]] AddAvailabilityZoneIds
+    Optional[list[str]] RemoveAvailabilityZones
+    Optional[list[str]] RemoveAvailabilityZoneIds
+    Optional[bool] DryRun
+
+struct ModifyTransitGatewayNetworkFunctionAttachmentResult:
+    Optional[TransitGatewayNetworkFunctionAttachment] TransitGatewayNetworkFunctionAttachment
+
 struct ModifyTransitGatewayOptions:
     Optional[list[str]] AddTransitGatewayCidrBlocks
     Optional[list[str]] RemoveTransitGatewayCidrBlocks
@@ -16674,6 +17639,18 @@ struct ModifyTransitGatewayOptions:
     Optional[str] PropagationDefaultRouteTableId
     Optional[int64] AmazonSideAsn
     Optional[str] EncryptionSupport
+
+struct ModifyTransitGatewayPeeringAttachmentRequest:
+    str TransitGatewayAttachmentId
+    Optional[ModifyTransitGatewayPeeringAttachmentRequestOptions] Options
+    Optional[bool] DryRun
+
+struct ModifyTransitGatewayPeeringAttachmentRequestOptions:
+    Optional[bool] AllowMultipathResilience
+    Optional[str] MultipathResilienceMode
+
+struct ModifyTransitGatewayPeeringAttachmentResult:
+    Optional[TransitGatewayPeeringAttachment] TransitGatewayPeeringAttachment
 
 struct ModifyTransitGatewayPolicyTableEntryRequest:
     str TransitGatewayPolicyTableId
@@ -16897,6 +17874,8 @@ struct ModifyVpcEncryptionControlRequest:
     Optional[str] LambdaExclusion
     Optional[str] VpcLatticeExclusion
     Optional[str] ElasticFileSystemExclusion
+    Optional[str] GlobalAcceleratorExclusion
+    Optional[str] ApiGatewayV2Exclusion
 
 struct ModifyVpcEncryptionControlResult:
     Optional[VpcEncryptionControl] VpcEncryptionControl
@@ -16971,6 +17950,7 @@ struct ModifyVpcEndpointServicePermissionsRequest:
     str ServiceId
     Optional[list[str]] AddAllowedPrincipals
     Optional[list[str]] RemoveAllowedPrincipals
+    Optional[str] PermissionType
 
 struct ModifyVpcEndpointServicePermissionsResult:
     Optional[list[AddedPrincipal]] AddedPrincipals
@@ -17056,15 +18036,19 @@ struct ModifyVpnTunnelOptionsSpecification:
     Optional[str] StartupAction
     Optional[VpnTunnelLogOptionsSpecification] LogOptions
     Optional[bool] EnableTunnelLifecycleControl
+    Optional[list[VpnAdditionalKeyExchangeRequest]] Phase1AdditionalKeyExchanges
+    Optional[list[VpnAdditionalKeyExchangeRequest]] Phase2AdditionalKeyExchanges
 
 struct MonitorInstancesRequest:
     list[str] InstanceIds
+    Optional[list[str]] MetricCategoryIds
     Optional[bool] DryRun
 
 struct MonitorInstancesResult:
     Optional[list[InstanceMonitoring]] InstanceMonitorings
 
 struct Monitoring:
+    Optional[list[str]] MetricCategoryIds
     Optional[str] State
 
 struct MoveAddressToVpcRequest:
@@ -17099,6 +18083,11 @@ struct MoveCapacityReservationInstancesResult:
 struct MovingAddressStatus:
     Optional[str] MoveStatus
     Optional[str] PublicIp
+
+struct NatFlexCostAllocationPolicyDocument:
+    list[str] ReportingGranularity
+    list[str] Dimensions
+    Optional[FlexCostAllocationCidrRangeSpecifications] CidrRangeSpecifications
 
 struct NatGateway:
     Optional[DateTime] CreateTime
@@ -17192,6 +18181,11 @@ struct NetworkCardInfo:
     Optional[int64] MaximumEnaQueueCount
     Optional[int64] MaximumEnaQueueCountPerInterface
     Optional[list[str]] InterfaceTypes
+
+struct NetworkFirewallAssociation:
+    Optional[str] FirewallArn
+    Optional[str] FirewallOnboardingStatus
+    Optional[str] FirewallMode
 
 struct NetworkInfo:
     Optional[str] NetworkPerformance
@@ -17503,6 +18497,11 @@ struct PciId:
     Optional[str] SubsystemId
     Optional[str] SubsystemVendorId
 
+struct PcxFlexCostAllocationPolicyDocument:
+    list[str] ReportingGranularity
+    list[str] Dimensions
+    Optional[FlexCostAllocationCidrRangeSpecifications] CidrRangeSpecifications
+
 struct PeeringAttachmentStatus:
     Optional[str] Code
     Optional[str] Message
@@ -17511,11 +18510,15 @@ struct PeeringConnectionOptions:
     Optional[bool] AllowDnsResolutionFromRemoteVpc
     Optional[bool] AllowEgressFromLocalClassicLinkToRemoteVpc
     Optional[bool] AllowEgressFromLocalVpcToRemoteClassicLink
+    Optional[bool] AllowMultipathResilience
+    Optional[str] MultipathResilienceMode
 
 struct PeeringConnectionOptionsRequest:
     Optional[bool] AllowDnsResolutionFromRemoteVpc
     Optional[bool] AllowEgressFromLocalClassicLinkToRemoteVpc
     Optional[bool] AllowEgressFromLocalVpcToRemoteClassicLink
+    Optional[bool] AllowMultipathResilience
+    Optional[str] MultipathResilienceMode
 
 struct PeeringTgwInfo:
     Optional[str] TransitGatewayId
@@ -17791,6 +18794,7 @@ struct PurchaseCapacityBlockRequest:
 struct PurchaseCapacityBlockResult:
     Optional[CapacityReservation] CapacityReservation
     Optional[list[CapacityBlock]] CapacityBlocks
+    Optional[list[CapacityReservation]] CapacityReservations
 
 struct PurchaseHostReservationRequest:
     Optional[str] ClientToken
@@ -17949,6 +18953,13 @@ struct RejectTransitGatewayPeeringAttachmentRequest:
 struct RejectTransitGatewayPeeringAttachmentResult:
     Optional[TransitGatewayPeeringAttachment] TransitGatewayPeeringAttachment
 
+struct RejectTransitGatewaySseConnectAttachmentRequest:
+    str TransitGatewayAttachmentId
+    Optional[bool] DryRun
+
+struct RejectTransitGatewaySseConnectAttachmentResult:
+    Optional[TransitGatewayAttachment] TransitGatewayAttachment
+
 struct RejectTransitGatewayVpcAttachmentRequest:
     str TransitGatewayAttachmentId
     Optional[bool] DryRun
@@ -17960,6 +18971,7 @@ struct RejectVpcEndpointConnectionsRequest:
     Optional[bool] DryRun
     str ServiceId
     list[str] VpcEndpointIds
+    Optional[list[str]] TransitGatewayAttachmentIds
 
 struct RejectVpcEndpointConnectionsResult:
     Optional[list[UnsuccessfulItem]] Unsuccessful
@@ -18557,6 +19569,7 @@ struct Route:
     Optional[str] CoreNetworkArn
     Optional[str] OdbNetworkArn
     Optional[str] IpAddress
+    Optional[IgwFirewall] IgwFirewall
 
 struct RouteServer:
     Optional[str] RouteServerId
@@ -18669,6 +19682,7 @@ struct RuleOption:
     Optional[list[str]] Settings
 
 struct RunInstancesMonitoringEnabled:
+    Optional[list[str]] MetricCategoryIds
     bool Enabled
 
 struct RunInstancesRequest:
@@ -18923,12 +19937,15 @@ struct SecondaryInterface:
     Optional[bool] SourceDestCheck
     Optional[str] Status
     Optional[list[Tag]] Tags
+    Optional[list[SecondaryInterfaceIpv6Address]] Ipv6Addresses
+    Optional[str] VlanMode
 
 struct SecondaryInterfaceAttachment:
     Optional[str] AttachmentId
     Optional[DateTime] AttachTime
     Optional[bool] DeleteOnTermination
     Optional[int64] DeviceIndex
+    Optional[int64] EnaQueueCount
     Optional[str] InstanceId
     Optional[str] InstanceOwnerId
     Optional[int64] NetworkCardIndex
@@ -18936,6 +19953,9 @@ struct SecondaryInterfaceAttachment:
 
 struct SecondaryInterfaceIpv4Address:
     Optional[str] PrivateIpAddress
+
+struct SecondaryInterfaceIpv6Address:
+    Optional[str] Ipv6Address
 
 struct SecondaryInterfacePrivateIpAddressSpecification:
     Optional[str] PrivateIpAddress
@@ -18948,10 +19968,80 @@ struct SecondaryNetwork:
     Optional[str] SecondaryNetworkArn
     Optional[str] OwnerId
     Optional[str] Type
+    Optional[str] VlanMode
     Optional[str] State
     Optional[str] StateReason
     Optional[list[SecondaryNetworkIpv4CidrBlockAssociation]] Ipv4CidrBlockAssociations
     Optional[list[Tag]] Tags
+    Optional[str] AvailabilityZone
+    Optional[str] AvailabilityZoneId
+    Optional[int64] DefaultNativeVlan
+
+struct SecondaryNetworkAcl:
+    Optional[str] SecondaryNetworkAclId
+    Optional[str] SecondaryNetworkAclArn
+    Optional[str] SecondaryNetworkId
+    Optional[str] OwnerId
+    Optional[str] AvailabilityZoneId
+    Optional[str] AvailabilityZone
+    Optional[str] AddressType
+    Optional[str] State
+    Optional[str] StateReason
+    Optional[list[Tag]] Tags
+
+struct SecondaryNetworkAclAssociation:
+    Optional[str] SecondaryNetworkAclAssociationId
+    Optional[str] SecondaryNetworkAclAssociationArn
+    Optional[str] SecondaryNetworkAclId
+    Optional[str] SecondarySubnetId
+    Optional[str] OwnerId
+    Optional[str] AvailabilityZoneId
+    Optional[str] AvailabilityZone
+    Optional[str] State
+    Optional[str] StateReason
+    Optional[list[Tag]] Tags
+
+struct SecondaryNetworkAclEntry:
+    Optional[str] SecondaryNetworkAclId
+    Optional[int64] RuleNumber
+    Optional[int64] Protocol
+    Optional[SecondaryNetworkAclEntryPortRange] PortRange
+    Optional[SecondaryNetworkAclEntryIcmpTypeCode] IcmpTypeCode
+    Optional[str] Ipv4CidrBlock
+    Optional[str] Ipv6CidrBlock
+    Optional[str] Direction
+    Optional[str] Action
+    Optional[str] OwnerId
+
+struct SecondaryNetworkAclEntryIcmpTypeCode:
+    Optional[int64] Code
+    Optional[int64] Type
+
+struct SecondaryNetworkAclEntryIcmpTypeCodeRequest:
+    Optional[int64] Code
+    Optional[int64] Type
+
+struct SecondaryNetworkAclEntryKeyRequest:
+    Optional[str] Direction
+    Optional[int64] RuleNumber
+
+struct SecondaryNetworkAclEntryPortRange:
+    Optional[int64] From
+    Optional[int64] To
+
+struct SecondaryNetworkAclEntryPortRangeRequest:
+    Optional[int64] From
+    Optional[int64] To
+
+struct SecondaryNetworkAclEntryRequest:
+    Optional[str] Action
+    Optional[str] Direction
+    Optional[SecondaryNetworkAclEntryIcmpTypeCodeRequest] IcmpTypeCode
+    Optional[str] Ipv4CidrBlock
+    Optional[str] Ipv6CidrBlock
+    Optional[SecondaryNetworkAclEntryPortRangeRequest] PortRange
+    Optional[int64] Protocol
+    Optional[int64] RuleNumber
 
 struct SecondaryNetworkIpv4CidrBlockAssociation:
     Optional[str] AssociationId
@@ -18971,10 +20061,17 @@ struct SecondarySubnet:
     Optional[str] State
     Optional[str] StateReason
     Optional[list[Tag]] Tags
+    Optional[list[SecondarySubnetIpv6CidrBlockAssociation]] Ipv6CidrBlockAssociations
 
 struct SecondarySubnetIpv4CidrBlockAssociation:
     Optional[str] AssociationId
     Optional[str] CidrBlock
+    Optional[str] State
+    Optional[str] StateReason
+
+struct SecondarySubnetIpv6CidrBlockAssociation:
+    Optional[str] AssociationId
+    Optional[str] Ipv6CidrBlock
     Optional[str] State
     Optional[str] StateReason
 
@@ -19132,6 +20229,7 @@ struct Snapshot:
     Optional[int64] CompletionDurationMinutes
     Optional[DateTime] CompletionTime
     Optional[int64] FullSnapshotSizeInBytes
+    Optional[list[AssociatedKmsKey]] AssociatedKmsKeys
     Optional[str] SnapshotId
     Optional[str] VolumeId
     Optional[str] State
@@ -19475,6 +20573,7 @@ struct Subnet:
     Optional[PrivateDnsNameOptionsOnLaunch] PrivateDnsNameOptionsOnLaunch
     Optional[BlockPublicAccessStates] BlockPublicAccessStates
     Optional[str] Type
+    Optional[str] NetworkFirewallConnectivityType
     Optional[str] SubnetId
     Optional[str] State
     Optional[str] VpcId
@@ -19895,6 +20994,18 @@ struct TransitGatewayNatRuleRequest:
     Optional[str] MatchSourceCidr
     Optional[str] NatCidr
 
+struct TransitGatewayNetworkFunctionAttachment:
+    Optional[str] TransitGatewayAttachmentId
+    Optional[str] TransitGatewayId
+    Optional[str] TransitGatewayOwnerId
+    Optional[str] ResourceOwnerId
+    Optional[str] ResourceId
+    Optional[list[str]] AvailabilityZones
+    Optional[list[str]] AvailabilityZoneIds
+    Optional[str] State
+    Optional[DateTime] CreationTime
+    Optional[list[Tag]] Tags
+
 struct TransitGatewayOptions:
     Optional[int64] AmazonSideAsn
     Optional[list[str]] TransitGatewayCidrBlocks
@@ -19922,6 +21033,11 @@ struct TransitGatewayPeeringAttachment:
 
 struct TransitGatewayPeeringAttachmentOptions:
     Optional[str] DynamicRouting
+    Optional[bool] RequesterAllowMultipathResilience
+    Optional[str] RequesterMultipathResilienceMode
+    Optional[bool] AccepterAllowMultipathResilience
+    Optional[str] AccepterMultipathResilienceMode
+    Optional[str] MultipathResilienceStatus
 
 struct TransitGatewayPolicyRule:
     Optional[str] SourceCidrBlock
@@ -20104,6 +21220,8 @@ struct TunnelOption:
     Optional[str] StartupAction
     Optional[VpnTunnelLogOptions] LogOptions
     Optional[bool] EnableTunnelLifecycleControl
+    Optional[list[VpnAdditionalKeyExchange]] Phase1AdditionalKeyExchanges
+    Optional[list[VpnAdditionalKeyExchange]] Phase2AdditionalKeyExchanges
 
 struct UnassignIpv6AddressesRequest:
     Optional[list[str]] Ipv6Prefixes
@@ -20139,6 +21257,7 @@ struct UnlockSnapshotResult:
 
 struct UnmonitorInstancesRequest:
     list[str] InstanceIds
+    Optional[list[str]] MetricCategoryIds
     Optional[bool] DryRun
 
 struct UnmonitorInstancesResult:
@@ -20473,6 +21592,159 @@ struct VgwTelemetry:
     Optional[str] StatusMessage
     Optional[str] CertificateArn
 
+struct VirtualEdgeNetworkGateway:
+    Optional[str] VirtualEdgeNetworkGatewayId
+    Optional[str] VirtualEdgeNetworkGatewayArn
+    Optional[str] OwnerId
+    Optional[str] SecondaryNetworkId
+    Optional[str] AvailabilityZoneId
+    Optional[str] AvailabilityZone
+    Optional[str] State
+    Optional[str] StateReason
+    Optional[list[Tag]] Tags
+
+struct VirtualEdgeNetworkGatewayAllowedAdvertisement:
+    Optional[str] VirtualEdgeNetworkGatewayId
+    Optional[str] IpamPoolId
+    Optional[str] Ipv4CidrBlock
+    Optional[str] Ipv6CidrBlock
+    Optional[str] OwnerId
+    Optional[str] State
+    Optional[str] StateReason
+    Optional[list[str]] Types
+
+struct VirtualEdgeNetworkGatewayRoute:
+    Optional[str] VirtualEdgeNetworkGatewayRouteTableId
+    Optional[str] Ipv4DestinationCidrBlock
+    Optional[str] Ipv6DestinationCidrBlock
+    Optional[str] TargetType
+    Optional[list[VirtualEdgeNetworkGatewayRouteTarget]] Targets
+    Optional[list[str]] ReachabilityScopes
+    Optional[int64] RoutePreference
+    Optional[int64] Mtu
+    Optional[str] OwnerId
+
+struct VirtualEdgeNetworkGatewayRouteFibEntry:
+    Optional[str] Ipv4DestinationCidrBlock
+    Optional[str] Ipv6DestinationCidrBlock
+    Optional[str] TargetType
+    Optional[list[VirtualEdgeNetworkGatewayRouteTarget]] Targets
+    Optional[int64] Mtu
+
+struct VirtualEdgeNetworkGatewayRouteRequest:
+    Optional[str] Ipv4DestinationCidrBlock
+    Optional[str] Ipv6DestinationCidrBlock
+    Optional[str] TargetType
+    Optional[list[VirtualEdgeNetworkGatewayRouteTargetRequest]] Targets
+    Optional[list[str]] ReachabilityScopes
+    Optional[int64] RoutePreference
+
+struct VirtualEdgeNetworkGatewayRouteRibEntry:
+    Optional[str] Ipv4DestinationCidrBlock
+    Optional[str] Ipv6DestinationCidrBlock
+    Optional[str] TargetType
+    Optional[list[VirtualEdgeNetworkGatewayRouteTarget]] Targets
+    Optional[str] AnnouncementTarget
+    Optional[str] BorderScope
+    Optional[str] InternetScope
+    Optional[int64] PrependCount
+    Optional[int64] RoutePreference
+    Optional[str] Origin
+    Optional[str] Status
+    Optional[int64] AsPathLength
+    Optional[int64] Med
+    Optional[int64] LocalPref
+    Optional[int64] Mtu
+    Optional[bool] Filtered
+    Optional[str] FilteredReason
+
+struct VirtualEdgeNetworkGatewayRouteTable:
+    Optional[str] VirtualEdgeNetworkGatewayRouteTableId
+    Optional[str] VirtualEdgeNetworkGatewayRouteTableArn
+    Optional[str] VirtualEdgeNetworkGatewayId
+    Optional[str] OwnerId
+    Optional[str] AddressType
+    Optional[str] AvailabilityZoneId
+    Optional[str] AvailabilityZone
+    Optional[str] State
+    Optional[str] StateReason
+    Optional[list[Tag]] Tags
+
+struct VirtualEdgeNetworkGatewayRouteTableAssociation:
+    Optional[str] VirtualEdgeNetworkGatewayRouteTableAssociationId
+    Optional[str] VirtualEdgeNetworkGatewayRouteTableAssociationArn
+    Optional[str] VirtualEdgeNetworkGatewayRouteTableId
+    Optional[str] SecondarySubnetId
+    Optional[str] OwnerId
+    Optional[str] AvailabilityZoneId
+    Optional[str] AvailabilityZone
+    Optional[VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions] BgpOptions
+    Optional[str] State
+    Optional[str] StateReason
+    Optional[list[Tag]] Tags
+
+struct VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions:
+    Optional[bool] RoutePropagationEnabled
+    Optional[VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter] RouteFilter
+
+struct VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest:
+    Optional[bool] RoutePropagationEnabled
+    Optional[VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest] RouteFilter
+
+struct VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter:
+    Optional[int64] MaxPrefixLength
+
+struct VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest:
+    Optional[int64] MaxPrefixLength
+
+struct VirtualEdgeNetworkGatewayRouteTarget:
+    Optional[str] SecondarySubnetId
+    Optional[str] SecondaryInterfaceId
+    Optional[str] Ipv4Address
+    Optional[str] Ipv6Address
+    Optional[int64] Weight
+
+struct VirtualEdgeNetworkGatewayRouteTargetRequest:
+    Optional[str] SecondarySubnetId
+    Optional[str] SecondaryInterfaceId
+    Optional[str] Ipv4Address
+    Optional[str] Ipv6Address
+    Optional[int64] Weight
+
+struct VirtualEdgeNetworkRouteServerPeer:
+    Optional[str] VirtualEdgeNetworkRouteServerPeerId
+    Optional[str] VirtualEdgeNetworkRouteServerPeerArn
+    Optional[str] SecondarySubnetId
+    Optional[str] OwnerId
+    Optional[str] AvailabilityZoneId
+    Optional[str] AvailabilityZone
+    Optional[int64] AmazonSideAsn
+    Optional[str] Ipv4PeerAddressRange
+    Optional[str] Ipv6PeerAddressRange
+    Optional[VirtualEdgeNetworkRouteServerPeerBgpOptions] BgpOptions
+    Optional[str] State
+    Optional[str] StateReason
+    Optional[list[Tag]] Tags
+    Optional[str] RouteServerEndpoint
+
+struct VirtualEdgeNetworkRouteServerPeerBfdConfiguration:
+    Optional[int64] Duration
+    Optional[int64] Multiplier
+
+struct VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest:
+    Optional[int64] Duration
+    Optional[int64] Multiplier
+
+struct VirtualEdgeNetworkRouteServerPeerBgpOptions:
+    Optional[int64] PeerAsn
+    Optional[str] PeerLivenessDetection
+    Optional[VirtualEdgeNetworkRouteServerPeerBfdConfiguration] BfdConfiguration
+
+struct VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest:
+    int64 PeerAsn
+    Optional[str] PeerLivenessDetection
+    Optional[VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest] BfdConfiguration
+
 struct Volume:
     Optional[str] AvailabilityZoneId
     Optional[str] OutpostArn
@@ -20595,6 +21867,7 @@ struct Vpc:
     Optional[VpcEncryptionControl] EncryptionControl
     Optional[list[Tag]] Tags
     Optional[BlockPublicAccessStates] BlockPublicAccessStates
+    Optional[list[NetworkFirewallAssociation]] NetworkFirewallAssociations
     Optional[str] VpcId
     Optional[str] State
     Optional[str] CidrBlock
@@ -20658,6 +21931,8 @@ struct VpcEncryptionControlConfiguration:
     Optional[str] LambdaExclusion
     Optional[str] VpcLatticeExclusion
     Optional[str] ElasticFileSystemExclusion
+    Optional[str] GlobalAcceleratorExclusion
+    Optional[str] ApiGatewayV2Exclusion
 
 struct VpcEncryptionControlExclusion:
     Optional[str] State
@@ -20672,6 +21947,8 @@ struct VpcEncryptionControlExclusions:
     Optional[VpcEncryptionControlExclusion] Lambda
     Optional[VpcEncryptionControlExclusion] VpcLattice
     Optional[VpcEncryptionControlExclusion] ElasticFileSystem
+    Optional[VpcEncryptionControlExclusion] GlobalAccelerator
+    Optional[VpcEncryptionControlExclusion] ApiGatewayV2
 
 struct VpcEncryptionNonCompliantResource:
     Optional[str] Id
@@ -20735,6 +22012,8 @@ struct VpcEndpointConnection:
     Optional[list[Tag]] Tags
     Optional[str] VpcEndpointRegion
     Optional[list[PayerResponsibilityEntry]] PayerResponsibilities
+    Optional[str] TransitGatewayAttachmentId
+    Optional[str] TransitGatewayAttachmentOwner
 
 struct VpcIpv6CidrBlockAssociation:
     Optional[str] AssociationId
@@ -20752,11 +22031,14 @@ struct VpcPeeringConnection:
     Optional[VpcPeeringConnectionStateReason] Status
     Optional[list[Tag]] Tags
     Optional[str] VpcPeeringConnectionId
+    Optional[str] MultipathResilienceStatus
 
 struct VpcPeeringConnectionOptionsDescription:
     Optional[bool] AllowDnsResolutionFromRemoteVpc
     Optional[bool] AllowEgressFromLocalClassicLinkToRemoteVpc
     Optional[bool] AllowEgressFromLocalVpcToRemoteClassicLink
+    Optional[bool] AllowMultipathResilience
+    Optional[str] MultipathResilienceMode
 
 struct VpcPeeringConnectionStateReason:
     Optional[str] Code
@@ -20770,6 +22052,16 @@ struct VpcPeeringConnectionVpcInfo:
     Optional[VpcPeeringConnectionOptionsDescription] PeeringOptions
     Optional[str] VpcId
     Optional[str] Region
+
+struct VpnAdditionalKeyExchange:
+    Optional[int64] AdditionalKeyExchangeRound
+    Optional[list[AdditionalKeyExchangeMethodsListValue]] KeyExchangeMethods
+    Optional[str] Requirement
+
+struct VpnAdditionalKeyExchangeRequest:
+    int64 AdditionalKeyExchangeRound
+    Optional[list[AdditionalKeyExchangeMethodsRequestListValue]] KeyExchangeMethods
+    Optional[str] Requirement
 
 struct VpnConcentrator:
     Optional[str] VpnConcentratorId
@@ -20871,6 +22163,8 @@ struct VpnTunnelOptionsSpecification:
     Optional[str] StartupAction
     Optional[VpnTunnelLogOptionsSpecification] LogOptions
     Optional[bool] EnableTunnelLifecycleControl
+    Optional[list[VpnAdditionalKeyExchangeRequest]] Phase1AdditionalKeyExchanges
+    Optional[list[VpnAdditionalKeyExchangeRequest]] Phase2AdditionalKeyExchanges
 
 struct WithdrawByoipCidrRequest:
     str Cidr
@@ -20985,6 +22279,7 @@ def ec2_error_name(EC2ErrorKind k) -> str:
 #   DescribeMacHosts
 #   DescribeMacModificationTasks
 #   DescribeManagedPrefixLists
+#   DescribeMetricCategories
 #   DescribeMovingAddresses
 #   DescribeNatGateways
 #   DescribeNetworkAcls
@@ -20994,6 +22289,8 @@ def ec2_error_name(EC2ErrorKind k) -> str:
 #   DescribeNetworkInsightsPaths
 #   DescribeNetworkInterfacePermissions
 #   DescribeNetworkInterfaces
+#   DescribeNetworkingFlexCostAllocationPolicies
+#   DescribeNetworkingFlexCostAllocationPolicyAssociations
 #   DescribePrefixLists
 #   DescribePrincipalIdFormat
 #   DescribePublicIpv4Pools
@@ -21007,6 +22304,9 @@ def ec2_error_name(EC2ErrorKind k) -> str:
 #   DescribeScheduledInstanceAvailability
 #   DescribeScheduledInstances
 #   DescribeSecondaryInterfaces
+#   DescribeSecondaryNetworkAclAssociations
+#   DescribeSecondaryNetworkAclEntries
+#   DescribeSecondaryNetworkAcls
 #   DescribeSecondaryNetworks
 #   DescribeSecondarySubnets
 #   DescribeSecurityGroupRules
@@ -21041,6 +22341,14 @@ def ec2_error_name(EC2ErrorKind k) -> str:
 #   DescribeVerifiedAccessInstanceLoggingConfigurations
 #   DescribeVerifiedAccessInstances
 #   DescribeVerifiedAccessTrustProviders
+#   DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements
+#   DescribeVirtualEdgeNetworkGatewayRouteTableAssociations
+#   DescribeVirtualEdgeNetworkGatewayRouteTableFib
+#   DescribeVirtualEdgeNetworkGatewayRouteTableRib
+#   DescribeVirtualEdgeNetworkGatewayRouteTables
+#   DescribeVirtualEdgeNetworkGatewayRoutes
+#   DescribeVirtualEdgeNetworkGateways
+#   DescribeVirtualEdgeNetworkRouteServerPeers
 #   DescribeVolumeStatus
 #   DescribeVolumes
 #   DescribeVolumesModifications
@@ -21113,6 +22421,10 @@ def ec2_error_name(EC2ErrorKind k) -> str:
 #   NatGatewayDeleted
 #   NetworkInterfaceAvailable
 #   PasswordDataAvailable
+#   SecondaryNetworkAclAssociationCreateComplete
+#   SecondaryNetworkAclAssociationDeleteComplete
+#   SecondaryNetworkAclCreateComplete
+#   SecondaryNetworkAclDeleteComplete
 #   SecondaryNetworkCreateComplete
 #   SecondaryNetworkDeleteComplete
 #   SecondarySubnetCreateComplete
@@ -21126,6 +22438,14 @@ def ec2_error_name(EC2ErrorKind k) -> str:
 #   StoreImageTaskComplete
 #   SubnetAvailable
 #   SystemStatusOk
+#   VirtualEdgeNetworkGatewayCreateComplete
+#   VirtualEdgeNetworkGatewayDeleteComplete
+#   VirtualEdgeNetworkGatewayRouteTableAssociationCreateComplete
+#   VirtualEdgeNetworkGatewayRouteTableAssociationDeleteComplete
+#   VirtualEdgeNetworkGatewayRouteTableCreateComplete
+#   VirtualEdgeNetworkGatewayRouteTableDeleteComplete
+#   VirtualEdgeNetworkRouteServerPeerCreateComplete
+#   VirtualEdgeNetworkRouteServerPeerDeleteComplete
 #   VolumeAvailable
 #   VolumeDeleted
 #   VolumeInUse
@@ -21206,6 +22526,13 @@ def add_prefix_list_entry_to_query(list[query.QueryPair] p, str prefix, AddPrefi
     if v.Description.is_some():
         auto t0 = v.Description.unwrap()
         p = query.query_scalar(p, query.query_key(prefix, "Description"), t0)
+    return p
+
+# Serialize AdditionalKeyExchangeMethodsRequestListValue into the query form parameters under `prefix`.
+def additional_key_exchange_methods_request_list_value_to_query(list[query.QueryPair] p, str prefix, AdditionalKeyExchangeMethodsRequestListValue v) -> list[query.QueryPair]:
+    if v.Value.is_some():
+        auto t0 = str(v.Value.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "Value"), t0)
     return p
 
 # Serialize AsnAuthorizationContext into the query form parameters under `prefix`.
@@ -21296,6 +22623,13 @@ def block_device_mapping_to_query(list[query.QueryPair] p, str prefix, BlockDevi
     if v.VirtualName.is_some():
         auto t2 = v.VirtualName.unwrap()
         p = query.query_scalar(p, query.query_key(prefix, "VirtualName"), t2)
+    return p
+
+# Serialize CapacityBlockInstanceTypePreference into the query form parameters under `prefix`.
+def capacity_block_instance_type_preference_to_query(list[query.QueryPair] p, str prefix, CapacityBlockInstanceTypePreference v) -> list[query.QueryPair]:
+    if v.InstanceType.is_some():
+        auto t0 = v.InstanceType.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "InstanceType"), t0)
     return p
 
 # Serialize CapacityManagerCondition into the query form parameters under `prefix`.
@@ -21516,6 +22850,16 @@ def cpu_performance_factor_request_to_query(list[query.QueryPair] p, str prefix,
         qi0 = qi0 + 1
     return p
 
+# Serialize CreatePeeringConnectionOptionsRequest into the query form parameters under `prefix`.
+def create_peering_connection_options_request_to_query(list[query.QueryPair] p, str prefix, CreatePeeringConnectionOptionsRequest v) -> list[query.QueryPair]:
+    if v.AllowMultipathResilience.is_some():
+        auto t0 = query.query_bool(v.AllowMultipathResilience.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "AllowMultipathResilience"), t0)
+    if v.MultipathResilienceMode.is_some():
+        auto t1 = v.MultipathResilienceMode.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "MultipathResilienceMode"), t1)
+    return p
+
 # Serialize CreateTransitGatewayConnectRequestOptions into the query form parameters under `prefix`.
 def create_transit_gateway_connect_request_options_to_query(list[query.QueryPair] p, str prefix, CreateTransitGatewayConnectRequestOptions v) -> list[query.QueryPair]:
     p = query.query_scalar(p, query.query_key(prefix, "Protocol"), v.Protocol)
@@ -21539,6 +22883,12 @@ def create_transit_gateway_peering_attachment_request_options_to_query(list[quer
     if v.DynamicRouting.is_some():
         auto t0 = v.DynamicRouting.unwrap()
         p = query.query_scalar(p, query.query_key(prefix, "DynamicRouting"), t0)
+    if v.AllowMultipathResilience.is_some():
+        auto t1 = query.query_bool(v.AllowMultipathResilience.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "AllowMultipathResilience"), t1)
+    if v.MultipathResilienceMode.is_some():
+        auto t2 = v.MultipathResilienceMode.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "MultipathResilienceMode"), t2)
     return p
 
 # Serialize CreateTransitGatewayVpcAttachmentRequestOptions into the query form parameters under `prefix`.
@@ -22219,6 +23569,28 @@ def fleet_spot_maintenance_strategies_request_to_query(list[query.QueryPair] p, 
         p = fleet_spot_capacity_rebalance_request_to_query(p, query.query_key(prefix, "CapacityRebalance"), t0)
     return p
 
+# Serialize FlexCostAllocationCidrMapping into the query form parameters under `prefix`.
+def flex_cost_allocation_cidr_mapping_to_query(list[query.QueryPair] p, str prefix, FlexCostAllocationCidrMapping v) -> list[query.QueryPair]:
+    p = query.query_scalar(p, query.query_key(prefix, "CidrRange"), v.CidrRange)
+    p = query.query_scalar(p, query.query_key(prefix, "CidrLabel"), v.CidrLabel)
+    return p
+
+# Serialize FlexCostAllocationCidrRangeSpecifications into the query form parameters under `prefix`.
+def flex_cost_allocation_cidr_range_specifications_to_query(list[query.QueryPair] p, str prefix, FlexCostAllocationCidrRangeSpecifications v) -> list[query.QueryPair]:
+    p = query.query_scalar(p, query.query_key(prefix, "PrefixesType"), v.PrefixesType)
+    auto qi0 = 1
+    for qe1 in v.Prefixes:
+        auto t2 = qe1
+        p = flex_cost_allocation_cidr_mapping_to_query(p, query.query_key(prefix, "Prefixes") + "." + str(qi0), t2)
+        qi0 = qi0 + 1
+    return p
+
+# Serialize FlexCostAllocationNetworkResourceScope into the query form parameters under `prefix`.
+def flex_cost_allocation_network_resource_scope_to_query(list[query.QueryPair] p, str prefix, FlexCostAllocationNetworkResourceScope v) -> list[query.QueryPair]:
+    p = query.query_scalar(p, query.query_key(prefix, "ResourceType"), v.ResourceType)
+    p = query.query_flat_list(p, query.query_key(prefix, "ResourceIds"), v.ResourceIds)
+    return p
+
 # Serialize GroupIdentifier into the query form parameters under `prefix`.
 def group_identifier_to_query(list[query.QueryPair] p, str prefix, GroupIdentifier v) -> list[query.QueryPair]:
     if v.GroupId.is_some():
@@ -22484,6 +23856,16 @@ def instance_event_window_time_range_request_to_query(list[query.QueryPair] p, s
     if v.EndHour.is_some():
         auto t3 = str(v.EndHour.unwrap())
         p = query.query_scalar(p, query.query_key(prefix, "EndHour"), t3)
+    return p
+
+# Serialize InstanceFlexCostAllocationPolicyDocument into the query form parameters under `prefix`.
+def instance_flex_cost_allocation_policy_document_to_query(list[query.QueryPair] p, str prefix, InstanceFlexCostAllocationPolicyDocument v) -> list[query.QueryPair]:
+    auto t0 = v.ReportingGranularity
+    p = query.query_flat_list(p, query.query_key(prefix, "ReportingGranularity"), t0)
+    p = query.query_flat_list(p, query.query_key(prefix, "Dimensions"), v.Dimensions)
+    if v.CidrRangeSpecifications.is_some():
+        auto t1 = v.CidrRangeSpecifications.unwrap()
+        p = flex_cost_allocation_cidr_range_specifications_to_query(p, query.query_key(prefix, "CidrRangeSpecifications"), t1)
     return p
 
 # Serialize InstanceIpv6Address into the query form parameters under `prefix`.
@@ -22783,6 +24165,13 @@ def instance_requirements_with_metadata_request_to_query(list[query.QueryPair] p
         p = instance_requirements_request_to_query(p, query.query_key(prefix, "InstanceRequirements"), t2)
     return p
 
+# Serialize InstanceSecondaryInterfaceIpv6AddressRequest into the query form parameters under `prefix`.
+def instance_secondary_interface_ipv6_address_request_to_query(list[query.QueryPair] p, str prefix, InstanceSecondaryInterfaceIpv6AddressRequest v) -> list[query.QueryPair]:
+    if v.Ipv6Address.is_some():
+        auto t0 = v.Ipv6Address.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "Ipv6Address"), t0)
+    return p
+
 # Serialize InstanceSecondaryInterfacePrivateIpAddressRequest into the query form parameters under `prefix`.
 def instance_secondary_interface_private_ip_address_request_to_query(list[query.QueryPair] p, str prefix, InstanceSecondaryInterfacePrivateIpAddressRequest v) -> list[query.QueryPair]:
     auto t0 = v.PrivateIpAddress
@@ -22805,15 +24194,29 @@ def instance_secondary_interface_specification_request_to_query(list[query.Query
     if v.PrivateIpAddressCount.is_some():
         auto t5 = str(v.PrivateIpAddressCount.unwrap())
         p = query.query_scalar(p, query.query_key(prefix, "PrivateIpAddressCount"), t5)
+    auto qi6 = 1
+    for qe7 in v.Ipv6Addresses.unwrap_or([]):
+        auto t8 = qe7
+        p = instance_secondary_interface_ipv6_address_request_to_query(p, query.query_key(prefix, "Ipv6Address") + "." + str(qi6), t8)
+        qi6 = qi6 + 1
+    if v.Ipv6AddressCount.is_some():
+        auto t9 = str(v.Ipv6AddressCount.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "Ipv6AddressCount"), t9)
     if v.SecondarySubnetId.is_some():
-        auto t6 = v.SecondarySubnetId.unwrap()
-        p = query.query_scalar(p, query.query_key(prefix, "SecondarySubnetId"), t6)
+        auto t10 = v.SecondarySubnetId.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "SecondarySubnetId"), t10)
     if v.InterfaceType.is_some():
-        auto t7 = v.InterfaceType.unwrap()
-        p = query.query_scalar(p, query.query_key(prefix, "InterfaceType"), t7)
+        auto t11 = v.InterfaceType.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "InterfaceType"), t11)
     if v.NetworkCardIndex.is_some():
-        auto t8 = str(v.NetworkCardIndex.unwrap())
-        p = query.query_scalar(p, query.query_key(prefix, "NetworkCardIndex"), t8)
+        auto t12 = str(v.NetworkCardIndex.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "NetworkCardIndex"), t12)
+    if v.EnaQueueCount.is_some():
+        auto t13 = str(v.EnaQueueCount.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "EnaQueueCount"), t13)
+    if v.VlanMode.is_some():
+        auto t14 = v.VlanMode.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "VlanMode"), t14)
     return p
 
 # Serialize InstanceSpecification into the query form parameters under `prefix`.
@@ -23269,6 +24672,20 @@ def launch_template_instance_secondary_interface_specification_request_to_query(
     if v.NetworkCardIndex.is_some():
         auto t8 = str(v.NetworkCardIndex.unwrap())
         p = query.query_scalar(p, query.query_key(prefix, "NetworkCardIndex"), t8)
+    auto qi9 = 1
+    for qe10 in v.Ipv6Addresses.unwrap_or([]):
+        auto t11 = qe10
+        p = launch_template_secondary_interface_ipv6_address_request_to_query(p, query.query_key(prefix, "Ipv6Address") + "." + str(qi9), t11)
+        qi9 = qi9 + 1
+    if v.Ipv6AddressCount.is_some():
+        auto t12 = str(v.Ipv6AddressCount.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "Ipv6AddressCount"), t12)
+    if v.EnaQueueCount.is_some():
+        auto t13 = str(v.EnaQueueCount.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "EnaQueueCount"), t13)
+    if v.VlanMode.is_some():
+        auto t14 = v.VlanMode.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "VlanMode"), t14)
     return p
 
 # Serialize LaunchTemplateLicenseConfigurationRequest into the query form parameters under `prefix`.
@@ -23359,6 +24776,13 @@ def launch_template_private_dns_name_options_request_to_query(list[query.QueryPa
         p = query.query_scalar(p, query.query_key(prefix, "EnableResourceNameDnsAAAARecord"), t2)
     return p
 
+# Serialize LaunchTemplateSecondaryInterfaceIpv6AddressRequest into the query form parameters under `prefix`.
+def launch_template_secondary_interface_ipv6_address_request_to_query(list[query.QueryPair] p, str prefix, LaunchTemplateSecondaryInterfaceIpv6AddressRequest v) -> list[query.QueryPair]:
+    if v.Ipv6Address.is_some():
+        auto t0 = v.Ipv6Address.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "Ipv6Address"), t0)
+    return p
+
 # Serialize LaunchTemplateSpecification into the query form parameters under `prefix`.
 def launch_template_specification_to_query(list[query.QueryPair] p, str prefix, LaunchTemplateSpecification v) -> list[query.QueryPair]:
     if v.LaunchTemplateId.is_some():
@@ -23407,6 +24831,8 @@ def launch_templates_monitoring_request_to_query(list[query.QueryPair] p, str pr
     if v.Enabled.is_some():
         auto t0 = query.query_bool(v.Enabled.unwrap())
         p = query.query_scalar(p, query.query_key(prefix, "Enabled"), t0)
+    auto t1 = v.MetricCategoryIds.unwrap_or([])
+    p = query.query_flat_list(p, query.query_key(prefix, "MetricCategoryId"), t1)
     return p
 
 # Serialize LicenseConfigurationRequest into the query form parameters under `prefix`.
@@ -23540,6 +24966,16 @@ def modify_transit_gateway_options_to_query(list[query.QueryPair] p, str prefix,
     if v.EncryptionSupport.is_some():
         auto t11 = v.EncryptionSupport.unwrap()
         p = query.query_scalar(p, query.query_key(prefix, "EncryptionSupport"), t11)
+    return p
+
+# Serialize ModifyTransitGatewayPeeringAttachmentRequestOptions into the query form parameters under `prefix`.
+def modify_transit_gateway_peering_attachment_request_options_to_query(list[query.QueryPair] p, str prefix, ModifyTransitGatewayPeeringAttachmentRequestOptions v) -> list[query.QueryPair]:
+    if v.AllowMultipathResilience.is_some():
+        auto t0 = query.query_bool(v.AllowMultipathResilience.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "AllowMultipathResilience"), t0)
+    if v.MultipathResilienceMode.is_some():
+        auto t1 = v.MultipathResilienceMode.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "MultipathResilienceMode"), t1)
     return p
 
 # Serialize ModifyTransitGatewayVpcAttachmentRequestOptions into the query form parameters under `prefix`.
@@ -23750,6 +25186,26 @@ def modify_vpn_tunnel_options_specification_to_query(list[query.QueryPair] p, st
     if v.EnableTunnelLifecycleControl.is_some():
         auto t33 = query.query_bool(v.EnableTunnelLifecycleControl.unwrap())
         p = query.query_scalar(p, query.query_key(prefix, "EnableTunnelLifecycleControl"), t33)
+    auto qi34 = 1
+    for qe35 in v.Phase1AdditionalKeyExchanges.unwrap_or([]):
+        auto t36 = qe35
+        p = vpn_additional_key_exchange_request_to_query(p, query.query_key(prefix, "Phase1AdditionalKeyExchange") + "." + str(qi34), t36)
+        qi34 = qi34 + 1
+    auto qi37 = 1
+    for qe38 in v.Phase2AdditionalKeyExchanges.unwrap_or([]):
+        auto t39 = qe38
+        p = vpn_additional_key_exchange_request_to_query(p, query.query_key(prefix, "Phase2AdditionalKeyExchange") + "." + str(qi37), t39)
+        qi37 = qi37 + 1
+    return p
+
+# Serialize NatFlexCostAllocationPolicyDocument into the query form parameters under `prefix`.
+def nat_flex_cost_allocation_policy_document_to_query(list[query.QueryPair] p, str prefix, NatFlexCostAllocationPolicyDocument v) -> list[query.QueryPair]:
+    auto t0 = v.ReportingGranularity
+    p = query.query_flat_list(p, query.query_key(prefix, "ReportingGranularity"), t0)
+    p = query.query_flat_list(p, query.query_key(prefix, "Dimensions"), v.Dimensions)
+    if v.CidrRangeSpecifications.is_some():
+        auto t1 = v.CidrRangeSpecifications.unwrap()
+        p = flex_cost_allocation_cidr_range_specifications_to_query(p, query.query_key(prefix, "CidrRangeSpecifications"), t1)
     return p
 
 # Serialize NetworkBandwidthGbps into the query form parameters under `prefix`.
@@ -23881,6 +25337,16 @@ def path_statement_request_to_query(list[query.QueryPair] p, str prefix, PathSta
         p = resource_statement_request_to_query(p, query.query_key(prefix, "ResourceStatement"), t1)
     return p
 
+# Serialize PcxFlexCostAllocationPolicyDocument into the query form parameters under `prefix`.
+def pcx_flex_cost_allocation_policy_document_to_query(list[query.QueryPair] p, str prefix, PcxFlexCostAllocationPolicyDocument v) -> list[query.QueryPair]:
+    auto t0 = v.ReportingGranularity
+    p = query.query_flat_list(p, query.query_key(prefix, "ReportingGranularity"), t0)
+    p = query.query_flat_list(p, query.query_key(prefix, "Dimensions"), v.Dimensions)
+    if v.CidrRangeSpecifications.is_some():
+        auto t1 = v.CidrRangeSpecifications.unwrap()
+        p = flex_cost_allocation_cidr_range_specifications_to_query(p, query.query_key(prefix, "CidrRangeSpecifications"), t1)
+    return p
+
 # Serialize PeeringConnectionOptionsRequest into the query form parameters under `prefix`.
 def peering_connection_options_request_to_query(list[query.QueryPair] p, str prefix, PeeringConnectionOptionsRequest v) -> list[query.QueryPair]:
     if v.AllowDnsResolutionFromRemoteVpc.is_some():
@@ -23892,6 +25358,12 @@ def peering_connection_options_request_to_query(list[query.QueryPair] p, str pre
     if v.AllowEgressFromLocalVpcToRemoteClassicLink.is_some():
         auto t2 = query.query_bool(v.AllowEgressFromLocalVpcToRemoteClassicLink.unwrap())
         p = query.query_scalar(p, query.query_key(prefix, "AllowEgressFromLocalVpcToRemoteClassicLink"), t2)
+    if v.AllowMultipathResilience.is_some():
+        auto t3 = query.query_bool(v.AllowMultipathResilience.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "AllowMultipathResilience"), t3)
+    if v.MultipathResilienceMode.is_some():
+        auto t4 = v.MultipathResilienceMode.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "MultipathResilienceMode"), t4)
     return p
 
 # Serialize PerformanceFactorReference into the query form parameters under `prefix`.
@@ -24373,8 +25845,10 @@ def route_server_bgp_options_request_to_query(list[query.QueryPair] p, str prefi
 
 # Serialize RunInstancesMonitoringEnabled into the query form parameters under `prefix`.
 def run_instances_monitoring_enabled_to_query(list[query.QueryPair] p, str prefix, RunInstancesMonitoringEnabled v) -> list[query.QueryPair]:
-    auto t0 = query.query_bool(v.Enabled)
-    p = query.query_scalar(p, query.query_key(prefix, "Enabled"), t0)
+    auto t0 = v.MetricCategoryIds.unwrap_or([])
+    p = query.query_flat_list(p, query.query_key(prefix, "MetricCategoryId"), t0)
+    auto t1 = query.query_bool(v.Enabled)
+    p = query.query_scalar(p, query.query_key(prefix, "Enabled"), t1)
     return p
 
 # Serialize S3ObjectTag into the query form parameters under `prefix`.
@@ -24622,6 +26096,59 @@ def secondary_interface_private_ip_address_specification_request_to_query(list[q
     if v.PrivateIpAddress.is_some():
         auto t0 = v.PrivateIpAddress.unwrap()
         p = query.query_scalar(p, query.query_key(prefix, "PrivateIpAddress"), t0)
+    return p
+
+# Serialize SecondaryNetworkAclEntryIcmpTypeCodeRequest into the query form parameters under `prefix`.
+def secondary_network_acl_entry_icmp_type_code_request_to_query(list[query.QueryPair] p, str prefix, SecondaryNetworkAclEntryIcmpTypeCodeRequest v) -> list[query.QueryPair]:
+    if v.Code.is_some():
+        p = query.query_scalar(p, query.query_key(prefix, "Code"), str(v.Code.unwrap()))
+    if v.Type.is_some():
+        p = query.query_scalar(p, query.query_key(prefix, "Type"), str(v.Type.unwrap()))
+    return p
+
+# Serialize SecondaryNetworkAclEntryKeyRequest into the query form parameters under `prefix`.
+def secondary_network_acl_entry_key_request_to_query(list[query.QueryPair] p, str prefix, SecondaryNetworkAclEntryKeyRequest v) -> list[query.QueryPair]:
+    if v.Direction.is_some():
+        auto t0 = v.Direction.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "Direction"), t0)
+    if v.RuleNumber.is_some():
+        auto t1 = str(v.RuleNumber.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "RuleNumber"), t1)
+    return p
+
+# Serialize SecondaryNetworkAclEntryPortRangeRequest into the query form parameters under `prefix`.
+def secondary_network_acl_entry_port_range_request_to_query(list[query.QueryPair] p, str prefix, SecondaryNetworkAclEntryPortRangeRequest v) -> list[query.QueryPair]:
+    if v.From.is_some():
+        p = query.query_scalar(p, query.query_key(prefix, "From"), str(v.From.unwrap()))
+    if v.To.is_some():
+        p = query.query_scalar(p, query.query_key(prefix, "To"), str(v.To.unwrap()))
+    return p
+
+# Serialize SecondaryNetworkAclEntryRequest into the query form parameters under `prefix`.
+def secondary_network_acl_entry_request_to_query(list[query.QueryPair] p, str prefix, SecondaryNetworkAclEntryRequest v) -> list[query.QueryPair]:
+    if v.Action.is_some():
+        p = query.query_scalar(p, query.query_key(prefix, "Action"), v.Action.unwrap())
+    if v.Direction.is_some():
+        auto t0 = v.Direction.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "Direction"), t0)
+    if v.IcmpTypeCode.is_some():
+        auto t1 = v.IcmpTypeCode.unwrap()
+        p = secondary_network_acl_entry_icmp_type_code_request_to_query(p, query.query_key(prefix, "IcmpTypeCode"), t1)
+    if v.Ipv4CidrBlock.is_some():
+        auto t2 = v.Ipv4CidrBlock.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "Ipv4CidrBlock"), t2)
+    if v.Ipv6CidrBlock.is_some():
+        auto t3 = v.Ipv6CidrBlock.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "Ipv6CidrBlock"), t3)
+    if v.PortRange.is_some():
+        auto t4 = v.PortRange.unwrap()
+        p = secondary_network_acl_entry_port_range_request_to_query(p, query.query_key(prefix, "PortRange"), t4)
+    if v.Protocol.is_some():
+        auto t5 = str(v.Protocol.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "Protocol"), t5)
+    if v.RuleNumber.is_some():
+        auto t6 = str(v.RuleNumber.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "RuleNumber"), t6)
     return p
 
 # Serialize SecureBlobAttributeValue into the query form parameters under `prefix`.
@@ -25295,6 +26822,86 @@ def verified_access_sse_specification_request_to_query(list[query.QueryPair] p, 
         p = query.query_scalar(p, query.query_key(prefix, "KmsKeyArn"), t1)
     return p
 
+# Serialize VirtualEdgeNetworkGatewayRouteRequest into the query form parameters under `prefix`.
+def virtual_edge_network_gateway_route_request_to_query(list[query.QueryPair] p, str prefix, VirtualEdgeNetworkGatewayRouteRequest v) -> list[query.QueryPair]:
+    if v.Ipv4DestinationCidrBlock.is_some():
+        auto t0 = v.Ipv4DestinationCidrBlock.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "Ipv4DestinationCidrBlock"), t0)
+    if v.Ipv6DestinationCidrBlock.is_some():
+        auto t1 = v.Ipv6DestinationCidrBlock.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "Ipv6DestinationCidrBlock"), t1)
+    if v.TargetType.is_some():
+        auto t2 = v.TargetType.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "TargetType"), t2)
+    auto qi3 = 1
+    for qe4 in v.Targets.unwrap_or([]):
+        auto t5 = qe4
+        p = virtual_edge_network_gateway_route_target_request_to_query(p, query.query_key(prefix, "Target") + "." + str(qi3), t5)
+        qi3 = qi3 + 1
+    auto t6 = v.ReachabilityScopes.unwrap_or([])
+    p = query.query_flat_list(p, query.query_key(prefix, "ReachabilityScope"), t6)
+    if v.RoutePreference.is_some():
+        auto t7 = str(v.RoutePreference.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "RoutePreference"), t7)
+    return p
+
+# Serialize VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest into the query form parameters under `prefix`.
+def virtual_edge_network_gateway_route_table_association_bgp_options_request_to_query(list[query.QueryPair] p, str prefix, VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest v) -> list[query.QueryPair]:
+    if v.RoutePropagationEnabled.is_some():
+        auto t0 = query.query_bool(v.RoutePropagationEnabled.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "RoutePropagationEnabled"), t0)
+    if v.RouteFilter.is_some():
+        auto t1 = v.RouteFilter.unwrap()
+        p = virtual_edge_network_gateway_route_table_association_route_filter_request_to_query(p, query.query_key(prefix, "RouteFilter"), t1)
+    return p
+
+# Serialize VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest into the query form parameters under `prefix`.
+def virtual_edge_network_gateway_route_table_association_route_filter_request_to_query(list[query.QueryPair] p, str prefix, VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest v) -> list[query.QueryPair]:
+    if v.MaxPrefixLength.is_some():
+        auto t0 = str(v.MaxPrefixLength.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "MaxPrefixLength"), t0)
+    return p
+
+# Serialize VirtualEdgeNetworkGatewayRouteTargetRequest into the query form parameters under `prefix`.
+def virtual_edge_network_gateway_route_target_request_to_query(list[query.QueryPair] p, str prefix, VirtualEdgeNetworkGatewayRouteTargetRequest v) -> list[query.QueryPair]:
+    if v.SecondarySubnetId.is_some():
+        auto t0 = v.SecondarySubnetId.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "SecondarySubnetId"), t0)
+    if v.SecondaryInterfaceId.is_some():
+        auto t1 = v.SecondaryInterfaceId.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "SecondaryInterfaceId"), t1)
+    if v.Ipv4Address.is_some():
+        auto t2 = v.Ipv4Address.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "Ipv4Address"), t2)
+    if v.Ipv6Address.is_some():
+        auto t3 = v.Ipv6Address.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "Ipv6Address"), t3)
+    if v.Weight.is_some():
+        auto t4 = str(v.Weight.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "Weight"), t4)
+    return p
+
+# Serialize VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest into the query form parameters under `prefix`.
+def virtual_edge_network_route_server_peer_bfd_configuration_request_to_query(list[query.QueryPair] p, str prefix, VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest v) -> list[query.QueryPair]:
+    if v.Duration.is_some():
+        auto t0 = str(v.Duration.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "Duration"), t0)
+    if v.Multiplier.is_some():
+        auto t1 = str(v.Multiplier.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "Multiplier"), t1)
+    return p
+
+# Serialize VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest into the query form parameters under `prefix`.
+def virtual_edge_network_route_server_peer_bgp_options_request_to_query(list[query.QueryPair] p, str prefix, VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest v) -> list[query.QueryPair]:
+    p = query.query_scalar(p, query.query_key(prefix, "PeerAsn"), str(v.PeerAsn))
+    if v.PeerLivenessDetection.is_some():
+        auto t0 = v.PeerLivenessDetection.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "PeerLivenessDetection"), t0)
+    if v.BfdConfiguration.is_some():
+        auto t1 = v.BfdConfiguration.unwrap()
+        p = virtual_edge_network_route_server_peer_bfd_configuration_request_to_query(p, query.query_key(prefix, "BfdConfiguration"), t1)
+    return p
+
 # Serialize VolumeDetail into the query form parameters under `prefix`.
 def volume_detail_to_query(list[query.QueryPair] p, str prefix, VolumeDetail v) -> list[query.QueryPair]:
     p = query.query_scalar(p, query.query_key(prefix, "Size"), str(v.Size))
@@ -25327,6 +26934,26 @@ def vpc_encryption_control_configuration_to_query(list[query.QueryPair] p, str p
     if v.ElasticFileSystemExclusion.is_some():
         auto t7 = v.ElasticFileSystemExclusion.unwrap()
         p = query.query_scalar(p, query.query_key(prefix, "ElasticFileSystemExclusion"), t7)
+    if v.GlobalAcceleratorExclusion.is_some():
+        auto t8 = v.GlobalAcceleratorExclusion.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "GlobalAcceleratorExclusion"), t8)
+    if v.ApiGatewayV2Exclusion.is_some():
+        auto t9 = v.ApiGatewayV2Exclusion.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "ApiGatewayV2Exclusion"), t9)
+    return p
+
+# Serialize VpnAdditionalKeyExchangeRequest into the query form parameters under `prefix`.
+def vpn_additional_key_exchange_request_to_query(list[query.QueryPair] p, str prefix, VpnAdditionalKeyExchangeRequest v) -> list[query.QueryPair]:
+    auto t0 = str(v.AdditionalKeyExchangeRound)
+    p = query.query_scalar(p, query.query_key(prefix, "AdditionalKeyExchangeRound"), t0)
+    auto qi1 = 1
+    for qe2 in v.KeyExchangeMethods.unwrap_or([]):
+        auto t3 = qe2
+        p = additional_key_exchange_methods_request_list_value_to_query(p, query.query_key(prefix, "KeyExchangeMethod") + "." + str(qi1), t3)
+        qi1 = qi1 + 1
+    if v.Requirement.is_some():
+        auto t4 = v.Requirement.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "Requirement"), t4)
     return p
 
 # Serialize VpnConnectionOptionsSpecification into the query form parameters under `prefix`.
@@ -25451,6 +27078,16 @@ def vpn_tunnel_options_specification_to_query(list[query.QueryPair] p, str prefi
     if v.EnableTunnelLifecycleControl.is_some():
         auto t33 = query.query_bool(v.EnableTunnelLifecycleControl.unwrap())
         p = query.query_scalar(p, query.query_key(prefix, "EnableTunnelLifecycleControl"), t33)
+    auto qi34 = 1
+    for qe35 in v.Phase1AdditionalKeyExchanges.unwrap_or([]):
+        auto t36 = qe35
+        p = vpn_additional_key_exchange_request_to_query(p, query.query_key(prefix, "Phase1AdditionalKeyExchange") + "." + str(qi34), t36)
+        qi34 = qi34 + 1
+    auto qi37 = 1
+    for qe38 in v.Phase2AdditionalKeyExchanges.unwrap_or([]):
+        auto t39 = qe38
+        p = vpn_additional_key_exchange_request_to_query(p, query.query_key(prefix, "Phase2AdditionalKeyExchange") + "." + str(qi37), t39)
+        qi37 = qi37 + 1
     return p
 
 # A bound EC2 client: credentials + region, threaded into every operation.
@@ -25523,6 +27160,15 @@ struct EC2Client:
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
+    # AcceptTransitGatewaySseConnectAttachment
+    def accept_transit_gateway_sse_connect_attachment(self, AcceptTransitGatewaySseConnectAttachmentRequest input) -> str:
+        auto p = query.query_params("AcceptTransitGatewaySseConnectAttachment", "2016-11-15")
+        auto t0 = input.TransitGatewayAttachmentId
+        p = query.query_scalar(p, "TransitGatewayAttachmentId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
     # AcceptTransitGatewayVpcAttachment
     def accept_transit_gateway_vpc_attachment(self, AcceptTransitGatewayVpcAttachmentRequest input) -> str:
         auto p = query.query_params("AcceptTransitGatewayVpcAttachment", "2016-11-15")
@@ -25539,6 +27185,8 @@ struct EC2Client:
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         p = query.query_scalar(p, "ServiceId", input.ServiceId)
         p = query.query_flat_list(p, "VpcEndpointId", input.VpcEndpointIds)
+        auto t0 = input.TransitGatewayAttachmentIds.unwrap_or([])
+        p = query.query_flat_list(p, "TransitGatewayAttachmentId", t0)
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
     # AcceptVpcPeeringConnection
@@ -25833,6 +27481,16 @@ struct EC2Client:
             p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
+    # AssociateKmsKeyId
+    def associate_kms_key_id(self, AssociateKmsKeyIdRequest input) -> str:
+        auto p = query.query_params("AssociateKmsKeyId", "2016-11-15")
+        if input.SnapshotId.is_some():
+            p = query.query_scalar(p, "SnapshotId", input.SnapshotId.unwrap())
+        p = query.query_scalar(p, "KmsKeyId", input.KmsKeyId)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
     # AssociateNatGatewayAddress
     def associate_nat_gateway_address(self, AssociateNatGatewayAddressRequest input) -> str:
         auto p = query.query_params("AssociateNatGatewayAddress", "2016-11-15")
@@ -25848,6 +27506,21 @@ struct EC2Client:
         if input.AvailabilityZoneId.is_some():
             auto t2 = input.AvailabilityZoneId.unwrap()
             p = query.query_scalar(p, "AvailabilityZoneId", t2)
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # AssociateNetworkingFlexCostAllocationPolicy
+    def associate_networking_flex_cost_allocation_policy(self, AssociateNetworkingFlexCostAllocationPolicyRequest input) -> str:
+        auto p = query.query_params("AssociateNetworkingFlexCostAllocationPolicy", "2016-11-15")
+        p = query.query_scalar(p, "FcaPolicyId", input.FcaPolicyId)
+        auto t0 = input.NetworkResourceIds.unwrap_or([])
+        p = query.query_flat_list(p, "NetworkResourceIds", t0)
+        if input.NetworkResourceScope.is_some():
+            auto t1 = input.NetworkResourceScope.unwrap()
+            p = flex_cost_allocation_network_resource_scope_to_query(p, "NetworkResourceScope", t1)
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
     # AssociateRouteServer
@@ -27474,6 +29147,20 @@ struct EC2Client:
             p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
+    # CreateMetricCategory
+    def create_metric_category(self, CreateMetricCategoryRequest input) -> str:
+        auto p = query.query_params("CreateMetricCategory", "2016-11-15")
+        p = query.query_flat_list(p, "Metric", input.Metrics)
+        auto qi0 = 1
+        for qe1 in input.TagSpecifications.unwrap_or([]):
+            p = tag_specification_to_query(p, "TagSpecification." + str(qi0), qe1)
+            qi0 = qi0 + 1
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
     # CreateNatGateway
     def create_nat_gateway(self, CreateNatGatewayRequest input) -> str:
         auto p = query.query_params("CreateNatGateway", "2016-11-15")
@@ -27667,6 +29354,34 @@ struct EC2Client:
         if input.AwsService.is_some():
             p = query.query_scalar(p, "AwsService", input.AwsService.unwrap())
         p = query.query_scalar(p, "Permission", input.Permission)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # CreateNetworkingFlexCostAllocationPolicy
+    def create_networking_flex_cost_allocation_policy(self, CreateNetworkingFlexCostAllocationPolicyRequest input) -> str:
+        auto p = query.query_params("CreateNetworkingFlexCostAllocationPolicy", "2016-11-15")
+        p = query.query_scalar(p, "NetworkResourceType", input.NetworkResourceType)
+        if input.NatFcaPolicyDocument.is_some():
+            auto t0 = input.NatFcaPolicyDocument.unwrap()
+            p = nat_flex_cost_allocation_policy_document_to_query(p, "NatFcaPolicyDocument", t0)
+        if input.InstanceFcaPolicyDocument.is_some():
+            auto t1 = input.InstanceFcaPolicyDocument.unwrap()
+            p = instance_flex_cost_allocation_policy_document_to_query(p, "InstanceFcaPolicyDocument", t1)
+        if input.PcxFcaPolicyDocument.is_some():
+            auto t2 = input.PcxFcaPolicyDocument.unwrap()
+            p = pcx_flex_cost_allocation_policy_document_to_query(p, "PcxFcaPolicyDocument", t2)
+        if input.ShowBackEnabled.is_some():
+            auto t3 = query.query_bool(input.ShowBackEnabled.unwrap())
+            p = query.query_scalar(p, "ShowBackEnabled", t3)
+        if input.Description.is_some():
+            p = query.query_scalar(p, "Description", input.Description.unwrap())
+        auto qi4 = 1
+        for qe5 in input.TagSpecifications.unwrap_or([]):
+            p = tag_specification_to_query(p, "TagSpecifications." + str(qi4), qe5)
+            qi4 = qi4 + 1
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
         if input.DryRun.is_some():
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)
@@ -27883,12 +29598,68 @@ struct EC2Client:
             p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
         if input.DryRun.is_some():
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
-        p = query.query_scalar(p, "Ipv4CidrBlock", input.Ipv4CidrBlock)
+        if input.Ipv4CidrBlock.is_some():
+            p = query.query_scalar(p, "Ipv4CidrBlock", input.Ipv4CidrBlock.unwrap())
         p = query.query_scalar(p, "NetworkType", input.NetworkType)
+        if input.VlanMode.is_some():
+            p = query.query_scalar(p, "VlanMode", input.VlanMode.unwrap())
         auto qi0 = 1
         for qe1 in input.TagSpecifications.unwrap_or([]):
             p = tag_specification_to_query(p, "TagSpecification." + str(qi0), qe1)
             qi0 = qi0 + 1
+        if input.AvailabilityZone.is_some():
+            auto t2 = input.AvailabilityZone.unwrap()
+            p = query.query_scalar(p, "AvailabilityZone", t2)
+        if input.AvailabilityZoneId.is_some():
+            auto t3 = input.AvailabilityZoneId.unwrap()
+            p = query.query_scalar(p, "AvailabilityZoneId", t3)
+        if input.DefaultNativeVlan.is_some():
+            auto t4 = str(input.DefaultNativeVlan.unwrap())
+            p = query.query_scalar(p, "DefaultNativeVlan", t4)
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # CreateSecondaryNetworkAcl
+    def create_secondary_network_acl(self, CreateSecondaryNetworkAclRequest input) -> str:
+        auto p = query.query_params("CreateSecondaryNetworkAcl", "2016-11-15")
+        if input.AddressType.is_some():
+            p = query.query_scalar(p, "AddressType", input.AddressType.unwrap())
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        p = query.query_scalar(p, "SecondaryNetworkId", input.SecondaryNetworkId)
+        auto qi0 = 1
+        for qe1 in input.TagSpecifications.unwrap_or([]):
+            p = tag_specification_to_query(p, "TagSpecification." + str(qi0), qe1)
+            qi0 = qi0 + 1
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # CreateSecondaryNetworkAclAssociation
+    def create_secondary_network_acl_association(self, CreateSecondaryNetworkAclAssociationRequest input) -> str:
+        auto p = query.query_params("CreateSecondaryNetworkAclAssociation", "2016-11-15")
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        p = query.query_scalar(p, "SecondaryNetworkAclId", input.SecondaryNetworkAclId)
+        p = query.query_scalar(p, "SecondarySubnetId", input.SecondarySubnetId)
+        auto qi0 = 1
+        for qe1 in input.TagSpecifications.unwrap_or([]):
+            p = tag_specification_to_query(p, "TagSpecification." + str(qi0), qe1)
+            qi0 = qi0 + 1
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # CreateSecondaryNetworkAclEntries
+    def create_secondary_network_acl_entries(self, CreateSecondaryNetworkAclEntriesRequest input) -> str:
+        auto p = query.query_params("CreateSecondaryNetworkAclEntries", "2016-11-15")
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto qi0 = 1
+        for qe1 in input.Entries:
+            auto t2 = qe1
+            p = secondary_network_acl_entry_request_to_query(p, "Entry." + str(qi0), t2)
+            qi0 = qi0 + 1
+        p = query.query_scalar(p, "SecondaryNetworkAclId", input.SecondaryNetworkAclId)
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
     # CreateSecondarySubnet
@@ -27904,12 +29675,15 @@ struct EC2Client:
             p = query.query_scalar(p, "AvailabilityZoneId", t1)
         if input.DryRun.is_some():
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
-        p = query.query_scalar(p, "Ipv4CidrBlock", input.Ipv4CidrBlock)
+        if input.Ipv4CidrBlock.is_some():
+            p = query.query_scalar(p, "Ipv4CidrBlock", input.Ipv4CidrBlock.unwrap())
         p = query.query_scalar(p, "SecondaryNetworkId", input.SecondaryNetworkId)
         auto qi2 = 1
         for qe3 in input.TagSpecifications.unwrap_or([]):
             p = tag_specification_to_query(p, "TagSpecification." + str(qi2), qe3)
             qi2 = qi2 + 1
+        if input.Ipv6CidrBlock.is_some():
+            p = query.query_scalar(p, "Ipv6CidrBlock", input.Ipv6CidrBlock.unwrap())
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
     # CreateSecurityGroup
@@ -28263,6 +30037,23 @@ struct EC2Client:
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
+    # CreateTransitGatewayNetworkFunctionAttachment
+    def create_transit_gateway_network_function_attachment(self, CreateTransitGatewayNetworkFunctionAttachmentRequest input) -> str:
+        auto p = query.query_params("CreateTransitGatewayNetworkFunctionAttachment", "2016-11-15")
+        p = query.query_scalar(p, "TransitGatewayId", input.TransitGatewayId)
+        p = query.query_scalar(p, "ServiceName", input.ServiceName)
+        auto t0 = input.AvailabilityZones.unwrap_or([])
+        p = query.query_flat_list(p, "AvailabilityZone", t0)
+        auto t1 = input.AvailabilityZoneIds.unwrap_or([])
+        p = query.query_flat_list(p, "AvailabilityZoneId", t1)
+        auto qi2 = 1
+        for qe3 in input.TagSpecifications.unwrap_or([]):
+            p = tag_specification_to_query(p, "TagSpecification." + str(qi2), qe3)
+            qi2 = qi2 + 1
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
     # CreateTransitGatewayPeeringAttachment
     def create_transit_gateway_peering_attachment(self, CreateTransitGatewayPeeringAttachmentRequest input) -> str:
         auto p = query.query_params("CreateTransitGatewayPeeringAttachment", "2016-11-15")
@@ -28506,6 +30297,118 @@ struct EC2Client:
             p = create_verified_access_native_application_oidc_options_to_query(p, "NativeApplicationOidcOptions", t7)
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
+    # CreateVirtualEdgeNetworkGateway
+    def create_virtual_edge_network_gateway(self, CreateVirtualEdgeNetworkGatewayRequest input) -> str:
+        auto p = query.query_params("CreateVirtualEdgeNetworkGateway", "2016-11-15")
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        p = query.query_scalar(p, "SecondaryNetworkId", input.SecondaryNetworkId)
+        auto qi0 = 1
+        for qe1 in input.TagSpecifications.unwrap_or([]):
+            p = tag_specification_to_query(p, "TagSpecification." + str(qi0), qe1)
+            qi0 = qi0 + 1
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # CreateVirtualEdgeNetworkGatewayAllowedAdvertisement
+    def create_virtual_edge_network_gateway_allowed_advertisement(self, CreateVirtualEdgeNetworkGatewayAllowedAdvertisementRequest input) -> str:
+        auto p = query.query_params("CreateVirtualEdgeNetworkGatewayAllowedAdvertisement", "2016-11-15")
+        auto t0 = input.VirtualEdgeNetworkGatewayId
+        p = query.query_scalar(p, "VirtualEdgeNetworkGatewayId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        if input.IpamPoolId.is_some():
+            p = query.query_scalar(p, "IpamPoolId", input.IpamPoolId.unwrap())
+        if input.Ipv4CidrBlock.is_some():
+            p = query.query_scalar(p, "Ipv4CidrBlock", input.Ipv4CidrBlock.unwrap())
+        if input.Ipv4NetmaskLength.is_some():
+            auto t1 = str(input.Ipv4NetmaskLength.unwrap())
+            p = query.query_scalar(p, "Ipv4NetmaskLength", t1)
+        if input.Ipv6CidrBlock.is_some():
+            p = query.query_scalar(p, "Ipv6CidrBlock", input.Ipv6CidrBlock.unwrap())
+        if input.Ipv6NetmaskLength.is_some():
+            auto t2 = str(input.Ipv6NetmaskLength.unwrap())
+            p = query.query_scalar(p, "Ipv6NetmaskLength", t2)
+        p = query.query_flat_list(p, "Type", input.Types.unwrap_or([]))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # CreateVirtualEdgeNetworkGatewayRouteTable
+    def create_virtual_edge_network_gateway_route_table(self, CreateVirtualEdgeNetworkGatewayRouteTableRequest input) -> str:
+        auto p = query.query_params("CreateVirtualEdgeNetworkGatewayRouteTable", "2016-11-15")
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        auto t0 = input.VirtualEdgeNetworkGatewayId
+        p = query.query_scalar(p, "VirtualEdgeNetworkGatewayId", t0)
+        if input.AddressType.is_some():
+            p = query.query_scalar(p, "AddressType", input.AddressType.unwrap())
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto qi1 = 1
+        for qe2 in input.TagSpecifications.unwrap_or([]):
+            p = tag_specification_to_query(p, "TagSpecification." + str(qi1), qe2)
+            qi1 = qi1 + 1
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # CreateVirtualEdgeNetworkGatewayRouteTableAssociation
+    def create_virtual_edge_network_gateway_route_table_association(self, CreateVirtualEdgeNetworkGatewayRouteTableAssociationRequest input) -> str:
+        auto p = query.query_params("CreateVirtualEdgeNetworkGatewayRouteTableAssociation", "2016-11-15")
+        if input.BgpOptions.is_some():
+            auto t0 = input.BgpOptions.unwrap()
+            p = virtual_edge_network_gateway_route_table_association_bgp_options_request_to_query(p, "BgpOptions", t0)
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        auto t1 = input.VirtualEdgeNetworkGatewayRouteTableId
+        p = query.query_scalar(p, "VirtualEdgeNetworkGatewayRouteTableId", t1)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        p = query.query_scalar(p, "SecondarySubnetId", input.SecondarySubnetId)
+        auto qi2 = 1
+        for qe3 in input.TagSpecifications.unwrap_or([]):
+            p = tag_specification_to_query(p, "TagSpecification." + str(qi2), qe3)
+            qi2 = qi2 + 1
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # CreateVirtualEdgeNetworkGatewayRoutes
+    def create_virtual_edge_network_gateway_routes(self, CreateVirtualEdgeNetworkGatewayRoutesRequest input) -> str:
+        auto p = query.query_params("CreateVirtualEdgeNetworkGatewayRoutes", "2016-11-15")
+        auto t0 = input.VirtualEdgeNetworkGatewayRouteTableId
+        p = query.query_scalar(p, "VirtualEdgeNetworkGatewayRouteTableId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto qi1 = 1
+        for qe2 in input.Routes:
+            auto t3 = qe2
+            p = virtual_edge_network_gateway_route_request_to_query(p, "Route." + str(qi1), t3)
+            qi1 = qi1 + 1
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # CreateVirtualEdgeNetworkRouteServerPeer
+    def create_virtual_edge_network_route_server_peer(self, CreateVirtualEdgeNetworkRouteServerPeerRequest input) -> str:
+        auto p = query.query_params("CreateVirtualEdgeNetworkRouteServerPeer", "2016-11-15")
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        p = query.query_scalar(p, "AmazonSideAsn", str(input.AmazonSideAsn))
+        auto t0 = input.BgpOptions
+        p = virtual_edge_network_route_server_peer_bgp_options_request_to_query(p, "BgpOptions", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        if input.Ipv4PeerAddressRange.is_some():
+            auto t1 = input.Ipv4PeerAddressRange.unwrap()
+            p = query.query_scalar(p, "Ipv4PeerAddressRange", t1)
+        if input.Ipv6PeerAddressRange.is_some():
+            auto t2 = input.Ipv6PeerAddressRange.unwrap()
+            p = query.query_scalar(p, "Ipv6PeerAddressRange", t2)
+        p = query.query_scalar(p, "SecondarySubnetId", input.SecondarySubnetId)
+        auto qi3 = 1
+        for qe4 in input.TagSpecifications.unwrap_or([]):
+            p = tag_specification_to_query(p, "TagSpecification." + str(qi3), qe4)
+            qi3 = qi3 + 1
+        if input.RouteServerEndpoint.is_some():
+            auto t5 = input.RouteServerEndpoint.unwrap()
+            p = query.query_scalar(p, "RouteServerEndpoint", t5)
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
     # CreateVolume
     def create_volume(self, CreateVolumeRequest input) -> str:
         auto p = query.query_params("CreateVolume", "2016-11-15")
@@ -28712,6 +30615,9 @@ struct EC2Client:
         for qe1 in input.TagSpecifications.unwrap_or([]):
             p = tag_specification_to_query(p, "TagSpecification." + str(qi0), qe1)
             qi0 = qi0 + 1
+        if input.RequesterPeeringConnectionOptions.is_some():
+            auto t2 = input.RequesterPeeringConnectionOptions.unwrap()
+            p = create_peering_connection_options_request_to_query(p, "RequesterPeeringConnectionOptions", t2)
         if input.DryRun.is_some():
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         p = query.query_scalar(p, "VpcId", input.VpcId)
@@ -29151,6 +31057,14 @@ struct EC2Client:
         p = query.query_scalar(p, "PrefixListId", input.PrefixListId)
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
+    # DeleteMetricCategory
+    def delete_metric_category(self, DeleteMetricCategoryRequest input) -> str:
+        auto p = query.query_params("DeleteMetricCategory", "2016-11-15")
+        p = query.query_scalar(p, "MetricCategoryId", input.MetricCategoryId)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
     # DeleteNatGateway
     def delete_nat_gateway(self, DeleteNatGatewayRequest input) -> str:
         auto p = query.query_params("DeleteNatGateway", "2016-11-15")
@@ -29227,6 +31141,14 @@ struct EC2Client:
         p = query.query_scalar(p, "NetworkInterfacePermissionId", t0)
         if input.Force.is_some():
             p = query.query_scalar(p, "Force", query.query_bool(input.Force.unwrap()))
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DeleteNetworkingFlexCostAllocationPolicies
+    def delete_networking_flex_cost_allocation_policies(self, DeleteNetworkingFlexCostAllocationPoliciesRequest input) -> str:
+        auto p = query.query_params("DeleteNetworkingFlexCostAllocationPolicies", "2016-11-15")
+        p = query.query_flat_list(p, "FcaPolicyIds", input.FcaPolicyIds)
         if input.DryRun.is_some():
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)
@@ -29315,6 +31237,40 @@ struct EC2Client:
         if input.DryRun.is_some():
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         p = query.query_scalar(p, "SecondaryNetworkId", input.SecondaryNetworkId)
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DeleteSecondaryNetworkAcl
+    def delete_secondary_network_acl(self, DeleteSecondaryNetworkAclRequest input) -> str:
+        auto p = query.query_params("DeleteSecondaryNetworkAcl", "2016-11-15")
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        p = query.query_scalar(p, "SecondaryNetworkAclId", input.SecondaryNetworkAclId)
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DeleteSecondaryNetworkAclAssociation
+    def delete_secondary_network_acl_association(self, DeleteSecondaryNetworkAclAssociationRequest input) -> str:
+        auto p = query.query_params("DeleteSecondaryNetworkAclAssociation", "2016-11-15")
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto t0 = input.SecondaryNetworkAclAssociationId
+        p = query.query_scalar(p, "SecondaryNetworkAclAssociationId", t0)
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DeleteSecondaryNetworkAclEntries
+    def delete_secondary_network_acl_entries(self, DeleteSecondaryNetworkAclEntriesRequest input) -> str:
+        auto p = query.query_params("DeleteSecondaryNetworkAclEntries", "2016-11-15")
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto qi0 = 1
+        for qe1 in input.Entries.unwrap_or([]):
+            auto t2 = qe1
+            p = secondary_network_acl_entry_key_request_to_query(p, "Entry." + str(qi0), t2)
+            qi0 = qi0 + 1
+        p = query.query_scalar(p, "SecondaryNetworkAclId", input.SecondaryNetworkAclId)
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
     # DeleteSecondarySubnet
@@ -29479,6 +31435,15 @@ struct EC2Client:
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
+    # DeleteTransitGatewayNetworkFunctionAttachment
+    def delete_transit_gateway_network_function_attachment(self, DeleteTransitGatewayNetworkFunctionAttachmentRequest input) -> str:
+        auto p = query.query_params("DeleteTransitGatewayNetworkFunctionAttachment", "2016-11-15")
+        auto t0 = input.TransitGatewayAttachmentId
+        p = query.query_scalar(p, "TransitGatewayAttachmentId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
     # DeleteTransitGatewayPeeringAttachment
     def delete_transit_gateway_peering_attachment(self, DeleteTransitGatewayPeeringAttachmentRequest input) -> str:
         auto p = query.query_params("DeleteTransitGatewayPeeringAttachment", "2016-11-15")
@@ -29595,6 +31560,76 @@ struct EC2Client:
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         if input.ClientToken.is_some():
             p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DeleteVirtualEdgeNetworkGateway
+    def delete_virtual_edge_network_gateway(self, DeleteVirtualEdgeNetworkGatewayRequest input) -> str:
+        auto p = query.query_params("DeleteVirtualEdgeNetworkGateway", "2016-11-15")
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        auto t0 = input.VirtualEdgeNetworkGatewayId
+        p = query.query_scalar(p, "VirtualEdgeNetworkGatewayId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DeleteVirtualEdgeNetworkGatewayAllowedAdvertisement
+    def delete_virtual_edge_network_gateway_allowed_advertisement(self, DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementRequest input) -> str:
+        auto p = query.query_params("DeleteVirtualEdgeNetworkGatewayAllowedAdvertisement", "2016-11-15")
+        auto t0 = input.VirtualEdgeNetworkGatewayId
+        p = query.query_scalar(p, "VirtualEdgeNetworkGatewayId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        if input.Ipv4CidrBlock.is_some():
+            p = query.query_scalar(p, "Ipv4CidrBlock", input.Ipv4CidrBlock.unwrap())
+        if input.Ipv6CidrBlock.is_some():
+            p = query.query_scalar(p, "Ipv6CidrBlock", input.Ipv6CidrBlock.unwrap())
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DeleteVirtualEdgeNetworkGatewayRouteTable
+    def delete_virtual_edge_network_gateway_route_table(self, DeleteVirtualEdgeNetworkGatewayRouteTableRequest input) -> str:
+        auto p = query.query_params("DeleteVirtualEdgeNetworkGatewayRouteTable", "2016-11-15")
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        auto t0 = input.VirtualEdgeNetworkGatewayRouteTableId
+        p = query.query_scalar(p, "VirtualEdgeNetworkGatewayRouteTableId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DeleteVirtualEdgeNetworkGatewayRouteTableAssociation
+    def delete_virtual_edge_network_gateway_route_table_association(self, DeleteVirtualEdgeNetworkGatewayRouteTableAssociationRequest input) -> str:
+        auto p = query.query_params("DeleteVirtualEdgeNetworkGatewayRouteTableAssociation", "2016-11-15")
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        auto t0 = input.VirtualEdgeNetworkGatewayRouteTableAssociationId
+        p = query.query_scalar(p, "VirtualEdgeNetworkGatewayRouteTableAssociationId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DeleteVirtualEdgeNetworkGatewayRoutes
+    def delete_virtual_edge_network_gateway_routes(self, DeleteVirtualEdgeNetworkGatewayRoutesRequest input) -> str:
+        auto p = query.query_params("DeleteVirtualEdgeNetworkGatewayRoutes", "2016-11-15")
+        auto t0 = input.VirtualEdgeNetworkGatewayRouteTableId
+        p = query.query_scalar(p, "VirtualEdgeNetworkGatewayRouteTableId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto t1 = input.Ipv4DestinationCidrBlocks.unwrap_or([])
+        p = query.query_flat_list(p, "Ipv4DestinationCidrBlock", t1)
+        auto t2 = input.Ipv6DestinationCidrBlocks.unwrap_or([])
+        p = query.query_flat_list(p, "Ipv6DestinationCidrBlock", t2)
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DeleteVirtualEdgeNetworkRouteServerPeer
+    def delete_virtual_edge_network_route_server_peer(self, DeleteVirtualEdgeNetworkRouteServerPeerRequest input) -> str:
+        auto p = query.query_params("DeleteVirtualEdgeNetworkRouteServerPeer", "2016-11-15")
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        auto t0 = input.VirtualEdgeNetworkRouteServerPeerId
+        p = query.query_scalar(p, "VirtualEdgeNetworkRouteServerPeerId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
     # DeleteVolume
@@ -30008,6 +32043,11 @@ struct EC2Client:
         if input.AllAvailabilityZones.is_some():
             auto t5 = query.query_bool(input.AllAvailabilityZones.unwrap())
             p = query.query_scalar(p, "AllAvailabilityZones", t5)
+        auto qi6 = 1
+        for qe7 in input.InstanceTypePreferences.unwrap_or([]):
+            auto t8 = qe7
+            p = capacity_block_instance_type_preference_to_query(p, "InstanceTypePreference." + str(qi6), t8)
+            qi6 = qi6 + 1
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
     # DescribeCapacityBlockStatus
@@ -31405,6 +33445,23 @@ struct EC2Client:
         p = query.query_flat_list(p, "PrefixListId", input.PrefixListIds.unwrap_or([]))
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
+    # DescribeMetricCategories
+    def describe_metric_categories(self, DescribeMetricCategoriesRequest input) -> str:
+        auto p = query.query_params("DescribeMetricCategories", "2016-11-15")
+        auto t0 = input.MetricCategoryIds.unwrap_or([])
+        p = query.query_flat_list(p, "MetricCategoryId", t0)
+        auto qi1 = 1
+        for qe2 in input.Filters.unwrap_or([]):
+            p = filter_to_query(p, "Filter." + str(qi1), qe2)
+            qi1 = qi1 + 1
+        if input.MaxResults.is_some():
+            p = query.query_scalar(p, "MaxResults", str(input.MaxResults.unwrap()))
+        if input.NextToken.is_some():
+            p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
     # DescribeMovingAddresses
     def describe_moving_addresses(self, DescribeMovingAddressesRequest input) -> str:
         auto p = query.query_params("DescribeMovingAddresses", "2016-11-15")
@@ -31582,6 +33639,39 @@ struct EC2Client:
         for qe3 in input.Filters.unwrap_or([]):
             p = filter_to_query(p, "Filter." + str(qi2), qe3)
             qi2 = qi2 + 1
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DescribeNetworkingFlexCostAllocationPolicies
+    def describe_networking_flex_cost_allocation_policies(self, DescribeNetworkingFlexCostAllocationPoliciesRequest input) -> str:
+        auto p = query.query_params("DescribeNetworkingFlexCostAllocationPolicies", "2016-11-15")
+        p = query.query_flat_list(p, "FcaPolicyIds", input.FcaPolicyIds.unwrap_or([]))
+        if input.MaxResults.is_some():
+            p = query.query_scalar(p, "MaxResults", str(input.MaxResults.unwrap()))
+        auto qi0 = 1
+        for qe1 in input.Filters.unwrap_or([]):
+            p = filter_to_query(p, "Filters." + str(qi0), qe1)
+            qi0 = qi0 + 1
+        if input.NextToken.is_some():
+            p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DescribeNetworkingFlexCostAllocationPolicyAssociations
+    def describe_networking_flex_cost_allocation_policy_associations(self, DescribeNetworkingFlexCostAllocationPolicyAssociationsRequest input) -> str:
+        auto p = query.query_params("DescribeNetworkingFlexCostAllocationPolicyAssociations", "2016-11-15")
+        auto t0 = input.FcaPolicyAssociationIds.unwrap_or([])
+        p = query.query_flat_list(p, "FcaPolicyAssociationIds", t0)
+        if input.MaxResults.is_some():
+            p = query.query_scalar(p, "MaxResults", str(input.MaxResults.unwrap()))
+        auto qi1 = 1
+        for qe2 in input.Filters.unwrap_or([]):
+            p = filter_to_query(p, "Filters." + str(qi1), qe2)
+            qi1 = qi1 + 1
+        if input.NextToken.is_some():
+            p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
     # DescribeOutpostLags
@@ -31903,6 +33993,55 @@ struct EC2Client:
             p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
         auto t2 = input.SecondaryInterfaceIds.unwrap_or([])
         p = query.query_flat_list(p, "SecondaryInterfaceId", t2)
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DescribeSecondaryNetworkAclAssociations
+    def describe_secondary_network_acl_associations(self, DescribeSecondaryNetworkAclAssociationsRequest input) -> str:
+        auto p = query.query_params("DescribeSecondaryNetworkAclAssociations", "2016-11-15")
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto qi0 = 1
+        for qe1 in input.Filters.unwrap_or([]):
+            p = filter_to_query(p, "Filter." + str(qi0), qe1)
+            qi0 = qi0 + 1
+        if input.MaxResults.is_some():
+            p = query.query_scalar(p, "MaxResults", str(input.MaxResults.unwrap()))
+        if input.NextToken.is_some():
+            p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
+        auto t2 = input.SecondaryNetworkAclAssociationIds.unwrap_or([])
+        p = query.query_flat_list(p, "SecondaryNetworkAclAssociationId", t2)
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DescribeSecondaryNetworkAclEntries
+    def describe_secondary_network_acl_entries(self, DescribeSecondaryNetworkAclEntriesRequest input) -> str:
+        auto p = query.query_params("DescribeSecondaryNetworkAclEntries", "2016-11-15")
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto qi0 = 1
+        for qe1 in input.Filters.unwrap_or([]):
+            p = filter_to_query(p, "Filter." + str(qi0), qe1)
+            qi0 = qi0 + 1
+        if input.MaxResults.is_some():
+            p = query.query_scalar(p, "MaxResults", str(input.MaxResults.unwrap()))
+        if input.NextToken.is_some():
+            p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DescribeSecondaryNetworkAcls
+    def describe_secondary_network_acls(self, DescribeSecondaryNetworkAclsRequest input) -> str:
+        auto p = query.query_params("DescribeSecondaryNetworkAcls", "2016-11-15")
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto qi0 = 1
+        for qe1 in input.Filters.unwrap_or([]):
+            p = filter_to_query(p, "Filter." + str(qi0), qe1)
+            qi0 = qi0 + 1
+        if input.MaxResults.is_some():
+            p = query.query_scalar(p, "MaxResults", str(input.MaxResults.unwrap()))
+        if input.NextToken.is_some():
+            p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
+        auto t2 = input.SecondaryNetworkAclIds.unwrap_or([])
+        p = query.query_flat_list(p, "SecondaryNetworkAclId", t2)
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
     # DescribeSecondaryNetworks
@@ -32366,6 +34505,23 @@ struct EC2Client:
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
+    # DescribeTransitGatewayNetworkFunctionAttachments
+    def describe_transit_gateway_network_function_attachments(self, DescribeTransitGatewayNetworkFunctionAttachmentsRequest input) -> str:
+        auto p = query.query_params("DescribeTransitGatewayNetworkFunctionAttachments", "2016-11-15")
+        auto t0 = input.TransitGatewayAttachmentIds.unwrap_or([])
+        p = query.query_flat_list(p, "TransitGatewayAttachmentId", t0)
+        auto qi1 = 1
+        for qe2 in input.Filters.unwrap_or([]):
+            p = filter_to_query(p, "Filter." + str(qi1), qe2)
+            qi1 = qi1 + 1
+        if input.MaxResults.is_some():
+            p = query.query_scalar(p, "MaxResults", str(input.MaxResults.unwrap()))
+        if input.NextToken.is_some():
+            p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
     # DescribeTransitGatewayPeeringAttachments
     def describe_transit_gateway_peering_attachments(self, DescribeTransitGatewayPeeringAttachmentsRequest input) -> str:
         auto p = query.query_params("DescribeTransitGatewayPeeringAttachments", "2016-11-15")
@@ -32577,6 +34733,138 @@ struct EC2Client:
             qi1 = qi1 + 1
         if input.DryRun.is_some():
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements
+    def describe_virtual_edge_network_gateway_allowed_advertisements(self, DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsRequest input) -> str:
+        auto p = query.query_params("DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements", "2016-11-15")
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto qi0 = 1
+        for qe1 in input.Filters.unwrap_or([]):
+            p = filter_to_query(p, "Filter." + str(qi0), qe1)
+            qi0 = qi0 + 1
+        if input.MaxResults.is_some():
+            p = query.query_scalar(p, "MaxResults", str(input.MaxResults.unwrap()))
+        if input.NextToken.is_some():
+            p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DescribeVirtualEdgeNetworkGatewayRouteTableAssociations
+    def describe_virtual_edge_network_gateway_route_table_associations(self, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsRequest input) -> str:
+        auto p = query.query_params("DescribeVirtualEdgeNetworkGatewayRouteTableAssociations", "2016-11-15")
+        auto t0 = input.VirtualEdgeNetworkGatewayRouteTableAssociationIds.unwrap_or([])
+        p = query.query_flat_list(p, "VirtualEdgeNetworkGatewayRouteTableAssociationId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto qi1 = 1
+        for qe2 in input.Filters.unwrap_or([]):
+            p = filter_to_query(p, "Filter." + str(qi1), qe2)
+            qi1 = qi1 + 1
+        if input.MaxResults.is_some():
+            p = query.query_scalar(p, "MaxResults", str(input.MaxResults.unwrap()))
+        if input.NextToken.is_some():
+            p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DescribeVirtualEdgeNetworkGatewayRouteTableFib
+    def describe_virtual_edge_network_gateway_route_table_fib(self, DescribeVirtualEdgeNetworkGatewayRouteTableFibRequest input) -> str:
+        auto p = query.query_params("DescribeVirtualEdgeNetworkGatewayRouteTableFib", "2016-11-15")
+        auto t0 = input.VirtualEdgeNetworkGatewayRouteTableId
+        p = query.query_scalar(p, "VirtualEdgeNetworkGatewayRouteTableId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto qi1 = 1
+        for qe2 in input.Filters.unwrap_or([]):
+            p = filter_to_query(p, "Filter." + str(qi1), qe2)
+            qi1 = qi1 + 1
+        if input.MaxResults.is_some():
+            p = query.query_scalar(p, "MaxResults", str(input.MaxResults.unwrap()))
+        if input.NextToken.is_some():
+            p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DescribeVirtualEdgeNetworkGatewayRouteTableRib
+    def describe_virtual_edge_network_gateway_route_table_rib(self, DescribeVirtualEdgeNetworkGatewayRouteTableRibRequest input) -> str:
+        auto p = query.query_params("DescribeVirtualEdgeNetworkGatewayRouteTableRib", "2016-11-15")
+        auto t0 = input.VirtualEdgeNetworkGatewayRouteTableId
+        p = query.query_scalar(p, "VirtualEdgeNetworkGatewayRouteTableId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto qi1 = 1
+        for qe2 in input.Filters.unwrap_or([]):
+            p = filter_to_query(p, "Filter." + str(qi1), qe2)
+            qi1 = qi1 + 1
+        if input.MaxResults.is_some():
+            p = query.query_scalar(p, "MaxResults", str(input.MaxResults.unwrap()))
+        if input.NextToken.is_some():
+            p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DescribeVirtualEdgeNetworkGatewayRouteTables
+    def describe_virtual_edge_network_gateway_route_tables(self, DescribeVirtualEdgeNetworkGatewayRouteTablesRequest input) -> str:
+        auto p = query.query_params("DescribeVirtualEdgeNetworkGatewayRouteTables", "2016-11-15")
+        auto t0 = input.VirtualEdgeNetworkGatewayRouteTableIds.unwrap_or([])
+        p = query.query_flat_list(p, "VirtualEdgeNetworkGatewayRouteTableId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto qi1 = 1
+        for qe2 in input.Filters.unwrap_or([]):
+            p = filter_to_query(p, "Filter." + str(qi1), qe2)
+            qi1 = qi1 + 1
+        if input.MaxResults.is_some():
+            p = query.query_scalar(p, "MaxResults", str(input.MaxResults.unwrap()))
+        if input.NextToken.is_some():
+            p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DescribeVirtualEdgeNetworkGatewayRoutes
+    def describe_virtual_edge_network_gateway_routes(self, DescribeVirtualEdgeNetworkGatewayRoutesRequest input) -> str:
+        auto p = query.query_params("DescribeVirtualEdgeNetworkGatewayRoutes", "2016-11-15")
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto qi0 = 1
+        for qe1 in input.Filters.unwrap_or([]):
+            p = filter_to_query(p, "Filter." + str(qi0), qe1)
+            qi0 = qi0 + 1
+        if input.MaxResults.is_some():
+            p = query.query_scalar(p, "MaxResults", str(input.MaxResults.unwrap()))
+        if input.NextToken.is_some():
+            p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DescribeVirtualEdgeNetworkGateways
+    def describe_virtual_edge_network_gateways(self, DescribeVirtualEdgeNetworkGatewaysRequest input) -> str:
+        auto p = query.query_params("DescribeVirtualEdgeNetworkGateways", "2016-11-15")
+        auto t0 = input.VirtualEdgeNetworkGatewayIds.unwrap_or([])
+        p = query.query_flat_list(p, "VirtualEdgeNetworkGatewayId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto qi1 = 1
+        for qe2 in input.Filters.unwrap_or([]):
+            p = filter_to_query(p, "Filter." + str(qi1), qe2)
+            qi1 = qi1 + 1
+        if input.MaxResults.is_some():
+            p = query.query_scalar(p, "MaxResults", str(input.MaxResults.unwrap()))
+        if input.NextToken.is_some():
+            p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DescribeVirtualEdgeNetworkRouteServerPeers
+    def describe_virtual_edge_network_route_server_peers(self, DescribeVirtualEdgeNetworkRouteServerPeersRequest input) -> str:
+        auto p = query.query_params("DescribeVirtualEdgeNetworkRouteServerPeers", "2016-11-15")
+        auto t0 = input.VirtualEdgeNetworkRouteServerPeerIds.unwrap_or([])
+        p = query.query_flat_list(p, "VirtualEdgeNetworkRouteServerPeerId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        auto qi1 = 1
+        for qe2 in input.Filters.unwrap_or([]):
+            p = filter_to_query(p, "Filter." + str(qi1), qe2)
+            qi1 = qi1 + 1
+        if input.MaxResults.is_some():
+            p = query.query_scalar(p, "MaxResults", str(input.MaxResults.unwrap()))
+        if input.NextToken.is_some():
+            p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
     # DescribeVolumeAttribute
@@ -33271,6 +35559,16 @@ struct EC2Client:
         p = query.query_scalar(p, "IpamResourceDiscoveryAssociationId", t0)
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
+    # DisassociateKmsKeyId
+    def disassociate_kms_key_id(self, DisassociateKmsKeyIdRequest input) -> str:
+        auto p = query.query_params("DisassociateKmsKeyId", "2016-11-15")
+        if input.SnapshotId.is_some():
+            p = query.query_scalar(p, "SnapshotId", input.SnapshotId.unwrap())
+        p = query.query_scalar(p, "KmsKeyId", input.KmsKeyId)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
     # DisassociateNatGatewayAddress
     def disassociate_nat_gateway_address(self, DisassociateNatGatewayAddressRequest input) -> str:
         auto p = query.query_params("DisassociateNatGatewayAddress", "2016-11-15")
@@ -33279,6 +35577,15 @@ struct EC2Client:
         if input.MaxDrainDurationSeconds.is_some():
             auto t0 = str(input.MaxDrainDurationSeconds.unwrap())
             p = query.query_scalar(p, "MaxDrainDurationSeconds", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # DisassociateNetworkingFlexCostAllocationPolicy
+    def disassociate_networking_flex_cost_allocation_policy(self, DisassociateNetworkingFlexCostAllocationPolicyRequest input) -> str:
+        auto p = query.query_params("DisassociateNetworkingFlexCostAllocationPolicy", "2016-11-15")
+        auto t0 = input.FcaPolicyAssociationIds
+        p = query.query_flat_list(p, "FcaPolicyAssociationIds", t0)
         if input.DryRun.is_some():
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)
@@ -34424,6 +36731,18 @@ struct EC2Client:
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
+    # GetNetworkingFlexCostAllocationPolicyVersions
+    def get_networking_flex_cost_allocation_policy_versions(self, GetNetworkingFlexCostAllocationPolicyVersionsRequest input) -> str:
+        auto p = query.query_params("GetNetworkingFlexCostAllocationPolicyVersions", "2016-11-15")
+        p = query.query_scalar(p, "FcaPolicyId", input.FcaPolicyId)
+        auto qi0 = 1
+        for qe1 in input.VersionsToInclude.unwrap_or([]):
+            p = query.query_scalar(p, "VersionsToInclude." + str(qi0), str(qe1))
+            qi0 = qi0 + 1
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
     # GetPasswordData
     def get_password_data(self, GetPasswordDataRequest input) -> str:
         auto p = query.query_params("GetPasswordData", "2016-11-15")
@@ -34983,6 +37302,11 @@ struct EC2Client:
         if input.ElasticFileSystem.is_some():
             auto t2 = input.ElasticFileSystem.unwrap()
             p = query.query_scalar(p, "ElasticFileSystem", t2)
+        if input.GlobalAccelerator.is_some():
+            auto t3 = input.GlobalAccelerator.unwrap()
+            p = query.query_scalar(p, "GlobalAccelerator", t3)
+        if input.ApiGatewayV2.is_some():
+            p = query.query_scalar(p, "ApiGatewayV2", input.ApiGatewayV2.unwrap())
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
     # ModifyAddressAttribute
@@ -35782,6 +38106,15 @@ struct EC2Client:
         p = query.query_scalar(p, "DefaultVisibility", input.DefaultVisibility)
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
+    # ModifyMetricCategory
+    def modify_metric_category(self, ModifyMetricCategoryRequest input) -> str:
+        auto p = query.query_params("ModifyMetricCategory", "2016-11-15")
+        p = query.query_scalar(p, "MetricCategoryId", input.MetricCategoryId)
+        p = query.query_flat_list(p, "Metric", input.Metrics)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
     # ModifyNetworkInterfaceAttribute
     def modify_network_interface_attribute(self, ModifyNetworkInterfaceAttributeRequest input) -> str:
         auto p = query.query_params("ModifyNetworkInterfaceAttribute", "2016-11-15")
@@ -35811,6 +38144,30 @@ struct EC2Client:
         if input.Attachment.is_some():
             auto t6 = input.Attachment.unwrap()
             p = network_interface_attachment_changes_to_query(p, "Attachment", t6)
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # ModifyNetworkingFlexCostAllocationPolicy
+    def modify_networking_flex_cost_allocation_policy(self, ModifyNetworkingFlexCostAllocationPolicyRequest input) -> str:
+        auto p = query.query_params("ModifyNetworkingFlexCostAllocationPolicy", "2016-11-15")
+        p = query.query_scalar(p, "FcaPolicyId", input.FcaPolicyId)
+        if input.NatFcaPolicyDocument.is_some():
+            auto t0 = input.NatFcaPolicyDocument.unwrap()
+            p = nat_flex_cost_allocation_policy_document_to_query(p, "NatFcaPolicyDocument", t0)
+        if input.InstanceFcaPolicyDocument.is_some():
+            auto t1 = input.InstanceFcaPolicyDocument.unwrap()
+            p = instance_flex_cost_allocation_policy_document_to_query(p, "InstanceFcaPolicyDocument", t1)
+        if input.PcxFcaPolicyDocument.is_some():
+            auto t2 = input.PcxFcaPolicyDocument.unwrap()
+            p = pcx_flex_cost_allocation_policy_document_to_query(p, "PcxFcaPolicyDocument", t2)
+        if input.ShowBackEnabled.is_some():
+            auto t3 = query.query_bool(input.ShowBackEnabled.unwrap())
+            p = query.query_scalar(p, "ShowBackEnabled", t3)
+        if input.Description.is_some():
+            p = query.query_scalar(p, "Description", input.Description.unwrap())
+        if input.ClientToken.is_some():
+            p = query.query_scalar(p, "ClientToken", input.ClientToken.unwrap())
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
     # ModifyPrivateDnsNameOptions
@@ -36081,6 +38438,35 @@ struct EC2Client:
         p = query.query_flat_list(p, "AddMiddleboxAttachmentId", t1)
         auto t2 = input.RemoveMiddleboxAttachmentIds.unwrap_or([])
         p = query.query_flat_list(p, "RemoveMiddleboxAttachmentId", t2)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # ModifyTransitGatewayNetworkFunctionAttachment
+    def modify_transit_gateway_network_function_attachment(self, ModifyTransitGatewayNetworkFunctionAttachmentRequest input) -> str:
+        auto p = query.query_params("ModifyTransitGatewayNetworkFunctionAttachment", "2016-11-15")
+        auto t0 = input.TransitGatewayAttachmentId
+        p = query.query_scalar(p, "TransitGatewayAttachmentId", t0)
+        auto t1 = input.AddAvailabilityZones.unwrap_or([])
+        p = query.query_flat_list(p, "AddAvailabilityZone", t1)
+        auto t2 = input.AddAvailabilityZoneIds.unwrap_or([])
+        p = query.query_flat_list(p, "AddAvailabilityZoneId", t2)
+        auto t3 = input.RemoveAvailabilityZones.unwrap_or([])
+        p = query.query_flat_list(p, "RemoveAvailabilityZone", t3)
+        auto t4 = input.RemoveAvailabilityZoneIds.unwrap_or([])
+        p = query.query_flat_list(p, "RemoveAvailabilityZoneId", t4)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
+    # ModifyTransitGatewayPeeringAttachment
+    def modify_transit_gateway_peering_attachment(self, ModifyTransitGatewayPeeringAttachmentRequest input) -> str:
+        auto p = query.query_params("ModifyTransitGatewayPeeringAttachment", "2016-11-15")
+        auto t0 = input.TransitGatewayAttachmentId
+        p = query.query_scalar(p, "TransitGatewayAttachmentId", t0)
+        if input.Options.is_some():
+            auto t1 = input.Options.unwrap()
+            p = modify_transit_gateway_peering_attachment_request_options_to_query(p, "Options", t1)
         if input.DryRun.is_some():
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)
@@ -36361,6 +38747,12 @@ struct EC2Client:
         if input.ElasticFileSystemExclusion.is_some():
             auto t7 = input.ElasticFileSystemExclusion.unwrap()
             p = query.query_scalar(p, "ElasticFileSystemExclusion", t7)
+        if input.GlobalAcceleratorExclusion.is_some():
+            auto t8 = input.GlobalAcceleratorExclusion.unwrap()
+            p = query.query_scalar(p, "GlobalAcceleratorExclusion", t8)
+        if input.ApiGatewayV2Exclusion.is_some():
+            auto t9 = input.ApiGatewayV2Exclusion.unwrap()
+            p = query.query_scalar(p, "ApiGatewayV2Exclusion", t9)
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
     # ModifyVpcEndpoint
@@ -36476,6 +38868,8 @@ struct EC2Client:
         p = query.query_flat_list(p, "AddAllowedPrincipals", t0)
         auto t1 = input.RemoveAllowedPrincipals.unwrap_or([])
         p = query.query_flat_list(p, "RemoveAllowedPrincipals", t1)
+        if input.PermissionType.is_some():
+            p = query.query_scalar(p, "PermissionType", input.PermissionType.unwrap())
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
     # ModifyVpcPeeringConnectionOptions
@@ -36572,6 +38966,8 @@ struct EC2Client:
     def monitor_instances(self, MonitorInstancesRequest input) -> str:
         auto p = query.query_params("MonitorInstances", "2016-11-15")
         p = query.query_flat_list(p, "InstanceId", input.InstanceIds)
+        auto t0 = input.MetricCategoryIds.unwrap_or([])
+        p = query.query_flat_list(p, "MetricCategoryId", t0)
         if input.DryRun.is_some():
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)
@@ -36879,6 +39275,15 @@ struct EC2Client:
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
+    # RejectTransitGatewaySseConnectAttachment
+    def reject_transit_gateway_sse_connect_attachment(self, RejectTransitGatewaySseConnectAttachmentRequest input) -> str:
+        auto p = query.query_params("RejectTransitGatewaySseConnectAttachment", "2016-11-15")
+        auto t0 = input.TransitGatewayAttachmentId
+        p = query.query_scalar(p, "TransitGatewayAttachmentId", t0)
+        if input.DryRun.is_some():
+            p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
+        return query.query_request(self.creds, ec2_service(), self.region, p)
+
     # RejectTransitGatewayVpcAttachment
     def reject_transit_gateway_vpc_attachment(self, RejectTransitGatewayVpcAttachmentRequest input) -> str:
         auto p = query.query_params("RejectTransitGatewayVpcAttachment", "2016-11-15")
@@ -36895,6 +39300,8 @@ struct EC2Client:
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         p = query.query_scalar(p, "ServiceId", input.ServiceId)
         p = query.query_flat_list(p, "VpcEndpointId", input.VpcEndpointIds)
+        auto t0 = input.TransitGatewayAttachmentIds.unwrap_or([])
+        p = query.query_flat_list(p, "TransitGatewayAttachmentId", t0)
         return query.query_request(self.creds, ec2_service(), self.region, p)
 
     # RejectVpcPeeringConnection
@@ -37692,6 +40099,8 @@ struct EC2Client:
     def unmonitor_instances(self, UnmonitorInstancesRequest input) -> str:
         auto p = query.query_params("UnmonitorInstances", "2016-11-15")
         p = query.query_flat_list(p, "InstanceId", input.InstanceIds)
+        auto t0 = input.MetricCategoryIds.unwrap_or([])
+        p = query.query_flat_list(p, "MetricCategoryId", t0)
         if input.DryRun.is_some():
             p = query.query_scalar(p, "DryRun", query.query_bool(input.DryRun.unwrap()))
         return query.query_request(self.creds, ec2_service(), self.region, p)

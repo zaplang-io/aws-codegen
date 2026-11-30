@@ -20,6 +20,34 @@
   ]
  },
  "operations": {
+  "ConfigureTags": {
+   "name": "ConfigureTags",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ConfigureTagsRequest"
+   },
+   "output": {
+    "shape": "ConfigureTagsResponse"
+   },
+   "idempotent": true
+  },
+  "ConfigureTagsForOrganization": {
+   "name": "ConfigureTagsForOrganization",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ConfigureTagsForOrganizationRequest"
+   },
+   "output": {
+    "shape": "ConfigureTagsForOrganizationResponse"
+   },
+   "idempotent": true
+  },
   "DescribeAffectedAccountsForOrganization": {
    "name": "DescribeAffectedAccountsForOrganization",
    "http": {
@@ -264,6 +292,88 @@
    ],
    "idempotent": true
   },
+  "DescribeTagKeys": {
+   "name": "DescribeTagKeys",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "output": {
+    "shape": "DescribeTagKeysResponse"
+   },
+   "idempotent": true
+  },
+  "DescribeTagKeysForOrganization": {
+   "name": "DescribeTagKeysForOrganization",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "output": {
+    "shape": "DescribeTagKeysForOrganizationResponse"
+   },
+   "idempotent": true
+  },
+  "DescribeTags": {
+   "name": "DescribeTags",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DescribeTagsRequest"
+   },
+   "output": {
+    "shape": "DescribeTagsResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidPaginationToken"
+    }
+   ],
+   "idempotent": true
+  },
+  "DescribeTagsForOrganization": {
+   "name": "DescribeTagsForOrganization",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DescribeTagsForOrganizationRequest"
+   },
+   "output": {
+    "shape": "DescribeTagsForOrganizationResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidPaginationToken"
+    }
+   ],
+   "idempotent": true
+  },
+  "DescribeTagsOnboardingStatus": {
+   "name": "DescribeTagsOnboardingStatus",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "output": {
+    "shape": "DescribeTagsOnboardingStatusResponse"
+   },
+   "idempotent": true
+  },
+  "DescribeTagsOnboardingStatusForOrganization": {
+   "name": "DescribeTagsOnboardingStatusForOrganization",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "output": {
+    "shape": "DescribeTagsOnboardingStatusForOrganizationResponse"
+   },
+   "idempotent": true
+  },
   "DisableHealthServiceAccessForOrganization": {
    "name": "DisableHealthServiceAccessForOrganization",
    "http": {
@@ -275,6 +385,22 @@
      "shape": "ConcurrentModificationException"
     }
    ],
+   "idempotent": true
+  },
+  "DisableTags": {
+   "name": "DisableTags",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "idempotent": true
+  },
+  "DisableTagsForOrganization": {
+   "name": "DisableTagsForOrganization",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
    "idempotent": true
   },
   "EnableHealthServiceAccessForOrganization": {
@@ -289,9 +415,36 @@
     }
    ],
    "idempotent": true
+  },
+  "EnableTags": {
+   "name": "EnableTags",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "idempotent": true
+  },
+  "EnableTagsForOrganization": {
+   "name": "EnableTagsForOrganization",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "idempotent": true
   }
  },
  "shapes": {
+  "AccountEntity": {
+   "type": "structure",
+   "members": {
+    "accountId": {
+     "shape": "accountId"
+    },
+    "accountTags": {
+     "shape": "AccountTagSet"
+    }
+   }
+  },
   "AccountEntityAggregate": {
    "type": "structure",
    "members": {
@@ -311,6 +464,109 @@
    "member": {
     "shape": "AccountEntityAggregate"
    }
+  },
+  "AccountTag": {
+   "type": "structure",
+   "members": {
+    "key": {
+     "shape": "tagKey"
+    },
+    "value": {
+     "shape": "tagValue"
+    },
+    "type": {
+     "shape": "AccountTagType"
+    }
+   }
+  },
+  "AccountTagKey": {
+   "type": "string",
+   "max": 127,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9 _.:\\/=+\\-@]{1,127}"
+  },
+  "AccountTagList": {
+   "type": "list",
+   "member": {
+    "shape": "AccountTag"
+   }
+  },
+  "AccountTagSet": {
+   "type": "map",
+   "key": {
+    "shape": "AccountTagKey"
+   },
+   "value": {
+    "shape": "AccountTagValue"
+   },
+   "max": 10
+  },
+  "AccountTagType": {
+   "type": "string",
+   "enum": [
+    "ACCOUNT_RESOURCE_TAG"
+   ]
+  },
+  "AccountTagValue": {
+   "type": "string",
+   "max": 255,
+   "min": 0,
+   "pattern": "[a-zA-Z0-9 _.:\\/=+\\-@]{0,255}"
+  },
+  "AffectedAccountEntityList": {
+   "type": "list",
+   "member": {
+    "shape": "AccountEntity"
+   }
+  },
+  "AffectedAccountFilter": {
+   "type": "structure",
+   "members": {
+    "eventArn": {
+     "shape": "eventArn"
+    },
+    "tags": {
+     "shape": "AffectedAccountsForOrganizationTagFilter"
+    }
+   }
+  },
+  "AffectedAccountsForOrganizationTagFilter": {
+   "type": "map",
+   "key": {
+    "shape": "TagFilterKey"
+   },
+   "value": {
+    "shape": "AffectedAccountsForOrganizationTagValueList"
+   },
+   "max": 10,
+   "min": 0
+  },
+  "AffectedAccountsForOrganizationTagValueList": {
+   "type": "list",
+   "member": {
+    "shape": "TagFilterValue"
+   },
+   "max": 50,
+   "min": 1
+  },
+  "AffectedEntitiesForOrganizationTagFilter": {
+   "type": "map",
+   "key": {
+    "shape": "TagFilterKey"
+   },
+   "value": {
+    "shape": "AffectedEntitiesForOrganizationTagValueList"
+   },
+   "max": 10,
+   "min": 0
+  },
+  "AffectedEntitiesForOrganizationTagValueList": {
+   "type": "list",
+   "member": {
+    "shape": "TagFilterValue"
+   },
+   "max": 50,
+   "min": 1
   },
   "AffectedEntity": {
    "type": "structure",
@@ -336,13 +592,19 @@
     "statusCode": {
      "shape": "entityStatusCode"
     },
-    "tags": {
-     "shape": "tagSet"
+    "resourceTags": {
+     "shape": "ResourceTagSet"
+    },
+    "accountTags": {
+     "shape": "AccountTagSet"
     },
     "entityMetadata": {
      "shape": "entityMetadata"
     }
    }
+  },
+  "Boolean": {
+   "type": "boolean"
   },
   "ConcurrentModificationException": {
    "type": "structure",
@@ -352,6 +614,90 @@
     }
    },
    "exception": true
+  },
+  "ConfigureTagsForOrganizationRequest": {
+   "type": "structure",
+   "required": [
+    "tagKeys"
+   ],
+   "members": {
+    "tagKeys": {
+     "shape": "ConfigureTagsForOrganizationTagKeyList"
+    }
+   }
+  },
+  "ConfigureTagsForOrganizationResponse": {
+   "type": "structure",
+   "members": {
+    "configuredTagKeys": {
+     "shape": "ConfigureTagsForOrganizationResponseTagKeyList"
+    }
+   }
+  },
+  "ConfigureTagsForOrganizationResponseTagKeyList": {
+   "type": "list",
+   "member": {
+    "shape": "OrganizationTagKey"
+   },
+   "max": 10,
+   "min": 1
+  },
+  "ConfigureTagsForOrganizationTagKeyList": {
+   "type": "list",
+   "member": {
+    "shape": "TagKeyForOrganization"
+   },
+   "max": 10,
+   "min": 1
+  },
+  "ConfigureTagsRequest": {
+   "type": "structure",
+   "required": [
+    "tagKeys"
+   ],
+   "members": {
+    "tagKeys": {
+     "shape": "ConfigureTagsRequestTagKeyList"
+    }
+   }
+  },
+  "ConfigureTagsRequestTagKeyList": {
+   "type": "list",
+   "member": {
+    "shape": "ConfigureTagsTagKey"
+   },
+   "max": 10,
+   "min": 1
+  },
+  "ConfigureTagsResourceTagKeyList": {
+   "type": "list",
+   "member": {
+    "shape": "ResourceTagKey"
+   },
+   "max": 10,
+   "min": 1
+  },
+  "ConfigureTagsResponse": {
+   "type": "structure",
+   "members": {
+    "configuredTagKeys": {
+     "shape": "ConfigureTagsResourceTagKeyList"
+    }
+   }
+  },
+  "ConfigureTagsTagKey": {
+   "type": "structure",
+   "required": [
+    "key"
+   ],
+   "members": {
+    "key": {
+     "shape": "resourceTagKey"
+    },
+    "enabledForEventBridge": {
+     "shape": "Boolean"
+    }
+   }
   },
   "DateTimeRange": {
    "type": "structure",
@@ -378,6 +724,9 @@
     },
     "maxResults": {
      "shape": "maxResults"
+    },
+    "filter": {
+     "shape": "AffectedAccountFilter"
     }
    }
   },
@@ -386,6 +735,9 @@
    "members": {
     "affectedAccounts": {
      "shape": "affectedAccountsList"
+    },
+    "affectedAccountEntities": {
+     "shape": "AffectedAccountEntityList"
     },
     "eventScopeCode": {
      "shape": "eventScopeCode"
@@ -468,6 +820,25 @@
     }
    }
   },
+  "DescribeAffectedEntitiesTagFilter": {
+   "type": "map",
+   "key": {
+    "shape": "TagFilterKey"
+   },
+   "value": {
+    "shape": "DescribeAffectedEntitiesTagValueList"
+   },
+   "max": 10,
+   "min": 0
+  },
+  "DescribeAffectedEntitiesTagValueList": {
+   "type": "list",
+   "member": {
+    "shape": "TagFilterValue"
+   },
+   "max": 50,
+   "min": 1
+  },
   "DescribeEntityAggregatesForOrganizationRequest": {
    "type": "structure",
    "required": [
@@ -479,6 +850,9 @@
     },
     "awsAccountIds": {
      "shape": "OrganizationAccountIdsList"
+    },
+    "filter": {
+     "shape": "OrganizationEntityAggregateFilter"
     }
    }
   },
@@ -495,6 +869,9 @@
    "members": {
     "eventArns": {
      "shape": "EventArnsList"
+    },
+    "filter": {
+     "shape": "EntityAggregateFilter"
     }
    }
   },
@@ -505,6 +882,25 @@
      "shape": "EntityAggregateList"
     }
    }
+  },
+  "DescribeEntityAggregatesTagFilter": {
+   "type": "map",
+   "key": {
+    "shape": "TagFilterKey"
+   },
+   "value": {
+    "shape": "DescribeEntityAggregatesTagValueList"
+   },
+   "max": 10,
+   "min": 0
+  },
+  "DescribeEntityAggregatesTagValueList": {
+   "type": "list",
+   "member": {
+    "shape": "TagFilterValue"
+   },
+   "max": 50,
+   "min": 1
   },
   "DescribeEventAggregatesRequest": {
    "type": "structure",
@@ -695,6 +1091,25 @@
     }
    }
   },
+  "DescribeEventsTagFilter": {
+   "type": "map",
+   "key": {
+    "shape": "TagFilterKey"
+   },
+   "value": {
+    "shape": "DescribeEventsTagValueList"
+   },
+   "max": 10,
+   "min": 0
+  },
+  "DescribeEventsTagValueList": {
+   "type": "list",
+   "member": {
+    "shape": "TagFilterValue"
+   },
+   "max": 50,
+   "min": 1
+  },
   "DescribeHealthServiceStatusForOrganizationResponse": {
    "type": "structure",
    "members": {
@@ -728,6 +1143,93 @@
     }
    }
   },
+  "DescribeTagKeysForOrganizationResponse": {
+   "type": "structure",
+   "members": {
+    "keys": {
+     "shape": "OrganizationTagKeyList"
+    }
+   }
+  },
+  "DescribeTagKeysResponse": {
+   "type": "structure",
+   "members": {
+    "keys": {
+     "shape": "ResourceTagKeyList"
+    }
+   }
+  },
+  "DescribeTagsForOrganizationFilter": {
+   "type": "structure",
+   "members": {
+    "tagTypes": {
+     "shape": "OrganizationTagTypeFilter"
+    }
+   }
+  },
+  "DescribeTagsForOrganizationRequest": {
+   "type": "structure",
+   "members": {
+    "filter": {
+     "shape": "DescribeTagsForOrganizationFilter"
+    },
+    "nextToken": {
+     "shape": "nextToken"
+    },
+    "maxResults": {
+     "shape": "maxResultsLowerRange"
+    }
+   }
+  },
+  "DescribeTagsForOrganizationResponse": {
+   "type": "structure",
+   "members": {
+    "tags": {
+     "shape": "OrganizationTagList"
+    },
+    "nextToken": {
+     "shape": "nextToken"
+    }
+   }
+  },
+  "DescribeTagsOnboardingStatusForOrganizationResponse": {
+   "type": "structure",
+   "members": {
+    "status": {
+     "shape": "TagsOnboardingStatusForOrganization"
+    }
+   }
+  },
+  "DescribeTagsOnboardingStatusResponse": {
+   "type": "structure",
+   "members": {
+    "status": {
+     "shape": "TagsOnboardingStatus"
+    }
+   }
+  },
+  "DescribeTagsRequest": {
+   "type": "structure",
+   "members": {
+    "nextToken": {
+     "shape": "nextToken"
+    },
+    "maxResults": {
+     "shape": "maxResultsLowerRange"
+    }
+   }
+  },
+  "DescribeTagsResponse": {
+   "type": "structure",
+   "members": {
+    "tags": {
+     "shape": "AccountTagList"
+    },
+    "nextToken": {
+     "shape": "nextToken"
+    }
+   }
+  },
   "EntityAccountFilter": {
    "type": "structure",
    "required": [
@@ -742,6 +1244,9 @@
     },
     "statusCodes": {
      "shape": "entityStatusCodeList"
+    },
+    "tags": {
+     "shape": "AffectedEntitiesForOrganizationTagFilter"
     }
    }
   },
@@ -756,6 +1261,14 @@
     },
     "statuses": {
      "shape": "entityStatuses"
+    }
+   }
+  },
+  "EntityAggregateFilter": {
+   "type": "structure",
+   "members": {
+    "tags": {
+     "shape": "DescribeEntityAggregatesTagFilter"
     }
    }
   },
@@ -784,7 +1297,7 @@
      "shape": "dateTimeRangeList"
     },
     "tags": {
-     "shape": "tagFilter"
+     "shape": "DescribeAffectedEntitiesTagFilter"
     },
     "statusCodes": {
      "shape": "entityStatusCodeList"
@@ -972,7 +1485,7 @@
      "shape": "eventTypeCategoryList"
     },
     "tags": {
-     "shape": "tagFilter"
+     "shape": "DescribeEventsTagFilter"
     },
     "eventStatusCodes": {
      "shape": "eventStatusCodeList"
@@ -1194,6 +1707,33 @@
     }
    }
   },
+  "OrganizationEntityAggregateFilter": {
+   "type": "structure",
+   "members": {
+    "tags": {
+     "shape": "OrganizationEntityAggregateTagFilter"
+    }
+   }
+  },
+  "OrganizationEntityAggregateTagFilter": {
+   "type": "map",
+   "key": {
+    "shape": "TagFilterKey"
+   },
+   "value": {
+    "shape": "OrganizationEntityAggregateTagValueList"
+   },
+   "max": 10,
+   "min": 0
+  },
+  "OrganizationEntityAggregateTagValueList": {
+   "type": "list",
+   "member": {
+    "shape": "TagFilterValue"
+   },
+   "max": 50,
+   "min": 1
+  },
   "OrganizationEntityAggregatesList": {
    "type": "list",
    "member": {
@@ -1340,6 +1880,9 @@
     },
     "personas": {
      "shape": "EventPersonaList"
+    },
+    "tags": {
+     "shape": "OrganizationEventTagFilter"
     }
    }
   },
@@ -1348,6 +1891,116 @@
    "member": {
     "shape": "OrganizationEvent"
    }
+  },
+  "OrganizationEventTagFilter": {
+   "type": "map",
+   "key": {
+    "shape": "TagFilterKey"
+   },
+   "value": {
+    "shape": "OrganizationEventTagValueList"
+   },
+   "max": 10,
+   "min": 0
+  },
+  "OrganizationEventTagValueList": {
+   "type": "list",
+   "member": {
+    "shape": "TagFilterValue"
+   },
+   "max": 50,
+   "min": 1
+  },
+  "OrganizationTag": {
+   "type": "structure",
+   "members": {
+    "key": {
+     "shape": "tagKey"
+    },
+    "value": {
+     "shape": "tagValue"
+    },
+    "type": {
+     "shape": "OrganizationTagType"
+    }
+   }
+  },
+  "OrganizationTagKey": {
+   "type": "structure",
+   "members": {
+    "key": {
+     "shape": "organizationTagKey"
+    },
+    "enabledForEventBridge": {
+     "shape": "Boolean"
+    },
+    "status": {
+     "shape": "TagKeyStatus"
+    }
+   }
+  },
+  "OrganizationTagKeyList": {
+   "type": "list",
+   "member": {
+    "shape": "OrganizationTagKey"
+   }
+  },
+  "OrganizationTagList": {
+   "type": "list",
+   "member": {
+    "shape": "OrganizationTag"
+   }
+  },
+  "OrganizationTagType": {
+   "type": "string",
+   "enum": [
+    "ORGANIZATION_RESOURCE_TAG",
+    "ORGANIZATION_ACCOUNT_TAG"
+   ]
+  },
+  "OrganizationTagTypeFilter": {
+   "type": "list",
+   "member": {
+    "shape": "OrganizationTagType"
+   },
+   "max": 2,
+   "min": 1
+  },
+  "ResourceTagKey": {
+   "type": "structure",
+   "members": {
+    "key": {
+     "shape": "resourceTagKey"
+    },
+    "enabledForEventBridge": {
+     "shape": "Boolean"
+    },
+    "status": {
+     "shape": "TagKeyStatus"
+    }
+   }
+  },
+  "ResourceTagKeyList": {
+   "type": "list",
+   "member": {
+    "shape": "ResourceTagKey"
+   }
+  },
+  "ResourceTagSet": {
+   "type": "map",
+   "key": {
+    "shape": "resourceTagKey"
+   },
+   "value": {
+    "shape": "ResourceTagValue"
+   },
+   "max": 10
+  },
+  "ResourceTagValue": {
+   "type": "string",
+   "max": 255,
+   "min": 0,
+   "pattern": "[a-zA-Z0-9 _.:\\/=+\\-@]{0,255}"
   },
   "ServiceLifecycle": {
    "type": "structure",
@@ -1382,6 +2035,53 @@
    "member": {
     "shape": "ServiceLifecycle"
    }
+  },
+  "TagFilterKey": {
+   "type": "string",
+   "max": 127,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9 _.:\\/=+\\-@]{1,127}"
+  },
+  "TagFilterValue": {
+   "type": "string",
+   "max": 255,
+   "min": 0,
+   "pattern": "[a-zA-Z0-9 _.:\\/=+\\-@]{0,255}"
+  },
+  "TagKeyForOrganization": {
+   "type": "structure",
+   "required": [
+    "key"
+   ],
+   "members": {
+    "key": {
+     "shape": "organizationTagKey"
+    },
+    "enabledForEventBridge": {
+     "shape": "Boolean"
+    }
+   }
+  },
+  "TagKeyStatus": {
+   "type": "string",
+   "enum": [
+    "PENDING",
+    "ACTIVE"
+   ]
+  },
+  "TagsOnboardingStatus": {
+   "type": "string",
+   "enum": [
+    "ENABLED",
+    "DISABLED"
+   ]
+  },
+  "TagsOnboardingStatusForOrganization": {
+   "type": "string",
+   "enum": [
+    "ENABLED",
+    "DISABLED"
+   ]
   },
   "UnsupportedLocale": {
    "type": "structure",
@@ -1637,6 +2337,12 @@
    "min": 4,
    "pattern": "[a-zA-Z0-9=/+_.-]{4,10000}"
   },
+  "organizationTagKey": {
+   "type": "string",
+   "max": 127,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9 _.:/=+\\-@]{1,127}"
+  },
   "region": {
    "type": "string",
    "max": 25,
@@ -1650,6 +2356,12 @@
    },
    "max": 10,
    "min": 1
+  },
+  "resourceTagKey": {
+   "type": "string",
+   "max": 127,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9 _.:\\/=+\\-@]{1,127}"
   },
   "service": {
    "type": "string",
@@ -1668,27 +2380,10 @@
   "string": {
    "type": "string"
   },
-  "tagFilter": {
-   "type": "list",
-   "member": {
-    "shape": "tagSet"
-   },
-   "max": 50
-  },
   "tagKey": {
    "type": "string",
    "max": 127,
    "pattern": ".{0,127}"
-  },
-  "tagSet": {
-   "type": "map",
-   "key": {
-    "shape": "tagKey"
-   },
-   "value": {
-    "shape": "tagValue"
-   },
-   "max": 50
   },
   "tagValue": {
    "type": "string",

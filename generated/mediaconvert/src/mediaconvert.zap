@@ -17,7 +17,7 @@
 #
 # Coverage (rest-json): 34 operations — 34 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   295 structs (198 @derive(Json)), 474 enums, 8 error variants.
+#   300 structs (202 @derive(Json)), 481 enums, 8 error variants.
 #   7 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -332,6 +332,8 @@ enum AudioCodec:
     AIFF
     AC3
     AC4
+    DTSX
+    DTSC
     EAC3
     EAC3_ATMOS
     VORBIS
@@ -423,6 +425,7 @@ enum AudioTypeControl:
 @json(open)
 enum Av1AdaptiveQuantization:
     OFF
+    AUTO
     LOW
     MEDIUM
     HIGH
@@ -435,6 +438,13 @@ enum Av1AdaptiveQuantization:
 enum Av1BitDepth:
     BIT_8
     BIT_10
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum Av1FastDecode:
+    DISABLED
+    ENABLED
     Unknown(str value)
 
 @derive(Json)
@@ -462,6 +472,13 @@ enum Av1FramerateConversionAlgorithm:
 
 @derive(Json)
 @json(open)
+enum Av1GopSizeUnits:
+    FRAMES
+    SECONDS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum Av1RateControlMode:
     CBR
     QVBR
@@ -478,6 +495,13 @@ enum Av1SceneChangeDetect:
 @derive(Json)
 @json(open)
 enum Av1SpatialAdaptiveQuantization:
+    DISABLED
+    ENABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum Av1TemporalAdaptiveQuantization:
     DISABLED
     ENABLED
     Unknown(str value)
@@ -671,6 +695,13 @@ enum CaptionDestinationType:
     TELETEXT
     TTML
     WEBVTT
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CaptionSource:
+    INPUT_CAPTION_SELECTOR
+    SMART_SUBTITLE
     Unknown(str value)
 
 @derive(Json)
@@ -1259,6 +1290,13 @@ enum DropFrameTimecode:
 
 @derive(Json)
 @json(open)
+enum DtsxCodingMode:
+    CODING_MODE_5_1
+    CODING_MODE_5_1_4
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum DvbSubSubtitleFallbackFont:
     BEST_MATCH
     MONOSPACED_SANSSERIF
@@ -1361,6 +1399,13 @@ enum DvbddsHandling:
 enum DynamicAudioSelectorType:
     ALL_TRACKS
     LANGUAGE_CODE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DynamicMultiviewSettingsEnabled:
+    DISABLED
+    ENABLED
     Unknown(str value)
 
 @derive(Json)
@@ -1555,6 +1600,13 @@ enum Eac3SurroundMode:
     NOT_INDICATED
     ENABLED
     DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ElementalInferenceFeature:
+    SMART_CROP
+    SMART_SUBTITLE
     Unknown(str value)
 
 @derive(Json)
@@ -4270,6 +4322,8 @@ struct AudioCodecSettings:
     Optional[Ac4Settings] Ac4Settings
     Optional[AiffSettings] AiffSettings
     Optional[AudioCodec] Codec
+    Optional[DtscSettings] DtscSettings
+    Optional[DtsxSettings] DtsxSettings
     Optional[Eac3AtmosSettings] Eac3AtmosSettings
     Optional[Eac3Settings] Eac3Settings
     Optional[FlacSettings] FlacSettings
@@ -4384,12 +4438,14 @@ struct Av1Settings:
     Optional[Av1AdaptiveQuantization] AdaptiveQuantization
     Optional[Av1BitDepth] BitDepth
     Optional[int64] Bitrate
+    Optional[Av1FastDecode] FastDecode
     Optional[Av1FilmGrainSynthesis] FilmGrainSynthesis
     Optional[Av1FramerateControl] FramerateControl
     Optional[Av1FramerateConversionAlgorithm] FramerateConversionAlgorithm
     Optional[int64] FramerateDenominator
     Optional[int64] FramerateNumerator
     Optional[float64] GopSize
+    Optional[Av1GopSizeUnits] GopSizeUnits
     Optional[int64] MaxBitrate
     Optional[int64] NumberBFramesBetweenReferenceFrames
     Optional[list[FrameMetricType]] PerFrameMetrics
@@ -4400,6 +4456,7 @@ struct Av1Settings:
     Optional[int64] SlidingWindowMs
     Optional[int64] SlidingWindowPeakBitrate
     Optional[Av1SpatialAdaptiveQuantization] SpatialAdaptiveQuantization
+    Optional[Av1TemporalAdaptiveQuantization] TemporalAdaptiveQuantization
 
 @derive(Json)
 struct AvailBlanking:
@@ -4473,15 +4530,17 @@ struct CancelJobResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
-# no @derive(Json): member(s) DestinationSettings: CaptionDestinationSettings not derivable (list/map collections);
+# no @derive(Json): member(s) AudioSourceNames: list[str], DestinationSettings: CaptionDestinationSettings not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CaptionDescription:
+    Optional[list[str]] AudioSourceNames
     Optional[str] CaptionSelectorName
     Optional[str] CustomLanguageCode
     Optional[CaptionDestinationSettings] DestinationSettings
     Optional[LanguageCode] LanguageCode
     Optional[str] LanguageDescription
+    Optional[CaptionSource] Source
 
 # no @derive(Json): member(s) DestinationSettings: CaptionDestinationSettings not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -4716,6 +4775,7 @@ struct CreateJobRequest:
     Optional[AccelerationSettings] AccelerationSettings
     Optional[BillingTagsSource] BillingTagsSource
     Optional[str] ClientRequestToken
+    Optional[ElementalInferenceSettings] ElementalInferenceSettings
     Optional[list[HopDestination]] HopDestinations
     Optional[str] JobEngineVersion
     Optional[str] JobTemplate
@@ -4740,6 +4800,7 @@ struct CreateJobTemplateRequest:
     Optional[AccelerationSettings] AccelerationSettings
     Optional[str] Category
     Optional[str] Description
+    Optional[ElementalInferenceSettings] ElementalInferenceSettings
     Optional[list[HopDestination]] HopDestinations
     str Name
     Optional[int64] Priority
@@ -4960,6 +5021,17 @@ struct DolbyVisionMetadata:
     Optional[DolbyVisionPresence] Rpu
 
 @derive(Json)
+struct DtscSettings:
+    Optional[int64] Bitrate
+    Optional[int64] SampleRate
+
+@derive(Json)
+struct DtsxSettings:
+    Optional[int64] Bitrate
+    Optional[DtsxCodingMode] CodingMode
+    Optional[int64] SampleRate
+
+@derive(Json)
 struct DurationControl:
     Optional[int64] IntegerDurationMaximumCompressionDenominator
     Optional[int64] IntegerDurationMaximumCompressionNumerator
@@ -5028,6 +5100,13 @@ struct DynamicAudioSelector:
     Optional[int64] Offset
     Optional[DynamicAudioSelectorType] SelectorType
 
+# no @derive(Json): member(s) Regions: list[Rectangle] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DynamicMultiviewSettings:
+    Optional[DynamicMultiviewSettingsEnabled] Enabled
+    Optional[list[Rectangle]] Regions
+
 @derive(Json)
 struct Eac3AtmosSettings:
     Optional[int64] Bitrate
@@ -5072,17 +5151,25 @@ struct Eac3Settings:
     Optional[Eac3SurroundExMode] SurroundExMode
     Optional[Eac3SurroundMode] SurroundMode
 
-# no @derive(Json): member(s) Features: list[str], Feeds: list[ElementalInferenceFeed] not derivable (list/map collections);
+# no @derive(Json): member(s) Features: list[ElementalInferenceFeature], Feeds: list[ElementalInferenceFeed] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ElementalInferenceConfiguration:
-    Optional[list[str]] Features
+    Optional[list[ElementalInferenceFeature]] Features
     Optional[list[ElementalInferenceFeed]] Feeds
 
 @derive(Json)
 struct ElementalInferenceFeed:
     Optional[str] Arn
     Optional[ElementalInferenceFeedManagementState] FeedManagementState
+
+@derive(Json)
+struct ElementalInferenceFeedConfigurationSource:
+    Optional[str] FeedArn
+
+@derive(Json)
+struct ElementalInferenceSettings:
+    Optional[ElementalInferenceFeedConfigurationSource] FeedConfigurationSource
 
 @derive(Json)
 struct EmbeddedDestinationSettings:
@@ -5640,6 +5727,7 @@ struct Job:
     Optional[DateTime] CreatedAt
     Optional[JobPhase] CurrentPhase
     Optional[ElementalInferenceConfiguration] ElementalInferenceConfiguration
+    Optional[ElementalInferenceSettings] ElementalInferenceSettings
     Optional[int64] ErrorCode
     Optional[str] ErrorMessage
     Optional[list[HopDestination]] HopDestinations
@@ -5706,6 +5794,7 @@ struct JobTemplate:
     Optional[str] Category
     Optional[DateTime] CreatedAt
     Optional[str] Description
+    Optional[ElementalInferenceSettings] ElementalInferenceSettings
     Optional[list[HopDestination]] HopDestinations
     Optional[DateTime] LastUpdated
     str Name
@@ -6608,6 +6697,7 @@ struct UpdateJobTemplateRequest:
     Optional[AccelerationSettings] AccelerationSettings
     Optional[str] Category
     Optional[str] Description
+    Optional[ElementalInferenceSettings] ElementalInferenceSettings
     Optional[list[HopDestination]] HopDestinations
     str Name
     Optional[int64] Priority
@@ -6683,7 +6773,7 @@ struct VideoCodecSettings:
     Optional[Vp9Settings] Vp9Settings
     Optional[XavcSettings] XavcSettings
 
-# no @derive(Json): member(s) CodecSettings: VideoCodecSettings, VideoPreprocessors: VideoPreprocessor not derivable (list/map collections);
+# no @derive(Json): member(s) CodecSettings: VideoCodecSettings, DynamicMultiviewSettings: DynamicMultiviewSettings, VideoPreprocessors: VideoPreprocessor not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct VideoDescription:
@@ -6694,6 +6784,7 @@ struct VideoDescription:
     Optional[ColorMetadata] ColorMetadata
     Optional[Rectangle] Crop
     Optional[DropFrameTimecode] DropFrameTimecode
+    Optional[DynamicMultiviewSettings] DynamicMultiviewSettings
     Optional[int64] FixedAfd
     Optional[int64] Height
     Optional[Rectangle] Position
@@ -7257,57 +7348,66 @@ def av1_settings_to_json(Av1Settings v) -> str:
     if v.Bitrate.is_some():
         auto u2 = v.Bitrate.unwrap()
         parts.append("\"bitrate\":" + str(u2))
+    if v.FastDecode.is_some():
+        auto u3 = v.FastDecode.unwrap()
+        parts.append("\"fastDecode\":" + u3.to_json())
     if v.FilmGrainSynthesis.is_some():
-        auto u3 = v.FilmGrainSynthesis.unwrap()
-        parts.append("\"filmGrainSynthesis\":" + u3.to_json())
+        auto u4 = v.FilmGrainSynthesis.unwrap()
+        parts.append("\"filmGrainSynthesis\":" + u4.to_json())
     if v.FramerateControl.is_some():
-        auto u4 = v.FramerateControl.unwrap()
-        parts.append("\"framerateControl\":" + u4.to_json())
+        auto u5 = v.FramerateControl.unwrap()
+        parts.append("\"framerateControl\":" + u5.to_json())
     if v.FramerateConversionAlgorithm.is_some():
-        auto u5 = v.FramerateConversionAlgorithm.unwrap()
-        parts.append("\"framerateConversionAlgorithm\":" + u5.to_json())
+        auto u6 = v.FramerateConversionAlgorithm.unwrap()
+        parts.append("\"framerateConversionAlgorithm\":" + u6.to_json())
     if v.FramerateDenominator.is_some():
-        auto u6 = v.FramerateDenominator.unwrap()
-        parts.append("\"framerateDenominator\":" + str(u6))
+        auto u7 = v.FramerateDenominator.unwrap()
+        parts.append("\"framerateDenominator\":" + str(u7))
     if v.FramerateNumerator.is_some():
-        auto u7 = v.FramerateNumerator.unwrap()
-        parts.append("\"framerateNumerator\":" + str(u7))
+        auto u8 = v.FramerateNumerator.unwrap()
+        parts.append("\"framerateNumerator\":" + str(u8))
     if v.GopSize.is_some():
-        auto u8 = v.GopSize.unwrap()
-        parts.append("\"gopSize\":" + str(u8))
+        auto u9 = v.GopSize.unwrap()
+        parts.append("\"gopSize\":" + str(u9))
+    if v.GopSizeUnits.is_some():
+        auto u10 = v.GopSizeUnits.unwrap()
+        parts.append("\"gopSizeUnits\":" + u10.to_json())
     if v.MaxBitrate.is_some():
-        auto u9 = v.MaxBitrate.unwrap()
-        parts.append("\"maxBitrate\":" + str(u9))
+        auto u11 = v.MaxBitrate.unwrap()
+        parts.append("\"maxBitrate\":" + str(u11))
     if v.NumberBFramesBetweenReferenceFrames.is_some():
-        auto u10 = v.NumberBFramesBetweenReferenceFrames.unwrap()
-        parts.append("\"numberBFramesBetweenReferenceFrames\":" + str(u10))
+        auto u12 = v.NumberBFramesBetweenReferenceFrames.unwrap()
+        parts.append("\"numberBFramesBetweenReferenceFrames\":" + str(u12))
     if v.PerFrameMetrics.is_some():
-        auto u11 = v.PerFrameMetrics.unwrap()
-        list[str] e12 = []
-        for x12 in u11:
-            e12.append(x12.to_json())
-        parts.append("\"perFrameMetrics\":" + mediaconvert_json_arr(e12))
+        auto u13 = v.PerFrameMetrics.unwrap()
+        list[str] e14 = []
+        for x14 in u13:
+            e14.append(x14.to_json())
+        parts.append("\"perFrameMetrics\":" + mediaconvert_json_arr(e14))
     if v.QvbrSettings.is_some():
-        auto u13 = v.QvbrSettings.unwrap()
-        parts.append("\"qvbrSettings\":" + u13.to_json())
+        auto u15 = v.QvbrSettings.unwrap()
+        parts.append("\"qvbrSettings\":" + u15.to_json())
     if v.RateControlMode.is_some():
-        auto u14 = v.RateControlMode.unwrap()
-        parts.append("\"rateControlMode\":" + u14.to_json())
+        auto u16 = v.RateControlMode.unwrap()
+        parts.append("\"rateControlMode\":" + u16.to_json())
     if v.SceneChangeDetect.is_some():
-        auto u15 = v.SceneChangeDetect.unwrap()
-        parts.append("\"sceneChangeDetect\":" + u15.to_json())
+        auto u17 = v.SceneChangeDetect.unwrap()
+        parts.append("\"sceneChangeDetect\":" + u17.to_json())
     if v.Slices.is_some():
-        auto u16 = v.Slices.unwrap()
-        parts.append("\"slices\":" + str(u16))
+        auto u18 = v.Slices.unwrap()
+        parts.append("\"slices\":" + str(u18))
     if v.SlidingWindowMs.is_some():
-        auto u17 = v.SlidingWindowMs.unwrap()
-        parts.append("\"slidingWindowMs\":" + str(u17))
+        auto u19 = v.SlidingWindowMs.unwrap()
+        parts.append("\"slidingWindowMs\":" + str(u19))
     if v.SlidingWindowPeakBitrate.is_some():
-        auto u18 = v.SlidingWindowPeakBitrate.unwrap()
-        parts.append("\"slidingWindowPeakBitrate\":" + str(u18))
+        auto u20 = v.SlidingWindowPeakBitrate.unwrap()
+        parts.append("\"slidingWindowPeakBitrate\":" + str(u20))
     if v.SpatialAdaptiveQuantization.is_some():
-        auto u19 = v.SpatialAdaptiveQuantization.unwrap()
-        parts.append("\"spatialAdaptiveQuantization\":" + u19.to_json())
+        auto u21 = v.SpatialAdaptiveQuantization.unwrap()
+        parts.append("\"spatialAdaptiveQuantization\":" + u21.to_json())
+    if v.TemporalAdaptiveQuantization.is_some():
+        auto u22 = v.TemporalAdaptiveQuantization.unwrap()
+        parts.append("\"temporalAdaptiveQuantization\":" + u22.to_json())
     return mediaconvert_json_obj(parts)
 
 # Serialize AvcIntraSettings to a compact JSON object (declaration order).
@@ -7354,21 +7454,30 @@ def avc_intra_settings_to_json(AvcIntraSettings v) -> str:
 # Serialize CaptionDescription to a compact JSON object (declaration order).
 def caption_description_to_json(CaptionDescription v) -> str:
     list[str] parts = []
+    if v.AudioSourceNames.is_some():
+        auto u0 = v.AudioSourceNames.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(mediaconvert_json_str(x1))
+        parts.append("\"audioSourceNames\":" + mediaconvert_json_arr(e1))
     if v.CaptionSelectorName.is_some():
-        auto u0 = v.CaptionSelectorName.unwrap()
-        parts.append("\"captionSelectorName\":" + mediaconvert_json_str(u0))
+        auto u2 = v.CaptionSelectorName.unwrap()
+        parts.append("\"captionSelectorName\":" + mediaconvert_json_str(u2))
     if v.CustomLanguageCode.is_some():
-        auto u1 = v.CustomLanguageCode.unwrap()
-        parts.append("\"customLanguageCode\":" + mediaconvert_json_str(u1))
+        auto u3 = v.CustomLanguageCode.unwrap()
+        parts.append("\"customLanguageCode\":" + mediaconvert_json_str(u3))
     if v.DestinationSettings.is_some():
-        auto u2 = v.DestinationSettings.unwrap()
-        parts.append("\"destinationSettings\":" + caption_destination_settings_to_json(u2))
+        auto u4 = v.DestinationSettings.unwrap()
+        parts.append("\"destinationSettings\":" + caption_destination_settings_to_json(u4))
     if v.LanguageCode.is_some():
-        auto u3 = v.LanguageCode.unwrap()
-        parts.append("\"languageCode\":" + u3.to_json())
+        auto u5 = v.LanguageCode.unwrap()
+        parts.append("\"languageCode\":" + u5.to_json())
     if v.LanguageDescription.is_some():
-        auto u4 = v.LanguageDescription.unwrap()
-        parts.append("\"languageDescription\":" + mediaconvert_json_str(u4))
+        auto u6 = v.LanguageDescription.unwrap()
+        parts.append("\"languageDescription\":" + mediaconvert_json_str(u6))
+    if v.Source.is_some():
+        auto u7 = v.Source.unwrap()
+        parts.append("\"source\":" + u7.to_json())
     return mediaconvert_json_obj(parts)
 
 # Serialize CaptionDescriptionPreset to a compact JSON object (declaration order).
@@ -7719,6 +7828,20 @@ def dash_iso_group_settings_to_json(DashIsoGroupSettings v) -> str:
     if v.WriteSegmentTimelineInRepresentation.is_some():
         auto u26 = v.WriteSegmentTimelineInRepresentation.unwrap()
         parts.append("\"writeSegmentTimelineInRepresentation\":" + u26.to_json())
+    return mediaconvert_json_obj(parts)
+
+# Serialize DynamicMultiviewSettings to a compact JSON object (declaration order).
+def dynamic_multiview_settings_to_json(DynamicMultiviewSettings v) -> str:
+    list[str] parts = []
+    if v.Enabled.is_some():
+        auto u0 = v.Enabled.unwrap()
+        parts.append("\"enabled\":" + u0.to_json())
+    if v.Regions.is_some():
+        auto u1 = v.Regions.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(x2.to_json())
+        parts.append("\"regions\":" + mediaconvert_json_arr(e2))
     return mediaconvert_json_obj(parts)
 
 # Serialize H264Settings to a compact JSON object (declaration order).
@@ -9291,36 +9414,39 @@ def video_description_to_json(VideoDescription v) -> str:
     if v.DropFrameTimecode.is_some():
         auto u6 = v.DropFrameTimecode.unwrap()
         parts.append("\"dropFrameTimecode\":" + u6.to_json())
+    if v.DynamicMultiviewSettings.is_some():
+        auto u7 = v.DynamicMultiviewSettings.unwrap()
+        parts.append("\"dynamicMultiviewSettings\":" + dynamic_multiview_settings_to_json(u7))
     if v.FixedAfd.is_some():
-        auto u7 = v.FixedAfd.unwrap()
-        parts.append("\"fixedAfd\":" + str(u7))
+        auto u8 = v.FixedAfd.unwrap()
+        parts.append("\"fixedAfd\":" + str(u8))
     if v.Height.is_some():
-        auto u8 = v.Height.unwrap()
-        parts.append("\"height\":" + str(u8))
+        auto u9 = v.Height.unwrap()
+        parts.append("\"height\":" + str(u9))
     if v.Position.is_some():
-        auto u9 = v.Position.unwrap()
-        parts.append("\"position\":" + u9.to_json())
+        auto u10 = v.Position.unwrap()
+        parts.append("\"position\":" + u10.to_json())
     if v.RespondToAfd.is_some():
-        auto u10 = v.RespondToAfd.unwrap()
-        parts.append("\"respondToAfd\":" + u10.to_json())
+        auto u11 = v.RespondToAfd.unwrap()
+        parts.append("\"respondToAfd\":" + u11.to_json())
     if v.ScalingBehavior.is_some():
-        auto u11 = v.ScalingBehavior.unwrap()
-        parts.append("\"scalingBehavior\":" + u11.to_json())
+        auto u12 = v.ScalingBehavior.unwrap()
+        parts.append("\"scalingBehavior\":" + u12.to_json())
     if v.Sharpness.is_some():
-        auto u12 = v.Sharpness.unwrap()
-        parts.append("\"sharpness\":" + str(u12))
+        auto u13 = v.Sharpness.unwrap()
+        parts.append("\"sharpness\":" + str(u13))
     if v.TimecodeInsertion.is_some():
-        auto u13 = v.TimecodeInsertion.unwrap()
-        parts.append("\"timecodeInsertion\":" + u13.to_json())
+        auto u14 = v.TimecodeInsertion.unwrap()
+        parts.append("\"timecodeInsertion\":" + u14.to_json())
     if v.TimecodeTrack.is_some():
-        auto u14 = v.TimecodeTrack.unwrap()
-        parts.append("\"timecodeTrack\":" + u14.to_json())
+        auto u15 = v.TimecodeTrack.unwrap()
+        parts.append("\"timecodeTrack\":" + u15.to_json())
     if v.VideoPreprocessors.is_some():
-        auto u15 = v.VideoPreprocessors.unwrap()
-        parts.append("\"videoPreprocessors\":" + video_preprocessor_to_json(u15))
+        auto u16 = v.VideoPreprocessors.unwrap()
+        parts.append("\"videoPreprocessors\":" + video_preprocessor_to_json(u16))
     if v.Width.is_some():
-        auto u16 = v.Width.unwrap()
-        parts.append("\"width\":" + str(u16))
+        auto u17 = v.Width.unwrap()
+        parts.append("\"width\":" + str(u17))
     return mediaconvert_json_obj(parts)
 
 # Serialize VideoOverlay to a compact JSON object (declaration order).
@@ -9554,44 +9680,47 @@ struct MediaConvertClient:
         if input.ClientRequestToken.is_some():
             auto u2 = input.ClientRequestToken.unwrap()
             parts.append("\"clientRequestToken\":" + mediaconvert_json_str(u2))
+        if input.ElementalInferenceSettings.is_some():
+            auto u3 = input.ElementalInferenceSettings.unwrap()
+            parts.append("\"elementalInferenceSettings\":" + u3.to_json())
         if input.HopDestinations.is_some():
-            auto u3 = input.HopDestinations.unwrap()
-            list[str] e4 = []
-            for x4 in u3:
-                e4.append(x4.to_json())
-            parts.append("\"hopDestinations\":" + mediaconvert_json_arr(e4))
+            auto u4 = input.HopDestinations.unwrap()
+            list[str] e5 = []
+            for x5 in u4:
+                e5.append(x5.to_json())
+            parts.append("\"hopDestinations\":" + mediaconvert_json_arr(e5))
         if input.JobEngineVersion.is_some():
-            auto u5 = input.JobEngineVersion.unwrap()
-            parts.append("\"jobEngineVersion\":" + mediaconvert_json_str(u5))
+            auto u6 = input.JobEngineVersion.unwrap()
+            parts.append("\"jobEngineVersion\":" + mediaconvert_json_str(u6))
         if input.JobTemplate.is_some():
-            auto u6 = input.JobTemplate.unwrap()
-            parts.append("\"jobTemplate\":" + mediaconvert_json_str(u6))
+            auto u7 = input.JobTemplate.unwrap()
+            parts.append("\"jobTemplate\":" + mediaconvert_json_str(u7))
         if input.Priority.is_some():
-            auto u7 = input.Priority.unwrap()
-            parts.append("\"priority\":" + str(u7))
+            auto u8 = input.Priority.unwrap()
+            parts.append("\"priority\":" + str(u8))
         if input.Queue.is_some():
-            auto u8 = input.Queue.unwrap()
-            parts.append("\"queue\":" + mediaconvert_json_str(u8))
+            auto u9 = input.Queue.unwrap()
+            parts.append("\"queue\":" + mediaconvert_json_str(u9))
         parts.append("\"role\":" + mediaconvert_json_str(input.Role))
         parts.append("\"settings\":" + job_settings_to_json(input.Settings))
         if input.SimulateReservedQueue.is_some():
-            auto u9 = input.SimulateReservedQueue.unwrap()
-            parts.append("\"simulateReservedQueue\":" + u9.to_json())
+            auto u10 = input.SimulateReservedQueue.unwrap()
+            parts.append("\"simulateReservedQueue\":" + u10.to_json())
         if input.StatusUpdateInterval.is_some():
-            auto u10 = input.StatusUpdateInterval.unwrap()
-            parts.append("\"statusUpdateInterval\":" + u10.to_json())
+            auto u11 = input.StatusUpdateInterval.unwrap()
+            parts.append("\"statusUpdateInterval\":" + u11.to_json())
         if input.Tags.is_some():
-            auto u11 = input.Tags.unwrap()
-            list[str] m12 = []
-            for k12 in sorted(u11.keys()):
-                m12.append(mediaconvert_json_str(k12) + ":" + mediaconvert_json_str(u11[k12]))
-            parts.append("\"tags\":" + mediaconvert_json_obj(m12))
+            auto u12 = input.Tags.unwrap()
+            list[str] m13 = []
+            for k13 in sorted(u12.keys()):
+                m13.append(mediaconvert_json_str(k13) + ":" + mediaconvert_json_str(u12[k13]))
+            parts.append("\"tags\":" + mediaconvert_json_obj(m13))
         if input.UserMetadata.is_some():
-            auto u13 = input.UserMetadata.unwrap()
-            list[str] m14 = []
-            for k14 in sorted(u13.keys()):
-                m14.append(mediaconvert_json_str(k14) + ":" + mediaconvert_json_str(u13[k14]))
-            parts.append("\"userMetadata\":" + mediaconvert_json_obj(m14))
+            auto u14 = input.UserMetadata.unwrap()
+            list[str] m15 = []
+            for k15 in sorted(u14.keys()):
+                m15.append(mediaconvert_json_str(k15) + ":" + mediaconvert_json_str(u14[k15]))
+            parts.append("\"userMetadata\":" + mediaconvert_json_obj(m15))
         auto bp = restjson.rest_json_document(b, mediaconvert_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, mediaconvert_service(), self.region, host)
 
@@ -9610,29 +9739,32 @@ struct MediaConvertClient:
         if input.Description.is_some():
             auto u2 = input.Description.unwrap()
             parts.append("\"description\":" + mediaconvert_json_str(u2))
+        if input.ElementalInferenceSettings.is_some():
+            auto u3 = input.ElementalInferenceSettings.unwrap()
+            parts.append("\"elementalInferenceSettings\":" + u3.to_json())
         if input.HopDestinations.is_some():
-            auto u3 = input.HopDestinations.unwrap()
-            list[str] e4 = []
-            for x4 in u3:
-                e4.append(x4.to_json())
-            parts.append("\"hopDestinations\":" + mediaconvert_json_arr(e4))
+            auto u4 = input.HopDestinations.unwrap()
+            list[str] e5 = []
+            for x5 in u4:
+                e5.append(x5.to_json())
+            parts.append("\"hopDestinations\":" + mediaconvert_json_arr(e5))
         parts.append("\"name\":" + mediaconvert_json_str(input.Name))
         if input.Priority.is_some():
-            auto u5 = input.Priority.unwrap()
-            parts.append("\"priority\":" + str(u5))
+            auto u6 = input.Priority.unwrap()
+            parts.append("\"priority\":" + str(u6))
         if input.Queue.is_some():
-            auto u6 = input.Queue.unwrap()
-            parts.append("\"queue\":" + mediaconvert_json_str(u6))
+            auto u7 = input.Queue.unwrap()
+            parts.append("\"queue\":" + mediaconvert_json_str(u7))
         parts.append("\"settings\":" + job_template_settings_to_json(input.Settings))
         if input.StatusUpdateInterval.is_some():
-            auto u7 = input.StatusUpdateInterval.unwrap()
-            parts.append("\"statusUpdateInterval\":" + u7.to_json())
+            auto u8 = input.StatusUpdateInterval.unwrap()
+            parts.append("\"statusUpdateInterval\":" + u8.to_json())
         if input.Tags.is_some():
-            auto u8 = input.Tags.unwrap()
-            list[str] m9 = []
-            for k9 in sorted(u8.keys()):
-                m9.append(mediaconvert_json_str(k9) + ":" + mediaconvert_json_str(u8[k9]))
-            parts.append("\"tags\":" + mediaconvert_json_obj(m9))
+            auto u9 = input.Tags.unwrap()
+            list[str] m10 = []
+            for k10 in sorted(u9.keys()):
+                m10.append(mediaconvert_json_str(k10) + ":" + mediaconvert_json_str(u9[k10]))
+            parts.append("\"tags\":" + mediaconvert_json_obj(m10))
         auto bp = restjson.rest_json_document(b, mediaconvert_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, mediaconvert_service(), self.region, host)
 
@@ -10013,24 +10145,27 @@ struct MediaConvertClient:
         if input.Description.is_some():
             auto u2 = input.Description.unwrap()
             parts.append("\"description\":" + mediaconvert_json_str(u2))
+        if input.ElementalInferenceSettings.is_some():
+            auto u3 = input.ElementalInferenceSettings.unwrap()
+            parts.append("\"elementalInferenceSettings\":" + u3.to_json())
         if input.HopDestinations.is_some():
-            auto u3 = input.HopDestinations.unwrap()
-            list[str] e4 = []
-            for x4 in u3:
-                e4.append(x4.to_json())
-            parts.append("\"hopDestinations\":" + mediaconvert_json_arr(e4))
+            auto u4 = input.HopDestinations.unwrap()
+            list[str] e5 = []
+            for x5 in u4:
+                e5.append(x5.to_json())
+            parts.append("\"hopDestinations\":" + mediaconvert_json_arr(e5))
         if input.Priority.is_some():
-            auto u5 = input.Priority.unwrap()
-            parts.append("\"priority\":" + str(u5))
+            auto u6 = input.Priority.unwrap()
+            parts.append("\"priority\":" + str(u6))
         if input.Queue.is_some():
-            auto u6 = input.Queue.unwrap()
-            parts.append("\"queue\":" + mediaconvert_json_str(u6))
+            auto u7 = input.Queue.unwrap()
+            parts.append("\"queue\":" + mediaconvert_json_str(u7))
         if input.Settings.is_some():
-            auto u7 = input.Settings.unwrap()
-            parts.append("\"settings\":" + job_template_settings_to_json(u7))
+            auto u8 = input.Settings.unwrap()
+            parts.append("\"settings\":" + job_template_settings_to_json(u8))
         if input.StatusUpdateInterval.is_some():
-            auto u8 = input.StatusUpdateInterval.unwrap()
-            parts.append("\"statusUpdateInterval\":" + u8.to_json())
+            auto u9 = input.StatusUpdateInterval.unwrap()
+            parts.append("\"statusUpdateInterval\":" + u9.to_json())
         auto bp = restjson.rest_json_document(b, mediaconvert_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, mediaconvert_service(), self.region, host)
 

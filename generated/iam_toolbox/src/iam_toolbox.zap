@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 1 operations — 1 with a generated method,
+# Coverage (rest-json): 2 operations — 2 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   12 structs (8 @derive(Json)), 3 enums, 4 error variants.
+#   15 structs (10 @derive(Json)), 5 enums, 4 error variants.
 #   1 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -41,6 +41,27 @@ def iam_toolbox_service() -> str:
     return "iam"
 
 # --- enums -----------------------------------------------------------------
+
+@derive(Json)
+@json(open)
+enum CheckEffect:
+    ALLOW
+    NO_IMPACT
+    IMPLICIT_DENY
+    EXPLICIT_DENY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CheckType:
+    SERVICE_CONTROL_POLICY
+    RESOURCE_CONTROL_POLICY
+    VPC_ENDPOINT
+    RESOURCE
+    PRINCIPAL
+    PERMISSIONS_BOUNDARY
+    SESSION
+    Unknown(str value)
 
 @derive(Json)
 @json(open)
@@ -79,12 +100,22 @@ struct AccessDeniedException:
 struct AttachedTo:
     Optional[str] arn
 
+# no @derive(Json): member(s) relevantPolicyTypes: list[PolicyType], matchedPolicies: list[MatchedPolicy] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct Check:
+    CheckType checkType
+    CheckEffect evaluatedEffect
+    Optional[str] targetArn
+    Optional[list[PolicyType]] relevantPolicyTypes
+    Optional[list[MatchedPolicy]] matchedPolicies
+
 @derive(Json)
 struct Document:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
-# no @derive(Json): member(s) context: dict[str, Document], matchedPolicies: list[MatchedPolicy] not derivable (list/map collections);
+# no @derive(Json): member(s) context: dict[str, Document], matchedPolicies: list[MatchedPolicy], checks: list[Check] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct Evaluation:
@@ -93,6 +124,7 @@ struct Evaluation:
     Optional[dict[str, Document]] context
     Optional[EvaluatedEffect] evaluatedEffect
     Optional[list[MatchedPolicy]] matchedPolicies
+    Optional[list[Check]] checks
 
 # rest-json request for GetRequestAuthorizationDetailsInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -108,6 +140,16 @@ struct GetRequestAuthorizationDetailsOutput:
     list[Evaluation] evaluations
     list[PolicyInfo] policies
     Optional[str] nextToken
+
+# rest-json request for GetRequestAuthorizationPolicyInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetRequestAuthorizationPolicyInput:
+    str authorizationId
+    str policyUri
+
+@derive(Json)
+struct GetRequestAuthorizationPolicyOutput:
+    Document policyDocument
 
 @derive(Json)
 struct InternalServerException:
@@ -125,7 +167,7 @@ struct MatchedStatement:
     Optional[str] sid
     Optional[StatementEffect] evaluatedEffect
 
-# no @derive(Json): member(s) attachedTo: list[AttachedTo] not derivable (list/map collections);
+# no @derive(Json): member(s) attachedTo: list[AttachedTo], policySource: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct PolicyInfo:
@@ -133,6 +175,7 @@ struct PolicyInfo:
     Optional[bool] inline
     Optional[str] uri
     Optional[list[AttachedTo]] attachedTo
+    Optional[dict[str, str]] policySource
 
 @derive(Json)
 struct ResourceNotFoundException:
@@ -211,6 +254,17 @@ struct IAM_ToolboxClient:
         if input.nextToken.is_some():
             query["nextToken"] = input.nextToken.unwrap_or("")
         auto b = binding.HttpBinding(method="GET", path_template="/authorization-details/{authorizationId}", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, iam_toolbox_service(), self.region, host)
+
+    # GetRequestAuthorizationPolicy  GET /authorization-details/{authorizationId}/policy
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ValidationException
+    def get_request_authorization_policy(self, GetRequestAuthorizationPolicyInput input) -> str:
+        auto host = endpoints.regional_host(iam_toolbox_service(), self.region)
+        dict[str, str] labels = {}
+        labels["authorizationId"] = input.authorizationId
+        dict[str, str] query = {}
+        query["policyUri"] = input.policyUri
+        auto b = binding.HttpBinding(method="GET", path_template="/authorization-details/{authorizationId}/policy", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, iam_toolbox_service(), self.region, host)
 
     # Paginator for GetRequestAuthorizationDetails — yields each Response page, threading the

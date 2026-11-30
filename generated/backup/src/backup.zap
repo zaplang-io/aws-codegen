@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 115 operations — 115 with a generated method,
+# Coverage (rest-json): 116 operations — 116 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   285 structs (166 @derive(Json)), 30 enums, 10 error variants.
+#   289 structs (168 @derive(Json)), 31 enums, 10 error variants.
 #   25 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -120,6 +120,13 @@ enum BackupVaultEvent:
     EKS_RESTORE_OBJECT_FAILED
     EKS_RESTORE_OBJECT_SKIPPED
     EKS_BACKUP_OBJECT_FAILED
+    EKS_RESTORE_MODIFICATION_SUCCESS
+    EKS_RESTORE_MODIFICATION_FAILED
+    LOG_BACKUP_PENDING
+    LOG_BACKUP_CAPTURING
+    LOG_BACKUP_NOT_CAPTURING
+    LOG_BACKUP_UNKNOWN
+    LOG_BACKUP_RANGE_BREAK
     ACCESS_POINT_AVAILABLE
     ACCESS_POINT_CREATION_FAILED
     ACCESS_POINT_DELETED
@@ -184,6 +191,13 @@ enum LegalHoldStatus:
     ACTIVE
     CANCELING
     CANCELED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum LifecycleDeleteAfterEvent:
+    DELETE_AFTER_COPY
+    DELETE_AFTER_NEXT_BACKUP
     Unknown(str value)
 
 @derive(Json)
@@ -353,6 +367,7 @@ enum VaultType:
     BACKUP_VAULT
     LOGICALLY_AIR_GAPPED_BACKUP_VAULT
     RESTORE_ACCESS_BACKUP_VAULT
+    LOCAL_BACKUP_VAULT
     Unknown(str value)
 
 # --- shapes ----------------------------------------------------------------
@@ -489,6 +504,7 @@ struct BackupRule:
     Optional[str] ScheduleExpressionTimezone
     Optional[list[IndexAction]] IndexActions
     Optional[list[ScanAction]] ScanActions
+    Optional[LocalBackupConfiguration] LocalBackupConfiguration
 
 # no @derive(Json): member(s) RecoveryPointTags: dict[str, str], CopyActions: list[CopyAction], IndexActions: list[IndexAction], ScanActions: list[ScanAction] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -507,6 +523,7 @@ struct BackupRuleInput:
     Optional[str] ScheduleExpressionTimezone
     Optional[list[IndexAction]] IndexActions
     Optional[list[ScanAction]] ScanActions
+    Optional[LocalBackupConfiguration] LocalBackupConfiguration
 
 # no @derive(Json): member(s) Resources: list[str], ListOfTags: list[Condition], NotResources: list[str], Conditions: Conditions not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -543,6 +560,7 @@ struct BackupVaultListMember:
     Optional[int64] MaxRetentionDays
     Optional[DateTime] LockDate
     Optional[EncryptionKeyType] EncryptionKeyType
+    Optional[str] ApplianceArn
 
 @derive(Json)
 struct CalculatedLifecycle:
@@ -741,6 +759,21 @@ struct CreateLegalHoldOutput:
     Optional[str] LegalHoldArn
     Optional[DateTime] CreationDate
     Optional[RecoveryPointSelection] RecoveryPointSelection
+
+# rest-json request for CreateLocalBackupVaultInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateLocalBackupVaultInput:
+    str ApplianceArn
+    str BackupVaultName
+    Optional[dict[str, str]] BackupVaultTags
+    str EncryptionKeyArn
+    Optional[str] CreatorRequestId
+
+@derive(Json)
+struct CreateLocalBackupVaultOutput:
+    Optional[str] BackupVaultName
+    Optional[str] BackupVaultArn
+    Optional[DateTime] CreationDate
 
 # rest-json request for CreateLogicallyAirGappedBackupVaultInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -985,6 +1018,7 @@ struct DescribeBackupJobOutput:
     Optional[str] ResourceName
     Optional[DateTime] InitiationDate
     Optional[str] MessageCategory
+    Optional[str] JobStatusCode
 
 # rest-json request for DescribeBackupVaultInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1011,6 +1045,7 @@ struct DescribeBackupVaultOutput:
     Optional[str] MpaSessionArn
     Optional[LatestMpaApprovalTeamUpdate] LatestMpaApprovalTeamUpdate
     Optional[EncryptionKeyType] EncryptionKeyType
+    Optional[str] ApplianceArn
 
 # rest-json request for DescribeCopyJobInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1118,12 +1153,13 @@ struct DescribeRegionSettingsInput:
     # empty shape in the model; reserved field keeps it valid
     Optional[str] reserved
 
-# no @derive(Json): member(s) ResourceTypeOptInPreference: dict[str, bool], ResourceTypeManagementPreference: dict[str, bool] not derivable (list/map collections);
+# no @derive(Json): member(s) ResourceTypeOptInPreference: dict[str, bool], ResourceTypeManagementPreference: dict[str, bool], ResourceTypeOptInIncremental: dict[str, bool] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct DescribeRegionSettingsOutput:
     Optional[dict[str, bool]] ResourceTypeOptInPreference
     Optional[dict[str, bool]] ResourceTypeManagementPreference
+    Optional[dict[str, bool]] ResourceTypeOptInIncremental
 
 # rest-json request for DescribeReportJobInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1328,7 +1364,7 @@ struct GetBackupVaultAccessPolicyOutput:
 struct GetBackupVaultNotificationsInput:
     str BackupVaultName
 
-# no @derive(Json): member(s) BackupVaultEvents: list[BackupVaultEvent] not derivable (list/map collections);
+# no @derive(Json): member(s) BackupVaultEvents: list[BackupVaultEvent], ReportsInS3: ReportsInS3Configuration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetBackupVaultNotificationsOutput:
@@ -1336,6 +1372,7 @@ struct GetBackupVaultNotificationsOutput:
     Optional[str] BackupVaultArn
     Optional[str] SNSTopicArn
     Optional[list[BackupVaultEvent]] BackupVaultEvents
+    Optional[ReportsInS3Configuration] ReportsInS3
 
 # rest-json request for GetLegalHoldInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1547,7 +1584,7 @@ struct Lifecycle:
     Optional[int64] MoveToColdStorageAfterDays
     Optional[int64] DeleteAfterDays
     Optional[bool] OptInToArchiveForSupportedResources
-    Optional[str] DeleteAfterEvent
+    Optional[LifecycleDeleteAfterEvent] DeleteAfterEvent
 
 @derive(Json)
 struct LimitExceededException:
@@ -2109,6 +2146,12 @@ struct ListTieringConfigurationsOutput:
     Optional[str] NextToken
 
 @derive(Json)
+struct LocalBackupConfiguration:
+    Optional[bool] BackupToLocalVaultOnly
+    int64 DeleteAfterDays
+    Optional[bool] DeleteAfterNextBackup
+
+@derive(Json)
 struct MissingParameterValueException:
     Optional[str] Code
     Optional[str] Message
@@ -2151,6 +2194,7 @@ struct PutBackupVaultNotificationsInput:
     str BackupVaultName
     str SNSTopicArn
     list[BackupVaultEvent] BackupVaultEvents
+    Optional[ReportsInS3Configuration] ReportsInS3
 
 # rest-json request for PutRestoreValidationResultInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -2290,6 +2334,15 @@ struct ReportSetting:
     Optional[list[str]] Accounts
     Optional[list[str]] OrganizationUnits
     Optional[list[str]] Regions
+
+# no @derive(Json): member(s) ResourceTypes: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ReportsInS3Configuration:
+    str BucketName
+    Optional[str] KeyPrefix
+    str ExpectedBucketOwner
+    list[str] ResourceTypes
 
 @derive(Json)
 struct ResourceNotFoundException:
@@ -2747,6 +2800,7 @@ struct UpdateRecoveryPointLifecycleOutput:
 struct UpdateRegionSettingsInput:
     Optional[dict[str, bool]] ResourceTypeOptInPreference
     Optional[dict[str, bool]] ResourceTypeManagementPreference
+    Optional[dict[str, bool]] ResourceTypeOptInIncremental
 
 # rest-json request for UpdateReportPlanInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -3080,6 +3134,9 @@ def backup_rule_input_to_json(BackupRuleInput v) -> str:
         for x14 in u13:
             e14.append(x14.to_json())
         parts.append("\"ScanActions\":" + backup_json_arr(e14))
+    if v.LocalBackupConfiguration.is_some():
+        auto u15 = v.LocalBackupConfiguration.unwrap()
+        parts.append("\"LocalBackupConfiguration\":" + u15.to_json())
     return backup_json_obj(parts)
 
 # Serialize BackupSelection to a compact JSON object (declaration order).
@@ -3271,6 +3328,20 @@ def report_setting_to_json(ReportSetting v) -> str:
         for x8 in u7:
             e8.append(backup_json_str(x8))
         parts.append("\"Regions\":" + backup_json_arr(e8))
+    return backup_json_obj(parts)
+
+# Serialize ReportsInS3Configuration to a compact JSON object (declaration order).
+def reports_in_s3_configuration_to_json(ReportsInS3Configuration v) -> str:
+    list[str] parts = []
+    parts.append("\"BucketName\":" + backup_json_str(v.BucketName))
+    if v.KeyPrefix.is_some():
+        auto u0 = v.KeyPrefix.unwrap()
+        parts.append("\"KeyPrefix\":" + backup_json_str(u0))
+    parts.append("\"ExpectedBucketOwner\":" + backup_json_str(v.ExpectedBucketOwner))
+    list[str] e1 = []
+    for x1 in v.ResourceTypes:
+        e1.append(backup_json_str(x1))
+    parts.append("\"ResourceTypes\":" + backup_json_arr(e1))
     return backup_json_obj(parts)
 
 # Serialize ResourceSelection to a compact JSON object (declaration order).
@@ -3601,6 +3672,28 @@ struct BackupClient:
         auto bp = restjson.rest_json_document(b, backup_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, backup_service(), self.region, host)
 
+    # CreateLocalBackupVault  PUT /local-backup-vaults/{backupVaultName}
+    # errors: AlreadyExistsException, InvalidParameterValueException, LimitExceededException, MissingParameterValueException, ResourceNotFoundException, ServiceUnavailableException
+    def create_local_backup_vault(self, CreateLocalBackupVaultInput input) -> str:
+        auto host = endpoints.regional_host(backup_service(), self.region)
+        dict[str, str] labels = {}
+        labels["backupVaultName"] = input.BackupVaultName
+        auto b = binding.HttpBinding(method="PUT", path_template="/local-backup-vaults/{backupVaultName}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"ApplianceArn\":" + backup_json_str(input.ApplianceArn))
+        if input.BackupVaultTags.is_some():
+            auto u0 = input.BackupVaultTags.unwrap()
+            list[str] m1 = []
+            for k1 in sorted(u0.keys()):
+                m1.append(backup_json_str(k1) + ":" + backup_json_str(u0[k1]))
+            parts.append("\"BackupVaultTags\":" + backup_json_obj(m1))
+        parts.append("\"EncryptionKeyArn\":" + backup_json_str(input.EncryptionKeyArn))
+        if input.CreatorRequestId.is_some():
+            auto u2 = input.CreatorRequestId.unwrap()
+            parts.append("\"CreatorRequestId\":" + backup_json_str(u2))
+        auto bp = restjson.rest_json_document(b, backup_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, backup_service(), self.region, host)
+
     # CreateLogicallyAirGappedBackupVault  PUT /logically-air-gapped-backup-vaults/{backupVaultName}
     # errors: AlreadyExistsException, InvalidParameterValueException, InvalidRequestException, LimitExceededException, MissingParameterValueException, ServiceUnavailableException
     def create_logically_air_gapped_backup_vault(self, CreateLogicallyAirGappedBackupVaultInput input) -> str:
@@ -3757,7 +3850,7 @@ struct BackupClient:
         return restjson.rest_json_request(self.creds, b, backup_service(), self.region, host)
 
     # DeleteBackupVault  DELETE /backup-vaults/{backupVaultName}
-    # errors: InvalidParameterValueException, InvalidRequestException, MissingParameterValueException, ResourceNotFoundException, ServiceUnavailableException
+    # errors: ConflictException, InvalidParameterValueException, InvalidRequestException, MissingParameterValueException, ResourceNotFoundException, ServiceUnavailableException
     def delete_backup_vault(self, DeleteBackupVaultInput input) -> str:
         auto host = endpoints.regional_host(backup_service(), self.region)
         dict[str, str] labels = {}
@@ -4811,6 +4904,9 @@ struct BackupClient:
         for x0 in input.BackupVaultEvents:
             e0.append(x0.to_json())
         parts.append("\"BackupVaultEvents\":" + backup_json_arr(e0))
+        if input.ReportsInS3.is_some():
+            auto u1 = input.ReportsInS3.unwrap()
+            parts.append("\"ReportsInS3\":" + reports_in_s3_configuration_to_json(u1))
         auto bp = restjson.rest_json_document(b, backup_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, backup_service(), self.region, host)
 
@@ -5066,6 +5162,12 @@ struct BackupClient:
             for k3 in sorted(u2.keys()):
                 m3.append(backup_json_str(k3) + ":" + json.dumps(JsonValue.Bool(u2[k3])))
             parts.append("\"ResourceTypeManagementPreference\":" + backup_json_obj(m3))
+        if input.ResourceTypeOptInIncremental.is_some():
+            auto u4 = input.ResourceTypeOptInIncremental.unwrap()
+            list[str] m5 = []
+            for k5 in sorted(u4.keys()):
+                m5.append(backup_json_str(k5) + ":" + json.dumps(JsonValue.Bool(u4[k5])))
+            parts.append("\"ResourceTypeOptInIncremental\":" + backup_json_obj(m5))
         auto bp = restjson.rest_json_document(b, backup_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, backup_service(), self.region, host)
 

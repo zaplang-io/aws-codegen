@@ -218,6 +218,44 @@
    ],
    "idempotent": true
   },
+  "CreateCoreNetworkEndpoint": {
+   "name": "CreateCoreNetworkEndpoint",
+   "http": {
+    "method": "POST",
+    "requestUri": "/core-network-endpoints",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "CreateCoreNetworkEndpointInput"
+   },
+   "output": {
+    "shape": "CreateCoreNetworkEndpointOutput"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ServiceQuotaExceededException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    }
+   ],
+   "idempotent": true
+  },
   "CreateDNSView": {
    "name": "CreateDNSView",
    "http": {
@@ -414,6 +452,41 @@
    },
    "output": {
     "shape": "DeleteAccessTokenOutput"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    }
+   ],
+   "idempotent": true
+  },
+  "DeleteCoreNetworkEndpoint": {
+   "name": "DeleteCoreNetworkEndpoint",
+   "http": {
+    "method": "DELETE",
+    "requestUri": "/core-network-endpoints/{coreNetworkEndpointId}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "DeleteCoreNetworkEndpointInput"
+   },
+   "output": {
+    "shape": "DeleteCoreNetworkEndpointOutput"
    },
    "errors": [
     {
@@ -752,6 +825,38 @@
    ],
    "readonly": true
   },
+  "GetCoreNetworkEndpoint": {
+   "name": "GetCoreNetworkEndpoint",
+   "http": {
+    "method": "GET",
+    "requestUri": "/core-network-endpoints/{coreNetworkEndpointId}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetCoreNetworkEndpointInput"
+   },
+   "output": {
+    "shape": "GetCoreNetworkEndpointOutput"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    }
+   ],
+   "readonly": true
+  },
   "GetDNSView": {
    "name": "GetDNSView",
    "http": {
@@ -1042,6 +1147,35 @@
    ],
    "readonly": true
   },
+  "ListCoreNetworkEndpoints": {
+   "name": "ListCoreNetworkEndpoints",
+   "http": {
+    "method": "GET",
+    "requestUri": "/core-network-endpoints",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "ListCoreNetworkEndpointsInput"
+   },
+   "output": {
+    "shape": "ListCoreNetworkEndpointsOutput"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "readonly": true
+  },
   "ListDNSViews": {
    "name": "ListDNSViews",
    "http": {
@@ -1304,7 +1438,16 @@
    },
    "errors": [
     {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
      "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ThrottlingException"
     }
    ]
   },
@@ -1323,13 +1466,22 @@
    },
    "errors": [
     {
+     "shape": "InternalServerException"
+    },
+    {
      "shape": "ValidationException"
     },
     {
      "shape": "ServiceQuotaExceededException"
     },
     {
+     "shape": "AccessDeniedException"
+    },
+    {
      "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ThrottlingException"
     }
    ]
   },
@@ -1348,10 +1500,19 @@
    },
    "errors": [
     {
+     "shape": "InternalServerException"
+    },
+    {
      "shape": "ValidationException"
     },
     {
+     "shape": "AccessDeniedException"
+    },
+    {
      "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ThrottlingException"
     }
    ]
   },
@@ -1405,6 +1566,44 @@
    },
    "output": {
     "shape": "UpdateAccessTokenOutput"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ServiceQuotaExceededException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    }
+   ],
+   "idempotent": true
+  },
+  "UpdateCoreNetworkEndpoint": {
+   "name": "UpdateCoreNetworkEndpoint",
+   "http": {
+    "method": "PATCH",
+    "requestUri": "/core-network-endpoints/{coreNetworkEndpointId}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "UpdateCoreNetworkEndpointInput"
+   },
+   "output": {
+    "shape": "UpdateCoreNetworkEndpointOutput"
    },
    "errors": [
     {
@@ -1648,10 +1847,8 @@
    "type": "structure",
    "required": [
     "arn",
-    "cidr",
     "createdAt",
     "id",
-    "ipAddressType",
     "dnsViewId",
     "protocol",
     "status",
@@ -1663,6 +1860,9 @@
     },
     "cidr": {
      "shape": "Cidr"
+    },
+    "coreNetworkEndpointId": {
+     "shape": "ResourceId"
     },
     "createdAt": {
      "shape": "ISO8601TimeString"
@@ -1681,6 +1881,9 @@
     },
     "protocol": {
      "shape": "DnsProtocol"
+    },
+    "segment": {
+     "shape": "SegmentName"
     },
     "status": {
      "shape": "CRResourceStatus"
@@ -2257,7 +2460,7 @@
   "Cidr": {
    "type": "string",
    "max": 43,
-   "min": 1
+   "min": 0
   },
   "ClientToken": {
    "type": "string",
@@ -2295,10 +2498,124 @@
    },
    "exception": true
   },
+  "CoreNetworkEndpointDnsIpInputItem": {
+   "type": "structure",
+   "required": [
+    "dnsLabel",
+    "regionScope"
+   ],
+   "members": {
+    "ipv4Address": {
+     "shape": "IPv4Address"
+    },
+    "ipv6Address": {
+     "shape": "IPv6Address"
+    },
+    "dnsLabel": {
+     "shape": "DnsLabel"
+    },
+    "regionScope": {
+     "shape": "RegionScopeType"
+    },
+    "regions": {
+     "shape": "Regions"
+    }
+   }
+  },
+  "CoreNetworkEndpointDnsIpInputItems": {
+   "type": "list",
+   "member": {
+    "shape": "CoreNetworkEndpointDnsIpInputItem"
+   }
+  },
+  "CoreNetworkEndpointDnsIpItem": {
+   "type": "structure",
+   "required": [
+    "dnsLabel",
+    "regionScope"
+   ],
+   "members": {
+    "ipv4Address": {
+     "shape": "IPv4Address"
+    },
+    "ipv6Address": {
+     "shape": "IPv6Address"
+    },
+    "dnsLabel": {
+     "shape": "DnsLabel"
+    },
+    "dnsName": {
+     "shape": "DnsName"
+    },
+    "regionScope": {
+     "shape": "RegionScopeType"
+    },
+    "regions": {
+     "shape": "Regions"
+    }
+   }
+  },
+  "CoreNetworkEndpointDnsIpItems": {
+   "type": "list",
+   "member": {
+    "shape": "CoreNetworkEndpointDnsIpItem"
+   }
+  },
+  "CoreNetworkEndpoints": {
+   "type": "list",
+   "member": {
+    "shape": "CoreNetworkEndpointsItem"
+   }
+  },
+  "CoreNetworkEndpointsItem": {
+   "type": "structure",
+   "required": [
+    "arn",
+    "availableRegions",
+    "coreNetworkArn",
+    "createdAt",
+    "globalResolverId",
+    "id",
+    "ipAddresses",
+    "status",
+    "updatedAt"
+   ],
+   "members": {
+    "arn": {
+     "shape": "ResourceArn"
+    },
+    "availableRegions": {
+     "shape": "Regions"
+    },
+    "coreNetworkArn": {
+     "shape": "ResourceArn"
+    },
+    "createdAt": {
+     "shape": "ISO8601TimeString"
+    },
+    "globalResolverId": {
+     "shape": "ResourceId"
+    },
+    "id": {
+     "shape": "ResourceId"
+    },
+    "ipAddresses": {
+     "shape": "CoreNetworkEndpointDnsIpItems"
+    },
+    "name": {
+     "shape": "ResourceName"
+    },
+    "status": {
+     "shape": "CRResourceStatus"
+    },
+    "updatedAt": {
+     "shape": "ISO8601TimeString"
+    }
+   }
+  },
   "CreateAccessSourceInput": {
    "type": "structure",
    "required": [
-    "cidr",
     "dnsViewId",
     "protocol"
    ],
@@ -2316,6 +2633,12 @@
     "name": {
      "shape": "ResourceNameShort"
     },
+    "coreNetworkEndpointId": {
+     "shape": "ResourceId"
+    },
+    "segment": {
+     "shape": "SegmentName"
+    },
     "dnsViewId": {
      "shape": "ResourceId"
     },
@@ -2331,10 +2654,8 @@
    "type": "structure",
    "required": [
     "arn",
-    "cidr",
     "createdAt",
     "id",
-    "ipAddressType",
     "dnsViewId",
     "protocol",
     "status",
@@ -2355,6 +2676,12 @@
     },
     "ipAddressType": {
      "shape": "IpAddressType"
+    },
+    "coreNetworkEndpointId": {
+     "shape": "ResourceId"
+    },
+    "segment": {
+     "shape": "SegmentName"
     },
     "name": {
      "shape": "ResourceNameShort"
@@ -2437,6 +2764,81 @@
     },
     "value": {
      "shape": "AccessTokenValue"
+    }
+   }
+  },
+  "CreateCoreNetworkEndpointInput": {
+   "type": "structure",
+   "required": [
+    "coreNetworkArn",
+    "globalResolverId",
+    "ipAddresses"
+   ],
+   "members": {
+    "clientToken": {
+     "shape": "ClientToken",
+     "idempotencyToken": true
+    },
+    "coreNetworkArn": {
+     "shape": "ResourceArn"
+    },
+    "globalResolverId": {
+     "shape": "ResourceId"
+    },
+    "ipAddresses": {
+     "shape": "CoreNetworkEndpointDnsIpInputItems"
+    },
+    "name": {
+     "shape": "ResourceName"
+    },
+    "tags": {
+     "shape": "Tags"
+    }
+   }
+  },
+  "CreateCoreNetworkEndpointOutput": {
+   "type": "structure",
+   "required": [
+    "arn",
+    "availableRegions",
+    "coreNetworkArn",
+    "createdAt",
+    "globalResolverId",
+    "id",
+    "ipAddresses",
+    "status",
+    "updatedAt"
+   ],
+   "members": {
+    "arn": {
+     "shape": "ResourceArn"
+    },
+    "availableRegions": {
+     "shape": "Regions"
+    },
+    "coreNetworkArn": {
+     "shape": "ResourceArn"
+    },
+    "createdAt": {
+     "shape": "ISO8601TimeString"
+    },
+    "globalResolverId": {
+     "shape": "ResourceId"
+    },
+    "id": {
+     "shape": "ResourceId"
+    },
+    "ipAddresses": {
+     "shape": "CoreNetworkEndpointDnsIpItems"
+    },
+    "name": {
+     "shape": "ResourceName"
+    },
+    "status": {
+     "shape": "CRResourceStatus"
+    },
+    "updatedAt": {
+     "shape": "ISO8601TimeString"
     }
    }
   },
@@ -2734,6 +3136,9 @@
     "ipAddressType": {
      "shape": "GlobalResolverIpAddressType"
     },
+    "publicIpStatus": {
+     "shape": "PublicIpStatus"
+    },
     "name": {
      "shape": "ResourceName"
     },
@@ -2783,6 +3188,9 @@
     },
     "ipAddressType": {
      "shape": "GlobalResolverIpAddressType"
+    },
+    "publicIpStatus": {
+     "shape": "PublicIpStatus"
     },
     "ipv4Addresses": {
      "shape": "IPv4Addresses"
@@ -2884,10 +3292,8 @@
    "type": "structure",
    "required": [
     "arn",
-    "cidr",
     "createdAt",
     "id",
-    "ipAddressType",
     "dnsViewId",
     "protocol",
     "status",
@@ -2899,6 +3305,9 @@
     },
     "cidr": {
      "shape": "Cidr"
+    },
+    "coreNetworkEndpointId": {
+     "shape": "ResourceId"
     },
     "createdAt": {
      "shape": "ISO8601TimeString"
@@ -2917,6 +3326,9 @@
     },
     "protocol": {
      "shape": "DnsProtocol"
+    },
+    "segment": {
+     "shape": "SegmentName"
     },
     "status": {
      "shape": "CRResourceStatus"
@@ -2954,6 +3366,65 @@
      "shape": "TokenStatus"
     },
     "deletedAt": {
+     "shape": "ISO8601TimeString"
+    }
+   }
+  },
+  "DeleteCoreNetworkEndpointInput": {
+   "type": "structure",
+   "required": [
+    "coreNetworkEndpointId"
+   ],
+   "members": {
+    "coreNetworkEndpointId": {
+     "shape": "ResourceId",
+     "location": "uri",
+     "locationName": "coreNetworkEndpointId"
+    }
+   }
+  },
+  "DeleteCoreNetworkEndpointOutput": {
+   "type": "structure",
+   "required": [
+    "arn",
+    "availableRegions",
+    "coreNetworkArn",
+    "createdAt",
+    "globalResolverId",
+    "id",
+    "ipAddresses",
+    "status",
+    "updatedAt"
+   ],
+   "members": {
+    "arn": {
+     "shape": "ResourceArn"
+    },
+    "availableRegions": {
+     "shape": "Regions"
+    },
+    "coreNetworkArn": {
+     "shape": "ResourceArn"
+    },
+    "createdAt": {
+     "shape": "ISO8601TimeString"
+    },
+    "globalResolverId": {
+     "shape": "ResourceId"
+    },
+    "id": {
+     "shape": "ResourceId"
+    },
+    "ipAddresses": {
+     "shape": "CoreNetworkEndpointDnsIpItems"
+    },
+    "name": {
+     "shape": "ResourceName"
+    },
+    "status": {
+     "shape": "CRResourceStatus"
+    },
+    "updatedAt": {
      "shape": "ISO8601TimeString"
     }
    }
@@ -3343,6 +3814,16 @@
     "DICTIONARY_DGA"
    ]
   },
+  "DnsLabel": {
+   "type": "string",
+   "max": 32,
+   "min": 1
+  },
+  "DnsName": {
+   "type": "string",
+   "max": 256,
+   "min": 1
+  },
   "DnsProtocol": {
    "type": "string",
    "enum": [
@@ -3619,10 +4100,8 @@
    "type": "structure",
    "required": [
     "arn",
-    "cidr",
     "createdAt",
     "id",
-    "ipAddressType",
     "dnsViewId",
     "protocol",
     "status",
@@ -3634,6 +4113,9 @@
     },
     "cidr": {
      "shape": "Cidr"
+    },
+    "coreNetworkEndpointId": {
+     "shape": "ResourceId"
     },
     "createdAt": {
      "shape": "ISO8601TimeString"
@@ -3652,6 +4134,9 @@
     },
     "protocol": {
      "shape": "DnsProtocol"
+    },
+    "segment": {
+     "shape": "SegmentName"
     },
     "status": {
      "shape": "CRResourceStatus"
@@ -3720,6 +4205,65 @@
     },
     "value": {
      "shape": "AccessTokenValue"
+    }
+   }
+  },
+  "GetCoreNetworkEndpointInput": {
+   "type": "structure",
+   "required": [
+    "coreNetworkEndpointId"
+   ],
+   "members": {
+    "coreNetworkEndpointId": {
+     "shape": "ResourceId",
+     "location": "uri",
+     "locationName": "coreNetworkEndpointId"
+    }
+   }
+  },
+  "GetCoreNetworkEndpointOutput": {
+   "type": "structure",
+   "required": [
+    "arn",
+    "availableRegions",
+    "coreNetworkArn",
+    "createdAt",
+    "globalResolverId",
+    "id",
+    "ipAddresses",
+    "status",
+    "updatedAt"
+   ],
+   "members": {
+    "arn": {
+     "shape": "ResourceArn"
+    },
+    "availableRegions": {
+     "shape": "Regions"
+    },
+    "coreNetworkArn": {
+     "shape": "ResourceArn"
+    },
+    "createdAt": {
+     "shape": "ISO8601TimeString"
+    },
+    "globalResolverId": {
+     "shape": "ResourceId"
+    },
+    "id": {
+     "shape": "ResourceId"
+    },
+    "ipAddresses": {
+     "shape": "CoreNetworkEndpointDnsIpItems"
+    },
+    "name": {
+     "shape": "ResourceName"
+    },
+    "status": {
+     "shape": "CRResourceStatus"
+    },
+    "updatedAt": {
+     "shape": "ISO8601TimeString"
     }
    }
   },
@@ -3998,6 +4542,9 @@
     },
     "ipAddressType": {
      "shape": "GlobalResolverIpAddressType"
+    },
+    "publicIpStatus": {
+     "shape": "PublicIpStatus"
     }
    }
   },
@@ -4157,6 +4704,9 @@
     },
     "ipAddressType": {
      "shape": "GlobalResolverIpAddressType"
+    },
+    "publicIpStatus": {
+     "shape": "PublicIpStatus"
     }
    }
   },
@@ -4323,7 +4873,8 @@
    "type": "string",
    "enum": [
     "IPV4",
-    "IPV6"
+    "IPV6",
+    "NONE"
    ]
   },
   "ListAccessSourcesInput": {
@@ -4394,6 +4945,39 @@
     },
     "accessTokens": {
      "shape": "AccessTokens"
+    }
+   }
+  },
+  "ListCoreNetworkEndpointsInput": {
+   "type": "structure",
+   "members": {
+    "maxResults": {
+     "shape": "Integer",
+     "location": "querystring",
+     "locationName": "max_results"
+    },
+    "nextToken": {
+     "shape": "String",
+     "location": "querystring",
+     "locationName": "next_token"
+    },
+    "filters": {
+     "shape": "Filters",
+     "location": "querystring"
+    }
+   }
+  },
+  "ListCoreNetworkEndpointsOutput": {
+   "type": "structure",
+   "required": [
+    "coreNetworkEndpoints"
+   ],
+   "members": {
+    "nextToken": {
+     "shape": "String"
+    },
+    "coreNetworkEndpoints": {
+     "shape": "CoreNetworkEndpoints"
     }
    }
   },
@@ -4734,10 +5318,25 @@
     "DELETING"
    ]
   },
+  "PublicIpStatus": {
+   "type": "string",
+   "enum": [
+    "ENABLED_RESERVED",
+    "DISABLED_RESERVED",
+    "DISABLED_RELEASED"
+   ]
+  },
   "Region": {
    "type": "string",
    "max": 32,
    "min": 0
+  },
+  "RegionScopeType": {
+   "type": "string",
+   "enum": [
+    "ALL",
+    "REGIONAL"
+   ]
   },
   "Regions": {
    "type": "list",
@@ -4796,6 +5395,11 @@
     "senderFault": true
    },
    "exception": true
+  },
+  "SegmentName": {
+   "type": "string",
+   "max": 256,
+   "min": 1
   },
   "ServiceQuotaExceededException": {
    "type": "structure",
@@ -5023,6 +5627,9 @@
     "cidr": {
      "shape": "Cidr"
     },
+    "dnsViewId": {
+     "shape": "ResourceId"
+    },
     "ipAddressType": {
      "shape": "IpAddressType"
     },
@@ -5038,10 +5645,8 @@
    "type": "structure",
    "required": [
     "arn",
-    "cidr",
     "createdAt",
     "id",
-    "ipAddressType",
     "dnsViewId",
     "protocol",
     "status",
@@ -5053,6 +5658,9 @@
     },
     "cidr": {
      "shape": "Cidr"
+    },
+    "coreNetworkEndpointId": {
+     "shape": "ResourceId"
     },
     "createdAt": {
      "shape": "ISO8601TimeString"
@@ -5071,6 +5679,9 @@
     },
     "protocol": {
      "shape": "DnsProtocol"
+    },
+    "segment": {
+     "shape": "SegmentName"
     },
     "status": {
      "shape": "CRResourceStatus"
@@ -5109,6 +5720,71 @@
     },
     "name": {
      "shape": "ResourceNameShort"
+    }
+   }
+  },
+  "UpdateCoreNetworkEndpointInput": {
+   "type": "structure",
+   "required": [
+    "coreNetworkEndpointId"
+   ],
+   "members": {
+    "coreNetworkEndpointId": {
+     "shape": "ResourceId",
+     "location": "uri",
+     "locationName": "coreNetworkEndpointId"
+    },
+    "name": {
+     "shape": "ResourceName"
+    },
+    "updateIpAddresses": {
+     "shape": "UpdateIpAddressList"
+    }
+   }
+  },
+  "UpdateCoreNetworkEndpointOutput": {
+   "type": "structure",
+   "required": [
+    "arn",
+    "availableRegions",
+    "coreNetworkArn",
+    "createdAt",
+    "globalResolverId",
+    "id",
+    "ipAddresses",
+    "status",
+    "updatedAt"
+   ],
+   "members": {
+    "arn": {
+     "shape": "ResourceArn"
+    },
+    "availableRegions": {
+     "shape": "Regions"
+    },
+    "coreNetworkArn": {
+     "shape": "ResourceArn"
+    },
+    "createdAt": {
+     "shape": "ISO8601TimeString"
+    },
+    "globalResolverId": {
+     "shape": "ResourceId"
+    },
+    "id": {
+     "shape": "ResourceId"
+    },
+    "ipAddresses": {
+     "shape": "CoreNetworkEndpointDnsIpItems"
+    },
+    "name": {
+     "shape": "ResourceName"
+    },
+    "status": {
+     "shape": "CRResourceStatus"
+    },
+    "updatedAt": {
+     "shape": "ISO8601TimeString"
     }
    }
   },
@@ -5370,6 +6046,9 @@
     "ipAddressType": {
      "shape": "GlobalResolverIpAddressType"
     },
+    "publicIpStatus": {
+     "shape": "PublicIpStatus"
+    },
     "regions": {
      "shape": "Regions"
     }
@@ -5431,6 +6110,9 @@
     },
     "ipAddressType": {
      "shape": "GlobalResolverIpAddressType"
+    },
+    "publicIpStatus": {
+     "shape": "PublicIpStatus"
     }
    }
   },
@@ -5488,6 +6170,46 @@
      "shape": "HostedZoneAssociationStatus"
     }
    }
+  },
+  "UpdateIpAddressEntry": {
+   "type": "structure",
+   "required": [
+    "operation"
+   ],
+   "members": {
+    "operation": {
+     "shape": "UpdateIpAddressOperation"
+    },
+    "ipv4Address": {
+     "shape": "IPv4Address"
+    },
+    "ipv6Address": {
+     "shape": "IPv6Address"
+    },
+    "dnsLabel": {
+     "shape": "DnsLabel"
+    },
+    "regionScope": {
+     "shape": "RegionScopeType"
+    },
+    "regions": {
+     "shape": "Regions"
+    }
+   }
+  },
+  "UpdateIpAddressList": {
+   "type": "list",
+   "member": {
+    "shape": "UpdateIpAddressEntry"
+   }
+  },
+  "UpdateIpAddressOperation": {
+   "type": "string",
+   "enum": [
+    "ADD",
+    "REMOVE",
+    "UPDATE"
+   ]
   },
   "ValidationException": {
    "type": "structure",

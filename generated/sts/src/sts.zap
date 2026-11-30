@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (query): 11 operations — 11 with a generated method,
+# Coverage (query): 12 operations — 12 with a generated method,
 #   0 skipped (a member type is not yet serializable (nesting/map)).
-#   40 structs (plain carriers), 0 enums, 12 error variants.
+#   49 structs (plain carriers), 1 enums, 15 error variants.
 #   0 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
@@ -36,6 +36,15 @@ import aws_core.query
 # with the aws.query codec.
 def sts_service() -> str:
     return "sts"
+
+# --- enums -----------------------------------------------------------------
+
+@derive(Json)
+@json(open)
+enum webIdentityTokenSubjectModeType:
+    AWSIdentity
+    OriginIdentity
+    Unknown(str value)
 
 # --- shapes ----------------------------------------------------------------
 
@@ -83,6 +92,7 @@ struct AssumeRoleWithSAMLResponse:
     Optional[str] SourceIdentity
     Optional[int64] SessionTokenUtilization
     Optional[int64] SessionTokenSize
+    Optional[TrustedIdentityPropagationContext] TrustedIdentityPropagationContext
 
 struct AssumeRoleWithWebIdentityRequest:
     str RoleArn
@@ -104,6 +114,7 @@ struct AssumeRoleWithWebIdentityResponse:
     Optional[str] SourceIdentity
     Optional[int64] SessionTokenUtilization
     Optional[int64] SessionTokenSize
+    Optional[TrustedIdentityPropagationContext] TrustedIdentityPropagationContext
 
 struct AssumeRootRequest:
     str TargetPrincipal
@@ -181,6 +192,20 @@ struct GetFederationTokenResponse:
     Optional[int64] SessionTokenUtilization
     Optional[int64] SessionTokenSize
 
+struct GetScopedCredentialsRequest:
+    Optional[str] Policy
+    Optional[int64] DurationSeconds
+    Optional[int64] MinimumSessionTokenSize
+    Optional[str] ScopedSessionDescription
+
+struct GetScopedCredentialsResponse:
+    Optional[Credentials] Credentials
+    Optional[ScopedSession] SessionInfo
+    Optional[int64] SessionTokenUtilization
+    Optional[int64] SessionTokenSize
+    Optional[int64] ScopedPoliciesCount
+    Optional[str] SourceIdentity
+
 struct GetSessionTokenRequest:
     Optional[int64] DurationSeconds
     Optional[str] SerialNumber
@@ -196,6 +221,8 @@ struct GetWebIdentityTokenRequest:
     list[str] Audience
     Optional[int64] DurationSeconds
     str SigningAlgorithm
+    Optional[str] Scope
+    Optional[str] SubjectMode
     Optional[list[Tag]] Tags
 
 struct GetWebIdentityTokenResponse:
@@ -208,10 +235,19 @@ struct IDPCommunicationErrorException:
 struct IDPRejectedClaimException:
     Optional[str] message
 
+struct InsufficientSessionLifetimeException:
+    Optional[str] message
+
 struct InvalidAuthorizationMessageException:
     Optional[str] message
 
+struct InvalidContextAssertionException:
+    Optional[str] message
+
 struct InvalidIdentityTokenException:
+    Optional[str] message
+
+struct InvalidSubjectCredentialsException:
     Optional[str] message
 
 struct JWTPayloadSizeExceededException:
@@ -219,6 +255,12 @@ struct JWTPayloadSizeExceededException:
 
 struct MalformedPolicyDocumentException:
     Optional[str] message
+
+struct OriginIdentity:
+    Optional[str] Subject
+    Optional[str] SubjectType
+    Optional[str] Issuer
+    Optional[str] FederatedProviderArn
 
 struct OutboundWebIdentityFederationDisabledException:
     Optional[str] message
@@ -236,12 +278,23 @@ struct ProvidedContext:
 struct RegionDisabledException:
     Optional[str] message
 
+struct ScopedSession:
+    str ScopedSessionId
+    str Arn
+
 struct SessionDurationEscalationException:
     Optional[str] message
 
 struct Tag:
     str Key
     str Value
+
+struct TransactionContext:
+    Optional[dict[str, str]] IdentityProvider
+
+struct TrustedIdentityPropagationContext:
+    Optional[OriginIdentity] OriginIdentity
+    Optional[TransactionContext] TransactionContext
 
 # --- errors ----------------------------------------------------------------
 
@@ -259,8 +312,11 @@ enum STSErrorKind:
     ExpiredTradeInTokenException
     IDPCommunicationErrorException
     IDPRejectedClaimException
+    InsufficientSessionLifetimeException
     InvalidAuthorizationMessageException
+    InvalidContextAssertionException
     InvalidIdentityTokenException
+    InvalidSubjectCredentialsException
     JWTPayloadSizeExceededException
     MalformedPolicyDocumentException
     OutboundWebIdentityFederationDisabledException
@@ -282,10 +338,16 @@ def sts_error_kind(str code) -> STSErrorKind:
         return STSErrorKind.IDPCommunicationErrorException
     if name == "IDPRejectedClaimException":
         return STSErrorKind.IDPRejectedClaimException
+    if name == "InsufficientSessionLifetimeException":
+        return STSErrorKind.InsufficientSessionLifetimeException
     if name == "InvalidAuthorizationMessageException":
         return STSErrorKind.InvalidAuthorizationMessageException
+    if name == "InvalidContextAssertionException":
+        return STSErrorKind.InvalidContextAssertionException
     if name == "InvalidIdentityTokenException":
         return STSErrorKind.InvalidIdentityTokenException
+    if name == "InvalidSubjectCredentialsException":
+        return STSErrorKind.InvalidSubjectCredentialsException
     if name == "JWTPayloadSizeExceededException":
         return STSErrorKind.JWTPayloadSizeExceededException
     if name == "MalformedPolicyDocumentException":
@@ -316,10 +378,16 @@ def sts_error_name(STSErrorKind k) -> str:
             return "IDPCommunicationErrorException"
         case STSErrorKind.IDPRejectedClaimException:
             return "IDPRejectedClaimException"
+        case STSErrorKind.InsufficientSessionLifetimeException:
+            return "InsufficientSessionLifetimeException"
         case STSErrorKind.InvalidAuthorizationMessageException:
             return "InvalidAuthorizationMessageException"
+        case STSErrorKind.InvalidContextAssertionException:
+            return "InvalidContextAssertionException"
         case STSErrorKind.InvalidIdentityTokenException:
             return "InvalidIdentityTokenException"
+        case STSErrorKind.InvalidSubjectCredentialsException:
+            return "InvalidSubjectCredentialsException"
         case STSErrorKind.JWTPayloadSizeExceededException:
             return "JWTPayloadSizeExceededException"
         case STSErrorKind.MalformedPolicyDocumentException:
@@ -368,7 +436,7 @@ struct STSClient:
     str region
 
     # AssumeRole
-    # errors: ExpiredTokenException, MalformedPolicyDocumentException, PackedPolicyTooLargeException, RegionDisabledException
+    # errors: ExpiredTokenException, InvalidContextAssertionException, MalformedPolicyDocumentException, PackedPolicyTooLargeException, RegionDisabledException
     def assume_role(self, AssumeRoleRequest input) -> str:
         auto p = query.query_params("AssumeRole", "2011-06-15")
         p = query.query_scalar(p, "RoleArn", input.RoleArn)
@@ -511,6 +579,23 @@ struct STSClient:
             p = query.query_scalar(p, "MinimumSessionTokenSize", t5)
         return query.query_request(self.creds, sts_service(), self.region, p)
 
+    # GetScopedCredentials
+    # errors: InsufficientSessionLifetimeException, InvalidSubjectCredentialsException, MalformedPolicyDocumentException, PackedPolicyTooLargeException
+    def get_scoped_credentials(self, GetScopedCredentialsRequest input) -> str:
+        auto p = query.query_params("GetScopedCredentials", "2011-06-15")
+        if input.Policy.is_some():
+            p = query.query_scalar(p, "Policy", input.Policy.unwrap())
+        if input.DurationSeconds.is_some():
+            auto t0 = str(input.DurationSeconds.unwrap())
+            p = query.query_scalar(p, "DurationSeconds", t0)
+        if input.MinimumSessionTokenSize.is_some():
+            auto t1 = str(input.MinimumSessionTokenSize.unwrap())
+            p = query.query_scalar(p, "MinimumSessionTokenSize", t1)
+        if input.ScopedSessionDescription.is_some():
+            auto t2 = input.ScopedSessionDescription.unwrap()
+            p = query.query_scalar(p, "ScopedSessionDescription", t2)
+        return query.query_request(self.creds, sts_service(), self.region, p)
+
     # GetSessionToken
     # errors: RegionDisabledException
     def get_session_token(self, GetSessionTokenRequest input) -> str:
@@ -536,6 +621,10 @@ struct STSClient:
             auto t0 = str(input.DurationSeconds.unwrap())
             p = query.query_scalar(p, "DurationSeconds", t0)
         p = query.query_scalar(p, "SigningAlgorithm", input.SigningAlgorithm)
+        if input.Scope.is_some():
+            p = query.query_scalar(p, "Scope", input.Scope.unwrap())
+        if input.SubjectMode.is_some():
+            p = query.query_scalar(p, "SubjectMode", input.SubjectMode.unwrap())
         auto qi1 = 1
         for qe2 in input.Tags.unwrap_or([]):
             p = tag_to_query(p, "Tags.member." + str(qi1), qe2)

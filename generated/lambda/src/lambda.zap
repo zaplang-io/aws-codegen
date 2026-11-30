@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 88 operations — 87 with a generated method,
+# Coverage (rest-json): 91 operations — 90 with a generated method,
 #   1 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   328 structs (227 @derive(Json)), 41 enums, 56 error variants.
+#   343 structs (242 @derive(Json)), 43 enums, 58 error variants.
 #   15 paginators generated (1 paginated ops skipped) from paginators-1.json.
 #   6 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -61,6 +61,13 @@ enum ApplicationLogLevel:
 enum Architecture:
     x86_64
     arm64
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CapacityProviderPredefinedMetricType:
+    LambdaCapacityProviderAverageCPUUtilization
+    LambdaCapacityProviderAverageGPUUtilization
     Unknown(str value)
 
 @derive(Json)
@@ -145,6 +152,8 @@ enum EventType:
     CallbackFailed
     CallbackTimedOut
     InvocationCompleted
+    ExecutionPaused
+    ExecutionResumed
     Unknown(str value)
 
 @derive(Json)
@@ -155,6 +164,9 @@ enum ExecutionStatus:
     FAILED
     TIMED_OUT
     STOPPED
+    DELETING
+    PAUSING
+    PAUSED
     Unknown(str value)
 
 @derive(Json)
@@ -184,6 +196,13 @@ enum InvocationType:
 enum InvokeMode:
     BUFFERED
     RESPONSE_STREAM
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum KafkaEventSourceMappingConsumptionMode:
+    Stream
+    Queue
     Unknown(str value)
 
 @derive(Json)
@@ -248,6 +267,7 @@ enum LastUpdateStatusReasonCode:
     FunctionError_TooManyExtensions
     FunctionError_InitResourceExhausted
     DisallowedByVpcEncryptionControl
+    IncompatibleAcceleratorInstanceTypes
     DependencyError
     Unknown(str value)
 
@@ -389,6 +409,7 @@ enum Runtime:
     java8_al2023
     java11_al2023
     java17_al2023
+    custom
     Unknown(str value)
 
 @derive(Json)
@@ -494,6 +515,7 @@ enum StateReasonCode:
     FunctionError_InitResourceExhausted
     DisallowedByVpcEncryptionControl
     DrainingDurableExecutions
+    IncompatibleAcceleratorInstanceTypes
     DependencyError
     Unknown(str value)
 
@@ -532,6 +554,10 @@ enum UpdateRuntimeOn:
     Unknown(str value)
 
 # --- shapes ----------------------------------------------------------------
+
+@derive(Json)
+struct AcceleratorConfig:
+    int64 AcceleratorMemorySize
 
 @derive(Json)
 struct AccountLimit:
@@ -966,6 +992,8 @@ struct CreateFunctionRequest:
     Optional[TenancyConfig] TenancyConfig
     Optional[CapacityProviderConfig] CapacityProviderConfig
     Optional[DurableConfig] DurableConfig
+    Optional[FunctionRuntimeConfig] RuntimeConfig
+    Optional[AcceleratorConfig] AcceleratorConfig
 
 # rest-json request for CreateFunctionUrlConfigRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1017,6 +1045,15 @@ struct DeleteCodeSigningConfigRequest:
 struct DeleteCodeSigningConfigResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
+
+# rest-json request for DeleteDurableExecutionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteDurableExecutionRequest:
+    str DurableExecutionArn
+
+@derive(Json)
+struct DeleteDurableExecutionResponse:
+    DateTime DeletionRequestTimestamp
 
 # rest-json request for DeleteEventSourceMappingRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1207,6 +1244,8 @@ struct Event:
     Optional[CallbackFailedDetails] CallbackFailedDetails
     Optional[CallbackTimedOutDetails] CallbackTimedOutDetails
     Optional[InvocationCompletedDetails] InvocationCompletedDetails
+    Optional[ExecutionPausedDetails] ExecutionPausedDetails
+    Optional[ExecutionResumedDetails] ExecutionResumedDetails
 
 # no @derive(Json): member(s) Payload: ErrorObject not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1221,7 +1260,17 @@ struct EventInput:
     Optional[bool] Truncated
 
 @derive(Json)
+struct EventPauseReason:
+    Optional[str] Payload
+    Optional[bool] Truncated
+
+@derive(Json)
 struct EventResult:
+    Optional[str] Payload
+    Optional[bool] Truncated
+
+@derive(Json)
+struct EventResumeReason:
     Optional[str] Payload
     Optional[bool] Truncated
 
@@ -1292,6 +1341,17 @@ struct ExecutionDetails:
 # (zaplang-io/zap#424).
 struct ExecutionFailedDetails:
     EventError Error
+
+@derive(Json)
+struct ExecutionPausedDetails:
+    DateTime PauseRequestTimestamp
+    Optional[EventPauseReason] Reason
+    bool ExecutionTimeoutPaused
+
+@derive(Json)
+struct ExecutionResumedDetails:
+    DateTime ResumeRequestTimestamp
+    Optional[EventResumeReason] Reason
 
 @derive(Json)
 struct ExecutionStartedDetails:
@@ -1404,6 +1464,8 @@ struct FunctionConfiguration:
     Optional[CapacityProviderConfig] CapacityProviderConfig
     Optional[str] ConfigSha256
     Optional[DurableConfig] DurableConfig
+    Optional[FunctionRuntimeConfig] RuntimeConfig
+    Optional[AcceleratorConfig] AcceleratorConfig
 
 @derive(Json)
 struct FunctionEventInvokeConfig:
@@ -1412,6 +1474,11 @@ struct FunctionEventInvokeConfig:
     Optional[int64] MaximumRetryAttempts
     Optional[int64] MaximumEventAgeInSeconds
     Optional[DestinationConfig] DestinationConfig
+
+@derive(Json)
+struct FunctionRuntimeConfig:
+    str RuntimeArn
+    str RuntimeAlias
 
 @derive(Json)
 struct FunctionScalingConfig:
@@ -1518,6 +1585,8 @@ struct GetDurableExecutionResponse:
     Optional[TraceHeader] TraceHeader
     Optional[bool] ExecutionDataIncluded
     Optional[DurableConfig] DurableConfig
+    Optional[PauseDetails] PauseDetails
+    Optional[DateTime] ExpectedExecutionTimeoutTimestamp
 
 # rest-json request for GetDurableExecutionStateRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -2224,6 +2293,25 @@ struct OperationUpdate:
     Optional[ChainedInvokeOptions] ChainedInvokeOptions
 
 @derive(Json)
+struct PauseDetails:
+    DateTime PauseRequestTimestamp
+    Optional[str] Reason
+    bool ExecutionTimeoutPaused
+
+# rest-json request for PauseDurableExecutionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PauseDurableExecutionRequest:
+    str DurableExecutionArn
+    Optional[str] ClientToken
+    Optional[str] Reason
+    Optional[bool] ExecutionTimeoutPaused
+
+@derive(Json)
+struct PauseDurableExecutionResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
 struct PolicyLengthExceededException:
     Optional[str] Type
     Optional[str] message
@@ -2440,15 +2528,37 @@ struct ResourceNotReadyException:
     Optional[str] Type
     Optional[str] message
 
+# rest-json request for ResumeDurableExecutionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ResumeDurableExecutionRequest:
+    str DurableExecutionArn
+    Optional[str] ClientToken
+    Optional[str] Reason
+
+@derive(Json)
+struct ResumeDurableExecutionResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
 @derive(Json)
 struct RetryDetails:
     Optional[int64] CurrentAttempt
     Optional[int64] NextAttemptDelaySeconds
 
 @derive(Json)
+struct RuntimeAliasDeletedException:
+    Optional[str] Type
+    Optional[str] message
+
+@derive(Json)
 struct RuntimeVersionConfig:
     Optional[str] RuntimeVersionArn
     Optional[RuntimeVersionError] Error
+
+@derive(Json)
+struct RuntimeVersionDeletedException:
+    Optional[str] Type
+    Optional[str] message
 
 @derive(Json)
 struct RuntimeVersionError:
@@ -2490,6 +2600,7 @@ struct SelfManagedEventSource:
 struct SelfManagedKafkaEventSourceConfig:
     Optional[str] ConsumerGroupId
     Optional[KafkaSchemaRegistryConfig] SchemaRegistryConfig
+    Optional[KafkaEventSourceMappingConsumptionMode] ConsumptionMode
 
 # rest-json request for SendDurableExecutionCallbackFailureRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -2630,7 +2741,7 @@ struct TagsError:
 
 @derive(Json)
 struct TargetTrackingScalingPolicy:
-    str PredefinedMetricType
+    CapacityProviderPredefinedMetricType PredefinedMetricType
     float64 TargetValue
 
 @derive(Json)
@@ -2772,6 +2883,8 @@ struct UpdateFunctionConfigurationRequest:
     Optional[LoggingConfig] LoggingConfig
     Optional[CapacityProviderConfig] CapacityProviderConfig
     Optional[DurableConfig] DurableConfig
+    Optional[FunctionRuntimeConfig] RuntimeConfig
+    Optional[AcceleratorConfig] AcceleratorConfig
 
 # rest-json request for UpdateFunctionEventInvokeConfigRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -2898,6 +3011,8 @@ enum LambdaErrorKind:
     ResourceInUseException
     ResourceNotFoundException
     ResourceNotReadyException
+    RuntimeAliasDeletedException
+    RuntimeVersionDeletedException
     S3FilesMountConnectivityException
     S3FilesMountFailureException
     S3FilesMountTimeoutException
@@ -3004,6 +3119,10 @@ def lambda__error_kind(str code) -> LambdaErrorKind:
         return LambdaErrorKind.ResourceNotFoundException
     if name == "ResourceNotReadyException":
         return LambdaErrorKind.ResourceNotReadyException
+    if name == "RuntimeAliasDeletedException":
+        return LambdaErrorKind.RuntimeAliasDeletedException
+    if name == "RuntimeVersionDeletedException":
+        return LambdaErrorKind.RuntimeVersionDeletedException
     if name == "S3FilesMountConnectivityException":
         return LambdaErrorKind.S3FilesMountConnectivityException
     if name == "S3FilesMountFailureException":
@@ -3126,6 +3245,10 @@ def lambda__error_name(LambdaErrorKind k) -> str:
             return "ResourceNotFoundException"
         case LambdaErrorKind.ResourceNotReadyException:
             return "ResourceNotReadyException"
+        case LambdaErrorKind.RuntimeAliasDeletedException:
+            return "RuntimeAliasDeletedException"
+        case LambdaErrorKind.RuntimeVersionDeletedException:
+            return "RuntimeVersionDeletedException"
         case LambdaErrorKind.S3FilesMountConnectivityException:
             return "S3FilesMountConnectivityException"
         case LambdaErrorKind.S3FilesMountFailureException:
@@ -3192,6 +3315,13 @@ struct AddPermissionDocument:
     Optional[str] PrincipalOrgID
 
 @derive(Json)
+struct PauseDurableExecutionDocument:
+    # document members of PauseDurableExecution
+    Optional[str] ClientToken
+    Optional[str] Reason
+    Optional[bool] ExecutionTimeoutPaused
+
+@derive(Json)
 struct PublishVersionDocument:
     # document members of PublishVersion
     Optional[str] CodeSha256
@@ -3242,6 +3372,12 @@ struct PutRuntimeManagementConfigDocument:
     # document members of PutRuntimeManagementConfig
     UpdateRuntimeOn UpdateRuntimeOn
     Optional[str] RuntimeVersionArn
+
+@derive(Json)
+struct ResumeDurableExecutionDocument:
+    # document members of ResumeDurableExecution
+    Optional[str] ClientToken
+    Optional[str] Reason
 
 @derive(Json)
 struct UpdateFunctionEventInvokeConfigDocument:
@@ -3570,6 +3706,9 @@ def self_managed_kafka_event_source_config_to_json(SelfManagedKafkaEventSourceCo
     if v.SchemaRegistryConfig.is_some():
         auto u1 = v.SchemaRegistryConfig.unwrap()
         parts.append("\"SchemaRegistryConfig\":" + kafka_schema_registry_config_to_json(u1))
+    if v.ConsumptionMode.is_some():
+        auto u2 = v.ConsumptionMode.unwrap()
+        parts.append("\"ConsumptionMode\":" + u2.to_json())
     return lambda__json_obj(parts)
 
 # Serialize VpcConfig to a compact JSON object (declaration order).
@@ -3929,6 +4068,12 @@ struct LambdaClient:
         if input.DurableConfig.is_some():
             auto u28 = input.DurableConfig.unwrap()
             parts.append("\"DurableConfig\":" + u28.to_json())
+        if input.RuntimeConfig.is_some():
+            auto u29 = input.RuntimeConfig.unwrap()
+            parts.append("\"RuntimeConfig\":" + u29.to_json())
+        if input.AcceleratorConfig.is_some():
+            auto u30 = input.AcceleratorConfig.unwrap()
+            parts.append("\"AcceleratorConfig\":" + u30.to_json())
         auto bp = restjson.rest_json_document(b, lambda__json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, lambda__service(), self.region, host)
 
@@ -3979,6 +4124,15 @@ struct LambdaClient:
         dict[str, str] labels = {}
         labels["CodeSigningConfigArn"] = input.CodeSigningConfigArn
         auto b = binding.HttpBinding(method="DELETE", path_template="/2020-04-22/code-signing-configs/{CodeSigningConfigArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, lambda__service(), self.region, host)
+
+    # DeleteDurableExecution  DELETE /2025-12-01/durable-executions/{DurableExecutionArn}
+    # errors: InvalidParameterValueException, ResourceConflictException, ResourceNotFoundException, ServiceException, TooManyRequestsException
+    def delete_durable_execution(self, DeleteDurableExecutionRequest input) -> str:
+        auto host = endpoints.regional_host(lambda__service(), self.region)
+        dict[str, str] labels = {}
+        labels["DurableExecutionArn"] = input.DurableExecutionArn
+        auto b = binding.HttpBinding(method="DELETE", path_template="/2025-12-01/durable-executions/{DurableExecutionArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, lambda__service(), self.region, host)
 
     # DeleteEventSourceMapping  DELETE /2015-03-31/event-source-mappings/{UUID}
@@ -4329,7 +4483,7 @@ struct LambdaClient:
         return restjson.rest_json_request(self.creds, b, lambda__service(), self.region, host)
 
     # Invoke  POST /2015-03-31/functions/{FunctionName}/invocations
-    # errors: CodeArtifactUserDeletedException, CodeArtifactUserFailedException, CodeArtifactUserPendingException, DurableExecutionAlreadyStartedException, EC2AccessDeniedException, EC2ThrottledException, EC2UnexpectedException, EFSIOException, EFSMountConnectivityException, EFSMountFailureException, EFSMountTimeoutException, ENILimitReachedException, ENINotReadyException, InvalidParameterValueException, InvalidRequestContentException, InvalidRuntimeException, InvalidSecurityGroupIDException, InvalidSubnetIDException, InvalidZipFileException, KMSAccessDeniedException, KMSDisabledException, KMSInvalidStateException, KMSNotFoundException, ModeNotSupportedException, NoPublishedVersionException, RecursiveInvocationException, RequestTooLargeException, ResourceConflictException, ResourceNotFoundException, ResourceNotReadyException, S3FilesMountConnectivityException, S3FilesMountFailureException, S3FilesMountTimeoutException, SerializedRequestEntityTooLargeException, ServiceException, ServiceQuotaExceededException, SnapStartException, SnapStartNotReadyException, SnapStartRegenerationFailureException, SnapStartTimeoutException, SubnetIPAddressLimitReachedException, TooManyRequestsException, UnsupportedMediaTypeException
+    # errors: CodeArtifactUserDeletedException, CodeArtifactUserFailedException, CodeArtifactUserPendingException, DurableExecutionAlreadyStartedException, EC2AccessDeniedException, EC2ThrottledException, EC2UnexpectedException, EFSIOException, EFSMountConnectivityException, EFSMountFailureException, EFSMountTimeoutException, ENILimitReachedException, ENINotReadyException, InvalidParameterValueException, InvalidRequestContentException, InvalidRuntimeException, InvalidSecurityGroupIDException, InvalidSubnetIDException, InvalidZipFileException, KMSAccessDeniedException, KMSDisabledException, KMSInvalidStateException, KMSNotFoundException, ModeNotSupportedException, NoPublishedVersionException, RecursiveInvocationException, RequestTooLargeException, ResourceConflictException, ResourceNotFoundException, ResourceNotReadyException, RuntimeAliasDeletedException, RuntimeVersionDeletedException, S3FilesMountConnectivityException, S3FilesMountFailureException, S3FilesMountTimeoutException, SerializedRequestEntityTooLargeException, ServiceException, ServiceQuotaExceededException, SnapStartException, SnapStartNotReadyException, SnapStartRegenerationFailureException, SnapStartTimeoutException, SubnetIPAddressLimitReachedException, TooManyRequestsException, UnsupportedMediaTypeException
     def invoke(self, InvocationRequest input) -> str:
         auto host = endpoints.regional_host(lambda__service(), self.region)
         dict[str, str] labels = {}
@@ -4364,7 +4518,7 @@ struct LambdaClient:
         return restjson.rest_json_request(self.creds, bp, lambda__service(), self.region, host)
 
     # InvokeWithResponseStream  POST /2021-11-15/functions/{FunctionName}/response-streaming-invocations
-    # errors: CodeArtifactUserDeletedException, CodeArtifactUserFailedException, CodeArtifactUserPendingException, EC2AccessDeniedException, EC2ThrottledException, EC2UnexpectedException, EFSIOException, EFSMountConnectivityException, EFSMountFailureException, EFSMountTimeoutException, ENILimitReachedException, InvalidParameterValueException, InvalidRequestContentException, InvalidRuntimeException, InvalidSecurityGroupIDException, InvalidSubnetIDException, InvalidZipFileException, KMSAccessDeniedException, KMSDisabledException, KMSInvalidStateException, KMSNotFoundException, NoPublishedVersionException, RecursiveInvocationException, RequestTooLargeException, ResourceConflictException, ResourceNotFoundException, ResourceNotReadyException, S3FilesMountConnectivityException, S3FilesMountFailureException, S3FilesMountTimeoutException, SerializedRequestEntityTooLargeException, ServiceException, ServiceQuotaExceededException, SnapStartException, SnapStartNotReadyException, SnapStartRegenerationFailureException, SnapStartTimeoutException, SubnetIPAddressLimitReachedException, TooManyRequestsException, UnsupportedMediaTypeException
+    # errors: CodeArtifactUserDeletedException, CodeArtifactUserFailedException, CodeArtifactUserPendingException, EC2AccessDeniedException, EC2ThrottledException, EC2UnexpectedException, EFSIOException, EFSMountConnectivityException, EFSMountFailureException, EFSMountTimeoutException, ENILimitReachedException, InvalidParameterValueException, InvalidRequestContentException, InvalidRuntimeException, InvalidSecurityGroupIDException, InvalidSubnetIDException, InvalidZipFileException, KMSAccessDeniedException, KMSDisabledException, KMSInvalidStateException, KMSNotFoundException, NoPublishedVersionException, RecursiveInvocationException, RequestTooLargeException, ResourceConflictException, ResourceNotFoundException, ResourceNotReadyException, RuntimeAliasDeletedException, RuntimeVersionDeletedException, S3FilesMountConnectivityException, S3FilesMountFailureException, S3FilesMountTimeoutException, SerializedRequestEntityTooLargeException, ServiceException, ServiceQuotaExceededException, SnapStartException, SnapStartNotReadyException, SnapStartRegenerationFailureException, SnapStartTimeoutException, SubnetIPAddressLimitReachedException, TooManyRequestsException, UnsupportedMediaTypeException
     def invoke_with_response_stream(self, InvokeWithResponseStreamRequest input) -> str:
         auto host = endpoints.regional_host(lambda__service(), self.region)
         dict[str, str] labels = {}
@@ -4586,6 +4740,17 @@ struct LambdaClient:
         auto b = binding.HttpBinding(method="GET", path_template="/2015-03-31/functions/{FunctionName}/versions", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, lambda__service(), self.region, host)
 
+    # PauseDurableExecution  POST /2025-12-01/durable-executions/{DurableExecutionArn}/pause
+    # errors: InvalidParameterValueException, KMSAccessDeniedException, KMSDisabledException, KMSInvalidStateException, KMSNotFoundException, ResourceConflictException, ResourceNotFoundException, ServiceException, TooManyRequestsException
+    def pause_durable_execution(self, PauseDurableExecutionRequest input) -> str:
+        auto host = endpoints.regional_host(lambda__service(), self.region)
+        dict[str, str] labels = {}
+        labels["DurableExecutionArn"] = input.DurableExecutionArn
+        auto b = binding.HttpBinding(method="POST", path_template="/2025-12-01/durable-executions/{DurableExecutionArn}/pause", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = PauseDurableExecutionDocument(ClientToken=input.ClientToken, Reason=input.Reason, ExecutionTimeoutPaused=input.ExecutionTimeoutPaused)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, lambda__service(), self.region, host)
+
     # PublishLayerVersion  POST /2018-10-31/layers/{LayerName}/versions
     # errors: CodeStorageExceededException, InvalidParameterValueException, ResourceNotFoundException, ServiceException, TooManyRequestsException
     def publish_layer_version(self, PublishLayerVersionRequest input) -> str:
@@ -4726,7 +4891,7 @@ struct LambdaClient:
         return restjson.rest_json_request(self.creds, bp, lambda__service(), self.region, host)
 
     # RemoveLayerVersionPermission  DELETE /2018-10-31/layers/{LayerName}/versions/{VersionNumber}/policy/{StatementId}
-    # errors: InvalidParameterValueException, PreconditionFailedException, ResourceNotFoundException, ServiceException, TooManyRequestsException
+    # errors: InvalidParameterValueException, PreconditionFailedException, ResourceConflictException, ResourceNotFoundException, ServiceException, TooManyRequestsException
     def remove_layer_version_permission(self, RemoveLayerVersionPermissionRequest input) -> str:
         auto host = endpoints.regional_host(lambda__service(), self.region)
         dict[str, str] labels = {}
@@ -4753,6 +4918,17 @@ struct LambdaClient:
             query["RevisionId"] = input.RevisionId.unwrap_or("")
         auto b = binding.HttpBinding(method="DELETE", path_template="/2015-03-31/functions/{FunctionName}/policy/{StatementId}", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, lambda__service(), self.region, host)
+
+    # ResumeDurableExecution  POST /2025-12-01/durable-executions/{DurableExecutionArn}/resume
+    # errors: InvalidParameterValueException, KMSAccessDeniedException, KMSDisabledException, KMSInvalidStateException, KMSNotFoundException, ResourceConflictException, ResourceNotFoundException, ServiceException, TooManyRequestsException
+    def resume_durable_execution(self, ResumeDurableExecutionRequest input) -> str:
+        auto host = endpoints.regional_host(lambda__service(), self.region)
+        dict[str, str] labels = {}
+        labels["DurableExecutionArn"] = input.DurableExecutionArn
+        auto b = binding.HttpBinding(method="POST", path_template="/2025-12-01/durable-executions/{DurableExecutionArn}/resume", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = ResumeDurableExecutionDocument(ClientToken=input.ClientToken, Reason=input.Reason)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, lambda__service(), self.region, host)
 
     # SendDurableExecutionCallbackFailure  POST /2025-12-01/durable-execution-callbacks/{CallbackId}/fail
     # errors: CallbackTimeoutException, InvalidParameterValueException, KMSAccessDeniedException, KMSDisabledException, KMSInvalidStateException, KMSNotFoundException, ResourceNotFoundException, ServiceException, TooManyRequestsException
@@ -5093,6 +5269,12 @@ struct LambdaClient:
         if input.DurableConfig.is_some():
             auto u21 = input.DurableConfig.unwrap()
             parts.append("\"DurableConfig\":" + u21.to_json())
+        if input.RuntimeConfig.is_some():
+            auto u22 = input.RuntimeConfig.unwrap()
+            parts.append("\"RuntimeConfig\":" + u22.to_json())
+        if input.AcceleratorConfig.is_some():
+            auto u23 = input.AcceleratorConfig.unwrap()
+            parts.append("\"AcceleratorConfig\":" + u23.to_json())
         auto bp = restjson.rest_json_document(b, lambda__json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, lambda__service(), self.region, host)
 

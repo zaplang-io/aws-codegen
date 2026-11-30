@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 97 operations — 97 with a generated method,
+# Coverage (rest-json): 122 operations — 122 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   284 structs (130 @derive(Json)), 39 enums, 8 error variants.
-#   26 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   351 structs (164 @derive(Json)), 50 enums, 9 error variants.
+#   34 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -193,6 +193,32 @@ enum ConnectionType:
 
 @derive(Json)
 @json(open)
+enum ContextChangeType:
+    ADDED
+    REMOVED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ContextStoreAssociationState:
+    ASSOCIATING
+    ASSOCIATED
+    DISASSOCIATING
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ContextStoreState:
+    PENDING
+    AVAILABLE
+    UPDATING
+    DELETING
+    DELETED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum CoreNetworkPolicyAlias:
     LIVE
     LATEST
@@ -250,6 +276,13 @@ enum LinkState:
     AVAILABLE
     DELETING
     UPDATING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum MultipathResilienceMode:
+    best_effort
+    disabled
     Unknown(str value)
 
 @derive(Json)
@@ -392,6 +425,66 @@ enum SiteState:
 
 @derive(Json)
 @json(open)
+enum SseConnectPartnerLinkStatus:
+    PENDING
+    LINKED
+    NOT_LINKED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SseConnectPeerHealthStatus:
+    HEALTHY
+    UNHEALTHY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SseConnectRouteSource:
+    SSE
+    ATTACHED_NETWORK
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SseConnectState:
+    CREATING
+    AVAILABLE
+    UPDATING
+    FAILED
+    DELETING
+    DELETED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SseConnectTransitGatewayAttachmentState:
+    CREATING
+    PENDING_ATTACHMENT_ACCEPTANCE
+    AVAILABLE
+    UPDATING
+    FAILED
+    REJECTED
+    DELETING
+    DELETED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SseLicenseModel:
+    BRING_YOUR_OWN_LICENSE
+    AWS_MARKETPLACE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SseRouteType:
+    SNAT
+    DEFAULT
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum TransitGatewayConnectPeerAssociationState:
     PENDING
     AVAILABLE
@@ -463,6 +556,16 @@ struct AssociateConnectPeerRequest:
 @derive(Json)
 struct AssociateConnectPeerResponse:
     Optional[ConnectPeerAssociation] ConnectPeerAssociation
+
+# rest-json request for AssociateContextStoreRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct AssociateContextStoreRequest:
+    str ContextStoreId
+    Optional[str] TransitGatewayArn
+
+@derive(Json)
+struct AssociateContextStoreResponse:
+    Optional[ContextStoreAssociation] ContextStoreAssociation
 
 # rest-json request for AssociateCustomerGatewayRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -658,6 +761,40 @@ struct ConnectionHealth:
     Optional[ConnectionStatus] Status
     Optional[DateTime] Timestamp
 
+@derive(Json)
+struct ContextChange:
+    Optional[ContextChangeType] ChangeType
+    Optional[ContextEntry] Context
+
+@derive(Json)
+struct ContextEntry:
+    Optional[str] ContextId
+    Optional[str] ContextType
+    Optional[str] SegmentType
+    Optional[str] PublicId
+    Optional[str] Region
+    Optional[str] AvailabilityZone
+    Optional[str] AttachmentType
+
+# no @derive(Json): member(s) Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ContextStore:
+    Optional[str] GlobalNetworkId
+    Optional[str] ContextStoreId
+    Optional[str] ContextStoreArn
+    Optional[str] Description
+    Optional[DateTime] CreatedAt
+    Optional[ContextStoreState] State
+    Optional[list[Tag]] Tags
+
+@derive(Json)
+struct ContextStoreAssociation:
+    Optional[str] ContextStoreId
+    Optional[str] TransitGatewayArn
+    Optional[DateTime] CreatedAt
+    Optional[ContextStoreAssociationState] State
+
 # no @derive(Json): member(s) Segments: list[CoreNetworkSegment], NetworkFunctionGroups: list[CoreNetworkNetworkFunctionGroup], Edges: list[CoreNetworkEdge], Tags: list[Tag] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -708,7 +845,7 @@ struct CoreNetworkChangeEventValues:
     Optional[str] Cidr
     Optional[list[RoutingPolicyAssociationDetail]] RoutingPolicyAssociationDetails
 
-# no @derive(Json): member(s) EdgeLocations: list[str], InsideCidrBlocks: list[str], SharedSegments: list[str], ServiceInsertionActions: list[ServiceInsertionAction], PeerEdgeLocations: list[str], RoutingPolicyAssociationDetails: list[RoutingPolicyAssociationDetail] not derivable (list/map collections);
+# no @derive(Json): member(s) EdgeLocations: list[str], InsideCidrBlocks: list[str], SharedSegments: list[str], ServiceInsertionActions: list[ServiceInsertionAction], PeerEdgeLocations: list[str], RoutingPolicyAssociationDetails: list[RoutingPolicyAssociationDetail], MultipathResilience: MultipathResilienceChangeValues not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CoreNetworkChangeValues:
@@ -729,6 +866,7 @@ struct CoreNetworkChangeValues:
     Optional[list[str]] PeerEdgeLocations
     Optional[str] AttachmentId
     Optional[list[RoutingPolicyAssociationDetail]] RoutingPolicyAssociationDetails
+    Optional[MultipathResilienceChangeValues] MultipathResilience
 
 # no @derive(Json): member(s) InsideCidrBlocks: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -878,6 +1016,20 @@ struct CreateConnectionRequest:
 struct CreateConnectionResponse:
     Optional[Connection] Connection
 
+# rest-json request for CreateContextStoreRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateContextStoreRequest:
+    str GlobalNetworkId
+    Optional[str] Description
+    Optional[list[Tag]] Tags
+    Optional[str] ClientToken
+
+# no @derive(Json): member(s) ContextStore: ContextStore not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateContextStoreResponse:
+    Optional[ContextStore] ContextStore
+
 # rest-json request for CreateCoreNetworkPrefixListAssociationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct CreateCoreNetworkPrefixListAssociationRequest:
@@ -1007,6 +1159,52 @@ struct CreateSiteToSiteVpnAttachmentRequest:
 struct CreateSiteToSiteVpnAttachmentResponse:
     Optional[SiteToSiteVpnAttachment] SiteToSiteVpnAttachment
 
+# rest-json request for CreateSseConnectAttachmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateSseConnectAttachmentRequest:
+    str CoreNetworkId
+    str SseConnectArn
+    Optional[list[Tag]] Tags
+    Optional[str] ClientToken
+
+# no @derive(Json): member(s) SseConnectAttachment: SseConnectAttachment not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateSseConnectAttachmentResponse:
+    Optional[SseConnectAttachment] SseConnectAttachment
+
+# rest-json request for CreateSseConnectRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateSseConnectRequest:
+    Optional[str] Description
+    list[str] SseRegions
+    str SseVendor
+    Optional[SseLicenseModel] SseLicenseModel
+    Optional[bool] DryRun
+    Optional[list[Tag]] Tags
+    Optional[str] ClientToken
+
+# no @derive(Json): member(s) SseConnect: SseConnect not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateSseConnectResponse:
+    Optional[SseConnect] SseConnect
+
+# rest-json request for CreateSseConnectTransitGatewayAttachmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateSseConnectTransitGatewayAttachmentRequest:
+    str SseConnectId
+    str TransitGatewayArn
+    Optional[bool] DryRun
+    Optional[list[Tag]] Tags
+    Optional[str] ClientToken
+
+# no @derive(Json): member(s) SseConnectTransitGatewayAttachment: SseConnectTransitGatewayAttachment not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateSseConnectTransitGatewayAttachmentResponse:
+    Optional[SseConnectTransitGatewayAttachment] SseConnectTransitGatewayAttachment
+
 # rest-json request for CreateTransitGatewayPeeringRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct CreateTransitGatewayPeeringRequest:
@@ -1096,6 +1294,17 @@ struct DeleteConnectionRequest:
 # (zaplang-io/zap#424).
 struct DeleteConnectionResponse:
     Optional[Connection] Connection
+
+# rest-json request for DeleteContextStoreRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteContextStoreRequest:
+    str ContextStoreId
+
+# no @derive(Json): member(s) ContextStore: ContextStore not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DeleteContextStoreResponse:
+    Optional[ContextStore] ContextStore
 
 # rest-json request for DeleteCoreNetworkPolicyVersionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1199,6 +1408,30 @@ struct DeleteSiteRequest:
 struct DeleteSiteResponse:
     Optional[Site] Site
 
+# rest-json request for DeleteSseConnectRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteSseConnectRequest:
+    str SseConnectId
+    Optional[bool] DryRun
+
+# no @derive(Json): member(s) SseConnect: SseConnect not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DeleteSseConnectResponse:
+    Optional[SseConnect] SseConnect
+
+# rest-json request for DeleteSseConnectTransitGatewayAttachmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteSseConnectTransitGatewayAttachmentRequest:
+    str SseConnectTransitGatewayAttachmentId
+    Optional[bool] DryRun
+
+# no @derive(Json): member(s) SseConnectTransitGatewayAttachment: SseConnectTransitGatewayAttachment not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DeleteSseConnectTransitGatewayAttachmentResponse:
+    Optional[SseConnectTransitGatewayAttachment] SseConnectTransitGatewayAttachment
+
 # rest-json request for DeregisterTransitGatewayRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct DeregisterTransitGatewayRequest:
@@ -1259,6 +1492,16 @@ struct DisassociateConnectPeerRequest:
 struct DisassociateConnectPeerResponse:
     Optional[ConnectPeerAssociation] ConnectPeerAssociation
 
+# rest-json request for DisassociateContextStoreRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DisassociateContextStoreRequest:
+    str ContextStoreId
+    str TransitGatewayArn
+
+@derive(Json)
+struct DisassociateContextStoreResponse:
+    Optional[ContextStoreAssociation] ContextStoreAssociation
+
 # rest-json request for DisassociateCustomerGatewayRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct DisassociateCustomerGatewayRequest:
@@ -1289,6 +1532,10 @@ struct DisassociateTransitGatewayConnectPeerRequest:
 @derive(Json)
 struct DisassociateTransitGatewayConnectPeerResponse:
     Optional[TransitGatewayConnectPeerAssociation] TransitGatewayConnectPeerAssociation
+
+@derive(Json)
+struct DryRunOperation:
+    str Message
 
 # no @derive(Json): member(s) EdgeSets: list[list[str]] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1360,6 +1607,36 @@ struct GetConnectionsRequest:
 struct GetConnectionsResponse:
     Optional[list[Connection]] Connections
     Optional[str] NextToken
+
+# rest-json request for GetContextStoreAssociationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetContextStoreAssociationRequest:
+    str ContextStoreId
+    str TransitGatewayArn
+
+@derive(Json)
+struct GetContextStoreAssociationResponse:
+    Optional[ContextStoreAssociation] ContextStoreAssociation
+
+# rest-json request for GetContextStoreRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetContextStoreRequest:
+    str ContextStoreId
+
+# no @derive(Json): member(s) ContextStore: ContextStore not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetContextStoreResponse:
+    Optional[ContextStore] ContextStore
+
+# rest-json request for GetContextVersionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetContextVersionRequest:
+    str ContextStoreId
+
+@derive(Json)
+struct GetContextVersionResponse:
+    Optional[str] VersionId
 
 # rest-json request for GetCoreNetworkChangeEventsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1642,6 +1919,56 @@ struct GetSitesResponse:
     Optional[list[Site]] Sites
     Optional[str] NextToken
 
+# rest-json request for GetSseConnectAttachmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetSseConnectAttachmentRequest:
+    str AttachmentId
+
+# no @derive(Json): member(s) SseConnectAttachment: SseConnectAttachment not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetSseConnectAttachmentResponse:
+    Optional[SseConnectAttachment] SseConnectAttachment
+
+# rest-json request for GetSseConnectRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetSseConnectRequest:
+    str SseConnectId
+
+# no @derive(Json): member(s) SseConnect: SseConnect not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetSseConnectResponse:
+    Optional[SseConnect] SseConnect
+
+# rest-json request for GetSseConnectRoutesRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetSseConnectRoutesRequest:
+    str SseConnectId
+    str RegionName
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+    Optional[dict[str, list[str]]] DestinationFilters
+    Optional[list[str]] ExactCidrMatches
+
+# no @derive(Json): member(s) Routes: list[SseConnectRoute] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetSseConnectRoutesResponse:
+    list[SseConnectRoute] Routes
+    Optional[str] NextToken
+
+# rest-json request for GetSseConnectTransitGatewayAttachmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetSseConnectTransitGatewayAttachmentRequest:
+    str SseConnectTransitGatewayAttachmentId
+
+# no @derive(Json): member(s) SseConnectTransitGatewayAttachment: SseConnectTransitGatewayAttachment not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetSseConnectTransitGatewayAttachmentResponse:
+    Optional[SseConnectTransitGatewayAttachment] SseConnectTransitGatewayAttachment
+
 # rest-json request for GetTransitGatewayConnectPeerAssociationsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetTransitGatewayConnectPeerAssociationsRequest:
@@ -1809,6 +2136,66 @@ struct ListConnectPeersResponse:
     Optional[list[ConnectPeerSummary]] ConnectPeers
     Optional[str] NextToken
 
+# rest-json request for ListContextChangesRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListContextChangesRequest:
+    str ContextStoreId
+    str FromVersionId
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) ContextChanges: list[ContextChange] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListContextChangesResponse:
+    Optional[list[ContextChange]] ContextChanges
+    Optional[str] FromVersionId
+    Optional[str] ToVersionId
+    Optional[str] NextToken
+
+# rest-json request for ListContextStoreAssociationsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListContextStoreAssociationsRequest:
+    str ContextStoreId
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) ContextStoreAssociations: list[ContextStoreAssociation] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListContextStoreAssociationsResponse:
+    Optional[list[ContextStoreAssociation]] ContextStoreAssociations
+    Optional[str] NextToken
+
+# rest-json request for ListContextStoresRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListContextStoresRequest:
+    Optional[str] GlobalNetworkId
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) ContextStores: list[ContextStore] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListContextStoresResponse:
+    Optional[list[ContextStore]] ContextStores
+    Optional[str] NextToken
+
+# rest-json request for ListContextsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListContextsRequest:
+    str ContextStoreId
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Contexts: list[ContextEntry] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListContextsResponse:
+    Optional[list[ContextEntry]] Contexts
+    Optional[str] NextToken
+    Optional[str] VersionId
+
 # rest-json request for ListCoreNetworkPolicyVersionsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct ListCoreNetworkPolicyVersionsRequest:
@@ -1907,6 +2294,47 @@ struct ListPeeringsResponse:
     Optional[list[Peering]] Peerings
     Optional[str] NextToken
 
+# rest-json request for ListSSERegionsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListSSERegionsRequest:
+    str SseVendor
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Regions: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListSSERegionsResponse:
+    list[str] Regions
+    Optional[str] NextToken
+
+# rest-json request for ListSseConnectTransitGatewayAttachmentsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListSseConnectTransitGatewayAttachmentsRequest:
+    Optional[str] SseConnectId
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) SseConnectTransitGatewayAttachments: list[SseConnectTransitGatewayAttachment] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListSseConnectTransitGatewayAttachmentsResponse:
+    list[SseConnectTransitGatewayAttachment] SseConnectTransitGatewayAttachments
+    Optional[str] NextToken
+
+# rest-json request for ListSseConnectsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListSseConnectsRequest:
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) SseConnects: list[SseConnect] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListSseConnectsResponse:
+    list[SseConnect] SseConnects
+    Optional[str] NextToken
+
 # rest-json request for ListTagsForResourceRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct ListTagsForResourceRequest:
@@ -1923,6 +2351,13 @@ struct Location:
     Optional[str] Address
     Optional[str] Latitude
     Optional[str] Longitude
+
+# no @derive(Json): member(s) EdgeSets: list[list[str]] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct MultipathResilienceChangeValues:
+    Optional[MultipathResilienceMode] Mode
+    Optional[list[list[str]]] EdgeSets
 
 @derive(Json)
 struct NatRule:
@@ -2275,6 +2710,87 @@ struct SiteToSiteVpnAttachment:
     Optional[Attachment] Attachment
     Optional[str] VpnConnectionArn
 
+# no @derive(Json): member(s) SseRegions: list[SseConnectSseRegion], AttachmentRegions: list[SseConnectAttachmentRegion], Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SseConnect:
+    Optional[str] SseConnectId
+    Optional[str] SseConnectArn
+    Optional[str] Description
+    Optional[list[SseConnectSseRegion]] SseRegions
+    Optional[list[SseConnectAttachmentRegion]] AttachmentRegions
+    Optional[str] SseVendor
+    Optional[SseConnectState] State
+    Optional[SseConnectPartnerLinkStatus] PartnerLinkStatus
+    Optional[DateTime] CreatedAt
+    Optional[DateTime] UpdatedAt
+    Optional[list[Tag]] Tags
+
+# no @derive(Json): member(s) Attachment: Attachment not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SseConnectAttachment:
+    Optional[Attachment] Attachment
+    Optional[str] SseConnectArn
+
+@derive(Json)
+struct SseConnectAttachmentRegion:
+    Optional[str] RegionName
+
+# no @derive(Json): member(s) Destinations: list[SseConnectRouteDestination] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SseConnectRoute:
+    Optional[str] DestinationCidrBlock
+    Optional[list[SseConnectRouteDestination]] Destinations
+    Optional[SseConnectRouteSource] Source
+
+@derive(Json)
+struct SseConnectRouteDestination:
+    Optional[SseRouteSseDestination] SseDestination
+    Optional[SseRouteTransitGatewayDestination] TransitGatewayDestination
+    Optional[SseRouteCoreNetworkDestination] CoreNetworkDestination
+
+@derive(Json)
+struct SseConnectSseRegion:
+    Optional[str] RegionName
+    Optional[SseConnectPeerHealthStatus] PeerHealthStatus
+
+# no @derive(Json): member(s) Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SseConnectTransitGatewayAttachment:
+    Optional[str] SseConnectTransitGatewayAttachmentId
+    Optional[str] SseConnectTransitGatewayAttachmentArn
+    Optional[str] SseConnectId
+    Optional[str] OwnerAccountId
+    Optional[str] TransitGatewayArn
+    Optional[str] TransitGatewayAttachmentId
+    Optional[SseConnectTransitGatewayAttachmentState] State
+    Optional[SseConnectTransitGatewayAttachmentStateReason] StateReason
+    Optional[DateTime] CreatedAt
+    Optional[DateTime] UpdatedAt
+    Optional[list[Tag]] Tags
+
+@derive(Json)
+struct SseConnectTransitGatewayAttachmentStateReason:
+    Optional[str] Code
+    Optional[str] Message
+
+@derive(Json)
+struct SseRouteCoreNetworkDestination:
+    Optional[str] SseConnectCoreNetworkAttachmentId
+
+@derive(Json)
+struct SseRouteSseDestination:
+    Optional[str] SseRegion
+    Optional[str] SseVendor
+    Optional[SseRouteType] SseRouteType
+
+@derive(Json)
+struct SseRouteTransitGatewayDestination:
+    Optional[str] SseConnectTransitGatewayAttachmentId
+
 # rest-json request for StartOrganizationServiceAccessUpdateRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct StartOrganizationServiceAccessUpdateRequest:
@@ -2401,6 +2917,18 @@ struct UpdateConnectionRequest:
 struct UpdateConnectionResponse:
     Optional[Connection] Connection
 
+# rest-json request for UpdateContextStoreRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateContextStoreRequest:
+    str ContextStoreId
+    Optional[str] Description
+
+# no @derive(Json): member(s) ContextStore: ContextStore not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateContextStoreResponse:
+    Optional[ContextStore] ContextStore
+
 # rest-json request for UpdateCoreNetworkRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct UpdateCoreNetworkRequest:
@@ -2501,6 +3029,20 @@ struct UpdateSiteRequest:
 struct UpdateSiteResponse:
     Optional[Site] Site
 
+# rest-json request for UpdateSseConnectRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateSseConnectRequest:
+    str SseConnectId
+    Optional[list[str]] SseRegions
+    Optional[str] Description
+    Optional[bool] DryRun
+
+# no @derive(Json): member(s) SseConnect: SseConnect not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateSseConnectResponse:
+    Optional[SseConnect] SseConnect
+
 # rest-json request for UpdateVpcAttachmentRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct UpdateVpcAttachmentRequest:
@@ -2571,6 +3113,7 @@ enum NetworkManagerErrorKind:
     AccessDeniedException
     ConflictException
     CoreNetworkPolicyException
+    DryRunOperation
     InternalServerException
     ResourceNotFoundException
     ServiceQuotaExceededException
@@ -2589,6 +3132,8 @@ def networkmanager_error_kind(str code) -> NetworkManagerErrorKind:
         return NetworkManagerErrorKind.ConflictException
     if name == "CoreNetworkPolicyException":
         return NetworkManagerErrorKind.CoreNetworkPolicyException
+    if name == "DryRunOperation":
+        return NetworkManagerErrorKind.DryRunOperation
     if name == "InternalServerException":
         return NetworkManagerErrorKind.InternalServerException
     if name == "ResourceNotFoundException":
@@ -2615,6 +3160,8 @@ def networkmanager_error_name(NetworkManagerErrorKind k) -> str:
             return "ConflictException"
         case NetworkManagerErrorKind.CoreNetworkPolicyException:
             return "CoreNetworkPolicyException"
+        case NetworkManagerErrorKind.DryRunOperation:
+            return "DryRunOperation"
         case NetworkManagerErrorKind.InternalServerException:
             return "InternalServerException"
         case NetworkManagerErrorKind.ResourceNotFoundException:
@@ -2639,6 +3186,11 @@ struct AssociateConnectPeerDocument:
     str ConnectPeerId
     str DeviceId
     Optional[str] LinkId
+
+@derive(Json)
+struct AssociateContextStoreDocument:
+    # document members of AssociateContextStore
+    Optional[str] TransitGatewayArn
 
 @derive(Json)
 struct AssociateCustomerGatewayDocument:
@@ -2715,6 +3267,11 @@ struct UpdateConnectionDocument:
     Optional[str] Description
 
 @derive(Json)
+struct UpdateContextStoreDocument:
+    # document members of UpdateContextStore
+    Optional[str] Description
+
+@derive(Json)
 struct UpdateCoreNetworkDocument:
     # document members of UpdateCoreNetwork
     Optional[str] Description
@@ -2750,6 +3307,12 @@ struct UpdateSiteDocument:
     Optional[str] Description
     Optional[Location] Location
 
+# Render a bool bound to a URI/query/header slot as its wire text.
+def networkmanager_bind_bool(bool b) -> str:
+    if b:
+        return "true"
+    return "false"
+
 # A bound NetworkManager client: credentials + region, threaded into every operation.
 struct NetworkManagerClient:
     core.Credentials creds
@@ -2772,6 +3335,17 @@ struct NetworkManagerClient:
         labels["globalNetworkId"] = input.GlobalNetworkId
         auto b = binding.HttpBinding(method="POST", path_template="/global-networks/{globalNetworkId}/connect-peer-associations", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = AssociateConnectPeerDocument(ConnectPeerId=input.ConnectPeerId, DeviceId=input.DeviceId, LinkId=input.LinkId)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, networkmanager_service(), self.region, host)
+
+    # AssociateContextStore  POST /context-stores/{contextStoreId}/associations
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def associate_context_store(self, AssociateContextStoreRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["contextStoreId"] = input.ContextStoreId
+        auto b = binding.HttpBinding(method="POST", path_template="/context-stores/{contextStoreId}/associations", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = AssociateContextStoreDocument(TransitGatewayArn=input.TransitGatewayArn)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, networkmanager_service(), self.region, host)
 
@@ -2902,6 +3476,29 @@ struct NetworkManagerClient:
             for x4 in u3:
                 e4.append(x4.to_json())
             parts.append("\"Tags\":" + networkmanager_json_arr(e4))
+        auto bp = restjson.rest_json_document(b, networkmanager_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, networkmanager_service(), self.region, host)
+
+    # CreateContextStore  POST /global-networks/{globalNetworkId}/context-stores
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_context_store(self, CreateContextStoreRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["globalNetworkId"] = input.GlobalNetworkId
+        auto b = binding.HttpBinding(method="POST", path_template="/global-networks/{globalNetworkId}/context-stores", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.Description.is_some():
+            auto u0 = input.Description.unwrap()
+            parts.append("\"Description\":" + networkmanager_json_str(u0))
+        if input.Tags.is_some():
+            auto u1 = input.Tags.unwrap()
+            list[str] e2 = []
+            for x2 in u1:
+                e2.append(x2.to_json())
+            parts.append("\"Tags\":" + networkmanager_json_arr(e2))
+        if input.ClientToken.is_some():
+            auto u3 = input.ClientToken.unwrap()
+            parts.append("\"ClientToken\":" + networkmanager_json_str(u3))
         auto bp = restjson.rest_json_document(b, networkmanager_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, networkmanager_service(), self.region, host)
 
@@ -3123,6 +3720,81 @@ struct NetworkManagerClient:
         auto bp = restjson.rest_json_document(b, networkmanager_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, networkmanager_service(), self.region, host)
 
+    # CreateSseConnect  POST /sse-connects
+    # errors: AccessDeniedException, ConflictException, DryRunOperation, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_sse_connect(self, CreateSseConnectRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/sse-connects", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.Description.is_some():
+            auto u0 = input.Description.unwrap()
+            parts.append("\"Description\":" + networkmanager_json_str(u0))
+        list[str] e1 = []
+        for x1 in input.SseRegions:
+            e1.append(networkmanager_json_str(x1))
+        parts.append("\"SseRegions\":" + networkmanager_json_arr(e1))
+        parts.append("\"SseVendor\":" + networkmanager_json_str(input.SseVendor))
+        if input.SseLicenseModel.is_some():
+            auto u2 = input.SseLicenseModel.unwrap()
+            parts.append("\"SseLicenseModel\":" + u2.to_json())
+        if input.DryRun.is_some():
+            auto u3 = input.DryRun.unwrap()
+            parts.append("\"DryRun\":" + json.dumps(JsonValue.Bool(u3)))
+        if input.Tags.is_some():
+            auto u4 = input.Tags.unwrap()
+            list[str] e5 = []
+            for x5 in u4:
+                e5.append(x5.to_json())
+            parts.append("\"Tags\":" + networkmanager_json_arr(e5))
+        if input.ClientToken.is_some():
+            auto u6 = input.ClientToken.unwrap()
+            parts.append("\"ClientToken\":" + networkmanager_json_str(u6))
+        auto bp = restjson.rest_json_document(b, networkmanager_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, networkmanager_service(), self.region, host)
+
+    # CreateSseConnectAttachment  POST /sse-connect-attachments
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def create_sse_connect_attachment(self, CreateSseConnectAttachmentRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/sse-connect-attachments", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"CoreNetworkId\":" + networkmanager_json_str(input.CoreNetworkId))
+        parts.append("\"SseConnectArn\":" + networkmanager_json_str(input.SseConnectArn))
+        if input.Tags.is_some():
+            auto u0 = input.Tags.unwrap()
+            list[str] e1 = []
+            for x1 in u0:
+                e1.append(x1.to_json())
+            parts.append("\"Tags\":" + networkmanager_json_arr(e1))
+        if input.ClientToken.is_some():
+            auto u2 = input.ClientToken.unwrap()
+            parts.append("\"ClientToken\":" + networkmanager_json_str(u2))
+        auto bp = restjson.rest_json_document(b, networkmanager_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, networkmanager_service(), self.region, host)
+
+    # CreateSseConnectTransitGatewayAttachment  POST /sse-connect-tgw-attachments
+    # errors: AccessDeniedException, ConflictException, DryRunOperation, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_sse_connect_transit_gateway_attachment(self, CreateSseConnectTransitGatewayAttachmentRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/sse-connect-tgw-attachments", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"SseConnectId\":" + networkmanager_json_str(input.SseConnectId))
+        parts.append("\"TransitGatewayArn\":" + networkmanager_json_str(input.TransitGatewayArn))
+        if input.DryRun.is_some():
+            auto u0 = input.DryRun.unwrap()
+            parts.append("\"DryRun\":" + json.dumps(JsonValue.Bool(u0)))
+        if input.Tags.is_some():
+            auto u1 = input.Tags.unwrap()
+            list[str] e2 = []
+            for x2 in u1:
+                e2.append(x2.to_json())
+            parts.append("\"Tags\":" + networkmanager_json_arr(e2))
+        if input.ClientToken.is_some():
+            auto u3 = input.ClientToken.unwrap()
+            parts.append("\"ClientToken\":" + networkmanager_json_str(u3))
+        auto bp = restjson.rest_json_document(b, networkmanager_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, networkmanager_service(), self.region, host)
+
     # CreateTransitGatewayPeering  POST /transit-gateway-peerings
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def create_transit_gateway_peering(self, CreateTransitGatewayPeeringRequest input) -> str:
@@ -3233,6 +3905,15 @@ struct NetworkManagerClient:
         auto b = binding.HttpBinding(method="DELETE", path_template="/global-networks/{globalNetworkId}/connections/{connectionId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
 
+    # DeleteContextStore  DELETE /context-stores/{contextStoreId}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_context_store(self, DeleteContextStoreRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["contextStoreId"] = input.ContextStoreId
+        auto b = binding.HttpBinding(method="DELETE", path_template="/context-stores/{contextStoreId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
     # DeleteCoreNetwork  DELETE /core-networks/{coreNetworkId}
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def delete_core_network(self, DeleteCoreNetworkRequest input) -> str:
@@ -3319,6 +4000,31 @@ struct NetworkManagerClient:
         auto b = binding.HttpBinding(method="DELETE", path_template="/global-networks/{globalNetworkId}/sites/{siteId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
 
+    # DeleteSseConnect  DELETE /sse-connects/{SseConnectId}
+    # errors: AccessDeniedException, ConflictException, DryRunOperation, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_sse_connect(self, DeleteSseConnectRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["SseConnectId"] = input.SseConnectId
+        dict[str, str] query = {}
+        if input.DryRun.is_some():
+            query["dryRun"] = networkmanager_bind_bool(input.DryRun.unwrap_or(False))
+        auto b = binding.HttpBinding(method="DELETE", path_template="/sse-connects/{SseConnectId}", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
+    # DeleteSseConnectTransitGatewayAttachment  DELETE /sse-connect-tgw-attachments/{SseConnectTransitGatewayAttachmentId}
+    # errors: AccessDeniedException, ConflictException, DryRunOperation, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_sse_connect_transit_gateway_attachment(self, DeleteSseConnectTransitGatewayAttachmentRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        auto qt0 = input.SseConnectTransitGatewayAttachmentId
+        labels["SseConnectTransitGatewayAttachmentId"] = qt0
+        dict[str, str] query = {}
+        if input.DryRun.is_some():
+            query["dryRun"] = networkmanager_bind_bool(input.DryRun.unwrap_or(False))
+        auto b = binding.HttpBinding(method="DELETE", path_template="/sse-connect-tgw-attachments/{SseConnectTransitGatewayAttachmentId}", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
     # DeregisterTransitGateway  DELETE /global-networks/{globalNetworkId}/transit-gateway-registrations/{transitGatewayArn}
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def deregister_transit_gateway(self, DeregisterTransitGatewayRequest input) -> str:
@@ -3352,6 +4058,16 @@ struct NetworkManagerClient:
         labels["globalNetworkId"] = input.GlobalNetworkId
         labels["connectPeerId"] = input.ConnectPeerId
         auto b = binding.HttpBinding(method="DELETE", path_template="/global-networks/{globalNetworkId}/connect-peer-associations/{connectPeerId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
+    # DisassociateContextStore  DELETE /context-stores/{contextStoreId}/associations/{transitGatewayArn}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def disassociate_context_store(self, DisassociateContextStoreRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["contextStoreId"] = input.ContextStoreId
+        labels["transitGatewayArn"] = input.TransitGatewayArn
+        auto b = binding.HttpBinding(method="DELETE", path_template="/context-stores/{contextStoreId}/associations/{transitGatewayArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
 
     # DisassociateCustomerGateway  DELETE /global-networks/{globalNetworkId}/customer-gateway-associations/{customerGatewayArn}
@@ -3448,6 +4164,34 @@ struct NetworkManagerClient:
         if input.ConnectionIds.is_some():
             multi_query["connectionIds"] = input.ConnectionIds.unwrap()
         auto b = binding.HttpBinding(method="GET", path_template="/global-networks/{globalNetworkId}/connections", labels=labels, greedy_labels={}, query=query, multi_query=multi_query, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
+    # GetContextStore  GET /context-stores/{contextStoreId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_context_store(self, GetContextStoreRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["contextStoreId"] = input.ContextStoreId
+        auto b = binding.HttpBinding(method="GET", path_template="/context-stores/{contextStoreId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
+    # GetContextStoreAssociation  GET /context-stores/{contextStoreId}/associations/{transitGatewayArn}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_context_store_association(self, GetContextStoreAssociationRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["contextStoreId"] = input.ContextStoreId
+        labels["transitGatewayArn"] = input.TransitGatewayArn
+        auto b = binding.HttpBinding(method="GET", path_template="/context-stores/{contextStoreId}/associations/{transitGatewayArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
+    # GetContextVersion  GET /context-stores/{contextStoreId}/context-version
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_context_version(self, GetContextVersionRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["contextStoreId"] = input.ContextStoreId
+        auto b = binding.HttpBinding(method="GET", path_template="/context-stores/{contextStoreId}/context-version", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
 
     # GetCoreNetwork  GET /core-networks/{coreNetworkId}
@@ -3797,6 +4541,67 @@ struct NetworkManagerClient:
         auto b = binding.HttpBinding(method="GET", path_template="/global-networks/{globalNetworkId}/sites", labels=labels, greedy_labels={}, query=query, multi_query=multi_query, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
 
+    # GetSseConnect  GET /sse-connects/{SseConnectId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_sse_connect(self, GetSseConnectRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["SseConnectId"] = input.SseConnectId
+        auto b = binding.HttpBinding(method="GET", path_template="/sse-connects/{SseConnectId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
+    # GetSseConnectAttachment  GET /sse-connect-attachments/{attachmentId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_sse_connect_attachment(self, GetSseConnectAttachmentRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["attachmentId"] = input.AttachmentId
+        auto b = binding.HttpBinding(method="GET", path_template="/sse-connect-attachments/{attachmentId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
+    # GetSseConnectRoutes  POST /sse-connects/{SseConnectId}/routes
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_sse_connect_routes(self, GetSseConnectRoutesRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["SseConnectId"] = input.SseConnectId
+        auto b = binding.HttpBinding(method="POST", path_template="/sse-connects/{SseConnectId}/routes", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"RegionName\":" + networkmanager_json_str(input.RegionName))
+        if input.MaxResults.is_some():
+            auto u0 = input.MaxResults.unwrap()
+            parts.append("\"MaxResults\":" + str(u0))
+        if input.NextToken.is_some():
+            auto u1 = input.NextToken.unwrap()
+            parts.append("\"NextToken\":" + networkmanager_json_str(u1))
+        if input.DestinationFilters.is_some():
+            auto u2 = input.DestinationFilters.unwrap()
+            list[str] m3 = []
+            for k3 in sorted(u2.keys()):
+                list[str] e4 = []
+                for x4 in u2[k3]:
+                    e4.append(networkmanager_json_str(x4))
+                m3.append(networkmanager_json_str(k3) + ":" + networkmanager_json_arr(e4))
+            parts.append("\"DestinationFilters\":" + networkmanager_json_obj(m3))
+        if input.ExactCidrMatches.is_some():
+            auto u5 = input.ExactCidrMatches.unwrap()
+            list[str] e6 = []
+            for x6 in u5:
+                e6.append(networkmanager_json_str(x6))
+            parts.append("\"ExactCidrMatches\":" + networkmanager_json_arr(e6))
+        auto bp = restjson.rest_json_document(b, networkmanager_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, networkmanager_service(), self.region, host)
+
+    # GetSseConnectTransitGatewayAttachment  GET /sse-connect-tgw-attachments/{SseConnectTransitGatewayAttachmentId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_sse_connect_transit_gateway_attachment(self, GetSseConnectTransitGatewayAttachmentRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        auto qt0 = input.SseConnectTransitGatewayAttachmentId
+        labels["SseConnectTransitGatewayAttachmentId"] = qt0
+        auto b = binding.HttpBinding(method="GET", path_template="/sse-connect-tgw-attachments/{SseConnectTransitGatewayAttachmentId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
     # GetTransitGatewayConnectPeerAssociations  GET /global-networks/{globalNetworkId}/transit-gateway-connect-peer-associations
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def get_transit_gateway_connect_peer_associations(self, GetTransitGatewayConnectPeerAssociationsRequest input) -> str:
@@ -3938,6 +4743,63 @@ struct NetworkManagerClient:
         if input.NextToken.is_some():
             query["nextToken"] = input.NextToken.unwrap_or("")
         auto b = binding.HttpBinding(method="GET", path_template="/connect-peers", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
+    # ListContextChanges  GET /context-stores/{contextStoreId}/context-changes
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_context_changes(self, ListContextChangesRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["contextStoreId"] = input.ContextStoreId
+        dict[str, str] query = {}
+        query["fromVersionId"] = input.FromVersionId
+        if input.MaxResults.is_some():
+            query["maxResults"] = str(input.MaxResults.unwrap_or(0))
+        if input.NextToken.is_some():
+            query["nextToken"] = input.NextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/context-stores/{contextStoreId}/context-changes", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
+    # ListContextStoreAssociations  GET /context-stores/{contextStoreId}/associations
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_context_store_associations(self, ListContextStoreAssociationsRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["contextStoreId"] = input.ContextStoreId
+        dict[str, str] query = {}
+        if input.MaxResults.is_some():
+            query["maxResults"] = str(input.MaxResults.unwrap_or(0))
+        if input.NextToken.is_some():
+            query["nextToken"] = input.NextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/context-stores/{contextStoreId}/associations", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
+    # ListContextStores  GET /context-stores
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_context_stores(self, ListContextStoresRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] query = {}
+        if input.GlobalNetworkId.is_some():
+            query["globalNetworkId"] = input.GlobalNetworkId.unwrap_or("")
+        if input.MaxResults.is_some():
+            query["maxResults"] = str(input.MaxResults.unwrap_or(0))
+        if input.NextToken.is_some():
+            query["nextToken"] = input.NextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/context-stores", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
+    # ListContexts  GET /context-stores/{contextStoreId}/contexts
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_contexts(self, ListContextsRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["contextStoreId"] = input.ContextStoreId
+        dict[str, str] query = {}
+        if input.MaxResults.is_some():
+            query["maxResults"] = str(input.MaxResults.unwrap_or(0))
+        if input.NextToken.is_some():
+            query["nextToken"] = input.NextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/context-stores/{contextStoreId}/contexts", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
 
     # ListCoreNetworkPolicyVersions  GET /core-networks/{coreNetworkId}/core-network-policy-versions
@@ -4086,6 +4948,45 @@ struct NetworkManagerClient:
         if input.NextToken.is_some():
             query["nextToken"] = input.NextToken.unwrap_or("")
         auto b = binding.HttpBinding(method="GET", path_template="/peerings", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
+    # ListSSERegions  GET /sse-regions
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_sse_regions(self, ListSSERegionsRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] query = {}
+        query["sseVendor"] = input.SseVendor
+        if input.MaxResults.is_some():
+            query["maxResults"] = str(input.MaxResults.unwrap_or(0))
+        if input.NextToken.is_some():
+            query["nextToken"] = input.NextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/sse-regions", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
+    # ListSseConnectTransitGatewayAttachments  GET /sse-connect-tgw-attachments
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_sse_connect_transit_gateway_attachments(self, ListSseConnectTransitGatewayAttachmentsRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] query = {}
+        if input.SseConnectId.is_some():
+            query["sseConnectId"] = input.SseConnectId.unwrap_or("")
+        if input.MaxResults.is_some():
+            query["maxResults"] = str(input.MaxResults.unwrap_or(0))
+        if input.NextToken.is_some():
+            query["nextToken"] = input.NextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/sse-connect-tgw-attachments", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
+
+    # ListSseConnects  GET /sse-connects
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_sse_connects(self, ListSseConnectsRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] query = {}
+        if input.MaxResults.is_some():
+            query["maxResults"] = str(input.MaxResults.unwrap_or(0))
+        if input.NextToken.is_some():
+            query["nextToken"] = input.NextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/sse-connects", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, networkmanager_service(), self.region, host)
 
     # ListTagsForResource  GET /tags/{resourceArn}
@@ -4252,6 +5153,17 @@ struct NetworkManagerClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, networkmanager_service(), self.region, host)
 
+    # UpdateContextStore  PATCH /context-stores/{contextStoreId}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def update_context_store(self, UpdateContextStoreRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["contextStoreId"] = input.ContextStoreId
+        auto b = binding.HttpBinding(method="PATCH", path_template="/context-stores/{contextStoreId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = UpdateContextStoreDocument(Description=input.Description)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, networkmanager_service(), self.region, host)
+
     # UpdateCoreNetwork  PATCH /core-networks/{coreNetworkId}
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def update_core_network(self, UpdateCoreNetworkRequest input) -> str:
@@ -4341,6 +5253,29 @@ struct NetworkManagerClient:
         auto b = binding.HttpBinding(method="PATCH", path_template="/global-networks/{globalNetworkId}/sites/{siteId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = UpdateSiteDocument(Description=input.Description, Location=input.Location)
         auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, networkmanager_service(), self.region, host)
+
+    # UpdateSseConnect  PATCH /sse-connects/{SseConnectId}
+    # errors: AccessDeniedException, ConflictException, DryRunOperation, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def update_sse_connect(self, UpdateSseConnectRequest input) -> str:
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        dict[str, str] labels = {}
+        labels["SseConnectId"] = input.SseConnectId
+        auto b = binding.HttpBinding(method="PATCH", path_template="/sse-connects/{SseConnectId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.SseRegions.is_some():
+            auto u0 = input.SseRegions.unwrap()
+            list[str] e1 = []
+            for x1 in u0:
+                e1.append(networkmanager_json_str(x1))
+            parts.append("\"SseRegions\":" + networkmanager_json_arr(e1))
+        if input.Description.is_some():
+            auto u2 = input.Description.unwrap()
+            parts.append("\"Description\":" + networkmanager_json_str(u2))
+        if input.DryRun.is_some():
+            auto u3 = input.DryRun.unwrap()
+            parts.append("\"DryRun\":" + json.dumps(JsonValue.Bool(u3)))
+        auto bp = restjson.rest_json_document(b, networkmanager_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, networkmanager_service(), self.region, host)
 
     # UpdateVpcAttachment  PATCH /vpc-attachments/{attachmentId}
@@ -4564,6 +5499,19 @@ struct NetworkManagerClient:
                 break
             input.NextToken = Optional.Some(np.token)
 
+    # Paginator for GetSseConnectRoutes — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: Routes).
+    def paginate_get_sse_connect_routes(self, GetSseConnectRoutesRequest input):
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        while True:
+            auto raw = self.get_sse_connect_routes(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
     # Paginator for GetTransitGatewayConnectPeerAssociations — yields each Response page, threading the
     # NextToken -> NextToken continuation token until it is absent (result key: TransitGatewayConnectPeerAssociations).
     def paginate_get_transit_gateway_connect_peer_associations(self, GetTransitGatewayConnectPeerAssociationsRequest input):
@@ -4642,6 +5590,58 @@ struct NetworkManagerClient:
                 break
             input.NextToken = Optional.Some(np.token)
 
+    # Paginator for ListContextChanges — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: ContextChanges).
+    def paginate_list_context_changes(self, ListContextChangesRequest input):
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        while True:
+            auto raw = self.list_context_changes(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListContextStoreAssociations — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: ContextStoreAssociations).
+    def paginate_list_context_store_associations(self, ListContextStoreAssociationsRequest input):
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        while True:
+            auto raw = self.list_context_store_associations(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListContextStores — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: ContextStores).
+    def paginate_list_context_stores(self, ListContextStoresRequest input):
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        while True:
+            auto raw = self.list_context_stores(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListContexts — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: Contexts).
+    def paginate_list_contexts(self, ListContextsRequest input):
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        while True:
+            auto raw = self.list_contexts(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
     # Paginator for ListCoreNetworkPolicyVersions — yields each Response page, threading the
     # NextToken -> NextToken continuation token until it is absent (result key: CoreNetworkPolicyVersions).
     def paginate_list_core_network_policy_versions(self, ListCoreNetworkPolicyVersionsRequest input):
@@ -4700,6 +5700,45 @@ struct NetworkManagerClient:
         auto host = endpoints.regional_host(networkmanager_service(), self.region)
         while True:
             auto raw = self.list_peerings(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListSSERegions — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: Regions).
+    def paginate_list_sse_regions(self, ListSSERegionsRequest input):
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        while True:
+            auto raw = self.list_sse_regions(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListSseConnectTransitGatewayAttachments — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: SseConnectTransitGatewayAttachments).
+    def paginate_list_sse_connect_transit_gateway_attachments(self, ListSseConnectTransitGatewayAttachmentsRequest input):
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        while True:
+            auto raw = self.list_sse_connect_transit_gateway_attachments(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListSseConnects — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: SseConnects).
+    def paginate_list_sse_connects(self, ListSseConnectsRequest input):
+        auto host = endpoints.regional_host(networkmanager_service(), self.region)
+        while True:
+            auto raw = self.list_sse_connects(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")

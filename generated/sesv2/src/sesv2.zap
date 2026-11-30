@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 116 operations — 109 with a generated method,
+# Coverage (rest-json): 117 operations — 110 with a generated method,
 #   7 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   366 structs (259 @derive(Json)), 53 enums, 13 error variants.
+#   369 structs (262 @derive(Json)), 55 enums, 13 error variants.
 #   4 paginators generated (2 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -42,6 +42,13 @@ def email_service() -> str:
     return "ses"
 
 # --- enums -----------------------------------------------------------------
+
+@derive(Json)
+@json(open)
+enum AccountSharedPoolDeliveryMode:
+    GLOBAL
+    REGIONAL
+    Unknown(str value)
 
 @derive(Json)
 @json(open)
@@ -440,6 +447,14 @@ enum SendingStatus:
     ENABLED
     REINSTATED
     DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SharedPoolDeliveryMode:
+    GLOBAL
+    REGIONAL
+    ACCOUNT
     Unknown(str value)
 
 @derive(Json)
@@ -1094,10 +1109,15 @@ struct DeliverabilityTestReport:
     Optional[DeliverabilityTestStatus] DeliverabilityTestStatus
 
 @derive(Json)
+struct DeliveryAttributes:
+    Optional[AccountSharedPoolDeliveryMode] SharedPoolDeliveryMode
+
+@derive(Json)
 struct DeliveryOptions:
     Optional[TlsPolicy] TlsPolicy
     Optional[str] SendingPoolName
     Optional[int64] MaxDeliverySeconds
+    Optional[SharedPoolDeliveryMode] SharedPoolDeliveryMode
 
 # no @derive(Json): member(s) ToAddresses: list[str], CcAddresses: list[str], BccAddresses: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1307,6 +1327,7 @@ struct GetAccountResponse:
     Optional[AccountDetails] Details
     Optional[VdmAttributes] VdmAttributes
     Optional[PricingAttributes] PricingAttributes
+    Optional[DeliveryAttributes] DeliveryAttributes
 
 # rest-json request for GetBlacklistReportsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -2150,6 +2171,16 @@ struct PutAccountDedicatedIpWarmupAttributesResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
+# rest-json request for PutAccountDeliveryAttributesRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutAccountDeliveryAttributesRequest:
+    AccountSharedPoolDeliveryMode SharedPoolDeliveryMode
+
+@derive(Json)
+struct PutAccountDeliveryAttributesResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
 # rest-json request for PutAccountDetailsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct PutAccountDetailsRequest:
@@ -2224,6 +2255,7 @@ struct PutConfigurationSetDeliveryOptionsRequest:
     Optional[TlsPolicy] TlsPolicy
     Optional[str] SendingPoolName
     Optional[int64] MaxDeliverySeconds
+    Optional[SharedPoolDeliveryMode] SharedPoolDeliveryMode
 
 @derive(Json)
 struct PutConfigurationSetDeliveryOptionsResponse:
@@ -3081,6 +3113,11 @@ struct PutAccountDedicatedIpWarmupAttributesDocument:
     Optional[bool] AutoWarmupEnabled
 
 @derive(Json)
+struct PutAccountDeliveryAttributesDocument:
+    # document members of PutAccountDeliveryAttributes
+    AccountSharedPoolDeliveryMode SharedPoolDeliveryMode
+
+@derive(Json)
 struct PutAccountPricingAttributesDocument:
     # document members of PutAccountPricingAttributes
     PricingPlan Plan
@@ -3106,6 +3143,7 @@ struct PutConfigurationSetDeliveryOptionsDocument:
     Optional[TlsPolicy] TlsPolicy
     Optional[str] SendingPoolName
     Optional[int64] MaxDeliverySeconds
+    Optional[SharedPoolDeliveryMode] SharedPoolDeliveryMode
 
 @derive(Json)
 struct PutConfigurationSetReputationOptionsDocument:
@@ -4326,6 +4364,15 @@ struct SESv2Client:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, email_service(), self.region, host)
 
+    # PutAccountDeliveryAttributes  POST /v2/email/account/delivery
+    # errors: BadRequestException, TooManyRequestsException
+    def put_account_delivery_attributes(self, PutAccountDeliveryAttributesRequest input) -> str:
+        auto host = endpoints.regional_host(email_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/v2/email/account/delivery", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = PutAccountDeliveryAttributesDocument(SharedPoolDeliveryMode=input.SharedPoolDeliveryMode)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, email_service(), self.region, host)
+
     # PutAccountDetails  POST /v2/email/account/details
     # errors: BadRequestException, ConflictException, TooManyRequestsException
     def put_account_details(self, PutAccountDetailsRequest input) -> str:
@@ -4415,7 +4462,7 @@ struct SESv2Client:
         dict[str, str] labels = {}
         labels["ConfigurationSetName"] = input.ConfigurationSetName
         auto b = binding.HttpBinding(method="PUT", path_template="/v2/email/configuration-sets/{ConfigurationSetName}/delivery-options", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto doc = PutConfigurationSetDeliveryOptionsDocument(TlsPolicy=input.TlsPolicy, SendingPoolName=input.SendingPoolName, MaxDeliverySeconds=input.MaxDeliverySeconds)
+        auto doc = PutConfigurationSetDeliveryOptionsDocument(TlsPolicy=input.TlsPolicy, SendingPoolName=input.SendingPoolName, MaxDeliverySeconds=input.MaxDeliverySeconds, SharedPoolDeliveryMode=input.SharedPoolDeliveryMode)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, email_service(), self.region, host)
 

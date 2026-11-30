@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 4 operations — 4 with a generated method,
+# Coverage (rest-json): 8 operations — 8 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   16 structs (11 @derive(Json)), 0 enums, 7 error variants.
-#   0 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   27 structs (20 @derive(Json)), 2 enums, 7 error variants.
+#   1 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -41,6 +41,24 @@ import datetime
 def deployment_marketplace_service() -> str:
     return "aws-marketplace"
 
+# --- enums -----------------------------------------------------------------
+
+@derive(Json)
+@json(open)
+enum DeploymentConfigurationJobErrorCode:
+    FULFILLMENT_URL_UNREACHABLE
+    INTERNAL_ERROR
+    ENDPOINT_INVALID
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DeploymentConfigurationJobStatus:
+    IN_PROGRESS
+    SUCCEEDED
+    FAILED
+    Unknown(str value)
+
 # --- shapes ----------------------------------------------------------------
 
 @derive(Json)
@@ -53,13 +71,77 @@ struct ConflictException:
     str resourceId
 
 @derive(Json)
+struct DataAsAServiceConfigurationDetail:
+    str fulfillmentUrl
+
+@derive(Json)
+struct DeploymentConfigurationDetail:
+    Optional[DataAsAServiceConfigurationDetail] dataAsAService
+
+@derive(Json)
+struct DeploymentConfigurationJobSummary:
+    str jobId
+    DeploymentConfigurationJobStatus status
+    DeploymentConfigurationDetail configuration
+    @json(timestamp="iso8601")
+    DateTime createdAt
+
+@derive(Json)
 struct DeploymentParameterInput:
     str name
     str secretString
 
+# rest-json request for GetDeploymentConfigurationJobRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetDeploymentConfigurationJobRequest:
+    str catalog
+    str productId
+    str deliveryOptionType
+    str jobId
+
+@derive(Json)
+struct GetDeploymentConfigurationJobResponse:
+    str jobId
+    DeploymentConfigurationDetail configuration
+    DeploymentConfigurationJobStatus status
+    @json(timestamp="iso8601")
+    DateTime createdAt
+    Optional[str] configurationArn
+    @json(timestamp="iso8601")
+    Optional[DateTime] endedAt
+    Optional[DeploymentConfigurationJobErrorCode] errorCode
+    Optional[str] message
+
+# rest-json request for GetDeploymentConfigurationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetDeploymentConfigurationRequest:
+    str catalog
+    str productId
+    str deliveryOptionType
+
+@derive(Json)
+struct GetDeploymentConfigurationResponse:
+    DeploymentConfigurationDetail configuration
+
 @derive(Json)
 struct InternalServerException:
     str message
+
+# rest-json request for ListDeploymentConfigurationJobsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListDeploymentConfigurationJobsRequest:
+    str catalog
+    str productId
+    str deliveryOptionType
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) jobs: list[DeploymentConfigurationJobSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListDeploymentConfigurationJobsResponse:
+    list[DeploymentConfigurationJobSummary] jobs
+    Optional[str] nextToken
 
 # rest-json request for ListTagsForResourceRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -75,21 +157,21 @@ struct ListTagsForResourceResponse:
 # rest-json request for PutDeploymentParameterRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct PutDeploymentParameterRequest:
-    str agreementId
     str catalog
-    Optional[str] clientToken
-    DeploymentParameterInput deploymentParameter
-    Optional[DateTime] expirationDate
     str productId
+    str agreementId
+    DeploymentParameterInput deploymentParameter
     Optional[dict[str, str]] tags
+    Optional[DateTime] expirationDate
+    Optional[str] clientToken
 
 # no @derive(Json): member(s) tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct PutDeploymentParameterResponse:
+    str resourceArn
     str agreementId
     str deploymentParameterId
-    str resourceArn
     Optional[dict[str, str]] tags
 
 @derive(Json)
@@ -99,6 +181,24 @@ struct ResourceNotFoundException:
 @derive(Json)
 struct ServiceQuotaExceededException:
     str message
+
+# rest-json request for StartDeploymentConfigurationJobRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StartDeploymentConfigurationJobRequest:
+    str catalog
+    str productId
+    str deliveryOptionType
+    DeploymentConfigurationDetail configuration
+    Optional[dict[str, str]] tags
+    Optional[str] clientToken
+
+@derive(Json)
+struct StartDeploymentConfigurationJobResponse:
+    str jobId
+    DeploymentConfigurationDetail configuration
+    DeploymentConfigurationJobStatus status
+    @json(timestamp="iso8601")
+    DateTime createdAt
 
 # rest-json request for TagResourceRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -128,8 +228,8 @@ struct UntagResourceResponse:
 
 @derive(Json)
 struct ValidationException:
-    str fieldName
     str message
+    str fieldName
 
 # --- errors ----------------------------------------------------------------
 
@@ -205,6 +305,45 @@ struct Marketplace_DeploymentClient:
     core.Credentials creds
     str region
 
+    # GetDeploymentConfiguration  GET /catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_deployment_configuration(self, GetDeploymentConfigurationRequest input) -> str:
+        auto host = endpoints.regional_host(deployment_marketplace_service(), self.region)
+        dict[str, str] labels = {}
+        labels["catalog"] = input.catalog
+        labels["productId"] = input.productId
+        labels["deliveryOptionType"] = input.deliveryOptionType
+        auto b = binding.HttpBinding(method="GET", path_template="/catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, deployment_marketplace_service(), self.region, host)
+
+    # GetDeploymentConfigurationJob  GET /catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration/jobs/{jobId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_deployment_configuration_job(self, GetDeploymentConfigurationJobRequest input) -> str:
+        auto host = endpoints.regional_host(deployment_marketplace_service(), self.region)
+        dict[str, str] labels = {}
+        labels["catalog"] = input.catalog
+        labels["productId"] = input.productId
+        labels["deliveryOptionType"] = input.deliveryOptionType
+        labels["jobId"] = input.jobId
+        auto b = binding.HttpBinding(method="GET", path_template="/catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration/jobs/{jobId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, deployment_marketplace_service(), self.region, host)
+
+    # ListDeploymentConfigurationJobs  GET /catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration/jobs
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_deployment_configuration_jobs(self, ListDeploymentConfigurationJobsRequest input) -> str:
+        auto host = endpoints.regional_host(deployment_marketplace_service(), self.region)
+        dict[str, str] labels = {}
+        labels["catalog"] = input.catalog
+        labels["productId"] = input.productId
+        labels["deliveryOptionType"] = input.deliveryOptionType
+        dict[str, str] query = {}
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration/jobs", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, deployment_marketplace_service(), self.region, host)
+
     # ListTagsForResource  GET /tags/{resourceArn}
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def list_tags_for_resource(self, ListTagsForResourceRequest input) -> str:
@@ -224,19 +363,42 @@ struct Marketplace_DeploymentClient:
         auto b = binding.HttpBinding(method="POST", path_template="/catalogs/{catalog}/products/{productId}/deployment-parameters", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         list[str] parts = []
         parts.append("\"agreementId\":" + deployment_marketplace_json_str(input.agreementId))
-        if input.clientToken.is_some():
-            auto u0 = input.clientToken.unwrap()
-            parts.append("\"clientToken\":" + deployment_marketplace_json_str(u0))
         parts.append("\"deploymentParameter\":" + input.deploymentParameter.to_json())
-        if input.expirationDate.is_some():
-            auto u1 = input.expirationDate.unwrap()
-            parts.append("\"expirationDate\":" + deployment_marketplace_json_ts_iso(u1))
         if input.tags.is_some():
-            auto u2 = input.tags.unwrap()
-            list[str] m3 = []
-            for k3 in sorted(u2.keys()):
-                m3.append(deployment_marketplace_json_str(k3) + ":" + deployment_marketplace_json_str(u2[k3]))
-            parts.append("\"tags\":" + deployment_marketplace_json_obj(m3))
+            auto u0 = input.tags.unwrap()
+            list[str] m1 = []
+            for k1 in sorted(u0.keys()):
+                m1.append(deployment_marketplace_json_str(k1) + ":" + deployment_marketplace_json_str(u0[k1]))
+            parts.append("\"tags\":" + deployment_marketplace_json_obj(m1))
+        if input.expirationDate.is_some():
+            auto u2 = input.expirationDate.unwrap()
+            parts.append("\"expirationDate\":" + deployment_marketplace_json_ts_iso(u2))
+        if input.clientToken.is_some():
+            auto u3 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + deployment_marketplace_json_str(u3))
+        auto bp = restjson.rest_json_document(b, deployment_marketplace_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, deployment_marketplace_service(), self.region, host)
+
+    # StartDeploymentConfigurationJob  POST /catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration/jobs
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def start_deployment_configuration_job(self, StartDeploymentConfigurationJobRequest input) -> str:
+        auto host = endpoints.regional_host(deployment_marketplace_service(), self.region)
+        dict[str, str] labels = {}
+        labels["catalog"] = input.catalog
+        labels["productId"] = input.productId
+        labels["deliveryOptionType"] = input.deliveryOptionType
+        auto b = binding.HttpBinding(method="POST", path_template="/catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration/jobs", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"configuration\":" + input.configuration.to_json())
+        if input.tags.is_some():
+            auto u0 = input.tags.unwrap()
+            list[str] m1 = []
+            for k1 in sorted(u0.keys()):
+                m1.append(deployment_marketplace_json_str(k1) + ":" + deployment_marketplace_json_str(u0[k1]))
+            parts.append("\"tags\":" + deployment_marketplace_json_obj(m1))
+        if input.clientToken.is_some():
+            auto u2 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + deployment_marketplace_json_str(u2))
         auto bp = restjson.rest_json_document(b, deployment_marketplace_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, deployment_marketplace_service(), self.region, host)
 
@@ -267,6 +429,19 @@ struct Marketplace_DeploymentClient:
         multi_query["tagKeys"] = input.tagKeys
         auto b = binding.HttpBinding(method="DELETE", path_template="/tags/{resourceArn}", labels=labels, greedy_labels={}, query={}, multi_query=multi_query, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, deployment_marketplace_service(), self.region, host)
+
+    # Paginator for ListDeploymentConfigurationJobs — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: jobs).
+    def paginate_list_deployment_configuration_jobs(self, ListDeploymentConfigurationJobsRequest input):
+        auto host = endpoints.regional_host(deployment_marketplace_service(), self.region)
+        while True:
+            auto raw = self.list_deployment_configuration_jobs(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
 
 # Construct a Marketplace_DeploymentClient bound to credentials + region.
 def deployment_marketplace_client(core.Credentials creds, str region) -> Marketplace_DeploymentClient:

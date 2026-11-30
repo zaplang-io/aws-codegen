@@ -14,10 +14,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (v0, awsJson only): 409 operations — 408 with a generated method,
+# Coverage (v0, awsJson only): 453 operations — 452 with a generated method,
 #   1 skipped (input has a non-string-keyed map or free-form document member).
-#   1580 structs (1036 @derive(Json)), 349 enums, 4 error variants.
-#   90 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   1734 structs (1135 @derive(Json)), 376 enums, 5 error variants.
+#   104 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   13 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -131,6 +131,13 @@ enum AIRecommendationMetric:
 enum AIRecommendationOptimizationType:
     SpeculativeDecoding
     KernelTuning
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AccessControlStatus:
+    ENABLED
+    DISABLED
     Unknown(str value)
 
 @derive(Json)
@@ -738,6 +745,43 @@ enum CandidateStepType:
 
 @derive(Json)
 @json(open)
+enum CapacityReservationEndpointSharing:
+    SingleEndpoint
+    MultipleEndpoints
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CapacityReservationMatchCriteria:
+    Open
+    Targeted
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CapacityReservationOptInStatus:
+    Pending
+    Active
+    Inactive
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CapacityReservationResourceType:
+    HyperPodClusters
+    Endpoints
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CapacityReservationStatus:
+    Scheduled
+    Active
+    Expired
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum CapacityReservationType:
     ODCR
     CRG
@@ -925,6 +969,8 @@ enum ClusterInstanceStatus:
     SystemUpdating
     DeepHealthCheckInProgress
     NotFound
+    DetachInProgress
+    AttachInProgress
     Unknown(str value)
 
 @derive(Json)
@@ -1165,9 +1211,32 @@ enum ClusterNodeRecovery:
 
 @derive(Json)
 @json(open)
+enum ClusterOnDrainTimeout:
+    Force
+    Skip
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ClusterOperationStatus:
+    InProgress
+    Superseded
+    Done
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ClusterOperationType:
+    Scaling
+    DeepHealthCheck
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ClusterPatchingStrategy:
     WhenIdle
     WhenAllIdle
+    DrainFirst
     Unknown(str value)
 
 @derive(Json)
@@ -1474,6 +1543,32 @@ enum ExecutionStatus:
 
 @derive(Json)
 @json(open)
+enum ExtensionHealthIssueCode:
+    InvalidConfiguration
+    ConfigurationConflict
+    AccessDenied
+    ResourceNotFound
+    DependencyUnreachable
+    ExtensionUnhealthy
+    InternalFailure
+    Other
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ExtensionStatus:
+    Creating
+    Active
+    CreateFailed
+    Updating
+    Deleting
+    DeleteFailed
+    Degraded
+    UpdateFailed
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum FailureHandlingPolicy:
     ROLLBACK_ON_FAILURE
     DO_NOTHING
@@ -1590,6 +1685,32 @@ enum Framework:
     TFLITE
     DARKNET
     SKLEARN
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum GlobalInferenceGatewayMemberFilterName:
+    Status
+    ClusterArn
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum GlobalInferenceGatewayMemberStatus:
+    ADDING
+    ACTIVE
+    REMOVING
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum GlobalInferenceGatewayStatus:
+    CREATING
+    ACTIVE
+    UPDATING
+    DELETING
+    FAILED
     Unknown(str value)
 
 @derive(Json)
@@ -1851,6 +1972,23 @@ enum InferenceExperimentStopDesiredState:
 
 @derive(Json)
 @json(open)
+enum InferenceRouterRoutingPreference:
+    LocalRegionFirst
+    InstancePoolOrder
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InferenceRouterStatus:
+    InService
+    Creating
+    Updating
+    Failed
+    Deleting
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum InputMode:
     Pipe
     File
@@ -2073,7 +2211,12 @@ enum IsTrackingServerActive:
 @json(open)
 enum JobCategory:
     AgentRFT
+    SyntheticDataGeneration
+    DataQualityEvaluation
     AgentRFTEvaluation
+    GenAIEvaluation
+    GapAnalysis
+    DataTransformation
     Unknown(str value)
 
 @derive(Json)
@@ -2091,7 +2234,15 @@ enum JobSecondaryStatus:
     Completed
     Restarting
     Pending
+    Generating
+    PartialGeneration
     Evaluating
+    Validating
+    Preparing
+    Executing
+    Publishing
+    Finalizing
+    Transforming
     Deleting
     DeleteFailed
     Unknown(str value)
@@ -2140,6 +2291,27 @@ enum LastUpdateStatusValue:
     Successful
     Failed
     InProgress
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum LeaderboardCandidateProducer:
+    MLFLOW
+    EXTERNAL
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum LeaderboardSortBy:
+    CREATION_TIME
+    METRIC
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum LeaderboardSortOrder:
+    ASCENDING
+    DESCENDING
     Unknown(str value)
 
 @derive(Json)
@@ -2335,6 +2507,7 @@ enum MlTools:
     RunningInstances
     Datasets
     Evaluators
+    Optimizer
     Unknown(str value)
 
 @derive(Json)
@@ -2437,6 +2610,49 @@ enum ModelMetadataFilterType:
     Framework
     Task
     FrameworkVersion
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ModelMonitorConfigStatus:
+    Creating
+    Active
+    Inactive
+    Updating
+    Deleting
+    Failed
+    DeleteFailed
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ModelMonitorExecutionReasonCode:
+    NoTraffic
+    MostlyUnparsable
+    SpansMissingTraceId
+    NoUsableSpans
+    TracesIncomplete
+    SamplingExcludedAll
+    AllUnevaluable
+    TraceFormatNotSupported
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ModelMonitorExecutionStatus:
+    Pending
+    InProgress
+    Completed
+    Failed
+    Stopping
+    Stopped
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ModelMonitorTargetType:
+    SageMakerEndpoint
+    BedrockModel
     Unknown(str value)
 
 @derive(Json)
@@ -2580,6 +2796,15 @@ enum MonitoringType:
     ModelQuality
     ModelBias
     ModelExplainability
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum MoveClusterNodesErrorCode:
+    NodeIdNotFound
+    InvalidNodeStatus
+    NodeIdInUse
+    NodeInstanceTypeMismatch
     Unknown(str value)
 
 @derive(Json)
@@ -2813,6 +3038,13 @@ enum PipelineExecutionStatus:
     Failed
     Succeeded
     CompletedWithFailures
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PipelineManagedBy:
+    AWS
+    CUSTOMER
     Unknown(str value)
 
 @derive(Json)
@@ -3442,6 +3674,13 @@ enum ProjectStatus:
 
 @derive(Json)
 @json(open)
+enum ProjectType:
+    CLASSIC
+    STANDARD
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum RStudioServerProAccessStatus:
     ENABLED
     DISABLED
@@ -3617,10 +3856,19 @@ enum RootAccess:
 
 @derive(Json)
 @json(open)
+enum RoutingStatus:
+    Routable
+    Unroutable
+    Unknown
+    Unknown_(str value)
+
+@derive(Json)
+@json(open)
 enum RoutingStrategy:
     LEAST_OUTSTANDING_REQUESTS
     RANDOM
     PREFIX_AWARE
+    KV_AWARE
     Unknown(str value)
 
 @derive(Json)
@@ -3781,6 +4029,7 @@ enum SoftwareUpdateStatus:
     Failed
     RollbackInProgress
     RollbackComplete
+    PartiallySucceeded
     Unknown(str value)
 
 @derive(Json)
@@ -4925,6 +5174,17 @@ struct AcceleratorPartitionConfig:
     MIGProfileType Type
     int64 Count
 
+# no @derive(Json): member(s) AcceleratorPartitionTypes: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AcceleratorPartitionLayout:
+    Optional[list[str]] AcceleratorPartitionTypes
+
+@derive(Json)
+struct AccessControlConfiguration:
+    Optional[AccessControlStatus] Status
+    Optional[str] AdminPrincipalArn
+
 @derive(Json)
 struct ActionSource:
     str SourceUri
@@ -4952,6 +5212,21 @@ struct AddAssociationResponse:
     Optional[str] SourceArn
     Optional[str] DestinationArn
 
+# no @derive(Json): member(s) Labels: dict[str, str], CandidateConfig: LeaderboardCandidateConfig, EvaluationResults: list[LeaderboardEvaluationResult] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AddCandidateRequest:
+    str LeaderboardArn
+    Optional[str] DisplayName
+    Optional[dict[str, str]] Labels
+    LeaderboardCandidateConfig CandidateConfig
+    list[LeaderboardEvaluationResult] EvaluationResults
+    Optional[str] ClientToken
+
+@derive(Json)
+struct AddCandidateResponse:
+    Optional[str] CandidateId
+
 # no @derive(Json): member(s) AvailabilityZones: list[str], InstanceTypes: list[ClusterInstanceType] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -4960,6 +5235,21 @@ struct AddClusterNodeSpecification:
     int64 IncrementTargetCountBy
     Optional[list[str]] AvailabilityZones
     Optional[list[ClusterInstanceType]] InstanceTypes
+
+@derive(Json)
+struct AddInferenceGatewayRequest:
+    str Identifier
+    str ClusterArn
+    str Namespace
+    str Name
+
+@derive(Json)
+struct AddInferenceGatewayResponse:
+    str Arn
+    str Id
+    str Name
+    GlobalInferenceGatewayMember Gateway
+    Optional[GlobalInferenceGatewayMemberStatus] Status
 
 # no @derive(Json): member(s) Tags: list[Tag] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -5065,6 +5355,13 @@ struct AlgorithmValidationProfile:
 struct AlgorithmValidationSpecification:
     str ValidationRole
     list[AlgorithmValidationProfile] ValidationProfiles
+
+# no @derive(Json): member(s) Add: list[str], Remove: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AliasOperations:
+    Optional[list[str]] Add
+    Optional[list[str]] Remove
 
 @derive(Json)
 struct AmazonQSettings:
@@ -5601,6 +5898,13 @@ struct BedrockCustomModelMetadata:
 struct BedrockModelImportMetadata:
     Optional[str] Arn
 
+# no @derive(Json): member(s) RequestMetadata: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct BedrockModelSource:
+    str ModelId
+    Optional[dict[str, str]] RequestMetadata
+
 @derive(Json)
 struct BedrockProvisionedModelThroughputMetadata:
     Optional[str] Arn
@@ -5675,6 +5979,75 @@ struct CanvasAppSettings:
 struct CapacityReservation:
     Optional[str] Arn
     Optional[CapacityReservationType] Type
+
+@derive(Json)
+struct CapacityReservationDetail:
+    str SMCapacityReservationArn
+    str SMCapacityReservationId
+    str Owner
+    CapacityReservationStatus Status
+    str InstanceType
+    Optional[str] AvailabilityZone
+    str AvailabilityZoneId
+    int64 TotalInstanceCount
+    DateTime StartTime
+    Optional[DateTime] EndTime
+    DateTime CreationTime
+
+@derive(Json)
+struct CapacityReservationEndpointsAssociation:
+    Optional[str] MlReservationId
+    CapacityReservationOptInStatus Status
+    Optional[CapacityReservationMatchCriteria] MatchCriteria
+    Optional[CapacityReservationEndpointSharing] EndpointSharing
+    Optional[str] MlReservationArn
+    Optional[str] FailureReason
+    DateTime AssociatedTime
+
+# no @derive(Json): member(s) Values: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CapacityReservationFilter:
+    str Name
+    list[str] Values
+
+@derive(Json)
+struct CapacityReservationHyperPodClustersAssociation:
+    CapacityReservationOptInStatus Status
+    Optional[str] FailureReason
+    DateTime AssociatedTime
+
+# no @derive(Json): member(s) ResourcesUsage: list[CapacityReservationResourceUsage] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CapacityReservationInstanceUsage:
+    str AccountId
+    int64 InUseInstanceCount
+    list[CapacityReservationResourceUsage] ResourcesUsage
+
+@derive(Json)
+struct CapacityReservationResourceAssociation:
+    Optional[CapacityReservationHyperPodClustersAssociation] HyperPodClusters
+    Optional[CapacityReservationEndpointsAssociation] Endpoints
+
+@derive(Json)
+struct CapacityReservationResourceUsage:
+    CapacityReservationResourceType ResourceType
+    int64 InUseInstanceCount
+
+@derive(Json)
+struct CapacityReservationSummary:
+    str SMCapacityReservationArn
+    str SMCapacityReservationId
+    str Owner
+    CapacityReservationStatus Status
+    str InstanceType
+    Optional[str] AvailabilityZone
+    str AvailabilityZoneId
+    int64 TotalInstanceCount
+    DateTime StartTime
+    Optional[DateTime] EndTime
+    DateTime CreationTime
 
 @derive(Json)
 struct CapacitySize:
@@ -5875,6 +6248,8 @@ struct ClusterAutoPatchConfig:
     ClusterPatchingStrategy PatchingStrategy
     Optional[ClusterPatchSchedule] PatchSchedule
     Optional[DeploymentConfiguration] DeploymentConfig
+    Optional[int64] IdleWaitWindowInSeconds
+    Optional[ClusterDrainPolicy] DrainPolicy
 
 # no @derive(Json): member(s) DeploymentConfig: DeploymentConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -5884,6 +6259,8 @@ struct ClusterAutoPatchConfigDetails:
     Optional[ClusterPatchScheduleDetails] CurrentPatchSchedule
     Optional[ClusterPatchScheduleDetails] DesiredPatchSchedule
     Optional[DeploymentConfiguration] DeploymentConfig
+    Optional[int64] IdleWaitWindowInSeconds
+    Optional[ClusterDrainPolicy] DrainPolicy
 
 @derive(Json)
 struct ClusterAutoScalingConfig:
@@ -5901,6 +6278,11 @@ struct ClusterAutoScalingConfigOutput:
 struct ClusterCapacityRequirements:
     Optional[ClusterSpotOptions] Spot
     Optional[ClusterOnDemandOptions] OnDemand
+
+@derive(Json)
+struct ClusterDrainPolicy:
+    Optional[int64] DrainTimeoutInSeconds
+    Optional[ClusterOnDrainTimeout] OnDrainTimeout
 
 @derive(Json)
 struct ClusterEbsVolumeConfig:
@@ -5922,6 +6304,7 @@ struct ClusterEventDetail:
     Optional[EventDetails] EventDetails
     Optional[str] Description
     Optional[ClusterEventLevel] EventLevel
+    Optional[str] OperationId
 
 @derive(Json)
 struct ClusterEventSummary:
@@ -5934,6 +6317,7 @@ struct ClusterEventSummary:
     DateTime EventTime
     Optional[str] Description
     Optional[ClusterEventLevel] EventLevel
+    Optional[str] OperationId
 
 @derive(Json)
 struct ClusterFsxLustreConfig:
@@ -6144,6 +6528,27 @@ struct ClusterOnDemandOptions:
     Optional[str] reserved
 
 @derive(Json)
+struct ClusterOperationScalingConfiguration:
+    Optional[int64] CurrentCount
+    Optional[int64] TargetCount
+    Optional[int64] MinCount
+
+@derive(Json)
+struct ClusterOperationScalingDetails:
+    Optional[str] InstanceGroupName
+    Optional[ClusterOperationStatus] Status
+    Optional[ClusterOperationScalingConfiguration] Original
+    Optional[ClusterOperationScalingConfiguration] Desired
+
+@derive(Json)
+struct ClusterOperationSummary:
+    Optional[str] OperationId
+    Optional[str] ClusterArn
+    Optional[ClusterOperationType] Type
+    Optional[ClusterOperationStatus] Status
+    Optional[DateTime] CreationTime
+
+@derive(Json)
 struct ClusterOrchestrator:
     Optional[ClusterOrchestratorEksConfig] Eks
     Optional[ClusterOrchestratorSlurmConfig] Slurm
@@ -6265,6 +6670,10 @@ struct ClusterSummary:
 struct ClusterTieredStorageConfig:
     ClusterConfigMode Mode
     Optional[int64] InstanceMemoryAllocationPercentage
+
+@derive(Json)
+struct CodeCommitConfig:
+    str RepositoryName
 
 # no @derive(Json): member(s) ContainerConfig: ContainerConfig not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -6606,6 +7015,21 @@ struct CreateAutoMLJobV2Request:
 struct CreateAutoMLJobV2Response:
     str AutoMLJobArn
 
+# no @derive(Json): member(s) Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateClusterExtensionRequest:
+    str ClusterArn
+    str ExtensionName
+    Optional[str] ExtensionVersion
+    Optional[str] ConfigurationValues
+    Optional[list[Tag]] Tags
+    Optional[str] ClientToken
+
+@derive(Json)
+struct CreateClusterExtensionResponse:
+    str ExtensionArn
+
 # no @derive(Json): member(s) InstanceGroups: list[ClusterInstanceGroupSpecification], RestrictedInstanceGroups: list[ClusterRestrictedInstanceGroupSpecification], VpcConfig: VpcConfig, Tags: list[Tag] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -6808,6 +7232,8 @@ struct CreateEndpointConfigInput:
     Optional[VpcConfig] VpcConfig
     Optional[bool] EnableNetworkIsolation
     Optional[MetricsConfig] MetricsConfig
+    Optional[TracingConfig] TracingConfig
+    Optional[CrossRegionTrafficConfig] CrossRegionTrafficConfig
 
 @derive(Json)
 struct CreateEndpointConfigOutput:
@@ -6873,6 +7299,29 @@ struct CreateFlowDefinitionRequest:
 @derive(Json)
 struct CreateFlowDefinitionResponse:
     str FlowDefinitionArn
+
+# no @derive(Json): member(s) Gateways: list[GlobalInferenceGatewayMember], Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateGlobalInferenceGatewayRequest:
+    str Name
+    Optional[GlobalInferenceGatewayRouting] Routing
+    str ExecutionRoleArn
+    list[GlobalInferenceGatewayMember] Gateways
+    Optional[str] ClientToken
+    Optional[list[Tag]] Tags
+
+# no @derive(Json): member(s) Gateways: list[GlobalInferenceGatewayMember] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateGlobalInferenceGatewayResponse:
+    str Arn
+    str Id
+    str Name
+    GlobalInferenceGatewayStatus Status
+    Optional[str] ExecutionRoleArn
+    Optional[GlobalInferenceGatewayRouting] Routing
+    Optional[list[GlobalInferenceGatewayMember]] Gateways
 
 @derive(Json)
 struct CreateHubContentPresignedUrlsRequest:
@@ -7036,6 +7485,19 @@ struct CreateInferenceRecommendationsJobRequest:
 struct CreateInferenceRecommendationsJobResponse:
     str JobArn
 
+# no @derive(Json): member(s) RoutingTargets: list[RoutingTarget], Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateInferenceRouterInput:
+    str InferenceRouterName
+    list[RoutingTarget] RoutingTargets
+    Optional[str] ClientToken
+    Optional[list[Tag]] Tags
+
+@derive(Json)
+struct CreateInferenceRouterOutput:
+    str InferenceRouterArn
+
 # no @derive(Json): member(s) Tags: list[Tag] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -7070,6 +7532,21 @@ struct CreateLabelingJobRequest:
 struct CreateLabelingJobResponse:
     str LabelingJobArn
 
+# no @derive(Json): member(s) RequiredMetrics: list[LeaderboardRequiredMetric], Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateLeaderboardRequest:
+    str Name
+    str Type
+    Optional[str] Description
+    Optional[list[LeaderboardRequiredMetric]] RequiredMetrics
+    Optional[str] ClientToken
+    Optional[list[Tag]] Tags
+
+@derive(Json)
+struct CreateLeaderboardResponse:
+    Optional[str] Arn
+
 # no @derive(Json): member(s) DefaultDomainIdList: list[str], Tags: list[Tag] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -7078,6 +7555,7 @@ struct CreateMlflowAppRequest:
     str ArtifactStoreUri
     str RoleArn
     Optional[str] KmsKeyId
+    Optional[AccessControlConfiguration] AccessControlConfiguration
     Optional[ModelRegistrationMode] ModelRegistrationMode
     Optional[str] WeeklyMaintenanceWindowStart
     Optional[AccountDefaultStatus] AccountDefaultStatus
@@ -7182,6 +7660,22 @@ struct CreateModelInput:
     Optional[list[Tag]] Tags
     Optional[VpcConfig] VpcConfig
     Optional[bool] EnableNetworkIsolation
+
+# no @derive(Json): member(s) MonitoringSource: MonitoringSource, EvaluationConfig: EvaluationConfig, Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateModelMonitorConfigRequest:
+    str ModelMonitorConfigName
+    MonitoringSource MonitoringSource
+    Optional[EvaluationConfig] EvaluationConfig
+    ModelMonitorScheduleConfig ScheduleConfig
+    str RoleArn
+    Optional[list[Tag]] Tags
+    Optional[str] ClientToken
+
+@derive(Json)
+struct CreateModelMonitorConfigResponse:
+    str ModelMonitorConfigArn
 
 @derive(Json)
 struct CreateModelOutput:
@@ -7357,7 +7851,7 @@ struct CreatePartnerAppRequest:
 struct CreatePartnerAppResponse:
     Optional[str] Arn
 
-# no @derive(Json): member(s) Tags: list[Tag] not derivable (list/map collections);
+# no @derive(Json): member(s) Tags: list[Tag], PipelineVersionAliases: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CreatePipelineRequest:
@@ -7370,6 +7864,7 @@ struct CreatePipelineRequest:
     str RoleArn
     Optional[list[Tag]] Tags
     Optional[ParallelismConfiguration] ParallelismConfiguration
+    Optional[list[str]] PipelineVersionAliases
 
 @derive(Json)
 struct CreatePipelineResponse:
@@ -7446,6 +7941,7 @@ struct CreateProjectInput:
     Optional[ServiceCatalogProvisioningDetails] ServiceCatalogProvisioningDetails
     Optional[list[Tag]] Tags
     Optional[list[CreateTemplateProvider]] TemplateProviders
+    Optional[ProjectConfig] ProjectConfig
 
 @derive(Json)
 struct CreateProjectOutput:
@@ -7656,6 +8152,11 @@ struct CreateWorkteamRequest:
 @derive(Json)
 struct CreateWorkteamResponse:
     Optional[str] WorkteamArn
+
+@derive(Json)
+struct CrossRegionTrafficConfig:
+    int64 MaxInvocationsPerSecondPerInstance
+    int64 MaxCrossRegionPercentPerEndpoint
 
 @derive(Json)
 struct CustomFileSystem:
@@ -7886,6 +8387,25 @@ struct DeleteAssociationResponse:
     Optional[str] DestinationArn
 
 @derive(Json)
+struct DeleteCandidateRequest:
+    str LeaderboardArn
+    str CandidateId
+
+@derive(Json)
+struct DeleteCandidateResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
+struct DeleteClusterExtensionRequest:
+    str ClusterArn
+    str ExtensionArn
+
+@derive(Json)
+struct DeleteClusterExtensionResponse:
+    str ExtensionArn
+
+@derive(Json)
 struct DeleteClusterRequest:
     str ClusterName
 
@@ -7948,6 +8468,15 @@ struct DeleteEndpointInput:
     str EndpointName
 
 @derive(Json)
+struct DeleteEndpointPolicyRequest:
+    str EndpointName
+
+@derive(Json)
+struct DeleteEndpointPolicyResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
 struct DeleteExperimentRequest:
     str ExperimentName
 
@@ -7967,6 +8496,16 @@ struct DeleteFlowDefinitionRequest:
 struct DeleteFlowDefinitionResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
+
+@derive(Json)
+struct DeleteGlobalInferenceGatewayRequest:
+    str Identifier
+
+@derive(Json)
+struct DeleteGlobalInferenceGatewayResponse:
+    Optional[str] Arn
+    Optional[str] Id
+    Optional[str] Name
 
 @derive(Json)
 struct DeleteHubContentReferenceRequest:
@@ -8031,12 +8570,25 @@ struct DeleteInferenceExperimentResponse:
     str InferenceExperimentArn
 
 @derive(Json)
+struct DeleteInferenceRouterInput:
+    str InferenceRouterName
+
+@derive(Json)
 struct DeleteJobRequest:
     str JobName
     JobCategory JobCategory
 
 @derive(Json)
 struct DeleteJobResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
+struct DeleteLeaderboardRequest:
+    str Arn
+
+@derive(Json)
+struct DeleteLeaderboardResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
@@ -8071,6 +8623,15 @@ struct DeleteModelExplainabilityJobDefinitionRequest:
 @derive(Json)
 struct DeleteModelInput:
     str ModelName
+
+@derive(Json)
+struct DeleteModelMonitorConfigRequest:
+    str ModelMonitorConfigNameOrArn
+
+@derive(Json)
+struct DeleteModelMonitorConfigResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 @derive(Json)
 struct DeleteModelPackageGroupInput:
@@ -8490,6 +9051,14 @@ struct DescribeAutoMLJobV2Response:
     Optional[AutoMLComputeConfig] AutoMLComputeConfig
 
 @derive(Json)
+struct DescribeCapacityReservationRequest:
+    str SMCapacityReservationArn
+
+@derive(Json)
+struct DescribeCapacityReservationResponse:
+    CapacityReservationDetail CapacityReservation
+
+@derive(Json)
 struct DescribeClusterEventRequest:
     str EventId
     str ClusterName
@@ -8499,6 +9068,19 @@ struct DescribeClusterEventRequest:
 # (zaplang-io/zap#424).
 struct DescribeClusterEventResponse:
     Optional[ClusterEventDetail] EventDetails
+
+@derive(Json)
+struct DescribeClusterExtensionRequest:
+    str ClusterArn
+    str ExtensionArn
+
+# no @derive(Json): member(s) Health: ExtensionHealth not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeClusterExtensionResponse:
+    ExtensionDetails ExtensionDetails
+    Optional[ExtensionNodeSummary] NodeSummary
+    Optional[ExtensionHealth] Health
 
 @derive(Json)
 struct DescribeClusterNodeRequest:
@@ -8511,6 +9093,23 @@ struct DescribeClusterNodeRequest:
 # (zaplang-io/zap#424).
 struct DescribeClusterNodeResponse:
     ClusterNodeDetails NodeDetails
+
+@derive(Json)
+struct DescribeClusterOperationRequest:
+    str ClusterName
+    str OperationId
+
+# no @derive(Json): member(s) ScalingDetails: list[ClusterOperationScalingDetails], DeepHealthCheckDetails: list[InstanceGroupHealthCheckConfiguration] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeClusterOperationResponse:
+    Optional[str] OperationId
+    Optional[str] ClusterArn
+    Optional[ClusterOperationType] Type
+    Optional[ClusterOperationStatus] Status
+    Optional[DateTime] CreationTime
+    Optional[list[ClusterOperationScalingDetails]] ScalingDetails
+    Optional[list[InstanceGroupHealthCheckConfiguration]] DeepHealthCheckDetails
 
 @derive(Json)
 struct DescribeClusterRequest:
@@ -8799,6 +9398,8 @@ struct DescribeEndpointConfigOutput:
     Optional[VpcConfig] VpcConfig
     Optional[bool] EnableNetworkIsolation
     Optional[MetricsConfig] MetricsConfig
+    Optional[TracingConfig] TracingConfig
+    Optional[CrossRegionTrafficConfig] CrossRegionTrafficConfig
 
 @derive(Json)
 struct DescribeEndpointInput:
@@ -8823,6 +9424,8 @@ struct DescribeEndpointOutput:
     Optional[ExplainerConfig] ExplainerConfig
     Optional[list[ProductionVariantSummary]] ShadowProductionVariants
     Optional[MetricsConfig] MetricsConfig
+    Optional[TracingConfig] TracingConfig
+    Optional[CrossRegionTrafficConfig] CrossRegionTrafficConfig
 
 @derive(Json)
 struct DescribeExperimentRequest:
@@ -8906,6 +9509,23 @@ struct DescribeFlowDefinitionResponse:
     Optional[str] FailureReason
 
 @derive(Json)
+struct DescribeGlobalInferenceGatewayRequest:
+    str Identifier
+
+@derive(Json)
+struct DescribeGlobalInferenceGatewayResponse:
+    str Arn
+    str Id
+    str Name
+    str ExecutionRoleArn
+    GlobalInferenceGatewayStatus Status
+    Optional[str] EndpointUrl
+    Optional[str] VpcEndpointServiceName
+    Optional[GlobalInferenceGatewayRouting] Routing
+    Optional[DateTime] CreationTime
+    Optional[str] FailureReason
+
+@derive(Json)
 struct DescribeHubContentRequest:
     str HubName
     HubContentType HubContentType
@@ -8936,6 +9556,8 @@ struct DescribeHubContentResponse:
     Optional[str] FailureReason
     DateTime CreationTime
     Optional[DateTime] LastModifiedTime
+    Optional[UserContext] CreatedBy
+    Optional[UserContext] LastModifiedBy
 
 @derive(Json)
 struct DescribeHubRequest:
@@ -8955,6 +9577,8 @@ struct DescribeHubResponse:
     Optional[str] FailureReason
     DateTime CreationTime
     DateTime LastModifiedTime
+    Optional[UserContext] CreatedBy
+    Optional[UserContext] LastModifiedBy
 
 @derive(Json)
 struct DescribeHumanTaskUiRequest:
@@ -9107,6 +9731,22 @@ struct DescribeInferenceRecommendationsJobResponse:
     Optional[list[EndpointPerformance]] EndpointPerformances
 
 @derive(Json)
+struct DescribeInferenceRouterInput:
+    str InferenceRouterName
+
+# no @derive(Json): member(s) RoutingTargets: list[RoutingTarget] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeInferenceRouterOutput:
+    str InferenceRouterName
+    str InferenceRouterArn
+    list[RoutingTarget] RoutingTargets
+    InferenceRouterStatus Status
+    Optional[str] StatusReason
+    DateTime CreationTime
+    DateTime LastModifiedTime
+
+@derive(Json)
 struct DescribeJobRequest:
     str JobName
     JobCategory JobCategory
@@ -9197,6 +9837,7 @@ struct DescribeMlflowAppResponse:
     Optional[str] MlflowVersion
     Optional[str] RoleArn
     Optional[str] KmsKeyId
+    Optional[AccessControlConfiguration] AccessControlConfiguration
     Optional[MlflowAppStatus] Status
     Optional[ModelRegistrationMode] ModelRegistrationMode
     Optional[AccountDefaultStatus] AccountDefaultStatus
@@ -9542,7 +10183,7 @@ struct DescribePipelineDefinitionForExecutionResponse:
 struct DescribePipelineExecutionRequest:
     str PipelineExecutionArn
 
-# no @derive(Json): member(s) SelectiveExecutionConfig: SelectiveExecutionConfig not derivable (list/map collections);
+# no @derive(Json): member(s) SelectiveExecutionConfig: SelectiveExecutionConfig, PipelineVersionAliases: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct DescribePipelineExecutionResponse:
@@ -9561,13 +10202,18 @@ struct DescribePipelineExecutionResponse:
     Optional[SelectiveExecutionConfig] SelectiveExecutionConfig
     Optional[int64] PipelineVersionId
     Optional[MLflowConfiguration] MLflowConfig
+    Optional[list[str]] PipelineVersionAliases
+    Optional[str] RoleArn
 
 @derive(Json)
 struct DescribePipelineRequest:
     str PipelineName
     Optional[int64] PipelineVersionId
+    Optional[str] PipelineVersionAlias
 
-@derive(Json)
+# no @derive(Json): member(s) PipelineVersionAliases: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct DescribePipelineResponse:
     Optional[str] PipelineArn
     Optional[str] PipelineName
@@ -9584,6 +10230,7 @@ struct DescribePipelineResponse:
     Optional[ParallelismConfiguration] ParallelismConfiguration
     Optional[str] PipelineVersionDisplayName
     Optional[str] PipelineVersionDescription
+    Optional[list[str]] PipelineVersionAliases
 
 @derive(Json)
 struct DescribeProcessingJobRequest:
@@ -9635,6 +10282,8 @@ struct DescribeProjectOutput:
     DateTime CreationTime
     Optional[DateTime] LastModifiedTime
     Optional[UserContext] LastModifiedBy
+    Optional[ProjectType] ProjectType
+    Optional[ProjectConfigDetails] ProjectConfigDetails
 
 @derive(Json)
 struct DescribeReservedCapacityRequest:
@@ -9655,6 +10304,21 @@ struct DescribeReservedCapacityResponse:
     Optional[int64] AvailableInstanceCount
     Optional[int64] InUseInstanceCount
     Optional[UltraServerSummary] UltraServerSummary
+
+@derive(Json)
+struct DescribeResourceAssociationsRequest:
+    str SMCapacityReservationArn
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) ResourceAssociations: list[CapacityReservationResourceAssociation] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeResourceAssociationsResponse:
+    str SMCapacityReservationArn
+    str SMCapacityReservationId
+    list[CapacityReservationResourceAssociation] ResourceAssociations
+    Optional[str] NextToken
 
 @derive(Json)
 struct DescribeSpaceRequest:
@@ -9930,6 +10594,11 @@ struct DesiredWeightAndCapacity:
     Optional[float64] DesiredWeight
     Optional[int64] DesiredInstanceCount
     Optional[ProductionVariantServerlessUpdateConfig] ServerlessUpdateConfig
+
+@derive(Json)
+struct Destination:
+    str ResourceArn
+    Optional[RoutingStatus] RoutingStatus
 
 @derive(Json)
 struct DetachClusterNodeVolumeRequest:
@@ -10360,6 +11029,19 @@ struct ErrorInfo:
     Optional[str] Code
     Optional[str] Reason
 
+@derive(Json)
+struct EvalCriteriaConfig:
+    str EvalCriteriaArn
+    Optional[str] EvalCriteriaVersion
+    ModelMonitorSampling Sampling
+
+# no @derive(Json): member(s) EvalCriteriaList: list[EvalCriteriaConfig] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct EvaluationConfig:
+    Optional[EvalCriteriaConfig] EvalCriteria
+    Optional[list[EvalCriteriaConfig]] EvalCriteriaList
+
 # no @derive(Json): member(s) EventMetadata: EventMetadata not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -10432,6 +11114,46 @@ struct ExtendTrainingPlanRequest:
 # (zaplang-io/zap#424).
 struct ExtendTrainingPlanResponse:
     list[TrainingPlanExtension] TrainingPlanExtensions
+
+@derive(Json)
+struct ExtensionDetails:
+    str ClusterArn
+    str ExtensionArn
+    str ExtensionName
+    str ExtensionVersion
+    ExtensionStatus Status
+    Optional[str] ConfigurationValues
+    Optional[DateTime] CreationTime
+    Optional[DateTime] LastModifiedTime
+
+# no @derive(Json): member(s) Issues: list[ExtensionHealthIssue] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ExtensionHealth:
+    list[ExtensionHealthIssue] Issues
+
+@derive(Json)
+struct ExtensionHealthIssue:
+    ExtensionHealthIssueCode Code
+    str Message
+    int64 NodeCount
+
+@derive(Json)
+struct ExtensionNodeSummary:
+    int64 TotalCount
+    int64 ActiveCount
+
+@derive(Json)
+struct ExtensionSummary:
+    str ExtensionArn
+    str ExtensionName
+    str ExtensionVersion
+    ExtensionStatus Status
+    Optional[DateTime] CreationTime
+
+@derive(Json)
+struct ExtensionVersionSummary:
+    str ExtensionVersion
 
 @derive(Json)
 struct FSxLustreConfig:
@@ -10576,6 +11298,41 @@ struct GenerativeAiSettings:
     Optional[str] AmazonBedrockRoleArn
 
 @derive(Json)
+struct GetCandidateRequest:
+    str LeaderboardArn
+    str CandidateId
+
+# no @derive(Json): member(s) Labels: dict[str, str], CandidateConfig: LeaderboardCandidateConfig, EvaluationResults: list[LeaderboardEvaluationResult] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetCandidateResponse:
+    Optional[str] CandidateId
+    Optional[str] LeaderboardArn
+    Optional[str] DisplayName
+    Optional[dict[str, str]] Labels
+    Optional[LeaderboardCandidateConfig] CandidateConfig
+    Optional[list[LeaderboardEvaluationResult]] EvaluationResults
+    Optional[DateTime] CreationTime
+    Optional[DateTime] LastModifiedTime
+
+@derive(Json)
+struct GetCapacityReservationUsageRequest:
+    str SMCapacityReservationArn
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) InstanceUsageSet: list[CapacityReservationInstanceUsage] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetCapacityReservationUsageResponse:
+    str SMCapacityReservationId
+    int64 TotalInstanceCount
+    int64 AvailableInstanceCount
+    DateTime LastRefreshTime
+    list[CapacityReservationInstanceUsage] InstanceUsageSet
+    Optional[str] NextToken
+
+@derive(Json)
 struct GetDeviceFleetReportRequest:
     str DeviceFleetName
 
@@ -10593,6 +11350,32 @@ struct GetDeviceFleetReportResponse:
     Optional[list[EdgeModelStat]] ModelStats
 
 @derive(Json)
+struct GetEndpointPolicyRequest:
+    str EndpointName
+
+@derive(Json)
+struct GetEndpointPolicyResponse:
+    Optional[str] EndpointName
+    Optional[str] EndpointArn
+    Optional[str] ResourcePolicy
+
+@derive(Json)
+struct GetLeaderboardRequest:
+    str Arn
+
+# no @derive(Json): member(s) RequiredMetrics: list[LeaderboardRequiredMetric], Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetLeaderboardResponse:
+    Optional[str] Arn
+    Optional[str] Name
+    Optional[str] Type
+    Optional[str] Description
+    Optional[list[LeaderboardRequiredMetric]] RequiredMetrics
+    Optional[list[Tag]] Tags
+    Optional[DateTime] CreationTime
+
+@derive(Json)
 struct GetLineageGroupPolicyRequest:
     str LineageGroupName
 
@@ -10600,6 +11383,53 @@ struct GetLineageGroupPolicyRequest:
 struct GetLineageGroupPolicyResponse:
     Optional[str] LineageGroupArn
     Optional[str] ResourcePolicy
+
+@derive(Json)
+struct GetModelMonitorConfigRequest:
+    str ModelMonitorConfigNameOrArn
+
+# no @derive(Json): member(s) MonitoringSource: MonitoringSource, EvaluationConfig: EvaluationConfig not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetModelMonitorConfigResponse:
+    str ModelMonitorConfigArn
+    str ModelMonitorConfigName
+    MonitoringSource MonitoringSource
+    Optional[EvaluationConfig] EvaluationConfig
+    ModelMonitorScheduleConfig ScheduleConfig
+    ModelMonitorConfigStatus Status
+    Optional[str] StatusReason
+    Optional[int64] Version
+    str RoleArn
+    DateTime CreatedAt
+    DateTime UpdatedAt
+
+@derive(Json)
+struct GetModelMonitorExecutionRequest:
+    str ModelMonitorConfigNameOrArn
+    DateTime ScheduledAt
+
+# no @derive(Json): member(s) PerScorer: list[ModelMonitorScorerStat] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetModelMonitorExecutionResponse:
+    str ModelMonitorConfigArn
+    str ModelMonitorConfigName
+    Optional[int64] ConfigVersion
+    DateTime ScheduledAt
+    Optional[DateTime] StartedAt
+    Optional[DateTime] EndedAt
+    ModelMonitorExecutionStatus Status
+    Optional[str] FailureReason
+    Optional[ModelMonitorExecutionReasonCode] ReasonCode
+    Optional[int64] TracesRead
+    Optional[int64] TracesSampled
+    Optional[int64] ScorerCount
+    Optional[int64] ScorerInvocationsRun
+    Optional[int64] ScorerInvocationsSucceeded
+    Optional[int64] ScorerInvocationsFailed
+    Optional[list[ModelMonitorScorerStat]] PerScorer
+    Optional[str] EvalCriteriaVersion
 
 @derive(Json)
 struct GetModelPackageGroupPolicyInput:
@@ -10659,6 +11489,49 @@ struct GitConfig:
 struct GitConfigForUpdate:
     Optional[str] SecretArn
 
+@derive(Json)
+struct GlobalInferenceGatewayFilter:
+    str Name
+    str Value
+
+@derive(Json)
+struct GlobalInferenceGatewayMember:
+    str Name
+    str Namespace
+    str ClusterArn
+
+@derive(Json)
+struct GlobalInferenceGatewayMemberFilter:
+    GlobalInferenceGatewayMemberFilterName Name
+    str Value
+
+@derive(Json)
+struct GlobalInferenceGatewayMemberSummary:
+    str Name
+    str Namespace
+    str ClusterArn
+    Optional[GlobalInferenceGatewayMemberStatus] Status
+    Optional[str] FailureReason
+
+@derive(Json)
+struct GlobalInferenceGatewayRouting:
+    GlobalInferenceGatewayRoutingWeights Weights
+
+@derive(Json)
+struct GlobalInferenceGatewayRoutingWeights:
+    Optional[float64] KVHeadroom
+    Optional[float64] QueueDepth
+    Optional[float64] RegionProximity
+    Optional[float64] ErrorRate
+
+@derive(Json)
+struct GlobalInferenceGatewaySummary:
+    str Arn
+    str Id
+    str Name
+    GlobalInferenceGatewayStatus Status
+    Optional[DateTime] CreationTime
+
 # no @derive(Json): member(s) VersionAliases: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -10698,6 +11571,8 @@ struct HubContent:
     Optional[str] FailureReason
     DateTime CreationTime
     Optional[DateTime] LastModifiedTime
+    Optional[UserContext] CreatedBy
+    Optional[UserContext] LastModifiedBy
     Optional[list[Tag]] Tags
 
 @derive(Json)
@@ -10722,6 +11597,11 @@ struct HubContentInfo:
     HubContentStatus HubContentStatus
     DateTime CreationTime
     Optional[DateTime] OriginalCreationTime
+
+@derive(Json)
+struct HubContentStepMetadata:
+    Optional[str] HubArn
+    Optional[str] HubContentArn
 
 # no @derive(Json): member(s) HubSearchKeywords: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -11047,6 +11927,7 @@ struct InferenceComponentComputeResourceRequirements:
     Optional[float64] NumberOfAcceleratorDevicesRequired
     int64 MinMemoryRequiredInMb
     Optional[int64] MaxMemoryRequiredInMb
+    Optional[str] AcceleratorPartitionType
 
 # no @derive(Json): member(s) Environment: dict[str, str], ContainerMetricsConfig: ContainerMetricsConfig not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -11230,6 +12111,13 @@ struct InferenceRecommendationsJobStep:
     str JobName
     RecommendationJobStatus Status
     Optional[RecommendationJobInferenceBenchmark] InferenceBenchmark
+
+@derive(Json)
+struct InferenceRouterSummary:
+    str InferenceRouterName
+    str InferenceRouterArn
+    DateTime CreationTime
+    DateTime LastModifiedTime
 
 # no @derive(Json): member(s) Containers: list[ModelPackageContainerDefinition], SupportedTransformInstanceTypes: list[TransformInstanceType], SupportedRealtimeInferenceInstanceTypes: list[ProductionVariantInstanceType], SupportedContentTypes: list[str], SupportedResponseMIMETypes: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -11556,6 +12444,83 @@ struct LastUpdateStatus:
     LastUpdateStatusValue Status
     Optional[str] FailureReason
 
+# no @derive(Json): member(s) CustomerModelConfig: LeaderboardCustomerModelConfig not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct LeaderboardCandidateConfig:
+    Optional[LeaderboardCustomerModelConfig] CustomerModelConfig
+
+@derive(Json)
+struct LeaderboardCandidateDimension:
+    str Key
+    str Value
+
+# no @derive(Json): member(s) Metrics: dict[str, float64] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct LeaderboardCandidateEvaluationResult:
+    Optional[str] CriterionName
+    Optional[dict[str, float64]] Metrics
+    Optional[str] SourceId
+    Optional[DateTime] RecordedAt
+
+@derive(Json)
+struct LeaderboardCandidateFilters:
+    Optional[str] DatasetArn
+    Optional[str] EvalCriteriaArn
+
+# no @derive(Json): member(s) Labels: dict[str, str], CandidateConfig: LeaderboardCandidateConfig, EvaluationResults: list[LeaderboardCandidateEvaluationResult] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct LeaderboardCandidateSummary:
+    Optional[str] CandidateId
+    Optional[str] DisplayName
+    Optional[dict[str, str]] Labels
+    Optional[LeaderboardCandidateConfig] CandidateConfig
+    Optional[list[LeaderboardCandidateEvaluationResult]] EvaluationResults
+
+# no @derive(Json): member(s) Dimensions: list[LeaderboardCandidateDimension] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct LeaderboardCustomerModelConfig:
+    str ModelRef
+    Optional[str] DatasetArn
+    str EvalCriteriaArn
+    Optional[str] PromptTemplateArn
+    Optional[list[LeaderboardCandidateDimension]] Dimensions
+
+# no @derive(Json): member(s) Metrics: dict[str, float64], References: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct LeaderboardEvaluationResult:
+    str CriterionName
+    dict[str, float64] Metrics
+    Optional[LeaderboardCandidateProducer] Producer
+    Optional[str] SourceId
+    Optional[str] SourceUrl
+    Optional[dict[str, str]] References
+    DateTime RecordedAt
+    Optional[DateTime] IngestedAt
+
+# no @derive(Json): member(s) MetricNames: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct LeaderboardRequiredMetric:
+    str CriterionName
+    list[str] MetricNames
+
+@derive(Json)
+struct LeaderboardSortMetric:
+    str CriterionName
+    str MetricName
+
+@derive(Json)
+struct LeaderboardSummary:
+    Optional[str] Arn
+    Optional[str] Name
+    Optional[DateTime] CreationTime
+    Optional[DateTime] LastModifiedTime
+
 @derive(Json)
 struct LineageGroupSummary:
     Optional[str] LineageGroupArn
@@ -11789,6 +12754,38 @@ struct ListCandidatesForAutoMLJobResponse:
     Optional[str] NextToken
 
 @derive(Json)
+struct ListCandidatesRequest:
+    str LeaderboardArn
+    Optional[LeaderboardCandidateFilters] Filters
+    Optional[LeaderboardSortBy] SortBy
+    Optional[LeaderboardSortMetric] SortMetric
+    Optional[LeaderboardSortOrder] SortOrder
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Items: list[LeaderboardCandidateSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListCandidatesResponse:
+    Optional[list[LeaderboardCandidateSummary]] Items
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Filters: list[CapacityReservationFilter] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListCapacityReservationsRequest:
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+    Optional[list[CapacityReservationFilter]] Filters
+
+# no @derive(Json): member(s) CapacityReservationSummaries: list[CapacityReservationSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListCapacityReservationsResponse:
+    list[CapacityReservationSummary] CapacityReservationSummaries
+    Optional[str] NextToken
+
+@derive(Json)
 struct ListClusterEventsRequest:
     str ClusterName
     Optional[str] InstanceGroupName
@@ -11798,6 +12795,7 @@ struct ListClusterEventsRequest:
     Optional[str] SortBy
     Optional[SortOrder] SortOrder
     Optional[ClusterEventResourceType] ResourceType
+    Optional[str] OperationId
     Optional[int64] MaxResults
     Optional[str] NextToken
 
@@ -11807,6 +12805,34 @@ struct ListClusterEventsRequest:
 struct ListClusterEventsResponse:
     Optional[str] NextToken
     Optional[list[ClusterEventSummary]] Events
+
+@derive(Json)
+struct ListClusterExtensionVersionsRequest:
+    str ExtensionName
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) ExtensionVersions: list[ExtensionVersionSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListClusterExtensionVersionsResponse:
+    list[ExtensionVersionSummary] ExtensionVersions
+    Optional[str] NextToken
+
+@derive(Json)
+struct ListClusterExtensionsRequest:
+    str ClusterArn
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+    Optional[DateTime] CreationTimeAfter
+    Optional[DateTime] CreationTimeBefore
+
+# no @derive(Json): member(s) Extensions: list[ExtensionSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListClusterExtensionsResponse:
+    list[ExtensionSummary] Extensions
+    Optional[str] NextToken
 
 @derive(Json)
 struct ListClusterNodesRequest:
@@ -11826,6 +12852,25 @@ struct ListClusterNodesRequest:
 struct ListClusterNodesResponse:
     Optional[str] NextToken
     list[ClusterNodeSummary] ClusterNodeSummaries
+
+@derive(Json)
+struct ListClusterOperationsRequest:
+    str ClusterName
+    Optional[ClusterOperationStatus] Status
+    Optional[ClusterOperationType] Type
+    Optional[DateTime] CreationTimeAfter
+    Optional[DateTime] CreationTimeBefore
+    Optional[str] SortBy
+    Optional[SortOrder] SortOrder
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) ClusterOperationSummaries: list[ClusterOperationSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListClusterOperationsResponse:
+    Optional[str] NextToken
+    Optional[list[ClusterOperationSummary]] ClusterOperationSummaries
 
 @derive(Json)
 struct ListClusterSchedulerConfigsRequest:
@@ -12132,6 +13177,21 @@ struct ListFlowDefinitionsResponse:
     list[FlowDefinitionSummary] FlowDefinitionSummaries
     Optional[str] NextToken
 
+# no @derive(Json): member(s) Filters: list[GlobalInferenceGatewayFilter] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListGlobalInferenceGatewaysRequest:
+    Optional[list[GlobalInferenceGatewayFilter]] Filters
+    Optional[str] NextToken
+    Optional[int64] MaxResults
+
+# no @derive(Json): member(s) GlobalInferenceGatewaySummaries: list[GlobalInferenceGatewaySummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListGlobalInferenceGatewaysResponse:
+    list[GlobalInferenceGatewaySummary] GlobalInferenceGatewaySummaries
+    Optional[str] NextToken
+
 @derive(Json)
 struct ListHubContentVersionsRequest:
     str HubName
@@ -12308,6 +13368,22 @@ struct ListInferenceExperimentsResponse:
     Optional[list[InferenceExperimentSummary]] InferenceExperiments
     Optional[str] NextToken
 
+# no @derive(Json): member(s) Filters: list[GlobalInferenceGatewayMemberFilter] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListInferenceGatewaysRequest:
+    str Identifier
+    Optional[list[GlobalInferenceGatewayMemberFilter]] Filters
+    Optional[str] NextToken
+    Optional[int64] MaxResults
+
+# no @derive(Json): member(s) InferenceGatewaySummaries: list[GlobalInferenceGatewayMemberSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListInferenceGatewaysResponse:
+    list[GlobalInferenceGatewayMemberSummary] InferenceGatewaySummaries
+    Optional[str] NextToken
+
 @derive(Json)
 struct ListInferenceRecommendationsJobStepsRequest:
     str JobName
@@ -12343,6 +13419,18 @@ struct ListInferenceRecommendationsJobsRequest:
 # (zaplang-io/zap#424).
 struct ListInferenceRecommendationsJobsResponse:
     list[InferenceRecommendationsJob] InferenceRecommendationsJobs
+    Optional[str] NextToken
+
+@derive(Json)
+struct ListInferenceRoutersInput:
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) InferenceRouters: list[InferenceRouterSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListInferenceRoutersOutput:
+    list[InferenceRouterSummary] InferenceRouters
     Optional[str] NextToken
 
 @derive(Json)
@@ -12415,6 +13503,18 @@ struct ListLabelingJobsRequest:
 # (zaplang-io/zap#424).
 struct ListLabelingJobsResponse:
     Optional[list[LabelingJobSummary]] LabelingJobSummaryList
+    Optional[str] NextToken
+
+@derive(Json)
+struct ListLeaderboardsRequest:
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Items: list[LeaderboardSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListLeaderboardsResponse:
+    Optional[list[LeaderboardSummary]] Items
     Optional[str] NextToken
 
 @derive(Json)
@@ -12576,6 +13676,36 @@ struct ListModelMetadataRequest:
 # (zaplang-io/zap#424).
 struct ListModelMetadataResponse:
     list[ModelMetadataSummary] ModelMetadataSummaries
+    Optional[str] NextToken
+
+@derive(Json)
+struct ListModelMonitorConfigsRequest:
+    ModelMonitorTargetType TargetType
+    str TargetName
+    Optional[str] NextToken
+    Optional[int64] MaxResults
+
+# no @derive(Json): member(s) ModelMonitorConfigSummaries: list[ModelMonitorConfigSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListModelMonitorConfigsResponse:
+    list[ModelMonitorConfigSummary] ModelMonitorConfigSummaries
+    Optional[str] NextToken
+
+@derive(Json)
+struct ListModelMonitorExecutionsRequest:
+    str ModelMonitorConfigNameOrArn
+    Optional[ModelMonitorExecutionStatus] StatusEquals
+    Optional[DateTime] ScheduledAfter
+    Optional[DateTime] ScheduledBefore
+    Optional[str] NextToken
+    Optional[int64] MaxResults
+
+# no @derive(Json): member(s) ModelMonitorExecutionSummaries: list[ModelMonitorExecutionSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListModelMonitorExecutionsResponse:
+    list[ModelMonitorExecutionSummary] ModelMonitorExecutionSummaries
     Optional[str] NextToken
 
 @derive(Json)
@@ -12829,6 +13959,7 @@ struct ListPipelineExecutionsRequest:
     Optional[SortOrder] SortOrder
     Optional[str] NextToken
     Optional[int64] MaxResults
+    Optional[str] PipelineVersionAlias
 
 # no @derive(Json): member(s) PipelineExecutionSummaries: list[PipelineExecutionSummary] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -12875,6 +14006,7 @@ struct ListPipelinesRequest:
     Optional[SortOrder] SortOrder
     Optional[str] NextToken
     Optional[int64] MaxResults
+    Optional[PipelineManagedBy] ManagedBy
 
 # no @derive(Json): member(s) PipelineSummaries: list[PipelineSummary] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -12912,6 +14044,7 @@ struct ListProjectsInput:
     Optional[str] NextToken
     Optional[ProjectSortBy] SortBy
     Optional[ProjectSortOrder] SortOrder
+    Optional[ProjectType] ProjectType
 
 # no @derive(Json): member(s) ProjectSummaryList: list[ProjectSummary] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -13554,6 +14687,45 @@ struct ModelMetrics:
     Optional[Bias] Bias
     Optional[Explainability] Explainability
 
+@derive(Json)
+struct ModelMonitorConfigSummary:
+    str ModelMonitorConfigArn
+    str ModelMonitorConfigName
+    ModelMonitorConfigStatus Status
+    ModelMonitorTarget Target
+    DateTime CreatedAt
+
+@derive(Json)
+struct ModelMonitorExecutionSummary:
+    DateTime ScheduledAt
+    ModelMonitorExecutionStatus Status
+    Optional[DateTime] StartedAt
+    Optional[DateTime] EndedAt
+    Optional[int64] TracesSampled
+    Optional[ModelMonitorExecutionReasonCode] ReasonCode
+
+@derive(Json)
+struct ModelMonitorSampling:
+    float64 SamplingPercentage
+    Optional[int64] MaxRecords
+
+@derive(Json)
+struct ModelMonitorScheduleConfig:
+    str ScheduleExpression
+
+@derive(Json)
+struct ModelMonitorScorerStat:
+    Optional[str] EvaluatorArn
+    Optional[int64] ScorerInvocationsRun
+    Optional[int64] ScorerInvocationsSucceeded
+    Optional[int64] ScorerInvocationsFailed
+    Optional[str] FailureKind
+
+@derive(Json)
+struct ModelMonitorTarget:
+    ModelMonitorTargetType TargetType
+    str TargetName
+
 # no @derive(Json): member(s) InferenceSpecification: InferenceSpecification, SourceAlgorithmSpecification: SourceAlgorithmSpecification, ValidationSpecification: ModelPackageValidationSpecification, ModelPackageStatusDetails: ModelPackageStatusDetails, AdditionalInferenceSpecifications: list[AdditionalInferenceSpecificationDefinition], Tags: list[Tag], CustomerMetadataProperties: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -13942,6 +15114,13 @@ struct MonitoringScheduleSummary:
     Optional[str] MonitoringJobDefinitionName
     Optional[MonitoringType] MonitoringType
 
+# no @derive(Json): member(s) BedrockModel: BedrockModelSource not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct MonitoringSource:
+    Optional[SageMakerEndpointSource] SageMakerEndpoint
+    Optional[BedrockModelSource] BedrockModel
+
 @derive(Json)
 struct MonitoringStatisticsResource:
     Optional[str] S3Uri
@@ -13949,6 +15128,40 @@ struct MonitoringStatisticsResource:
 @derive(Json)
 struct MonitoringStoppingCondition:
     int64 MaxRuntimeInSeconds
+
+@derive(Json)
+struct MoveClusterNodeLogicalIdsError:
+    MoveClusterNodesErrorCode Code
+    str Message
+    str NodeLogicalId
+
+@derive(Json)
+struct MoveClusterNodesError:
+    MoveClusterNodesErrorCode Code
+    str Message
+    str NodeId
+
+# no @derive(Json): member(s) NodeIds: list[str], NodeLogicalIds: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct MoveClusterNodesRequest:
+    str SourceClusterArn
+    str SourceInstanceGroupName
+    str TargetClusterArn
+    str TargetInstanceGroupName
+    Optional[int64] InstanceCount
+    Optional[list[str]] NodeIds
+    Optional[list[str]] NodeLogicalIds
+    Optional[str] ClientToken
+
+# no @derive(Json): member(s) Successful: list[str], Failed: list[MoveClusterNodesError], SuccessfulNodeLogicalIds: list[str], FailedNodeLogicalIds: list[MoveClusterNodeLogicalIdsError] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct MoveClusterNodesResponse:
+    Optional[list[str]] Successful
+    Optional[list[MoveClusterNodesError]] Failed
+    Optional[list[str]] SuccessfulNodeLogicalIds
+    Optional[list[MoveClusterNodeLogicalIdsError]] FailedNodeLogicalIds
 
 @derive(Json)
 struct MultiModelConfig:
@@ -14236,7 +15449,7 @@ struct PendingDeploymentSummary:
     Optional[DateTime] StartTime
     Optional[list[PendingProductionVariantSummary]] ShadowProductionVariants
 
-# no @derive(Json): member(s) DeployedImages: list[DeployedImage], InstancePools: list[InstancePoolSummary], VariantStatus: list[ProductionVariantStatus] not derivable (list/map collections);
+# no @derive(Json): member(s) DeployedImages: list[DeployedImage], InstancePools: list[InstancePoolSummary], VariantStatus: list[ProductionVariantStatus], AcceleratorPartitionLayouts: list[AcceleratorPartitionLayout] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct PendingProductionVariantSummary:
@@ -14254,6 +15467,7 @@ struct PendingProductionVariantSummary:
     Optional[ProductionVariantServerlessConfig] DesiredServerlessConfig
     Optional[ProductionVariantManagedInstanceScaling] ManagedInstanceScaling
     Optional[ProductionVariantRoutingConfig] RoutingConfig
+    Optional[list[AcceleratorPartitionLayout]] AcceleratorPartitionLayouts
 
 @derive(Json)
 struct Phase:
@@ -14354,8 +15568,11 @@ struct PipelineExecutionStepMetadata:
     Optional[AthenaStepMetadata] Athena
     Optional[CleanupStepMetadata] Cleanup
     Optional[ForEachStepMetadata] ForEach
+    Optional[HubContentStepMetadata] HubContent
 
-@derive(Json)
+# no @derive(Json): member(s) PipelineVersionAliases: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct PipelineExecutionSummary:
     Optional[str] PipelineExecutionArn
     Optional[DateTime] StartTime
@@ -14363,6 +15580,7 @@ struct PipelineExecutionSummary:
     Optional[str] PipelineExecutionDescription
     Optional[str] PipelineExecutionDisplayName
     Optional[str] PipelineExecutionFailureReason
+    Optional[list[str]] PipelineVersionAliases
 
 @derive(Json)
 struct PipelineExperimentConfig:
@@ -14380,7 +15598,9 @@ struct PipelineSummary:
     Optional[DateTime] LastModifiedTime
     Optional[DateTime] LastExecutionTime
 
-@derive(Json)
+# no @derive(Json): member(s) PipelineVersionAliases: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct PipelineVersion:
     Optional[str] PipelineArn
     Optional[int64] PipelineVersionId
@@ -14393,8 +15613,11 @@ struct PipelineVersion:
     Optional[str] LastExecutedPipelineExecutionArn
     Optional[str] LastExecutedPipelineExecutionDisplayName
     Optional[PipelineExecutionStatus] LastExecutedPipelineExecutionStatus
+    Optional[list[str]] PipelineVersionAliases
 
-@derive(Json)
+# no @derive(Json): member(s) PipelineVersionAliases: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct PipelineVersionSummary:
     Optional[str] PipelineArn
     Optional[int64] PipelineVersionId
@@ -14402,6 +15625,7 @@ struct PipelineVersionSummary:
     Optional[str] PipelineVersionDescription
     Optional[str] PipelineVersionDisplayName
     Optional[str] LastExecutionPipelineExecutionArn
+    Optional[list[str]] PipelineVersionAliases
 
 @derive(Json)
 struct PlacementSpecification:
@@ -14536,7 +15760,7 @@ struct ProcessingS3Output:
 struct ProcessingStoppingCondition:
     int64 MaxRuntimeInSeconds
 
-# no @derive(Json): member(s) InstancePools: list[InstancePool] not derivable (list/map collections);
+# no @derive(Json): member(s) InstancePools: list[InstancePool], AcceleratorPartitionLayouts: list[AcceleratorPartitionLayout] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ProductionVariant:
@@ -14558,6 +15782,7 @@ struct ProductionVariant:
     Optional[ProductionVariantRoutingConfig] RoutingConfig
     Optional[ProductionVariantInferenceAmiVersion] InferenceAmiVersion
     Optional[ProductionVariantCapacityReservationConfig] CapacityReservationConfig
+    Optional[list[AcceleratorPartitionLayout]] AcceleratorPartitionLayouts
 
 @derive(Json)
 struct ProductionVariantCapacityReservationConfig:
@@ -14615,7 +15840,7 @@ struct ProductionVariantStatus:
     Optional[str] StatusMessage
     Optional[DateTime] StartTime
 
-# no @derive(Json): member(s) DeployedImages: list[DeployedImage], InstancePools: list[InstancePoolSummary], VariantStatus: list[ProductionVariantStatus], CapacityReservationConfig: ProductionVariantCapacityReservationSummary not derivable (list/map collections);
+# no @derive(Json): member(s) DeployedImages: list[DeployedImage], InstancePools: list[InstancePoolSummary], VariantStatus: list[ProductionVariantStatus], CapacityReservationConfig: ProductionVariantCapacityReservationSummary, AcceleratorPartitionLayouts: list[AcceleratorPartitionLayout] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ProductionVariantSummary:
@@ -14632,6 +15857,7 @@ struct ProductionVariantSummary:
     Optional[ProductionVariantManagedInstanceScaling] ManagedInstanceScaling
     Optional[ProductionVariantRoutingConfig] RoutingConfig
     Optional[ProductionVariantCapacityReservationSummary] CapacityReservationConfig
+    Optional[list[AcceleratorPartitionLayout]] AcceleratorPartitionLayouts
 
 # no @derive(Json): member(s) ProfilingParameters: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -14688,6 +15914,20 @@ struct Project:
     Optional[list[Tag]] Tags
     Optional[DateTime] LastModifiedTime
     Optional[UserContext] LastModifiedBy
+    Optional[ProjectType] ProjectType
+    Optional[ProjectConfigDetails] ProjectConfigDetails
+
+@derive(Json)
+struct ProjectConfig:
+    Optional[RepositoryConfig] RepositoryConfig
+    Optional[str] LeaderboardArn
+
+@derive(Json)
+struct ProjectConfigDetails:
+    Optional[RepositoryConfig] RepositoryConfig
+    Optional[str] RepositoryUrl
+    Optional[str] LeaderboardArn
+    Optional[str] StatusMessage
 
 @derive(Json)
 struct ProjectSummary:
@@ -14697,6 +15937,7 @@ struct ProjectSummary:
     str ProjectId
     DateTime CreationTime
     ProjectStatus ProjectStatus
+    Optional[ProjectType] ProjectType
 
 @derive(Json)
 struct PropertyNameQuery:
@@ -14714,6 +15955,15 @@ struct ProvisioningParameter:
 @derive(Json)
 struct PublicWorkforceTaskPrice:
     Optional[USD] AmountInUsd
+
+@derive(Json)
+struct PutEndpointPolicyRequest:
+    str EndpointName
+    str ResourcePolicy
+
+@derive(Json)
+struct PutEndpointPolicyResponse:
+    Optional[str] EndpointArn
 
 @derive(Json)
 struct PutModelPackageGroupPolicyInput:
@@ -14756,6 +16006,7 @@ struct QueryLineageRequest:
     Optional[list[str]] StartArns
     Optional[Direction] Direction
     Optional[bool] IncludeEdges
+    Optional[bool] IncludeSource
     Optional[QueryFilters] Filters
     Optional[int64] MaxDepth
     Optional[int64] MaxResults
@@ -14929,6 +16180,21 @@ struct RemoteDebugConfigForUpdate:
     Optional[bool] EnableRemoteDebug
 
 @derive(Json)
+struct RemoveInferenceGatewayRequest:
+    str Identifier
+    str ClusterArn
+    str Namespace
+    str Name
+
+@derive(Json)
+struct RemoveInferenceGatewayResponse:
+    str Arn
+    str Id
+    str Name
+    GlobalInferenceGatewayMember Gateway
+    Optional[GlobalInferenceGatewayMemberStatus] Status
+
+@derive(Json)
 struct RenderUiTemplateRequest:
     Optional[UiTemplate] UiTemplate
     RenderableTask Task
@@ -14954,6 +16220,10 @@ struct RenderingError:
 @derive(Json)
 struct RepositoryAuthConfig:
     str RepositoryCredentialsProviderArn
+
+@derive(Json)
+struct RepositoryConfig:
+    Optional[CodeCommitConfig] CodeCommitConfig
 
 @derive(Json)
 struct ReservedCapacityOffering:
@@ -14991,6 +16261,10 @@ struct ResolvedAttributes:
     Optional[AutoMLJobObjective] AutoMLJobObjective
     Optional[ProblemType] ProblemType
     Optional[AutoMLJobCompletionCriteria] CompletionCriteria
+
+@derive(Json)
+struct ResourceAlreadyExists:
+    Optional[str] Message
 
 @derive(Json)
 struct ResourceCatalog:
@@ -15091,6 +16365,36 @@ struct RollingUpdatePolicy:
     Optional[int64] MaximumExecutionTimeoutInSeconds
     Optional[CapacitySize] RollbackMaximumBatchSize
 
+# no @derive(Json): member(s) Destinations: list[Destination] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct RoutingTarget:
+    str Name
+    list[Destination] Destinations
+    Optional[RoutingTargetAsyncInferenceConfig] AsyncInferenceConfig
+    Optional[InferenceRouterRoutingPreference] RoutingPreference
+
+@derive(Json)
+struct RoutingTargetAsyncInferenceClientConfig:
+    Optional[int64] MaxTimeInBacklogSeconds
+
+@derive(Json)
+struct RoutingTargetAsyncInferenceConfig:
+    RoutingTargetAsyncInferenceOutputConfig OutputConfig
+    Optional[RoutingTargetAsyncInferenceClientConfig] ClientConfig
+
+@derive(Json)
+struct RoutingTargetAsyncInferenceNotificationConfig:
+    Optional[str] SuccessTopic
+    Optional[str] ErrorTopic
+
+@derive(Json)
+struct RoutingTargetAsyncInferenceOutputConfig:
+    str S3OutputPath
+    str S3FailurePath
+    Optional[str] KmsKeyId
+    Optional[RoutingTargetAsyncInferenceNotificationConfig] NotificationConfig
+
 # no @derive(Json): member(s) AttributeNames: list[str], InstanceGroupNames: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -15132,6 +16436,11 @@ struct S3StorageConfig:
     str S3Uri
     Optional[str] KmsKeyId
     Optional[str] ResolvedOutputS3Uri
+
+@derive(Json)
+struct SageMakerEndpointSource:
+    str EndpointName
+    Optional[str] VariantName
 
 @derive(Json)
 struct ScalingPolicy:
@@ -15177,7 +16486,7 @@ struct SearchExpression:
     Optional[list[SearchExpression]] SubExpressions
     Optional[BooleanOperator] Operator
 
-# no @derive(Json): member(s) TrainingJob: TrainingJob, Experiment: Experiment, Trial: Trial, TrialComponent: TrialComponent, Endpoint: Endpoint, ModelPackage: ModelPackage, ModelPackageGroup: ModelPackageGroup, Pipeline: Pipeline, PipelineExecution: PipelineExecution, FeatureGroup: FeatureGroup, FeatureMetadata: FeatureMetadata, Project: Project, HyperParameterTuningJob: HyperParameterTuningJobSearchEntity, ModelCard: ModelCard, Model: ModelDashboardModel, Job: Job, HubContent: HubContent not derivable (list/map collections);
+# no @derive(Json): member(s) TrainingJob: TrainingJob, Experiment: Experiment, Trial: Trial, TrialComponent: TrialComponent, Endpoint: Endpoint, ModelPackage: ModelPackage, ModelPackageGroup: ModelPackageGroup, Pipeline: Pipeline, PipelineExecution: PipelineExecution, PipelineVersion: PipelineVersion, FeatureGroup: FeatureGroup, FeatureMetadata: FeatureMetadata, Project: Project, HyperParameterTuningJob: HyperParameterTuningJobSearchEntity, ModelCard: ModelCard, Model: ModelDashboardModel, Job: Job, HubContent: HubContent not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct SearchRecord:
@@ -15493,6 +16802,8 @@ struct StartPipelineExecutionRequest:
     Optional[SelectiveExecutionConfig] SelectiveExecutionConfig
     Optional[int64] PipelineVersionId
     Optional[str] MlflowExperimentName
+    Optional[str] PipelineVersionAlias
+    Optional[str] RoleArn
 
 @derive(Json)
 struct StartPipelineExecutionResponse:
@@ -15787,6 +17098,13 @@ struct TimeSeriesTransformations:
 struct TotalHits:
     Optional[int64] Value
     Optional[Relation] Relation
+
+@derive(Json)
+struct TracingConfig:
+    bool EnableTracing
+    int64 InitialSamplingPercentage
+    Optional[str] LargePayloadDeliveryS3Uri
+    Optional[str] KmsKeyId
 
 @derive(Json)
 struct TrackingServerSummary:
@@ -16350,6 +17668,18 @@ struct UpdateArtifactRequest:
 struct UpdateArtifactResponse:
     Optional[str] ArtifactArn
 
+@derive(Json)
+struct UpdateClusterExtensionRequest:
+    str ClusterArn
+    str ExtensionArn
+    Optional[str] ExtensionVersion
+    Optional[str] ConfigurationValues
+    Optional[str] ClientToken
+
+@derive(Json)
+struct UpdateClusterExtensionResponse:
+    str ExtensionArn
+
 # no @derive(Json): member(s) InstanceGroups: list[ClusterInstanceGroupSpecification], RestrictedInstanceGroups: list[ClusterRestrictedInstanceGroupSpecification], InstanceGroupsToDelete: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -16534,6 +17864,19 @@ struct UpdateFeatureMetadataRequest:
     Optional[list[str]] ParameterRemovals
 
 @derive(Json)
+struct UpdateGlobalInferenceGatewayRequest:
+    str Identifier
+    GlobalInferenceGatewayRouting Routing
+
+@derive(Json)
+struct UpdateGlobalInferenceGatewayResponse:
+    str Arn
+    str Id
+    str Name
+    GlobalInferenceGatewayStatus Status
+    Optional[GlobalInferenceGatewayRouting] Routing
+
+@derive(Json)
 struct UpdateHubContentReferenceRequest:
     str HubName
     str HubContentName
@@ -16650,6 +17993,17 @@ struct UpdateInferenceExperimentRequest:
 struct UpdateInferenceExperimentResponse:
     str InferenceExperimentArn
 
+# no @derive(Json): member(s) RoutingTargets: list[RoutingTarget] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateInferenceRouterInput:
+    str InferenceRouterName
+    list[RoutingTarget] RoutingTargets
+
+@derive(Json)
+struct UpdateInferenceRouterOutput:
+    str InferenceRouterArn
+
 # no @derive(Json): member(s) DefaultDomainIdList: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -16661,6 +18015,7 @@ struct UpdateMlflowAppRequest:
     Optional[str] WeeklyMaintenanceWindowStart
     Optional[list[str]] DefaultDomainIdList
     Optional[AccountDefaultStatus] AccountDefaultStatus
+    Optional[AccessControlConfiguration] AccessControlConfiguration
 
 @derive(Json)
 struct UpdateMlflowAppResponse:
@@ -16689,6 +18044,23 @@ struct UpdateModelCardRequest:
 @derive(Json)
 struct UpdateModelCardResponse:
     str ModelCardArn
+
+# no @derive(Json): member(s) EvaluationConfig: EvaluationConfig not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateModelMonitorConfigRequest:
+    str ModelMonitorConfigNameOrArn
+    Optional[EvaluationConfig] EvaluationConfig
+    Optional[ModelMonitorScheduleConfig] ScheduleConfig
+    Optional[str] RoleArn
+    Optional[bool] Enabled
+    Optional[str] ClientToken
+
+@derive(Json)
+struct UpdateModelMonitorConfigResponse:
+    str ModelMonitorConfigArn
+    Optional[int64] Version
+    Optional[ModelMonitorConfigStatus] Status
 
 # no @derive(Json): member(s) CustomerMetadataProperties: dict[str, str], CustomerMetadataPropertiesToRemove: list[str], AdditionalInferenceSpecificationsToAdd: list[AdditionalInferenceSpecificationDefinition], InferenceSpecification: InferenceSpecification not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -16804,7 +18176,9 @@ struct UpdatePipelineExecutionRequest:
 struct UpdatePipelineExecutionResponse:
     Optional[str] PipelineExecutionArn
 
-@derive(Json)
+# no @derive(Json): member(s) PipelineVersionAliases: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct UpdatePipelineRequest:
     str PipelineName
     Optional[str] PipelineDisplayName
@@ -16813,18 +18187,22 @@ struct UpdatePipelineRequest:
     Optional[str] PipelineDescription
     Optional[str] RoleArn
     Optional[ParallelismConfiguration] ParallelismConfiguration
+    Optional[list[str]] PipelineVersionAliases
 
 @derive(Json)
 struct UpdatePipelineResponse:
     Optional[str] PipelineArn
     Optional[int64] PipelineVersionId
 
-@derive(Json)
+# no @derive(Json): member(s) PipelineVersionAliasOperations: AliasOperations not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct UpdatePipelineVersionRequest:
     str PipelineArn
     int64 PipelineVersionId
     Optional[str] PipelineVersionDisplayName
     Optional[str] PipelineVersionDescription
+    Optional[AliasOperations] PipelineVersionAliasOperations
 
 @derive(Json)
 struct UpdatePipelineVersionResponse:
@@ -17002,6 +18380,11 @@ struct Vertex:
     Optional[str] Arn
     Optional[str] Type
     Optional[LineageType] LineageType
+    Optional[VertexSource] Source
+
+@derive(Json)
+struct VertexSource:
+    Optional[str] SourceUri
 
 @derive(Json)
 struct VisibilityConditions:
@@ -17097,6 +18480,7 @@ struct Workteam:
 # are inherited from `aws_core.errors` and not re-emitted here.
 enum SageMakerErrorKind:
     ConflictException
+    ResourceAlreadyExists
     ResourceInUse
     ResourceLimitExceeded
     ResourceNotFound
@@ -17109,6 +18493,8 @@ def api_sagemaker_error_kind(str code) -> SageMakerErrorKind:
     auto name = errors.error_code(code)
     if name == "ConflictException":
         return SageMakerErrorKind.ConflictException
+    if name == "ResourceAlreadyExists":
+        return SageMakerErrorKind.ResourceAlreadyExists
     if name == "ResourceInUse":
         return SageMakerErrorKind.ResourceInUse
     if name == "ResourceLimitExceeded":
@@ -17127,6 +18513,8 @@ def api_sagemaker_error_name(SageMakerErrorKind k) -> str:
     match k:
         case SageMakerErrorKind.ConflictException:
             return "ConflictException"
+        case SageMakerErrorKind.ResourceAlreadyExists:
+            return "ResourceAlreadyExists"
         case SageMakerErrorKind.ResourceInUse:
             return "ResourceInUse"
         case SageMakerErrorKind.ResourceLimitExceeded:
@@ -17268,6 +18656,40 @@ def ai_recommendation_performance_target_to_json(AIRecommendationPerformanceTarg
     parts.append("\"Constraints\":" + api_sagemaker_json_arr(e0))
     return api_sagemaker_json_obj(parts)
 
+# Serialize AcceleratorPartitionLayout to a compact JSON object (declaration order).
+def accelerator_partition_layout_to_json(AcceleratorPartitionLayout v) -> str:
+    list[str] parts = []
+    if v.AcceleratorPartitionTypes.is_some():
+        auto u0 = v.AcceleratorPartitionTypes.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(api_sagemaker_json_str(x1))
+        parts.append("\"AcceleratorPartitionTypes\":" + api_sagemaker_json_arr(e1))
+    return api_sagemaker_json_obj(parts)
+
+# Serialize AddCandidateRequest to a compact JSON object (declaration order).
+def add_candidate_request_to_json(AddCandidateRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"LeaderboardArn\":" + api_sagemaker_json_str(v.LeaderboardArn))
+    if v.DisplayName.is_some():
+        auto u0 = v.DisplayName.unwrap()
+        parts.append("\"DisplayName\":" + api_sagemaker_json_str(u0))
+    if v.Labels.is_some():
+        auto u1 = v.Labels.unwrap()
+        list[str] m2 = []
+        for k2 in sorted(u1.keys()):
+            m2.append(api_sagemaker_json_str(k2) + ":" + api_sagemaker_json_str(u1[k2]))
+        parts.append("\"Labels\":" + api_sagemaker_json_obj(m2))
+    parts.append("\"CandidateConfig\":" + leaderboard_candidate_config_to_json(v.CandidateConfig))
+    list[str] e3 = []
+    for x3 in v.EvaluationResults:
+        e3.append(leaderboard_evaluation_result_to_json(x3))
+    parts.append("\"EvaluationResults\":" + api_sagemaker_json_arr(e3))
+    if v.ClientToken.is_some():
+        auto u4 = v.ClientToken.unwrap()
+        parts.append("\"ClientToken\":" + api_sagemaker_json_str(u4))
+    return api_sagemaker_json_obj(parts)
+
 # Serialize AddClusterNodeSpecification to a compact JSON object (declaration order).
 def add_cluster_node_specification_to_json(AddClusterNodeSpecification v) -> str:
     list[str] parts = []
@@ -17388,6 +18810,23 @@ def algorithm_validation_specification_to_json(AlgorithmValidationSpecification 
     for x0 in v.ValidationProfiles:
         e0.append(algorithm_validation_profile_to_json(x0))
     parts.append("\"ValidationProfiles\":" + api_sagemaker_json_arr(e0))
+    return api_sagemaker_json_obj(parts)
+
+# Serialize AliasOperations to a compact JSON object (declaration order).
+def alias_operations_to_json(AliasOperations v) -> str:
+    list[str] parts = []
+    if v.Add.is_some():
+        auto u0 = v.Add.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(api_sagemaker_json_str(x1))
+        parts.append("\"Add\":" + api_sagemaker_json_arr(e1))
+    if v.Remove.is_some():
+        auto u2 = v.Remove.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(api_sagemaker_json_str(x3))
+        parts.append("\"Remove\":" + api_sagemaker_json_arr(e3))
     return api_sagemaker_json_obj(parts)
 
 # Serialize AppSpecification to a compact JSON object (declaration order).
@@ -17607,6 +19046,18 @@ def batch_replace_cluster_nodes_request_to_json(BatchReplaceClusterNodesRequest 
         parts.append("\"NodeLogicalIds\":" + api_sagemaker_json_arr(e3))
     return api_sagemaker_json_obj(parts)
 
+# Serialize BedrockModelSource to a compact JSON object (declaration order).
+def bedrock_model_source_to_json(BedrockModelSource v) -> str:
+    list[str] parts = []
+    parts.append("\"ModelId\":" + api_sagemaker_json_str(v.ModelId))
+    if v.RequestMetadata.is_some():
+        auto u0 = v.RequestMetadata.unwrap()
+        list[str] m1 = []
+        for k1 in sorted(u0.keys()):
+            m1.append(api_sagemaker_json_str(k1) + ":" + api_sagemaker_json_str(u0[k1]))
+        parts.append("\"RequestMetadata\":" + api_sagemaker_json_obj(m1))
+    return api_sagemaker_json_obj(parts)
+
 # Serialize CanvasAppSettings to a compact JSON object (declaration order).
 def canvas_app_settings_to_json(CanvasAppSettings v) -> str:
     list[str] parts = []
@@ -17637,6 +19088,16 @@ def canvas_app_settings_to_json(CanvasAppSettings v) -> str:
     if v.EmrServerlessSettings.is_some():
         auto u8 = v.EmrServerlessSettings.unwrap()
         parts.append("\"EmrServerlessSettings\":" + u8.to_json())
+    return api_sagemaker_json_obj(parts)
+
+# Serialize CapacityReservationFilter to a compact JSON object (declaration order).
+def capacity_reservation_filter_to_json(CapacityReservationFilter v) -> str:
+    list[str] parts = []
+    parts.append("\"Name\":" + api_sagemaker_json_str(v.Name))
+    list[str] e0 = []
+    for x0 in v.Values:
+        e0.append(api_sagemaker_json_str(x0))
+    parts.append("\"Values\":" + api_sagemaker_json_arr(e0))
     return api_sagemaker_json_obj(parts)
 
 # Serialize CaptureContentTypeHeader to a compact JSON object (declaration order).
@@ -17831,6 +19292,12 @@ def cluster_auto_patch_config_to_json(ClusterAutoPatchConfig v) -> str:
     if v.DeploymentConfig.is_some():
         auto u1 = v.DeploymentConfig.unwrap()
         parts.append("\"DeploymentConfig\":" + deployment_configuration_to_json(u1))
+    if v.IdleWaitWindowInSeconds.is_some():
+        auto u2 = v.IdleWaitWindowInSeconds.unwrap()
+        parts.append("\"IdleWaitWindowInSeconds\":" + str(u2))
+    if v.DrainPolicy.is_some():
+        auto u3 = v.DrainPolicy.unwrap()
+        parts.append("\"DrainPolicy\":" + u3.to_json())
     return api_sagemaker_json_obj(parts)
 
 # Serialize ClusterInstanceGroupSpecification to a compact JSON object (declaration order).
@@ -18346,6 +19813,28 @@ def create_auto_ml_job_request_to_json(CreateAutoMLJobRequest v) -> str:
         parts.append("\"ModelDeployConfig\":" + u7.to_json())
     return api_sagemaker_json_obj(parts)
 
+# Serialize CreateClusterExtensionRequest to a compact JSON object (declaration order).
+def create_cluster_extension_request_to_json(CreateClusterExtensionRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"ClusterArn\":" + api_sagemaker_json_str(v.ClusterArn))
+    parts.append("\"ExtensionName\":" + api_sagemaker_json_str(v.ExtensionName))
+    if v.ExtensionVersion.is_some():
+        auto u0 = v.ExtensionVersion.unwrap()
+        parts.append("\"ExtensionVersion\":" + api_sagemaker_json_str(u0))
+    if v.ConfigurationValues.is_some():
+        auto u1 = v.ConfigurationValues.unwrap()
+        parts.append("\"ConfigurationValues\":" + api_sagemaker_json_str(u1))
+    if v.Tags.is_some():
+        auto u2 = v.Tags.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(x3.to_json())
+        parts.append("\"Tags\":" + api_sagemaker_json_arr(e3))
+    if v.ClientToken.is_some():
+        auto u4 = v.ClientToken.unwrap()
+        parts.append("\"ClientToken\":" + api_sagemaker_json_str(u4))
+    return api_sagemaker_json_obj(parts)
+
 # Serialize CreateClusterRequest to a compact JSON object (declaration order).
 def create_cluster_request_to_json(CreateClusterRequest v) -> str:
     list[str] parts = []
@@ -18684,6 +20173,12 @@ def create_endpoint_config_input_to_json(CreateEndpointConfigInput v) -> str:
     if v.MetricsConfig.is_some():
         auto u12 = v.MetricsConfig.unwrap()
         parts.append("\"MetricsConfig\":" + u12.to_json())
+    if v.TracingConfig.is_some():
+        auto u13 = v.TracingConfig.unwrap()
+        parts.append("\"TracingConfig\":" + u13.to_json())
+    if v.CrossRegionTrafficConfig.is_some():
+        auto u14 = v.CrossRegionTrafficConfig.unwrap()
+        parts.append("\"CrossRegionTrafficConfig\":" + u14.to_json())
     return api_sagemaker_json_obj(parts)
 
 # Serialize CreateEndpointInput to a compact JSON object (declaration order).
@@ -18768,6 +20263,29 @@ def create_flow_definition_request_to_json(CreateFlowDefinitionRequest v) -> str
         parts.append("\"HumanLoopConfig\":" + human_loop_config_to_json(u2))
     parts.append("\"OutputConfig\":" + v.OutputConfig.to_json())
     parts.append("\"RoleArn\":" + api_sagemaker_json_str(v.RoleArn))
+    if v.Tags.is_some():
+        auto u3 = v.Tags.unwrap()
+        list[str] e4 = []
+        for x4 in u3:
+            e4.append(x4.to_json())
+        parts.append("\"Tags\":" + api_sagemaker_json_arr(e4))
+    return api_sagemaker_json_obj(parts)
+
+# Serialize CreateGlobalInferenceGatewayRequest to a compact JSON object (declaration order).
+def create_global_inference_gateway_request_to_json(CreateGlobalInferenceGatewayRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"Name\":" + api_sagemaker_json_str(v.Name))
+    if v.Routing.is_some():
+        auto u0 = v.Routing.unwrap()
+        parts.append("\"Routing\":" + u0.to_json())
+    parts.append("\"ExecutionRoleArn\":" + api_sagemaker_json_str(v.ExecutionRoleArn))
+    list[str] e1 = []
+    for x1 in v.Gateways:
+        e1.append(x1.to_json())
+    parts.append("\"Gateways\":" + api_sagemaker_json_arr(e1))
+    if v.ClientToken.is_some():
+        auto u2 = v.ClientToken.unwrap()
+        parts.append("\"ClientToken\":" + api_sagemaker_json_str(u2))
     if v.Tags.is_some():
         auto u3 = v.Tags.unwrap()
         list[str] e4 = []
@@ -18999,6 +20517,25 @@ def create_inference_recommendations_job_request_to_json(CreateInferenceRecommen
         parts.append("\"Tags\":" + api_sagemaker_json_arr(e4))
     return api_sagemaker_json_obj(parts)
 
+# Serialize CreateInferenceRouterInput to a compact JSON object (declaration order).
+def create_inference_router_input_to_json(CreateInferenceRouterInput v) -> str:
+    list[str] parts = []
+    parts.append("\"InferenceRouterName\":" + api_sagemaker_json_str(v.InferenceRouterName))
+    list[str] e0 = []
+    for x0 in v.RoutingTargets:
+        e0.append(routing_target_to_json(x0))
+    parts.append("\"RoutingTargets\":" + api_sagemaker_json_arr(e0))
+    if v.ClientToken.is_some():
+        auto u1 = v.ClientToken.unwrap()
+        parts.append("\"ClientToken\":" + api_sagemaker_json_str(u1))
+    if v.Tags.is_some():
+        auto u2 = v.Tags.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(x3.to_json())
+        parts.append("\"Tags\":" + api_sagemaker_json_arr(e3))
+    return api_sagemaker_json_obj(parts)
+
 # Serialize CreateJobRequest to a compact JSON object (declaration order).
 def create_job_request_to_json(CreateJobRequest v) -> str:
     list[str] parts = []
@@ -19041,6 +20578,31 @@ def create_labeling_job_request_to_json(CreateLabelingJobRequest v) -> str:
         parts.append("\"Tags\":" + api_sagemaker_json_arr(e4))
     return api_sagemaker_json_obj(parts)
 
+# Serialize CreateLeaderboardRequest to a compact JSON object (declaration order).
+def create_leaderboard_request_to_json(CreateLeaderboardRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"Name\":" + api_sagemaker_json_str(v.Name))
+    parts.append("\"Type\":" + api_sagemaker_json_str(v.Type))
+    if v.Description.is_some():
+        auto u0 = v.Description.unwrap()
+        parts.append("\"Description\":" + api_sagemaker_json_str(u0))
+    if v.RequiredMetrics.is_some():
+        auto u1 = v.RequiredMetrics.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(leaderboard_required_metric_to_json(x2))
+        parts.append("\"RequiredMetrics\":" + api_sagemaker_json_arr(e2))
+    if v.ClientToken.is_some():
+        auto u3 = v.ClientToken.unwrap()
+        parts.append("\"ClientToken\":" + api_sagemaker_json_str(u3))
+    if v.Tags.is_some():
+        auto u4 = v.Tags.unwrap()
+        list[str] e5 = []
+        for x5 in u4:
+            e5.append(x5.to_json())
+        parts.append("\"Tags\":" + api_sagemaker_json_arr(e5))
+    return api_sagemaker_json_obj(parts)
+
 # Serialize CreateMlflowAppRequest to a compact JSON object (declaration order).
 def create_mlflow_app_request_to_json(CreateMlflowAppRequest v) -> str:
     list[str] parts = []
@@ -19050,27 +20612,30 @@ def create_mlflow_app_request_to_json(CreateMlflowAppRequest v) -> str:
     if v.KmsKeyId.is_some():
         auto u0 = v.KmsKeyId.unwrap()
         parts.append("\"KmsKeyId\":" + api_sagemaker_json_str(u0))
+    if v.AccessControlConfiguration.is_some():
+        auto u1 = v.AccessControlConfiguration.unwrap()
+        parts.append("\"AccessControlConfiguration\":" + u1.to_json())
     if v.ModelRegistrationMode.is_some():
-        auto u1 = v.ModelRegistrationMode.unwrap()
-        parts.append("\"ModelRegistrationMode\":" + u1.to_json())
+        auto u2 = v.ModelRegistrationMode.unwrap()
+        parts.append("\"ModelRegistrationMode\":" + u2.to_json())
     if v.WeeklyMaintenanceWindowStart.is_some():
-        auto u2 = v.WeeklyMaintenanceWindowStart.unwrap()
-        parts.append("\"WeeklyMaintenanceWindowStart\":" + api_sagemaker_json_str(u2))
+        auto u3 = v.WeeklyMaintenanceWindowStart.unwrap()
+        parts.append("\"WeeklyMaintenanceWindowStart\":" + api_sagemaker_json_str(u3))
     if v.AccountDefaultStatus.is_some():
-        auto u3 = v.AccountDefaultStatus.unwrap()
-        parts.append("\"AccountDefaultStatus\":" + u3.to_json())
+        auto u4 = v.AccountDefaultStatus.unwrap()
+        parts.append("\"AccountDefaultStatus\":" + u4.to_json())
     if v.DefaultDomainIdList.is_some():
-        auto u4 = v.DefaultDomainIdList.unwrap()
-        list[str] e5 = []
-        for x5 in u4:
-            e5.append(api_sagemaker_json_str(x5))
-        parts.append("\"DefaultDomainIdList\":" + api_sagemaker_json_arr(e5))
+        auto u5 = v.DefaultDomainIdList.unwrap()
+        list[str] e6 = []
+        for x6 in u5:
+            e6.append(api_sagemaker_json_str(x6))
+        parts.append("\"DefaultDomainIdList\":" + api_sagemaker_json_arr(e6))
     if v.Tags.is_some():
-        auto u6 = v.Tags.unwrap()
-        list[str] e7 = []
-        for x7 in u6:
-            e7.append(x7.to_json())
-        parts.append("\"Tags\":" + api_sagemaker_json_arr(e7))
+        auto u7 = v.Tags.unwrap()
+        list[str] e8 = []
+        for x8 in u7:
+            e8.append(x8.to_json())
+        parts.append("\"Tags\":" + api_sagemaker_json_arr(e8))
     return api_sagemaker_json_obj(parts)
 
 # Serialize CreateMlflowTrackingServerRequest to a compact JSON object (declaration order).
@@ -19205,6 +20770,27 @@ def create_model_input_to_json(CreateModelInput v) -> str:
     if v.EnableNetworkIsolation.is_some():
         auto u8 = v.EnableNetworkIsolation.unwrap()
         parts.append("\"EnableNetworkIsolation\":" + json.dumps(JsonValue.Bool(u8)))
+    return api_sagemaker_json_obj(parts)
+
+# Serialize CreateModelMonitorConfigRequest to a compact JSON object (declaration order).
+def create_model_monitor_config_request_to_json(CreateModelMonitorConfigRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"ModelMonitorConfigName\":" + api_sagemaker_json_str(v.ModelMonitorConfigName))
+    parts.append("\"MonitoringSource\":" + monitoring_source_to_json(v.MonitoringSource))
+    if v.EvaluationConfig.is_some():
+        auto u0 = v.EvaluationConfig.unwrap()
+        parts.append("\"EvaluationConfig\":" + evaluation_config_to_json(u0))
+    parts.append("\"ScheduleConfig\":" + v.ScheduleConfig.to_json())
+    parts.append("\"RoleArn\":" + api_sagemaker_json_str(v.RoleArn))
+    if v.Tags.is_some():
+        auto u1 = v.Tags.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(x2.to_json())
+        parts.append("\"Tags\":" + api_sagemaker_json_arr(e2))
+    if v.ClientToken.is_some():
+        auto u3 = v.ClientToken.unwrap()
+        parts.append("\"ClientToken\":" + api_sagemaker_json_str(u3))
     return api_sagemaker_json_obj(parts)
 
 # Serialize CreateModelPackageGroupInput to a compact JSON object (declaration order).
@@ -19542,6 +21128,12 @@ def create_pipeline_request_to_json(CreatePipelineRequest v) -> str:
     if v.ParallelismConfiguration.is_some():
         auto u6 = v.ParallelismConfiguration.unwrap()
         parts.append("\"ParallelismConfiguration\":" + u6.to_json())
+    if v.PipelineVersionAliases.is_some():
+        auto u7 = v.PipelineVersionAliases.unwrap()
+        list[str] e8 = []
+        for x8 in u7:
+            e8.append(api_sagemaker_json_str(x8))
+        parts.append("\"PipelineVersionAliases\":" + api_sagemaker_json_arr(e8))
     return api_sagemaker_json_obj(parts)
 
 # Serialize CreateProcessingJobRequest to a compact JSON object (declaration order).
@@ -19605,6 +21197,9 @@ def create_project_input_to_json(CreateProjectInput v) -> str:
         for x5 in u4:
             e5.append(create_template_provider_to_json(x5))
         parts.append("\"TemplateProviders\":" + api_sagemaker_json_arr(e5))
+    if v.ProjectConfig.is_some():
+        auto u6 = v.ProjectConfig.unwrap()
+        parts.append("\"ProjectConfig\":" + u6.to_json())
     return api_sagemaker_json_obj(parts)
 
 # Serialize CreateSpaceRequest to a compact JSON object (declaration order).
@@ -20336,6 +21931,20 @@ def environment_parameter_ranges_to_json(EnvironmentParameterRanges v) -> str:
         parts.append("\"CategoricalParameterRanges\":" + api_sagemaker_json_arr(e1))
     return api_sagemaker_json_obj(parts)
 
+# Serialize EvaluationConfig to a compact JSON object (declaration order).
+def evaluation_config_to_json(EvaluationConfig v) -> str:
+    list[str] parts = []
+    if v.EvalCriteria.is_some():
+        auto u0 = v.EvalCriteria.unwrap()
+        parts.append("\"EvalCriteria\":" + u0.to_json())
+    if v.EvalCriteriaList.is_some():
+        auto u1 = v.EvalCriteriaList.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(x2.to_json())
+        parts.append("\"EvalCriteriaList\":" + api_sagemaker_json_arr(e2))
+    return api_sagemaker_json_obj(parts)
+
 # Serialize ExplainerConfig to a compact JSON object (declaration order).
 def explainer_config_to_json(ExplainerConfig v) -> str:
     list[str] parts = []
@@ -20902,6 +22511,124 @@ def labeling_job_resource_config_to_json(LabelingJobResourceConfig v) -> str:
         parts.append("\"VpcConfig\":" + vpc_config_to_json(u1))
     return api_sagemaker_json_obj(parts)
 
+# Serialize LeaderboardCandidateConfig to a compact JSON object (declaration order).
+def leaderboard_candidate_config_to_json(LeaderboardCandidateConfig v) -> str:
+    list[str] parts = []
+    if v.CustomerModelConfig.is_some():
+        auto u0 = v.CustomerModelConfig.unwrap()
+        parts.append("\"CustomerModelConfig\":" + leaderboard_customer_model_config_to_json(u0))
+    return api_sagemaker_json_obj(parts)
+
+# Serialize LeaderboardCustomerModelConfig to a compact JSON object (declaration order).
+def leaderboard_customer_model_config_to_json(LeaderboardCustomerModelConfig v) -> str:
+    list[str] parts = []
+    parts.append("\"ModelRef\":" + api_sagemaker_json_str(v.ModelRef))
+    if v.DatasetArn.is_some():
+        auto u0 = v.DatasetArn.unwrap()
+        parts.append("\"DatasetArn\":" + api_sagemaker_json_str(u0))
+    parts.append("\"EvalCriteriaArn\":" + api_sagemaker_json_str(v.EvalCriteriaArn))
+    if v.PromptTemplateArn.is_some():
+        auto u1 = v.PromptTemplateArn.unwrap()
+        parts.append("\"PromptTemplateArn\":" + api_sagemaker_json_str(u1))
+    if v.Dimensions.is_some():
+        auto u2 = v.Dimensions.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(x3.to_json())
+        parts.append("\"Dimensions\":" + api_sagemaker_json_arr(e3))
+    return api_sagemaker_json_obj(parts)
+
+# Serialize LeaderboardEvaluationResult to a compact JSON object (declaration order).
+def leaderboard_evaluation_result_to_json(LeaderboardEvaluationResult v) -> str:
+    list[str] parts = []
+    parts.append("\"CriterionName\":" + api_sagemaker_json_str(v.CriterionName))
+    list[str] m0 = []
+    for k0 in sorted(v.Metrics.keys()):
+        m0.append(api_sagemaker_json_str(k0) + ":" + str(v.Metrics[k0]))
+    parts.append("\"Metrics\":" + api_sagemaker_json_obj(m0))
+    if v.Producer.is_some():
+        auto u1 = v.Producer.unwrap()
+        parts.append("\"Producer\":" + u1.to_json())
+    if v.SourceId.is_some():
+        auto u2 = v.SourceId.unwrap()
+        parts.append("\"SourceId\":" + api_sagemaker_json_str(u2))
+    if v.SourceUrl.is_some():
+        auto u3 = v.SourceUrl.unwrap()
+        parts.append("\"SourceUrl\":" + api_sagemaker_json_str(u3))
+    if v.References.is_some():
+        auto u4 = v.References.unwrap()
+        list[str] m5 = []
+        for k5 in sorted(u4.keys()):
+            m5.append(api_sagemaker_json_str(k5) + ":" + api_sagemaker_json_str(u4[k5]))
+        parts.append("\"References\":" + api_sagemaker_json_obj(m5))
+    parts.append("\"RecordedAt\":" + str(datetime.to_timestamp(v.RecordedAt)))
+    if v.IngestedAt.is_some():
+        auto u6 = v.IngestedAt.unwrap()
+        parts.append("\"IngestedAt\":" + str(datetime.to_timestamp(u6)))
+    return api_sagemaker_json_obj(parts)
+
+# Serialize LeaderboardRequiredMetric to a compact JSON object (declaration order).
+def leaderboard_required_metric_to_json(LeaderboardRequiredMetric v) -> str:
+    list[str] parts = []
+    parts.append("\"CriterionName\":" + api_sagemaker_json_str(v.CriterionName))
+    list[str] e0 = []
+    for x0 in v.MetricNames:
+        e0.append(api_sagemaker_json_str(x0))
+    parts.append("\"MetricNames\":" + api_sagemaker_json_arr(e0))
+    return api_sagemaker_json_obj(parts)
+
+# Serialize ListCapacityReservationsRequest to a compact JSON object (declaration order).
+def list_capacity_reservations_request_to_json(ListCapacityReservationsRequest v) -> str:
+    list[str] parts = []
+    if v.MaxResults.is_some():
+        auto u0 = v.MaxResults.unwrap()
+        parts.append("\"MaxResults\":" + str(u0))
+    if v.NextToken.is_some():
+        auto u1 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + api_sagemaker_json_str(u1))
+    if v.Filters.is_some():
+        auto u2 = v.Filters.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(capacity_reservation_filter_to_json(x3))
+        parts.append("\"Filters\":" + api_sagemaker_json_arr(e3))
+    return api_sagemaker_json_obj(parts)
+
+# Serialize ListGlobalInferenceGatewaysRequest to a compact JSON object (declaration order).
+def list_global_inference_gateways_request_to_json(ListGlobalInferenceGatewaysRequest v) -> str:
+    list[str] parts = []
+    if v.Filters.is_some():
+        auto u0 = v.Filters.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"Filters\":" + api_sagemaker_json_arr(e1))
+    if v.NextToken.is_some():
+        auto u2 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + api_sagemaker_json_str(u2))
+    if v.MaxResults.is_some():
+        auto u3 = v.MaxResults.unwrap()
+        parts.append("\"MaxResults\":" + str(u3))
+    return api_sagemaker_json_obj(parts)
+
+# Serialize ListInferenceGatewaysRequest to a compact JSON object (declaration order).
+def list_inference_gateways_request_to_json(ListInferenceGatewaysRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"Identifier\":" + api_sagemaker_json_str(v.Identifier))
+    if v.Filters.is_some():
+        auto u0 = v.Filters.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"Filters\":" + api_sagemaker_json_arr(e1))
+    if v.NextToken.is_some():
+        auto u2 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + api_sagemaker_json_str(u2))
+    if v.MaxResults.is_some():
+        auto u3 = v.MaxResults.unwrap()
+        parts.append("\"MaxResults\":" + str(u3))
+    return api_sagemaker_json_obj(parts)
+
 # Serialize ListModelMetadataRequest to a compact JSON object (declaration order).
 def list_model_metadata_request_to_json(ListModelMetadataRequest v) -> str:
     list[str] parts = []
@@ -21239,6 +22966,44 @@ def monitoring_schedule_config_to_json(MonitoringScheduleConfig v) -> str:
         parts.append("\"MonitoringType\":" + u3.to_json())
     return api_sagemaker_json_obj(parts)
 
+# Serialize MonitoringSource to a compact JSON object (declaration order).
+def monitoring_source_to_json(MonitoringSource v) -> str:
+    list[str] parts = []
+    if v.SageMakerEndpoint.is_some():
+        auto u0 = v.SageMakerEndpoint.unwrap()
+        parts.append("\"SageMakerEndpoint\":" + u0.to_json())
+    if v.BedrockModel.is_some():
+        auto u1 = v.BedrockModel.unwrap()
+        parts.append("\"BedrockModel\":" + bedrock_model_source_to_json(u1))
+    return api_sagemaker_json_obj(parts)
+
+# Serialize MoveClusterNodesRequest to a compact JSON object (declaration order).
+def move_cluster_nodes_request_to_json(MoveClusterNodesRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"SourceClusterArn\":" + api_sagemaker_json_str(v.SourceClusterArn))
+    parts.append("\"SourceInstanceGroupName\":" + api_sagemaker_json_str(v.SourceInstanceGroupName))
+    parts.append("\"TargetClusterArn\":" + api_sagemaker_json_str(v.TargetClusterArn))
+    parts.append("\"TargetInstanceGroupName\":" + api_sagemaker_json_str(v.TargetInstanceGroupName))
+    if v.InstanceCount.is_some():
+        auto u0 = v.InstanceCount.unwrap()
+        parts.append("\"InstanceCount\":" + str(u0))
+    if v.NodeIds.is_some():
+        auto u1 = v.NodeIds.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(api_sagemaker_json_str(x2))
+        parts.append("\"NodeIds\":" + api_sagemaker_json_arr(e2))
+    if v.NodeLogicalIds.is_some():
+        auto u3 = v.NodeLogicalIds.unwrap()
+        list[str] e4 = []
+        for x4 in u3:
+            e4.append(api_sagemaker_json_str(x4))
+        parts.append("\"NodeLogicalIds\":" + api_sagemaker_json_arr(e4))
+    if v.ClientToken.is_some():
+        auto u5 = v.ClientToken.unwrap()
+        parts.append("\"ClientToken\":" + api_sagemaker_json_str(u5))
+    return api_sagemaker_json_obj(parts)
+
 # Serialize NeoVpcConfig to a compact JSON object (declaration order).
 def neo_vpc_config_to_json(NeoVpcConfig v) -> str:
     list[str] parts = []
@@ -21514,6 +23279,12 @@ def production_variant_to_json(ProductionVariant v) -> str:
     if v.CapacityReservationConfig.is_some():
         auto u17 = v.CapacityReservationConfig.unwrap()
         parts.append("\"CapacityReservationConfig\":" + u17.to_json())
+    if v.AcceleratorPartitionLayouts.is_some():
+        auto u18 = v.AcceleratorPartitionLayouts.unwrap()
+        list[str] e19 = []
+        for x19 in u18:
+            e19.append(accelerator_partition_layout_to_json(x19))
+        parts.append("\"AcceleratorPartitionLayouts\":" + api_sagemaker_json_arr(e19))
     return api_sagemaker_json_obj(parts)
 
 # Serialize ProfilerConfig to a compact JSON object (declaration order).
@@ -21631,18 +23402,21 @@ def query_lineage_request_to_json(QueryLineageRequest v) -> str:
     if v.IncludeEdges.is_some():
         auto u3 = v.IncludeEdges.unwrap()
         parts.append("\"IncludeEdges\":" + json.dumps(JsonValue.Bool(u3)))
+    if v.IncludeSource.is_some():
+        auto u4 = v.IncludeSource.unwrap()
+        parts.append("\"IncludeSource\":" + json.dumps(JsonValue.Bool(u4)))
     if v.Filters.is_some():
-        auto u4 = v.Filters.unwrap()
-        parts.append("\"Filters\":" + query_filters_to_json(u4))
+        auto u5 = v.Filters.unwrap()
+        parts.append("\"Filters\":" + query_filters_to_json(u5))
     if v.MaxDepth.is_some():
-        auto u5 = v.MaxDepth.unwrap()
-        parts.append("\"MaxDepth\":" + str(u5))
+        auto u6 = v.MaxDepth.unwrap()
+        parts.append("\"MaxDepth\":" + str(u6))
     if v.MaxResults.is_some():
-        auto u6 = v.MaxResults.unwrap()
-        parts.append("\"MaxResults\":" + str(u6))
+        auto u7 = v.MaxResults.unwrap()
+        parts.append("\"MaxResults\":" + str(u7))
     if v.NextToken.is_some():
-        auto u7 = v.NextToken.unwrap()
-        parts.append("\"NextToken\":" + api_sagemaker_json_str(u7))
+        auto u8 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + api_sagemaker_json_str(u8))
     return api_sagemaker_json_obj(parts)
 
 # Serialize RSessionAppSettings to a compact JSON object (declaration order).
@@ -21868,6 +23642,22 @@ def role_group_assignment_to_json(RoleGroupAssignment v) -> str:
     for x0 in v.GroupPatterns:
         e0.append(api_sagemaker_json_str(x0))
     parts.append("\"GroupPatterns\":" + api_sagemaker_json_arr(e0))
+    return api_sagemaker_json_obj(parts)
+
+# Serialize RoutingTarget to a compact JSON object (declaration order).
+def routing_target_to_json(RoutingTarget v) -> str:
+    list[str] parts = []
+    parts.append("\"Name\":" + api_sagemaker_json_str(v.Name))
+    list[str] e0 = []
+    for x0 in v.Destinations:
+        e0.append(x0.to_json())
+    parts.append("\"Destinations\":" + api_sagemaker_json_arr(e0))
+    if v.AsyncInferenceConfig.is_some():
+        auto u1 = v.AsyncInferenceConfig.unwrap()
+        parts.append("\"AsyncInferenceConfig\":" + u1.to_json())
+    if v.RoutingPreference.is_some():
+        auto u2 = v.RoutingPreference.unwrap()
+        parts.append("\"RoutingPreference\":" + u2.to_json())
     return api_sagemaker_json_obj(parts)
 
 # Serialize S3DataSource to a compact JSON object (declaration order).
@@ -22193,6 +23983,12 @@ def start_pipeline_execution_request_to_json(StartPipelineExecutionRequest v) ->
     if v.MlflowExperimentName.is_some():
         auto u7 = v.MlflowExperimentName.unwrap()
         parts.append("\"MlflowExperimentName\":" + api_sagemaker_json_str(u7))
+    if v.PipelineVersionAlias.is_some():
+        auto u8 = v.PipelineVersionAlias.unwrap()
+        parts.append("\"PipelineVersionAlias\":" + api_sagemaker_json_str(u8))
+    if v.RoleArn.is_some():
+        auto u9 = v.RoleArn.unwrap()
+        parts.append("\"RoleArn\":" + api_sagemaker_json_str(u9))
     return api_sagemaker_json_obj(parts)
 
 # Serialize StopInferenceExperimentRequest to a compact JSON object (declaration order).
@@ -22799,6 +24595,16 @@ def update_inference_experiment_request_to_json(UpdateInferenceExperimentRequest
         parts.append("\"ShadowModeConfig\":" + shadow_mode_config_to_json(u5))
     return api_sagemaker_json_obj(parts)
 
+# Serialize UpdateInferenceRouterInput to a compact JSON object (declaration order).
+def update_inference_router_input_to_json(UpdateInferenceRouterInput v) -> str:
+    list[str] parts = []
+    parts.append("\"InferenceRouterName\":" + api_sagemaker_json_str(v.InferenceRouterName))
+    list[str] e0 = []
+    for x0 in v.RoutingTargets:
+        e0.append(routing_target_to_json(x0))
+    parts.append("\"RoutingTargets\":" + api_sagemaker_json_arr(e0))
+    return api_sagemaker_json_obj(parts)
+
 # Serialize UpdateMlflowAppRequest to a compact JSON object (declaration order).
 def update_mlflow_app_request_to_json(UpdateMlflowAppRequest v) -> str:
     list[str] parts = []
@@ -22824,6 +24630,30 @@ def update_mlflow_app_request_to_json(UpdateMlflowAppRequest v) -> str:
     if v.AccountDefaultStatus.is_some():
         auto u6 = v.AccountDefaultStatus.unwrap()
         parts.append("\"AccountDefaultStatus\":" + u6.to_json())
+    if v.AccessControlConfiguration.is_some():
+        auto u7 = v.AccessControlConfiguration.unwrap()
+        parts.append("\"AccessControlConfiguration\":" + u7.to_json())
+    return api_sagemaker_json_obj(parts)
+
+# Serialize UpdateModelMonitorConfigRequest to a compact JSON object (declaration order).
+def update_model_monitor_config_request_to_json(UpdateModelMonitorConfigRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"ModelMonitorConfigNameOrArn\":" + api_sagemaker_json_str(v.ModelMonitorConfigNameOrArn))
+    if v.EvaluationConfig.is_some():
+        auto u0 = v.EvaluationConfig.unwrap()
+        parts.append("\"EvaluationConfig\":" + evaluation_config_to_json(u0))
+    if v.ScheduleConfig.is_some():
+        auto u1 = v.ScheduleConfig.unwrap()
+        parts.append("\"ScheduleConfig\":" + u1.to_json())
+    if v.RoleArn.is_some():
+        auto u2 = v.RoleArn.unwrap()
+        parts.append("\"RoleArn\":" + api_sagemaker_json_str(u2))
+    if v.Enabled.is_some():
+        auto u3 = v.Enabled.unwrap()
+        parts.append("\"Enabled\":" + json.dumps(JsonValue.Bool(u3)))
+    if v.ClientToken.is_some():
+        auto u4 = v.ClientToken.unwrap()
+        parts.append("\"ClientToken\":" + api_sagemaker_json_str(u4))
     return api_sagemaker_json_obj(parts)
 
 # Serialize UpdateModelPackageInput to a compact JSON object (declaration order).
@@ -22993,6 +24823,52 @@ def update_partner_app_request_to_json(UpdatePartnerAppRequest v) -> str:
         for x10 in u9:
             e10.append(x10.to_json())
         parts.append("\"Tags\":" + api_sagemaker_json_arr(e10))
+    return api_sagemaker_json_obj(parts)
+
+# Serialize UpdatePipelineRequest to a compact JSON object (declaration order).
+def update_pipeline_request_to_json(UpdatePipelineRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"PipelineName\":" + api_sagemaker_json_str(v.PipelineName))
+    if v.PipelineDisplayName.is_some():
+        auto u0 = v.PipelineDisplayName.unwrap()
+        parts.append("\"PipelineDisplayName\":" + api_sagemaker_json_str(u0))
+    if v.PipelineDefinition.is_some():
+        auto u1 = v.PipelineDefinition.unwrap()
+        parts.append("\"PipelineDefinition\":" + api_sagemaker_json_str(u1))
+    if v.PipelineDefinitionS3Location.is_some():
+        auto u2 = v.PipelineDefinitionS3Location.unwrap()
+        parts.append("\"PipelineDefinitionS3Location\":" + u2.to_json())
+    if v.PipelineDescription.is_some():
+        auto u3 = v.PipelineDescription.unwrap()
+        parts.append("\"PipelineDescription\":" + api_sagemaker_json_str(u3))
+    if v.RoleArn.is_some():
+        auto u4 = v.RoleArn.unwrap()
+        parts.append("\"RoleArn\":" + api_sagemaker_json_str(u4))
+    if v.ParallelismConfiguration.is_some():
+        auto u5 = v.ParallelismConfiguration.unwrap()
+        parts.append("\"ParallelismConfiguration\":" + u5.to_json())
+    if v.PipelineVersionAliases.is_some():
+        auto u6 = v.PipelineVersionAliases.unwrap()
+        list[str] e7 = []
+        for x7 in u6:
+            e7.append(api_sagemaker_json_str(x7))
+        parts.append("\"PipelineVersionAliases\":" + api_sagemaker_json_arr(e7))
+    return api_sagemaker_json_obj(parts)
+
+# Serialize UpdatePipelineVersionRequest to a compact JSON object (declaration order).
+def update_pipeline_version_request_to_json(UpdatePipelineVersionRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"PipelineArn\":" + api_sagemaker_json_str(v.PipelineArn))
+    parts.append("\"PipelineVersionId\":" + str(v.PipelineVersionId))
+    if v.PipelineVersionDisplayName.is_some():
+        auto u0 = v.PipelineVersionDisplayName.unwrap()
+        parts.append("\"PipelineVersionDisplayName\":" + api_sagemaker_json_str(u0))
+    if v.PipelineVersionDescription.is_some():
+        auto u1 = v.PipelineVersionDescription.unwrap()
+        parts.append("\"PipelineVersionDescription\":" + api_sagemaker_json_str(u1))
+    if v.PipelineVersionAliasOperations.is_some():
+        auto u2 = v.PipelineVersionAliasOperations.unwrap()
+        parts.append("\"PipelineVersionAliasOperations\":" + alias_operations_to_json(u2))
     return api_sagemaker_json_obj(parts)
 
 # Serialize UpdateProjectInput to a compact JSON object (declaration order).
@@ -23273,6 +25149,18 @@ struct SageMakerClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "AddAssociation", body)
 
+    # AddCandidate
+    # errors: ConflictException, ResourceLimitExceeded, ResourceNotFound
+    def add_candidate(self, AddCandidateRequest input) -> str:
+        auto body = add_candidate_request_to_json(input)
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "AddCandidate", body)
+
+    # AddInferenceGateway
+    # errors: ConflictException, ResourceInUse, ResourceLimitExceeded, ResourceNotFound
+    def add_inference_gateway(self, AddInferenceGatewayRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "AddInferenceGateway", body)
+
     # AddTags
     def add_tags(self, AddTagsInput input) -> str:
         auto body = add_tags_input_to_json(input)
@@ -23384,6 +25272,12 @@ struct SageMakerClient:
         auto body = create_cluster_request_to_json(input)
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "CreateCluster", body)
 
+    # CreateClusterExtension
+    # errors: ConflictException, ResourceInUse, ResourceNotFound
+    def create_cluster_extension(self, CreateClusterExtensionRequest input) -> str:
+        auto body = create_cluster_extension_request_to_json(input)
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "CreateClusterExtension", body)
+
     # CreateClusterSchedulerConfig
     # errors: ConflictException, ResourceLimitExceeded
     def create_cluster_scheduler_config(self, CreateClusterSchedulerConfigRequest input) -> str:
@@ -23479,6 +25373,12 @@ struct SageMakerClient:
         auto body = create_flow_definition_request_to_json(input)
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "CreateFlowDefinition", body)
 
+    # CreateGlobalInferenceGateway
+    # errors: ResourceInUse, ResourceLimitExceeded
+    def create_global_inference_gateway(self, CreateGlobalInferenceGatewayRequest input) -> str:
+        auto body = create_global_inference_gateway_request_to_json(input)
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "CreateGlobalInferenceGateway", body)
+
     # CreateHub
     # errors: ResourceInUse, ResourceLimitExceeded
     def create_hub(self, CreateHubRequest input) -> str:
@@ -23538,6 +25438,12 @@ struct SageMakerClient:
         auto body = create_inference_recommendations_job_request_to_json(input)
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "CreateInferenceRecommendationsJob", body)
 
+    # CreateInferenceRouter
+    # errors: ConflictException, ResourceAlreadyExists, ResourceLimitExceeded
+    def create_inference_router(self, CreateInferenceRouterInput input) -> str:
+        auto body = create_inference_router_input_to_json(input)
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "CreateInferenceRouter", body)
+
     # CreateJob
     # errors: ResourceInUse, ResourceLimitExceeded, ResourceNotFound
     def create_job(self, CreateJobRequest input) -> str:
@@ -23549,6 +25455,12 @@ struct SageMakerClient:
     def create_labeling_job(self, CreateLabelingJobRequest input) -> str:
         auto body = create_labeling_job_request_to_json(input)
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "CreateLabelingJob", body)
+
+    # CreateLeaderboard
+    # errors: ConflictException, ResourceAlreadyExists, ResourceLimitExceeded
+    def create_leaderboard(self, CreateLeaderboardRequest input) -> str:
+        auto body = create_leaderboard_request_to_json(input)
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "CreateLeaderboard", body)
 
     # CreateMlflowApp
     # errors: ResourceLimitExceeded
@@ -23591,6 +25503,12 @@ struct SageMakerClient:
     def create_model_explainability_job_definition(self, CreateModelExplainabilityJobDefinitionRequest input) -> str:
         auto body = create_model_explainability_job_definition_request_to_json(input)
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "CreateModelExplainabilityJobDefinition", body)
+
+    # CreateModelMonitorConfig
+    # errors: ConflictException, ResourceInUse, ResourceLimitExceeded, ResourceNotFound
+    def create_model_monitor_config(self, CreateModelMonitorConfigRequest input) -> str:
+        auto body = create_model_monitor_config_request_to_json(input)
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "CreateModelMonitorConfig", body)
 
     # CreateModelPackage
     # errors: ConflictException, ResourceLimitExceeded
@@ -23806,11 +25724,23 @@ struct SageMakerClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DeleteAssociation", body)
 
+    # DeleteCandidate
+    # errors: ResourceNotFound
+    def delete_candidate(self, DeleteCandidateRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DeleteCandidate", body)
+
     # DeleteCluster
     # errors: ConflictException, ResourceNotFound
     def delete_cluster(self, DeleteClusterRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DeleteCluster", body)
+
+    # DeleteClusterExtension
+    # errors: ConflictException, ResourceInUse, ResourceNotFound
+    def delete_cluster_extension(self, DeleteClusterExtensionRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DeleteClusterExtension", body)
 
     # DeleteClusterSchedulerConfig
     # errors: ResourceNotFound
@@ -23881,6 +25811,12 @@ struct SageMakerClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DeleteEndpointConfig", body)
 
+    # DeleteEndpointPolicy
+    # errors: ResourceNotFound
+    def delete_endpoint_policy(self, DeleteEndpointPolicyRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DeleteEndpointPolicy", body)
+
     # DeleteExperiment
     # errors: ResourceNotFound
     def delete_experiment(self, DeleteExperimentRequest input) -> str:
@@ -23898,6 +25834,12 @@ struct SageMakerClient:
     def delete_flow_definition(self, DeleteFlowDefinitionRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DeleteFlowDefinition", body)
+
+    # DeleteGlobalInferenceGateway
+    # errors: ConflictException
+    def delete_global_inference_gateway(self, DeleteGlobalInferenceGatewayRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DeleteGlobalInferenceGateway", body)
 
     # DeleteHub
     # errors: ResourceInUse, ResourceNotFound
@@ -23951,11 +25893,23 @@ struct SageMakerClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DeleteInferenceExperiment", body)
 
+    # DeleteInferenceRouter
+    # errors: ConflictException, ResourceNotFound
+    def delete_inference_router(self, DeleteInferenceRouterInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DeleteInferenceRouter", body)
+
     # DeleteJob
     # errors: ResourceInUse, ResourceNotFound
     def delete_job(self, DeleteJobRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DeleteJob", body)
+
+    # DeleteLeaderboard
+    # errors: ConflictException, ResourceNotFound
+    def delete_leaderboard(self, DeleteLeaderboardRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DeleteLeaderboard", body)
 
     # DeleteMlflowApp
     # errors: ResourceNotFound
@@ -23991,6 +25945,12 @@ struct SageMakerClient:
     def delete_model_explainability_job_definition(self, DeleteModelExplainabilityJobDefinitionRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DeleteModelExplainabilityJobDefinition", body)
+
+    # DeleteModelMonitorConfig
+    # errors: ConflictException, ResourceNotFound
+    def delete_model_monitor_config(self, DeleteModelMonitorConfigRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DeleteModelMonitorConfig", body)
 
     # DeleteModelPackage
     # errors: ConflictException
@@ -24183,6 +26143,12 @@ struct SageMakerClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DescribeAutoMLJobV2", body)
 
+    # DescribeCapacityReservation
+    # errors: ResourceNotFound
+    def describe_capacity_reservation(self, DescribeCapacityReservationRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DescribeCapacityReservation", body)
+
     # DescribeCluster
     # errors: ResourceNotFound
     def describe_cluster(self, DescribeClusterRequest input) -> str:
@@ -24195,11 +26161,23 @@ struct SageMakerClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DescribeClusterEvent", body)
 
+    # DescribeClusterExtension
+    # errors: ResourceNotFound
+    def describe_cluster_extension(self, DescribeClusterExtensionRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DescribeClusterExtension", body)
+
     # DescribeClusterNode
     # errors: ResourceNotFound
     def describe_cluster_node(self, DescribeClusterNodeRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DescribeClusterNode", body)
+
+    # DescribeClusterOperation
+    # errors: ResourceNotFound
+    def describe_cluster_operation(self, DescribeClusterOperationRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DescribeClusterOperation", body)
 
     # DescribeClusterSchedulerConfig
     # errors: ResourceNotFound
@@ -24300,6 +26278,12 @@ struct SageMakerClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DescribeFlowDefinition", body)
 
+    # DescribeGlobalInferenceGateway
+    # errors: ResourceNotFound
+    def describe_global_inference_gateway(self, DescribeGlobalInferenceGatewayRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DescribeGlobalInferenceGateway", body)
+
     # DescribeHub
     # errors: ResourceNotFound
     def describe_hub(self, DescribeHubRequest input) -> str:
@@ -24352,6 +26336,12 @@ struct SageMakerClient:
     def describe_inference_recommendations_job(self, DescribeInferenceRecommendationsJobRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DescribeInferenceRecommendationsJob", body)
+
+    # DescribeInferenceRouter
+    # errors: ResourceNotFound
+    def describe_inference_router(self, DescribeInferenceRouterInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DescribeInferenceRouter", body)
 
     # DescribeJob
     # errors: ResourceNotFound
@@ -24497,6 +26487,12 @@ struct SageMakerClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DescribeReservedCapacity", body)
 
+    # DescribeResourceAssociations
+    # errors: ResourceNotFound
+    def describe_resource_associations(self, DescribeResourceAssociationsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DescribeResourceAssociations", body)
+
     # DescribeSpace
     # errors: ResourceNotFound
     def describe_space(self, DescribeSpaceRequest input) -> str:
@@ -24600,16 +26596,52 @@ struct SageMakerClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ExtendTrainingPlan", body)
 
+    # GetCandidate
+    # errors: ResourceNotFound
+    def get_candidate(self, GetCandidateRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "GetCandidate", body)
+
+    # GetCapacityReservationUsage
+    # errors: ResourceNotFound
+    def get_capacity_reservation_usage(self, GetCapacityReservationUsageRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "GetCapacityReservationUsage", body)
+
     # GetDeviceFleetReport
     def get_device_fleet_report(self, GetDeviceFleetReportRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "GetDeviceFleetReport", body)
+
+    # GetEndpointPolicy
+    # errors: ResourceNotFound
+    def get_endpoint_policy(self, GetEndpointPolicyRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "GetEndpointPolicy", body)
+
+    # GetLeaderboard
+    # errors: ResourceNotFound
+    def get_leaderboard(self, GetLeaderboardRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "GetLeaderboard", body)
 
     # GetLineageGroupPolicy
     # errors: ResourceNotFound
     def get_lineage_group_policy(self, GetLineageGroupPolicyRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "GetLineageGroupPolicy", body)
+
+    # GetModelMonitorConfig
+    # errors: ResourceNotFound
+    def get_model_monitor_config(self, GetModelMonitorConfigRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "GetModelMonitorConfig", body)
+
+    # GetModelMonitorExecution
+    # errors: ResourceNotFound
+    def get_model_monitor_execution(self, GetModelMonitorExecutionRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "GetModelMonitorExecution", body)
 
     # GetModelPackageGroupPolicy
     def get_model_package_group_policy(self, GetModelPackageGroupPolicyInput input) -> str:
@@ -24697,11 +26729,22 @@ struct SageMakerClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListAutoMLJobs", body)
 
+    # ListCandidates
+    # errors: ResourceNotFound
+    def list_candidates(self, ListCandidatesRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListCandidates", body)
+
     # ListCandidatesForAutoMLJob
     # errors: ResourceNotFound
     def list_candidates_for_auto_ml_job(self, ListCandidatesForAutoMLJobRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListCandidatesForAutoMLJob", body)
+
+    # ListCapacityReservations
+    def list_capacity_reservations(self, ListCapacityReservationsRequest input) -> str:
+        auto body = list_capacity_reservations_request_to_json(input)
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListCapacityReservations", body)
 
     # ListClusterEvents
     # errors: ResourceNotFound
@@ -24709,11 +26752,28 @@ struct SageMakerClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListClusterEvents", body)
 
+    # ListClusterExtensionVersions
+    def list_cluster_extension_versions(self, ListClusterExtensionVersionsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListClusterExtensionVersions", body)
+
+    # ListClusterExtensions
+    # errors: ResourceNotFound
+    def list_cluster_extensions(self, ListClusterExtensionsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListClusterExtensions", body)
+
     # ListClusterNodes
     # errors: ResourceNotFound
     def list_cluster_nodes(self, ListClusterNodesRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListClusterNodes", body)
+
+    # ListClusterOperations
+    # errors: ResourceNotFound
+    def list_cluster_operations(self, ListClusterOperationsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListClusterOperations", body)
 
     # ListClusterSchedulerConfigs
     def list_cluster_scheduler_configs(self, ListClusterSchedulerConfigsRequest input) -> str:
@@ -24801,6 +26861,11 @@ struct SageMakerClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListFlowDefinitions", body)
 
+    # ListGlobalInferenceGateways
+    def list_global_inference_gateways(self, ListGlobalInferenceGatewaysRequest input) -> str:
+        auto body = list_global_inference_gateways_request_to_json(input)
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListGlobalInferenceGateways", body)
+
     # ListHubContentVersions
     # errors: ResourceNotFound
     def list_hub_content_versions(self, ListHubContentVersionsRequest input) -> str:
@@ -24849,6 +26914,12 @@ struct SageMakerClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListInferenceExperiments", body)
 
+    # ListInferenceGateways
+    # errors: ResourceNotFound
+    def list_inference_gateways(self, ListInferenceGatewaysRequest input) -> str:
+        auto body = list_inference_gateways_request_to_json(input)
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListInferenceGateways", body)
+
     # ListInferenceRecommendationsJobSteps
     # errors: ResourceNotFound
     def list_inference_recommendations_job_steps(self, ListInferenceRecommendationsJobStepsRequest input) -> str:
@@ -24859,6 +26930,11 @@ struct SageMakerClient:
     def list_inference_recommendations_jobs(self, ListInferenceRecommendationsJobsRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListInferenceRecommendationsJobs", body)
+
+    # ListInferenceRouters
+    def list_inference_routers(self, ListInferenceRoutersInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListInferenceRouters", body)
 
     # ListJobSchemaVersions
     # errors: ResourceNotFound
@@ -24881,6 +26957,11 @@ struct SageMakerClient:
     def list_labeling_jobs_for_workteam(self, ListLabelingJobsForWorkteamRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListLabelingJobsForWorkteam", body)
+
+    # ListLeaderboards
+    def list_leaderboards(self, ListLeaderboardsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListLeaderboards", body)
 
     # ListLineageGroups
     def list_lineage_groups(self, ListLineageGroupsRequest input) -> str:
@@ -24927,6 +27008,16 @@ struct SageMakerClient:
     def list_model_metadata(self, ListModelMetadataRequest input) -> str:
         auto body = list_model_metadata_request_to_json(input)
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListModelMetadata", body)
+
+    # ListModelMonitorConfigs
+    def list_model_monitor_configs(self, ListModelMonitorConfigsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListModelMonitorConfigs", body)
+
+    # ListModelMonitorExecutions
+    def list_model_monitor_executions(self, ListModelMonitorExecutionsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListModelMonitorExecutions", body)
 
     # ListModelPackageGroups
     def list_model_package_groups(self, ListModelPackageGroupsInput input) -> str:
@@ -25119,6 +27210,18 @@ struct SageMakerClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListWorkteams", body)
 
+    # MoveClusterNodes
+    # errors: ResourceNotFound
+    def move_cluster_nodes(self, MoveClusterNodesRequest input) -> str:
+        auto body = move_cluster_nodes_request_to_json(input)
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "MoveClusterNodes", body)
+
+    # PutEndpointPolicy
+    # errors: ResourceNotFound
+    def put_endpoint_policy(self, PutEndpointPolicyRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "PutEndpointPolicy", body)
+
     # PutModelPackageGroupPolicy
     # errors: ConflictException
     def put_model_package_group_policy(self, PutModelPackageGroupPolicyInput input) -> str:
@@ -25136,6 +27239,12 @@ struct SageMakerClient:
     def register_devices(self, RegisterDevicesRequest input) -> str:
         auto body = register_devices_request_to_json(input)
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "RegisterDevices", body)
+
+    # RemoveInferenceGateway
+    # errors: ConflictException, ResourceNotFound
+    def remove_inference_gateway(self, RemoveInferenceGatewayRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "RemoveInferenceGateway", body)
 
     # RenderUiTemplate
     # errors: ResourceNotFound
@@ -25360,6 +27469,12 @@ struct SageMakerClient:
         auto body = update_cluster_request_to_json(input)
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "UpdateCluster", body)
 
+    # UpdateClusterExtension
+    # errors: ConflictException, ResourceNotFound
+    def update_cluster_extension(self, UpdateClusterExtensionRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "UpdateClusterExtension", body)
+
     # UpdateClusterSchedulerConfig
     # errors: ConflictException, ResourceLimitExceeded, ResourceNotFound
     def update_cluster_scheduler_config(self, UpdateClusterSchedulerConfigRequest input) -> str:
@@ -25437,6 +27552,12 @@ struct SageMakerClient:
         auto body = update_feature_metadata_request_to_json(input)
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "UpdateFeatureMetadata", body)
 
+    # UpdateGlobalInferenceGateway
+    # errors: ConflictException, ResourceNotFound
+    def update_global_inference_gateway(self, UpdateGlobalInferenceGatewayRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "UpdateGlobalInferenceGateway", body)
+
     # UpdateHub
     # errors: ResourceNotFound
     def update_hub(self, UpdateHubRequest input) -> str:
@@ -25485,6 +27606,12 @@ struct SageMakerClient:
         auto body = update_inference_experiment_request_to_json(input)
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "UpdateInferenceExperiment", body)
 
+    # UpdateInferenceRouter
+    # errors: ConflictException, ResourceLimitExceeded, ResourceNotFound
+    def update_inference_router(self, UpdateInferenceRouterInput input) -> str:
+        auto body = update_inference_router_input_to_json(input)
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "UpdateInferenceRouter", body)
+
     # UpdateMlflowApp
     # errors: ConflictException, ResourceNotFound
     def update_mlflow_app(self, UpdateMlflowAppRequest input) -> str:
@@ -25502,6 +27629,12 @@ struct SageMakerClient:
     def update_model_card(self, UpdateModelCardRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "UpdateModelCard", body)
+
+    # UpdateModelMonitorConfig
+    # errors: ConflictException, ResourceNotFound
+    def update_model_monitor_config(self, UpdateModelMonitorConfigRequest input) -> str:
+        auto body = update_model_monitor_config_request_to_json(input)
+        return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "UpdateModelMonitorConfig", body)
 
     # UpdateModelPackage
     # errors: ConflictException
@@ -25542,7 +27675,7 @@ struct SageMakerClient:
     # UpdatePipeline
     # errors: ConflictException, ResourceNotFound
     def update_pipeline(self, UpdatePipelineRequest input) -> str:
-        auto body = input.to_json()
+        auto body = update_pipeline_request_to_json(input)
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "UpdatePipeline", body)
 
     # UpdatePipelineExecution
@@ -25554,7 +27687,7 @@ struct SageMakerClient:
     # UpdatePipelineVersion
     # errors: ConflictException, ResourceNotFound
     def update_pipeline_version(self, UpdatePipelineVersionRequest input) -> str:
-        auto body = input.to_json()
+        auto body = update_pipeline_version_request_to_json(input)
         return awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "UpdatePipelineVersion", body)
 
     # UpdateProject
@@ -25619,6 +27752,20 @@ struct SageMakerClient:
                 break
             input.NextToken = Optional.Some(np.token)
 
+    # Paginator for DescribeResourceAssociations — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: ResourceAssociations).
+    def paginate_describe_resource_associations(self, DescribeResourceAssociationsRequest input):
+        auto host = endpoints.regional_host(api_sagemaker_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DescribeResourceAssociations", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
     # Paginator for DescribeTrainingPlanExtensionHistory — yields each Response page, threading the
     # NextToken -> NextToken continuation token until the output token is absent (result key: TrainingPlanExtensions).
     def paginate_describe_training_plan_extension_history(self, DescribeTrainingPlanExtensionHistoryRequest input):
@@ -25626,6 +27773,20 @@ struct SageMakerClient:
         while True:
             auto body = input.to_json()
             auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "DescribeTrainingPlanExtensionHistory", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for GetCapacityReservationUsage — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: InstanceUsageSet).
+    def paginate_get_capacity_reservation_usage(self, GetCapacityReservationUsageRequest input):
+        auto host = endpoints.regional_host(api_sagemaker_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "GetCapacityReservationUsage", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")
@@ -25787,6 +27948,20 @@ struct SageMakerClient:
                 break
             input.NextToken = Optional.Some(np.token)
 
+    # Paginator for ListCandidates — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: Items).
+    def paginate_list_candidates(self, ListCandidatesRequest input):
+        auto host = endpoints.regional_host(api_sagemaker_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListCandidates", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
     # Paginator for ListCandidatesForAutoMLJob — yields each Response page, threading the
     # NextToken -> NextToken continuation token until the output token is absent (result key: Candidates).
     def paginate_list_candidates_for_auto_ml_job(self, ListCandidatesForAutoMLJobRequest input):
@@ -25794,6 +27969,20 @@ struct SageMakerClient:
         while True:
             auto body = input.to_json()
             auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListCandidatesForAutoMLJob", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListCapacityReservations — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: CapacityReservationSummaries).
+    def paginate_list_capacity_reservations(self, ListCapacityReservationsRequest input):
+        auto host = endpoints.regional_host(api_sagemaker_protocol().service, self.region)
+        while True:
+            auto body = list_capacity_reservations_request_to_json(input)
+            auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListCapacityReservations", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")
@@ -25815,6 +28004,34 @@ struct SageMakerClient:
                 break
             input.NextToken = Optional.Some(np.token)
 
+    # Paginator for ListClusterExtensionVersions — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: ExtensionVersions).
+    def paginate_list_cluster_extension_versions(self, ListClusterExtensionVersionsRequest input):
+        auto host = endpoints.regional_host(api_sagemaker_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListClusterExtensionVersions", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListClusterExtensions — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: Extensions).
+    def paginate_list_cluster_extensions(self, ListClusterExtensionsRequest input):
+        auto host = endpoints.regional_host(api_sagemaker_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListClusterExtensions", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
     # Paginator for ListClusterNodes — yields each Response page, threading the
     # NextToken -> NextToken continuation token until the output token is absent (result key: ClusterNodeSummaries).
     def paginate_list_cluster_nodes(self, ListClusterNodesRequest input):
@@ -25822,6 +28039,20 @@ struct SageMakerClient:
         while True:
             auto body = input.to_json()
             auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListClusterNodes", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListClusterOperations — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: ClusterOperationSummaries).
+    def paginate_list_cluster_operations(self, ListClusterOperationsRequest input):
+        auto host = endpoints.regional_host(api_sagemaker_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListClusterOperations", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")
@@ -26067,6 +28298,20 @@ struct SageMakerClient:
                 break
             input.NextToken = Optional.Some(np.token)
 
+    # Paginator for ListGlobalInferenceGateways — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: GlobalInferenceGatewaySummaries).
+    def paginate_list_global_inference_gateways(self, ListGlobalInferenceGatewaysRequest input):
+        auto host = endpoints.regional_host(api_sagemaker_protocol().service, self.region)
+        while True:
+            auto body = list_global_inference_gateways_request_to_json(input)
+            auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListGlobalInferenceGateways", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
     # Paginator for ListHumanTaskUis — yields each Response page, threading the
     # NextToken -> NextToken continuation token until the output token is absent (result key: HumanTaskUiSummaries).
     def paginate_list_human_task_uis(self, ListHumanTaskUisRequest input):
@@ -26151,6 +28396,20 @@ struct SageMakerClient:
                 break
             input.NextToken = Optional.Some(np.token)
 
+    # Paginator for ListInferenceGateways — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: InferenceGatewaySummaries).
+    def paginate_list_inference_gateways(self, ListInferenceGatewaysRequest input):
+        auto host = endpoints.regional_host(api_sagemaker_protocol().service, self.region)
+        while True:
+            auto body = list_inference_gateways_request_to_json(input)
+            auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListInferenceGateways", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
     # Paginator for ListInferenceRecommendationsJobSteps — yields each Response page, threading the
     # NextToken -> NextToken continuation token until the output token is absent (result key: Steps).
     def paginate_list_inference_recommendations_job_steps(self, ListInferenceRecommendationsJobStepsRequest input):
@@ -26172,6 +28431,20 @@ struct SageMakerClient:
         while True:
             auto body = input.to_json()
             auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListInferenceRecommendationsJobs", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListInferenceRouters — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: InferenceRouters).
+    def paginate_list_inference_routers(self, ListInferenceRoutersInput input):
+        auto host = endpoints.regional_host(api_sagemaker_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListInferenceRouters", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")
@@ -26228,6 +28501,20 @@ struct SageMakerClient:
         while True:
             auto body = input.to_json()
             auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListLabelingJobsForWorkteam", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListLeaderboards — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: Items).
+    def paginate_list_leaderboards(self, ListLeaderboardsRequest input):
+        auto host = endpoints.regional_host(api_sagemaker_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListLeaderboards", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")
@@ -26354,6 +28641,34 @@ struct SageMakerClient:
         while True:
             auto body = list_model_metadata_request_to_json(input)
             auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListModelMetadata", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListModelMonitorConfigs — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: ModelMonitorConfigSummaries).
+    def paginate_list_model_monitor_configs(self, ListModelMonitorConfigsRequest input):
+        auto host = endpoints.regional_host(api_sagemaker_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListModelMonitorConfigs", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListModelMonitorExecutions — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: ModelMonitorExecutionSummaries).
+    def paginate_list_model_monitor_executions(self, ListModelMonitorExecutionsRequest input):
+        auto host = endpoints.regional_host(api_sagemaker_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListModelMonitorExecutions", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")
@@ -26606,6 +28921,20 @@ struct SageMakerClient:
         while True:
             auto body = input.to_json()
             auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListProcessingJobs", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListProjects — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: ProjectSummaryList).
+    def paginate_list_projects(self, ListProjectsInput input):
+        auto host = endpoints.regional_host(api_sagemaker_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(api_sagemaker_protocol(), self.creds, self.region, "ListProjects", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")
@@ -26973,7 +29302,7 @@ struct SageMakerClient:
             delay=60,
             max_attempts=60,
             acceptors=[
-                waiters.acceptor_error(waiters.state_success(), "ResourceNotFoundException"),
+                waiters.acceptor_error(waiters.state_success(), "ResourceNotFound"),
                 waiters.acceptor_path(waiters.state_failure(), "ImageStatus", "DELETE_FAILED"),
                 waiters.acceptor_error(waiters.state_failure(), "ValidationException")
             ],
@@ -27024,7 +29353,7 @@ struct SageMakerClient:
             delay=60,
             max_attempts=60,
             acceptors=[
-                waiters.acceptor_error(waiters.state_success(), "ResourceNotFoundException"),
+                waiters.acceptor_error(waiters.state_success(), "ResourceNotFound"),
                 waiters.acceptor_path(waiters.state_failure(), "ImageVersionStatus", "DELETE_FAILED"),
                 waiters.acceptor_error(waiters.state_failure(), "ValidationException")
             ],

@@ -2,6 +2,9 @@
  "version": "2.0",
  "metadata": {
   "apiVersion": "2021-04-21",
+  "auth": [
+   "aws.auth#sigv4"
+  ],
   "endpointPrefix": "redshift-serverless",
   "jsonVersion": "1.1",
   "protocol": "json",
@@ -13,10 +16,7 @@
   "signatureVersion": "v4",
   "signingName": "redshift-serverless",
   "targetPrefix": "RedshiftServerless",
-  "uid": "redshift-serverless-2021-04-21",
-  "auth": [
-   "aws.auth#sigv4"
-  ]
+  "uid": "redshift-serverless-2021-04-21"
  },
  "operations": {
   "ConvertRecoveryPointToSnapshot": {
@@ -683,7 +683,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "GetIdentityCenterAuthToken": {
    "name": "GetIdentityCenterAuthToken",
@@ -743,7 +744,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "GetRecoveryPoint": {
    "name": "GetRecoveryPoint",
@@ -770,7 +772,8 @@
     {
      "shape": "ConflictException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "GetReservation": {
    "name": "GetReservation",
@@ -797,7 +800,8 @@
     {
      "shape": "ThrottlingException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "GetReservationOffering": {
    "name": "GetReservationOffering",
@@ -824,7 +828,8 @@
     {
      "shape": "ThrottlingException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "GetResourcePolicy": {
    "name": "GetResourcePolicy",
@@ -848,7 +853,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "GetScheduledAction": {
    "name": "GetScheduledAction",
@@ -872,7 +878,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "GetSnapshot": {
    "name": "GetSnapshot",
@@ -896,7 +903,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "GetTableRestoreStatus": {
    "name": "GetTableRestoreStatus",
@@ -917,7 +925,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "GetTrack": {
    "name": "GetTrack",
@@ -953,7 +962,8 @@
     {
      "shape": "ThrottlingException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "GetUsageLimit": {
    "name": "GetUsageLimit",
@@ -980,7 +990,8 @@
     {
      "shape": "ConflictException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "GetWorkgroup": {
    "name": "GetWorkgroup",
@@ -1004,7 +1015,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "ListCustomDomainAssociations": {
    "name": "ListCustomDomainAssociations",
@@ -1034,7 +1046,8 @@
     {
      "shape": "ThrottlingException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "ListEndpointAccess": {
    "name": "ListEndpointAccess",
@@ -1061,7 +1074,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "ListManagedWorkgroups": {
    "name": "ListManagedWorkgroups",
@@ -1103,7 +1117,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "ListRecoveryPoints": {
    "name": "ListRecoveryPoints",
@@ -1124,7 +1139,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "ListReservationOfferings": {
    "name": "ListReservationOfferings",
@@ -1148,7 +1164,8 @@
     {
      "shape": "ThrottlingException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "ListReservations": {
    "name": "ListReservations",
@@ -1172,7 +1189,8 @@
     {
      "shape": "ThrottlingException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "ListScheduledActions": {
    "name": "ListScheduledActions",
@@ -1199,7 +1217,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "ListSnapshotCopyConfigurations": {
    "name": "ListSnapshotCopyConfigurations",
@@ -1229,7 +1248,8 @@
     {
      "shape": "ConflictException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "ListSnapshots": {
    "name": "ListSnapshots",
@@ -1253,7 +1273,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "ListTableRestoreStatus": {
    "name": "ListTableRestoreStatus",
@@ -1277,7 +1298,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "ListTagsForResource": {
    "name": "ListTagsForResource",
@@ -1304,7 +1326,8 @@
     {
      "shape": "ThrottlingException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "ListTracks": {
    "name": "ListTracks",
@@ -1334,7 +1357,8 @@
     {
      "shape": "ThrottlingException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "ListUsageLimits": {
    "name": "ListUsageLimits",
@@ -1364,7 +1388,8 @@
     {
      "shape": "ConflictException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "ListWorkgroups": {
    "name": "ListWorkgroups",
@@ -1385,7 +1410,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "PutResourcePolicy": {
    "name": "PutResourcePolicy",
@@ -1910,7 +1936,7 @@
    "type": "string",
    "max": 64,
    "min": 1,
-   "pattern": "^[a-z0-9_-]*[a-z]+[a-z0-9_-]*$"
+   "pattern": "[a-z0-9_-]*[a-z]+[a-z0-9_-]*"
   },
   "Charge": {
    "type": "double"
@@ -1954,11 +1980,11 @@
     "recoveryPointId": {
      "shape": "String"
     },
-    "retentionPeriod": {
-     "shape": "Integer"
-    },
     "snapshotName": {
      "shape": "String"
+    },
+    "retentionPeriod": {
+     "shape": "Integer"
     },
     "tags": {
      "shape": "TagList"
@@ -1976,36 +2002,36 @@
   "CreateCustomDomainAssociationRequest": {
    "type": "structure",
    "required": [
-    "customDomainCertificateArn",
+    "workgroupName",
     "customDomainName",
-    "workgroupName"
+    "customDomainCertificateArn"
    ],
    "members": {
-    "customDomainCertificateArn": {
-     "shape": "CustomDomainCertificateArnString"
+    "workgroupName": {
+     "shape": "WorkgroupName"
     },
     "customDomainName": {
      "shape": "CustomDomainName"
     },
-    "workgroupName": {
-     "shape": "WorkgroupName"
+    "customDomainCertificateArn": {
+     "shape": "CustomDomainCertificateArnString"
     }
    }
   },
   "CreateCustomDomainAssociationResponse": {
    "type": "structure",
    "members": {
-    "customDomainCertificateArn": {
-     "shape": "CustomDomainCertificateArnString"
-    },
-    "customDomainCertificateExpiryTime": {
-     "shape": "SyntheticTimestamp_date_time"
-    },
     "customDomainName": {
      "shape": "CustomDomainName"
     },
     "workgroupName": {
      "shape": "WorkgroupName"
+    },
+    "customDomainCertificateArn": {
+     "shape": "CustomDomainCertificateArnString"
+    },
+    "customDomainCertificateExpiryTime": {
+     "shape": "SyntheticTimestamp_date_time"
     }
    }
   },
@@ -2020,17 +2046,17 @@
     "endpointName": {
      "shape": "String"
     },
-    "ownerAccount": {
-     "shape": "OwnerAccount"
-    },
     "subnetIds": {
      "shape": "SubnetIdList"
+    },
+    "workgroupName": {
+     "shape": "String"
     },
     "vpcSecurityGroupIds": {
      "shape": "VpcSecurityGroupIdList"
     },
-    "workgroupName": {
-     "shape": "String"
+    "ownerAccount": {
+     "shape": "OwnerAccount"
     }
    }
   },
@@ -2048,16 +2074,19 @@
     "namespaceName"
    ],
    "members": {
-    "adminPasswordSecretKmsKeyId": {
-     "shape": "KmsKeyId"
-    },
-    "adminUserPassword": {
-     "shape": "DbPassword"
+    "namespaceName": {
+     "shape": "NamespaceName"
     },
     "adminUsername": {
      "shape": "DbUser"
     },
+    "adminUserPassword": {
+     "shape": "DbPassword"
+    },
     "dbName": {
+     "shape": "String"
+    },
+    "kmsKeyId": {
      "shape": "String"
     },
     "defaultIamRoleArn": {
@@ -2066,23 +2095,23 @@
     "iamRoles": {
      "shape": "IamRoleArnList"
     },
-    "kmsKeyId": {
-     "shape": "String"
-    },
     "logExports": {
      "shape": "LogExportList"
+    },
+    "tags": {
+     "shape": "TagList"
     },
     "manageAdminPassword": {
      "shape": "Boolean"
     },
-    "namespaceName": {
-     "shape": "NamespaceName"
+    "adminPasswordSecretKmsKeyId": {
+     "shape": "KmsKeyId"
     },
     "redshiftIdcApplicationArn": {
      "shape": "RedshiftIdcApplicationArn"
     },
-    "tags": {
-     "shape": "TagList"
+    "identityConfiguration": {
+     "shape": "IdentityConfiguration"
     }
    }
   },
@@ -2104,12 +2133,12 @@
     "capacity": {
      "shape": "Capacity"
     },
+    "offeringId": {
+     "shape": "CreateReservationRequestOfferingIdString"
+    },
     "clientToken": {
      "shape": "String",
      "idempotencyToken": true
-    },
-    "offeringId": {
-     "shape": "CreateReservationRequestOfferingIdString"
     }
    }
   },
@@ -2129,39 +2158,39 @@
   "CreateScheduledActionRequest": {
    "type": "structure",
    "required": [
-    "namespaceName",
-    "roleArn",
-    "schedule",
     "scheduledActionName",
-    "targetAction"
+    "targetAction",
+    "schedule",
+    "roleArn",
+    "namespaceName"
    ],
    "members": {
-    "enabled": {
-     "shape": "Boolean"
+    "scheduledActionName": {
+     "shape": "ScheduledActionName"
     },
-    "endTime": {
-     "shape": "Timestamp"
-    },
-    "namespaceName": {
-     "shape": "NamespaceName"
-    },
-    "roleArn": {
-     "shape": "IamRoleArn"
+    "targetAction": {
+     "shape": "TargetAction"
     },
     "schedule": {
      "shape": "Schedule"
     },
+    "roleArn": {
+     "shape": "IamRoleArn"
+    },
+    "namespaceName": {
+     "shape": "NamespaceName"
+    },
+    "enabled": {
+     "shape": "Boolean"
+    },
     "scheduledActionDescription": {
      "shape": "String"
-    },
-    "scheduledActionName": {
-     "shape": "ScheduledActionName"
     },
     "startTime": {
      "shape": "Timestamp"
     },
-    "targetAction": {
-     "shape": "TargetAction"
+    "endTime": {
+     "shape": "Timestamp"
     }
    }
   },
@@ -2176,21 +2205,21 @@
   "CreateSnapshotCopyConfigurationRequest": {
    "type": "structure",
    "required": [
-    "destinationRegion",
-    "namespaceName"
+    "namespaceName",
+    "destinationRegion"
    ],
    "members": {
-    "destinationKmsKeyId": {
-     "shape": "KmsKeyId"
+    "namespaceName": {
+     "shape": "NamespaceName"
     },
     "destinationRegion": {
      "shape": "String"
     },
-    "namespaceName": {
-     "shape": "NamespaceName"
-    },
     "snapshotRetentionPeriod": {
      "shape": "Integer"
+    },
+    "destinationKmsKeyId": {
+     "shape": "KmsKeyId"
     }
    }
   },
@@ -2215,11 +2244,11 @@
     "namespaceName": {
      "shape": "String"
     },
-    "retentionPeriod": {
-     "shape": "Integer"
-    },
     "snapshotName": {
      "shape": "String"
+    },
+    "retentionPeriod": {
+     "shape": "Integer"
     },
     "tags": {
      "shape": "TagList"
@@ -2244,11 +2273,11 @@
     "namespaceName": {
      "shape": "NamespaceName"
     },
-    "retentionPeriod": {
-     "shape": "Integer"
-    },
     "snapshotNamePrefix": {
      "shape": "SnapshotNamePrefix"
+    },
+    "retentionPeriod": {
+     "shape": "Integer"
     },
     "tags": {
      "shape": "TagList"
@@ -2258,25 +2287,25 @@
   "CreateUsageLimitRequest": {
    "type": "structure",
    "required": [
-    "amount",
     "resourceArn",
-    "usageType"
+    "usageType",
+    "amount"
    ],
    "members": {
-    "amount": {
-     "shape": "Long"
-    },
-    "breachAction": {
-     "shape": "UsageLimitBreachAction"
-    },
-    "period": {
-     "shape": "UsageLimitPeriod"
-    },
     "resourceArn": {
      "shape": "String"
     },
     "usageType": {
      "shape": "UsageLimitUsageType"
+    },
+    "amount": {
+     "shape": "Long"
+    },
+    "period": {
+     "shape": "UsageLimitPeriod"
+    },
+    "breachAction": {
+     "shape": "UsageLimitBreachAction"
     }
    }
   },
@@ -2291,39 +2320,24 @@
   "CreateWorkgroupRequest": {
    "type": "structure",
    "required": [
-    "namespaceName",
-    "workgroupName"
+    "workgroupName",
+    "namespaceName"
    ],
    "members": {
-    "baseCapacity": {
-     "shape": "Integer"
-    },
-    "configParameters": {
-     "shape": "ConfigParameterList"
-    },
-    "enhancedVpcRouting": {
-     "shape": "Boolean"
-    },
-    "extraComputeForAutomaticOptimization": {
-     "shape": "Boolean"
-    },
-    "ipAddressType": {
-     "shape": "IpAddressType"
-    },
-    "maxCapacity": {
-     "shape": "Integer"
+    "workgroupName": {
+     "shape": "WorkgroupName"
     },
     "namespaceName": {
      "shape": "NamespaceName"
     },
-    "port": {
+    "baseCapacity": {
      "shape": "Integer"
     },
-    "pricePerformanceTarget": {
-     "shape": "PerformanceTarget"
-    },
-    "publiclyAccessible": {
+    "enhancedVpcRouting": {
      "shape": "Boolean"
+    },
+    "configParameters": {
+     "shape": "ConfigParameterList"
     },
     "securityGroupIds": {
      "shape": "SecurityGroupIdList"
@@ -2331,14 +2345,29 @@
     "subnetIds": {
      "shape": "SubnetIdList"
     },
+    "publiclyAccessible": {
+     "shape": "Boolean"
+    },
     "tags": {
      "shape": "TagList"
+    },
+    "port": {
+     "shape": "Integer"
+    },
+    "maxCapacity": {
+     "shape": "Integer"
+    },
+    "pricePerformanceTarget": {
+     "shape": "PerformanceTarget"
+    },
+    "ipAddressType": {
+     "shape": "IpAddressType"
     },
     "trackName": {
      "shape": "TrackName"
     },
-    "workgroupName": {
-     "shape": "WorkgroupName"
+    "extraComputeForAutomaticOptimization": {
+     "shape": "Boolean"
     }
    }
   },
@@ -2357,13 +2386,13 @@
    "type": "string",
    "max": 2048,
    "min": 20,
-   "pattern": "arn:[\\w+=/,.@-]+:acm:[\\w+=/,.@-]*:[0-9]+:[\\w+=,.@-]+(/[\\w+=,.@-]+)*"
+   "pattern": ".*arn:[\\w+=/,.@-]+:acm:[\\w+=/,.@-]*:[0-9]+:[\\w+=,.@-]+(/[\\w+=,.@-]+)*.*"
   },
   "CustomDomainName": {
    "type": "string",
    "max": 253,
    "min": 1,
-   "pattern": "^(((?!-)[A-Za-z0-9-]{0,62}[A-Za-z0-9])\\.)+((?!-)[A-Za-z0-9-]{1,62}[A-Za-z0-9])$"
+   "pattern": "(((?!-)[A-Za-z0-9-]{0,62}[A-Za-z0-9])\\.)+((?!-)[A-Za-z0-9-]{1,62}[A-Za-z0-9])"
   },
   "DbName": {
    "type": "string"
@@ -2379,15 +2408,15 @@
   "DeleteCustomDomainAssociationRequest": {
    "type": "structure",
    "required": [
-    "customDomainName",
-    "workgroupName"
+    "workgroupName",
+    "customDomainName"
    ],
    "members": {
-    "customDomainName": {
-     "shape": "CustomDomainName"
-    },
     "workgroupName": {
      "shape": "WorkgroupName"
+    },
+    "customDomainName": {
+     "shape": "CustomDomainName"
     }
    }
   },
@@ -2420,14 +2449,14 @@
     "namespaceName"
    ],
    "members": {
+    "namespaceName": {
+     "shape": "NamespaceName"
+    },
     "finalSnapshotName": {
      "shape": "String"
     },
     "finalSnapshotRetentionPeriod": {
      "shape": "Integer"
-    },
-    "namespaceName": {
-     "shape": "NamespaceName"
     }
    }
   },
@@ -2594,34 +2623,34 @@
   "EndpointAccess": {
    "type": "structure",
    "members": {
-    "address": {
-     "shape": "String"
-    },
-    "endpointArn": {
-     "shape": "String"
-    },
-    "endpointCreateTime": {
-     "shape": "SyntheticTimestamp_date_time"
-    },
     "endpointName": {
      "shape": "String"
     },
     "endpointStatus": {
      "shape": "String"
     },
+    "workgroupName": {
+     "shape": "String"
+    },
+    "endpointCreateTime": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
     "port": {
      "shape": "Integer"
+    },
+    "address": {
+     "shape": "String"
     },
     "subnetIds": {
      "shape": "SubnetIdList"
     },
-    "vpcEndpoint": {
-     "shape": "VpcEndpoint"
-    },
     "vpcSecurityGroups": {
      "shape": "VpcSecurityGroupMembershipList"
     },
-    "workgroupName": {
+    "vpcEndpoint": {
+     "shape": "VpcEndpoint"
+    },
+    "endpointArn": {
      "shape": "String"
     }
    }
@@ -2635,9 +2664,6 @@
   "GetCredentialsRequest": {
    "type": "structure",
    "members": {
-    "customDomainName": {
-     "shape": "CustomDomainName"
-    },
     "dbName": {
      "shape": "DbName"
     },
@@ -2646,17 +2672,20 @@
     },
     "workgroupName": {
      "shape": "WorkgroupName"
+    },
+    "customDomainName": {
+     "shape": "CustomDomainName"
     }
    }
   },
   "GetCredentialsResponse": {
    "type": "structure",
    "members": {
-    "dbPassword": {
-     "shape": "DbPassword"
-    },
     "dbUser": {
      "shape": "DbUser"
+    },
+    "dbPassword": {
+     "shape": "DbPassword"
     },
     "expiration": {
      "shape": "Timestamp"
@@ -2684,17 +2713,17 @@
   "GetCustomDomainAssociationResponse": {
    "type": "structure",
    "members": {
-    "customDomainCertificateArn": {
-     "shape": "CustomDomainCertificateArnString"
-    },
-    "customDomainCertificateExpiryTime": {
-     "shape": "SyntheticTimestamp_date_time"
-    },
     "customDomainName": {
      "shape": "CustomDomainName"
     },
     "workgroupName": {
      "shape": "WorkgroupName"
+    },
+    "customDomainCertificateArn": {
+     "shape": "CustomDomainCertificateArnString"
+    },
+    "customDomainCertificateExpiryTime": {
+     "shape": "SyntheticTimestamp_date_time"
     }
    }
   },
@@ -2731,11 +2760,11 @@
   "GetIdentityCenterAuthTokenResponse": {
    "type": "structure",
    "members": {
-    "expirationTime": {
-     "shape": "SyntheticTimestamp_date_time"
-    },
     "token": {
      "shape": "String"
+    },
+    "expirationTime": {
+     "shape": "SyntheticTimestamp_date_time"
     }
    },
    "sensitive": true
@@ -2876,13 +2905,13 @@
   "GetSnapshotRequest": {
    "type": "structure",
    "members": {
+    "snapshotName": {
+     "shape": "String"
+    },
     "ownerAccount": {
      "shape": "String"
     },
     "snapshotArn": {
-     "shape": "String"
-    },
-    "snapshotName": {
      "shape": "String"
     }
    }
@@ -2983,6 +3012,36 @@
     "shape": "IamRoleArn"
    }
   },
+  "IdentityConfiguration": {
+   "type": "structure",
+   "members": {
+    "identityFederation": {
+     "shape": "IdentityFederationSetting"
+    },
+    "systemRolesFederation": {
+     "shape": "SystemRolesFederationSetting"
+    }
+   }
+  },
+  "IdentityFederationMode": {
+   "type": "string",
+   "enum": [
+    "DEFAULT",
+    "FEDERATED",
+    "FEDERATED_WITH_GROUPS"
+   ]
+  },
+  "IdentityFederationSetting": {
+   "type": "structure",
+   "members": {
+    "mode": {
+     "shape": "IdentityFederationMode"
+    },
+    "inherited": {
+     "shape": "Boolean"
+    }
+   }
+  },
   "InsufficientCapacityException": {
    "type": "structure",
    "required": [
@@ -3032,7 +3091,7 @@
   },
   "IpAddressType": {
    "type": "string",
-   "pattern": "^(ipv4|dualstack)$"
+   "pattern": "(ipv4|dualstack)"
   },
   "Ipv6CidrBlockNotFoundException": {
    "type": "structure",
@@ -3066,17 +3125,17 @@
   "ListCustomDomainAssociationsRequest": {
    "type": "structure",
    "members": {
-    "customDomainCertificateArn": {
-     "shape": "CustomDomainCertificateArnString"
-    },
-    "customDomainName": {
-     "shape": "CustomDomainName"
+    "nextToken": {
+     "shape": "PaginationToken"
     },
     "maxResults": {
      "shape": "ListCustomDomainAssociationsRequestMaxResultsInteger"
     },
-    "nextToken": {
-     "shape": "PaginationToken"
+    "customDomainName": {
+     "shape": "CustomDomainName"
+    },
+    "customDomainCertificateArn": {
+     "shape": "CustomDomainCertificateArnString"
     }
    }
   },
@@ -3089,31 +3148,31 @@
   "ListCustomDomainAssociationsResponse": {
    "type": "structure",
    "members": {
-    "associations": {
-     "shape": "AssociationList"
-    },
     "nextToken": {
      "shape": "PaginationToken"
+    },
+    "associations": {
+     "shape": "AssociationList"
     }
    }
   },
   "ListEndpointAccessRequest": {
    "type": "structure",
    "members": {
-    "maxResults": {
-     "shape": "ListEndpointAccessRequestMaxResultsInteger"
-    },
     "nextToken": {
      "shape": "String"
     },
-    "ownerAccount": {
-     "shape": "OwnerAccount"
+    "maxResults": {
+     "shape": "ListEndpointAccessRequestMaxResultsInteger"
+    },
+    "workgroupName": {
+     "shape": "String"
     },
     "vpcId": {
      "shape": "String"
     },
-    "workgroupName": {
-     "shape": "String"
+    "ownerAccount": {
+     "shape": "OwnerAccount"
     }
    }
   },
@@ -3129,25 +3188,25 @@
     "endpoints"
    ],
    "members": {
-    "endpoints": {
-     "shape": "EndpointAccessList"
-    },
     "nextToken": {
      "shape": "String"
+    },
+    "endpoints": {
+     "shape": "EndpointAccessList"
     }
    }
   },
   "ListManagedWorkgroupsRequest": {
    "type": "structure",
    "members": {
-    "maxResults": {
-     "shape": "ListManagedWorkgroupsRequestMaxResultsInteger"
+    "sourceArn": {
+     "shape": "SourceArn"
     },
     "nextToken": {
      "shape": "PaginationToken"
     },
-    "sourceArn": {
-     "shape": "SourceArn"
+    "maxResults": {
+     "shape": "ListManagedWorkgroupsRequestMaxResultsInteger"
     }
    }
   },
@@ -3160,22 +3219,22 @@
   "ListManagedWorkgroupsResponse": {
    "type": "structure",
    "members": {
-    "managedWorkgroups": {
-     "shape": "ManagedWorkgroups"
-    },
     "nextToken": {
      "shape": "PaginationToken"
+    },
+    "managedWorkgroups": {
+     "shape": "ManagedWorkgroups"
     }
    }
   },
   "ListNamespacesRequest": {
    "type": "structure",
    "members": {
-    "maxResults": {
-     "shape": "ListNamespacesRequestMaxResultsInteger"
-    },
     "nextToken": {
      "shape": "String"
+    },
+    "maxResults": {
+     "shape": "ListNamespacesRequestMaxResultsInteger"
     }
    }
   },
@@ -3191,34 +3250,34 @@
     "namespaces"
    ],
    "members": {
-    "namespaces": {
-     "shape": "NamespaceList"
-    },
     "nextToken": {
      "shape": "String"
+    },
+    "namespaces": {
+     "shape": "NamespaceList"
     }
    }
   },
   "ListRecoveryPointsRequest": {
    "type": "structure",
    "members": {
-    "endTime": {
-     "shape": "Timestamp"
+    "nextToken": {
+     "shape": "String"
     },
     "maxResults": {
      "shape": "ListRecoveryPointsRequestMaxResultsInteger"
     },
-    "namespaceArn": {
-     "shape": "String"
+    "startTime": {
+     "shape": "Timestamp"
+    },
+    "endTime": {
+     "shape": "Timestamp"
     },
     "namespaceName": {
      "shape": "NamespaceName"
     },
-    "nextToken": {
+    "namespaceArn": {
      "shape": "String"
-    },
-    "startTime": {
-     "shape": "Timestamp"
     }
    }
   },
@@ -3231,22 +3290,22 @@
   "ListRecoveryPointsResponse": {
    "type": "structure",
    "members": {
-    "nextToken": {
-     "shape": "String"
-    },
     "recoveryPoints": {
      "shape": "RecoveryPointList"
+    },
+    "nextToken": {
+     "shape": "String"
     }
    }
   },
   "ListReservationOfferingsRequest": {
    "type": "structure",
    "members": {
-    "maxResults": {
-     "shape": "ListReservationOfferingsRequestMaxResultsInteger"
-    },
     "nextToken": {
      "shape": "PaginationToken"
+    },
+    "maxResults": {
+     "shape": "ListReservationOfferingsRequestMaxResultsInteger"
     }
    }
   },
@@ -3262,22 +3321,22 @@
     "reservationOfferingsList"
    ],
    "members": {
-    "nextToken": {
-     "shape": "PaginationToken"
-    },
     "reservationOfferingsList": {
      "shape": "ReservationOfferingsList"
+    },
+    "nextToken": {
+     "shape": "PaginationToken"
     }
    }
   },
   "ListReservationsRequest": {
    "type": "structure",
    "members": {
-    "maxResults": {
-     "shape": "ListReservationsRequestMaxResultsInteger"
-    },
     "nextToken": {
      "shape": "PaginationToken"
+    },
+    "maxResults": {
+     "shape": "ListReservationsRequestMaxResultsInteger"
     }
    }
   },
@@ -3293,25 +3352,25 @@
     "reservationsList"
    ],
    "members": {
-    "nextToken": {
-     "shape": "PaginationToken"
-    },
     "reservationsList": {
      "shape": "ReservationsList"
+    },
+    "nextToken": {
+     "shape": "PaginationToken"
     }
    }
   },
   "ListScheduledActionsRequest": {
    "type": "structure",
    "members": {
+    "nextToken": {
+     "shape": "PaginationToken"
+    },
     "maxResults": {
      "shape": "ListScheduledActionsRequestMaxResultsInteger"
     },
     "namespaceName": {
      "shape": "NamespaceName"
-    },
-    "nextToken": {
-     "shape": "PaginationToken"
     }
    }
   },
@@ -3335,14 +3394,14 @@
   "ListSnapshotCopyConfigurationsRequest": {
    "type": "structure",
    "members": {
-    "maxResults": {
-     "shape": "ListSnapshotCopyConfigurationsRequestMaxResultsInteger"
-    },
     "namespaceName": {
      "shape": "NamespaceName"
     },
     "nextToken": {
      "shape": "PaginationToken"
+    },
+    "maxResults": {
+     "shape": "ListSnapshotCopyConfigurationsRequestMaxResultsInteger"
     }
    }
   },
@@ -3369,25 +3428,25 @@
   "ListSnapshotsRequest": {
    "type": "structure",
    "members": {
-    "endTime": {
-     "shape": "Timestamp"
+    "nextToken": {
+     "shape": "String"
     },
     "maxResults": {
      "shape": "ListSnapshotsRequestMaxResultsInteger"
     },
-    "namespaceArn": {
-     "shape": "String"
-    },
     "namespaceName": {
      "shape": "String"
     },
-    "nextToken": {
+    "namespaceArn": {
      "shape": "String"
     },
     "ownerAccount": {
      "shape": "String"
     },
     "startTime": {
+     "shape": "Timestamp"
+    },
+    "endTime": {
      "shape": "Timestamp"
     }
    }
@@ -3412,14 +3471,14 @@
   "ListTableRestoreStatusRequest": {
    "type": "structure",
    "members": {
+    "nextToken": {
+     "shape": "PaginationToken"
+    },
     "maxResults": {
      "shape": "ListTableRestoreStatusRequestMaxResultsInteger"
     },
     "namespaceName": {
      "shape": "String"
-    },
-    "nextToken": {
-     "shape": "PaginationToken"
     },
     "workgroupName": {
      "shape": "String"
@@ -3465,11 +3524,11 @@
   "ListTracksRequest": {
    "type": "structure",
    "members": {
-    "maxResults": {
-     "shape": "ListTracksRequestMaxResultsInteger"
-    },
     "nextToken": {
      "shape": "PaginationToken"
+    },
+    "maxResults": {
+     "shape": "ListTracksRequestMaxResultsInteger"
     }
    }
   },
@@ -3482,28 +3541,28 @@
   "ListTracksResponse": {
    "type": "structure",
    "members": {
-    "nextToken": {
-     "shape": "PaginationToken"
-    },
     "tracks": {
      "shape": "TrackList"
+    },
+    "nextToken": {
+     "shape": "PaginationToken"
     }
    }
   },
   "ListUsageLimitsRequest": {
    "type": "structure",
    "members": {
-    "maxResults": {
-     "shape": "ListUsageLimitsRequestMaxResultsInteger"
-    },
-    "nextToken": {
-     "shape": "PaginationToken"
-    },
     "resourceArn": {
      "shape": "String"
     },
     "usageType": {
      "shape": "UsageLimitUsageType"
+    },
+    "nextToken": {
+     "shape": "PaginationToken"
+    },
+    "maxResults": {
+     "shape": "ListUsageLimitsRequestMaxResultsInteger"
     }
    }
   },
@@ -3516,22 +3575,22 @@
   "ListUsageLimitsResponse": {
    "type": "structure",
    "members": {
-    "nextToken": {
-     "shape": "PaginationToken"
-    },
     "usageLimits": {
      "shape": "UsageLimits"
+    },
+    "nextToken": {
+     "shape": "PaginationToken"
     }
    }
   },
   "ListWorkgroupsRequest": {
    "type": "structure",
    "members": {
-    "maxResults": {
-     "shape": "ListWorkgroupsRequestMaxResultsInteger"
-    },
     "nextToken": {
      "shape": "String"
+    },
+    "maxResults": {
+     "shape": "ListWorkgroupsRequestMaxResultsInteger"
     },
     "ownerAccount": {
      "shape": "OwnerAccount"
@@ -3588,20 +3647,20 @@
   "ManagedWorkgroupListItem": {
    "type": "structure",
    "members": {
-    "creationDate": {
-     "shape": "SyntheticTimestamp_date_time"
+    "managedWorkgroupName": {
+     "shape": "ManagedWorkgroupName"
     },
     "managedWorkgroupId": {
      "shape": "String"
-    },
-    "managedWorkgroupName": {
-     "shape": "ManagedWorkgroupName"
     },
     "sourceArn": {
      "shape": "SourceArn"
     },
     "status": {
      "shape": "ManagedWorkgroupStatus"
+    },
+    "creationDate": {
+     "shape": "SyntheticTimestamp_date_time"
     }
    }
   },
@@ -3609,7 +3668,7 @@
    "type": "string",
    "max": 255,
    "min": 3,
-   "pattern": "^[a-zA-Z0-9_:\\-]+$"
+   "pattern": "[a-zA-Z0-9_:\\-]+"
   },
   "ManagedWorkgroupStatus": {
    "type": "string",
@@ -3630,39 +3689,6 @@
   "Namespace": {
    "type": "structure",
    "members": {
-    "adminPasswordSecretArn": {
-     "shape": "String"
-    },
-    "adminPasswordSecretKmsKeyId": {
-     "shape": "KmsKeyId"
-    },
-    "adminUsername": {
-     "shape": "DbUser"
-    },
-    "catalogArn": {
-     "shape": "String"
-    },
-    "creationDate": {
-     "shape": "SyntheticTimestamp_date_time"
-    },
-    "dbName": {
-     "shape": "String"
-    },
-    "defaultIamRoleArn": {
-     "shape": "String"
-    },
-    "iamRoles": {
-     "shape": "IamRoleArnList"
-    },
-    "kmsKeyId": {
-     "shape": "String"
-    },
-    "lakehouseRegistrationStatus": {
-     "shape": "String"
-    },
-    "logExports": {
-     "shape": "LogExportList"
-    },
     "namespaceArn": {
      "shape": "String"
     },
@@ -3672,11 +3698,47 @@
     "namespaceName": {
      "shape": "NamespaceName"
     },
-    "s3TablePublishStatus": {
-     "shape": "S3TablePublishStatus"
+    "adminUsername": {
+     "shape": "DbUser"
+    },
+    "dbName": {
+     "shape": "String"
+    },
+    "kmsKeyId": {
+     "shape": "String"
+    },
+    "defaultIamRoleArn": {
+     "shape": "String"
+    },
+    "iamRoles": {
+     "shape": "IamRoleArnList"
+    },
+    "logExports": {
+     "shape": "LogExportList"
     },
     "status": {
      "shape": "NamespaceStatus"
+    },
+    "creationDate": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "adminPasswordSecretArn": {
+     "shape": "String"
+    },
+    "adminPasswordSecretKmsKeyId": {
+     "shape": "KmsKeyId"
+    },
+    "lakehouseRegistrationStatus": {
+     "shape": "String"
+    },
+    "catalogArn": {
+     "shape": "String"
+    },
+    "s3TablePublishStatus": {
+     "shape": "S3TablePublishStatus"
+    },
+    "identityConfiguration": {
+     "shape": "IdentityConfiguration"
     }
    }
   },
@@ -3690,7 +3752,7 @@
    "type": "string",
    "max": 64,
    "min": 3,
-   "pattern": "^[a-z0-9-]+$"
+   "pattern": "[a-z0-9-]+"
   },
   "NamespaceStatus": {
    "type": "string",
@@ -3703,19 +3765,19 @@
   "NetworkInterface": {
    "type": "structure",
    "members": {
-    "availabilityZone": {
-     "shape": "String"
-    },
-    "ipv6Address": {
-     "shape": "String"
-    },
     "networkInterfaceId": {
+     "shape": "String"
+    },
+    "subnetId": {
      "shape": "String"
     },
     "privateIpAddress": {
      "shape": "String"
     },
-    "subnetId": {
+    "availabilityZone": {
+     "shape": "String"
+    },
+    "ipv6Address": {
      "shape": "String"
     }
    }
@@ -3748,7 +3810,7 @@
    "type": "string",
    "max": 12,
    "min": 1,
-   "pattern": "(\\d{12})"
+   "pattern": ".*(\\d{12}).*"
   },
   "PaginationToken": {
    "type": "string",
@@ -3764,11 +3826,11 @@
   "PerformanceTarget": {
    "type": "structure",
    "members": {
-    "level": {
-     "shape": "PerformanceTargetLevelInteger"
-    },
     "status": {
      "shape": "PerformanceTargetStatus"
+    },
+    "level": {
+     "shape": "PerformanceTargetLevelInteger"
     }
    }
   },
@@ -3788,14 +3850,14 @@
   "PutResourcePolicyRequest": {
    "type": "structure",
    "required": [
-    "policy",
-    "resourceArn"
+    "resourceArn",
+    "policy"
    ],
    "members": {
-    "policy": {
+    "resourceArn": {
      "shape": "String"
     },
-    "resourceArn": {
+    "policy": {
      "shape": "String"
     }
    }
@@ -3811,23 +3873,23 @@
   "RecoveryPoint": {
    "type": "structure",
    "members": {
-    "namespaceArn": {
+    "recoveryPointId": {
      "shape": "String"
-    },
-    "namespaceName": {
-     "shape": "NamespaceName"
     },
     "recoveryPointCreateTime": {
      "shape": "SyntheticTimestamp_date_time"
     },
-    "recoveryPointId": {
-     "shape": "String"
-    },
     "totalSizeInMegaBytes": {
      "shape": "Double"
     },
+    "namespaceName": {
+     "shape": "NamespaceName"
+    },
     "workgroupName": {
      "shape": "WorkgroupName"
+    },
+    "namespaceArn": {
+     "shape": "String"
     }
    }
   },
@@ -3845,23 +3907,23 @@
   "Reservation": {
    "type": "structure",
    "members": {
-    "capacity": {
-     "shape": "Capacity"
-    },
-    "endDate": {
-     "shape": "SyntheticTimestamp_date_time"
-    },
-    "offering": {
-     "shape": "ReservationOffering"
+    "reservationId": {
+     "shape": "ReservationId"
     },
     "reservationArn": {
      "shape": "ReservationArn"
     },
-    "reservationId": {
-     "shape": "ReservationId"
-    },
     "startDate": {
      "shape": "SyntheticTimestamp_date_time"
+    },
+    "endDate": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "capacity": {
+     "shape": "Capacity"
+    },
+    "offering": {
+     "shape": "ReservationOffering"
     },
     "status": {
      "shape": "Status"
@@ -3881,23 +3943,23 @@
   "ReservationOffering": {
    "type": "structure",
    "members": {
-    "currencyCode": {
-     "shape": "CurrencyCode"
+    "offeringId": {
+     "shape": "OfferingId"
     },
     "duration": {
      "shape": "Duration"
     },
+    "upfrontCharge": {
+     "shape": "Charge"
+    },
     "hourlyCharge": {
      "shape": "Charge"
     },
-    "offeringId": {
-     "shape": "OfferingId"
+    "currencyCode": {
+     "shape": "CurrencyCode"
     },
     "offeringType": {
      "shape": "OfferingType"
-    },
-    "upfrontCharge": {
-     "shape": "Charge"
     }
    }
   },
@@ -3931,10 +3993,10 @@
   "ResourcePolicy": {
    "type": "structure",
    "members": {
-    "policy": {
+    "resourceArn": {
      "shape": "String"
     },
-    "resourceArn": {
+    "policy": {
      "shape": "String"
     }
    }
@@ -3942,33 +4004,33 @@
   "RestoreFromRecoveryPointRequest": {
    "type": "structure",
    "required": [
-    "namespaceName",
     "recoveryPointId",
+    "namespaceName",
     "workgroupName"
    ],
    "members": {
-    "maintainIntegration": {
-     "shape": "Boolean"
+    "recoveryPointId": {
+     "shape": "String"
     },
     "namespaceName": {
      "shape": "NamespaceName"
     },
-    "recoveryPointId": {
-     "shape": "String"
-    },
     "workgroupName": {
      "shape": "WorkgroupName"
+    },
+    "maintainIntegration": {
+     "shape": "Boolean"
     }
    }
   },
   "RestoreFromRecoveryPointResponse": {
    "type": "structure",
    "members": {
-    "namespace": {
-     "shape": "Namespace"
-    },
     "recoveryPointId": {
      "shape": "String"
+    },
+    "namespace": {
+     "shape": "Namespace"
     }
    }
   },
@@ -3979,43 +4041,43 @@
     "workgroupName"
    ],
    "members": {
-    "adminPasswordSecretKmsKeyId": {
-     "shape": "KmsKeyId"
-    },
-    "maintainIntegration": {
-     "shape": "Boolean"
-    },
-    "manageAdminPassword": {
-     "shape": "Boolean"
-    },
     "namespaceName": {
      "shape": "NamespaceName"
     },
-    "ownerAccount": {
+    "workgroupName": {
+     "shape": "WorkgroupName"
+    },
+    "snapshotName": {
      "shape": "String"
     },
     "snapshotArn": {
      "shape": "String"
     },
-    "snapshotName": {
+    "ownerAccount": {
      "shape": "String"
     },
-    "workgroupName": {
-     "shape": "WorkgroupName"
+    "manageAdminPassword": {
+     "shape": "Boolean"
+    },
+    "adminPasswordSecretKmsKeyId": {
+     "shape": "KmsKeyId"
+    },
+    "maintainIntegration": {
+     "shape": "Boolean"
     }
    }
   },
   "RestoreFromSnapshotResponse": {
    "type": "structure",
    "members": {
-    "namespace": {
-     "shape": "Namespace"
+    "snapshotName": {
+     "shape": "String"
     },
     "ownerAccount": {
      "shape": "String"
     },
-    "snapshotName": {
-     "shape": "String"
+    "namespace": {
+     "shape": "Namespace"
     }
    }
   },
@@ -4023,20 +4085,17 @@
    "type": "structure",
    "required": [
     "namespaceName",
-    "newTableName",
+    "workgroupName",
     "recoveryPointId",
     "sourceDatabaseName",
     "sourceTableName",
-    "workgroupName"
+    "newTableName"
    ],
    "members": {
-    "activateCaseSensitiveIdentifier": {
-     "shape": "Boolean"
-    },
     "namespaceName": {
      "shape": "String"
     },
-    "newTableName": {
+    "workgroupName": {
      "shape": "String"
     },
     "recoveryPointId": {
@@ -4057,8 +4116,11 @@
     "targetSchemaName": {
      "shape": "String"
     },
-    "workgroupName": {
+    "newTableName": {
      "shape": "String"
+    },
+    "activateCaseSensitiveIdentifier": {
+     "shape": "Boolean"
     }
    }
   },
@@ -4074,20 +4136,17 @@
    "type": "structure",
    "required": [
     "namespaceName",
-    "newTableName",
+    "workgroupName",
     "snapshotName",
     "sourceDatabaseName",
     "sourceTableName",
-    "workgroupName"
+    "newTableName"
    ],
    "members": {
-    "activateCaseSensitiveIdentifier": {
-     "shape": "Boolean"
-    },
     "namespaceName": {
      "shape": "String"
     },
-    "newTableName": {
+    "workgroupName": {
      "shape": "String"
     },
     "snapshotName": {
@@ -4108,8 +4167,11 @@
     "targetSchemaName": {
      "shape": "String"
     },
-    "workgroupName": {
+    "newTableName": {
      "shape": "String"
+    },
+    "activateCaseSensitiveIdentifier": {
+     "shape": "Boolean"
     }
    }
   },
@@ -4148,7 +4210,7 @@
    "type": "string",
    "max": 128,
    "min": 1,
-   "pattern": "^(all|sys_[a-z0-9_]+)$"
+   "pattern": "(all|sys_[a-z0-9_]+)"
   },
   "S3TableNameList": {
    "type": "list",
@@ -4161,20 +4223,20 @@
   "S3TablePublishStatus": {
    "type": "structure",
    "members": {
+    "s3Tables": {
+     "shape": "S3TableNameList"
+    },
+    "s3TableNamespace": {
+     "shape": "String"
+    },
+    "s3TableGranularity": {
+     "shape": "S3TableGranularity"
+    },
     "enabledAll": {
      "shape": "Boolean"
     },
     "lastIngestionTimes": {
      "shape": "S3TableLastIngestionTimeMap"
-    },
-    "s3TableGranularity": {
-     "shape": "S3TableGranularity"
-    },
-    "s3TableNamespace": {
-     "shape": "String"
-    },
-    "s3Tables": {
-     "shape": "S3TableNameList"
     }
    }
   },
@@ -4205,22 +4267,13 @@
    "type": "string",
    "max": 60,
    "min": 3,
-   "pattern": "^[a-z0-9-]+$"
+   "pattern": "[a-z0-9-]+"
   },
   "ScheduledActionResponse": {
    "type": "structure",
    "members": {
-    "endTime": {
-     "shape": "Timestamp"
-    },
-    "namespaceName": {
-     "shape": "NamespaceName"
-    },
-    "nextInvocations": {
-     "shape": "NextInvocationsList"
-    },
-    "roleArn": {
-     "shape": "IamRoleArn"
+    "scheduledActionName": {
+     "shape": "ScheduledActionName"
     },
     "schedule": {
      "shape": "Schedule"
@@ -4228,20 +4281,29 @@
     "scheduledActionDescription": {
      "shape": "String"
     },
-    "scheduledActionName": {
-     "shape": "ScheduledActionName"
+    "nextInvocations": {
+     "shape": "NextInvocationsList"
     },
-    "scheduledActionUuid": {
-     "shape": "String"
-    },
-    "startTime": {
-     "shape": "Timestamp"
+    "roleArn": {
+     "shape": "IamRoleArn"
     },
     "state": {
      "shape": "State"
     },
+    "startTime": {
+     "shape": "Timestamp"
+    },
+    "endTime": {
+     "shape": "Timestamp"
+    },
     "targetAction": {
      "shape": "TargetAction"
+    },
+    "namespaceName": {
+     "shape": "NamespaceName"
+    },
+    "scheduledActionUuid": {
+     "shape": "String"
     }
    }
   },
@@ -4266,11 +4328,11 @@
     "trackName": {
      "shape": "TrackName"
     },
-    "updateTargets": {
-     "shape": "UpdateTargetsList"
-    },
     "workgroupVersion": {
      "shape": "String"
+    },
+    "updateTargets": {
+     "shape": "UpdateTargetsList"
     }
    }
   },
@@ -4289,23 +4351,35 @@
   "Snapshot": {
    "type": "structure",
    "members": {
-    "accountsWithProvisionedRestoreAccess": {
-     "shape": "AccountIdList"
-    },
-    "accountsWithRestoreAccess": {
-     "shape": "AccountIdList"
-    },
-    "actualIncrementalBackupSizeInMegaBytes": {
-     "shape": "Double"
-    },
-    "adminPasswordSecretArn": {
+    "namespaceName": {
      "shape": "String"
     },
-    "adminPasswordSecretKmsKeyId": {
-     "shape": "KmsKeyId"
+    "namespaceArn": {
+     "shape": "String"
+    },
+    "snapshotName": {
+     "shape": "String"
+    },
+    "snapshotCreateTime": {
+     "shape": "SyntheticTimestamp_date_time"
     },
     "adminUsername": {
      "shape": "String"
+    },
+    "status": {
+     "shape": "SnapshotStatus"
+    },
+    "kmsKeyId": {
+     "shape": "KmsKeyId"
+    },
+    "ownerAccount": {
+     "shape": "String"
+    },
+    "totalBackupSizeInMegaBytes": {
+     "shape": "Double"
+    },
+    "actualIncrementalBackupSizeInMegaBytes": {
+     "shape": "Double"
     },
     "backupProgressInMegaBytes": {
      "shape": "Double"
@@ -4313,70 +4387,58 @@
     "currentBackupRateInMegaBytesPerSecond": {
      "shape": "Double"
     },
-    "elapsedTimeInSeconds": {
-     "shape": "Long"
-    },
     "estimatedSecondsToCompletion": {
      "shape": "Long"
     },
-    "kmsKeyId": {
-     "shape": "KmsKeyId"
-    },
-    "namespaceArn": {
-     "shape": "String"
-    },
-    "namespaceName": {
-     "shape": "String"
-    },
-    "ownerAccount": {
-     "shape": "String"
-    },
-    "snapshotArn": {
-     "shape": "String"
-    },
-    "snapshotCreateTime": {
-     "shape": "SyntheticTimestamp_date_time"
-    },
-    "snapshotName": {
-     "shape": "String"
-    },
-    "snapshotRemainingDays": {
-     "shape": "Integer"
+    "elapsedTimeInSeconds": {
+     "shape": "Long"
     },
     "snapshotRetentionPeriod": {
+     "shape": "Integer"
+    },
+    "snapshotRemainingDays": {
      "shape": "Integer"
     },
     "snapshotRetentionStartTime": {
      "shape": "SyntheticTimestamp_date_time"
     },
-    "status": {
-     "shape": "SnapshotStatus"
+    "snapshotArn": {
+     "shape": "String"
     },
-    "totalBackupSizeInMegaBytes": {
-     "shape": "Double"
+    "accountsWithRestoreAccess": {
+     "shape": "AccountIdList"
+    },
+    "accountsWithProvisionedRestoreAccess": {
+     "shape": "AccountIdList"
+    },
+    "adminPasswordSecretArn": {
+     "shape": "String"
+    },
+    "adminPasswordSecretKmsKeyId": {
+     "shape": "KmsKeyId"
     }
    }
   },
   "SnapshotCopyConfiguration": {
    "type": "structure",
    "members": {
-    "destinationKmsKeyId": {
-     "shape": "KmsKeyId"
+    "snapshotCopyConfigurationId": {
+     "shape": "String"
     },
-    "destinationRegion": {
+    "snapshotCopyConfigurationArn": {
      "shape": "String"
     },
     "namespaceName": {
      "shape": "NamespaceName"
     },
-    "snapshotCopyConfigurationArn": {
-     "shape": "String"
-    },
-    "snapshotCopyConfigurationId": {
+    "destinationRegion": {
      "shape": "String"
     },
     "snapshotRetentionPeriod": {
      "shape": "Integer"
+    },
+    "destinationKmsKeyId": {
+     "shape": "KmsKeyId"
     }
    }
   },
@@ -4412,7 +4474,7 @@
   },
   "SourceArn": {
    "type": "string",
-   "pattern": "^arn:aws[a-z-]*:glue:[a-z0-9-]+:\\d+:(database|catalog)[a-z0-9-:]*(?:/[A-Za-z0-9-_]{1,255})*$"
+   "pattern": "arn:aws[a-z-]*:glue:[a-z0-9-]+:\\d+:(database|catalog)[a-z0-9-:]*(?:/[A-Za-z0-9-_]{1,255})*"
   },
   "State": {
    "type": "string",
@@ -4442,29 +4504,59 @@
    "type": "timestamp",
    "timestampFormat": "iso8601"
   },
+  "SystemRoleName": {
+   "type": "string",
+   "max": 64,
+   "min": 1
+  },
+  "SystemRoleNameList": {
+   "type": "list",
+   "member": {
+    "shape": "SystemRoleName"
+   },
+   "max": 20,
+   "min": 0
+  },
+  "SystemRolesFederationSetting": {
+   "type": "structure",
+   "members": {
+    "roles": {
+     "shape": "SystemRoleNameList"
+    },
+    "inherited": {
+     "shape": "Boolean"
+    }
+   }
+  },
   "TableRestoreStatus": {
    "type": "structure",
    "members": {
+    "tableRestoreRequestId": {
+     "shape": "String"
+    },
+    "status": {
+     "shape": "String"
+    },
     "message": {
-     "shape": "String"
-    },
-    "namespaceName": {
-     "shape": "String"
-    },
-    "newTableName": {
-     "shape": "String"
-    },
-    "progressInMegaBytes": {
-     "shape": "Long"
-    },
-    "recoveryPointId": {
      "shape": "String"
     },
     "requestTime": {
      "shape": "Timestamp"
     },
+    "namespaceName": {
+     "shape": "String"
+    },
+    "workgroupName": {
+     "shape": "String"
+    },
     "snapshotName": {
      "shape": "String"
+    },
+    "progressInMegaBytes": {
+     "shape": "Long"
+    },
+    "totalDataInMegaBytes": {
+     "shape": "Long"
     },
     "sourceDatabaseName": {
      "shape": "String"
@@ -4475,22 +4567,16 @@
     "sourceTableName": {
      "shape": "String"
     },
-    "status": {
-     "shape": "String"
-    },
-    "tableRestoreRequestId": {
-     "shape": "String"
-    },
     "targetDatabaseName": {
      "shape": "String"
     },
     "targetSchemaName": {
      "shape": "String"
     },
-    "totalDataInMegaBytes": {
-     "shape": "Long"
+    "newTableName": {
+     "shape": "String"
     },
-    "workgroupName": {
+    "recoveryPointId": {
      "shape": "String"
     }
    }
@@ -4610,7 +4696,7 @@
    "type": "string",
    "max": 256,
    "min": 1,
-   "pattern": "^[a-zA-Z0-9_]+$"
+   "pattern": "[a-zA-Z0-9_]+"
   },
   "UntagResourceRequest": {
    "type": "structure",
@@ -4634,36 +4720,36 @@
   "UpdateCustomDomainAssociationRequest": {
    "type": "structure",
    "required": [
-    "customDomainCertificateArn",
+    "workgroupName",
     "customDomainName",
-    "workgroupName"
+    "customDomainCertificateArn"
    ],
    "members": {
-    "customDomainCertificateArn": {
-     "shape": "CustomDomainCertificateArnString"
+    "workgroupName": {
+     "shape": "WorkgroupName"
     },
     "customDomainName": {
      "shape": "CustomDomainName"
     },
-    "workgroupName": {
-     "shape": "WorkgroupName"
+    "customDomainCertificateArn": {
+     "shape": "CustomDomainCertificateArnString"
     }
    }
   },
   "UpdateCustomDomainAssociationResponse": {
    "type": "structure",
    "members": {
-    "customDomainCertificateArn": {
-     "shape": "CustomDomainCertificateArnString"
-    },
-    "customDomainCertificateExpiryTime": {
-     "shape": "SyntheticTimestamp_date_time"
-    },
     "customDomainName": {
      "shape": "CustomDomainName"
     },
     "workgroupName": {
      "shape": "WorkgroupName"
+    },
+    "customDomainCertificateArn": {
+     "shape": "CustomDomainCertificateArnString"
+    },
+    "customDomainCertificateExpiryTime": {
+     "shape": "SyntheticTimestamp_date_time"
     }
    }
   },
@@ -4695,31 +4781,31 @@
     "namespaceName"
    ],
    "members": {
-    "catalogName": {
-     "shape": "CatalogNameString"
-    },
-    "dryRun": {
-     "shape": "Boolean"
-    },
-    "lakehouseIdcApplicationArn": {
-     "shape": "String"
-    },
-    "lakehouseIdcRegistration": {
-     "shape": "LakehouseIdcRegistration"
+    "namespaceName": {
+     "shape": "NamespaceName"
     },
     "lakehouseRegistration": {
      "shape": "LakehouseRegistration"
     },
-    "namespaceName": {
-     "shape": "NamespaceName"
+    "catalogName": {
+     "shape": "CatalogNameString"
+    },
+    "lakehouseIdcRegistration": {
+     "shape": "LakehouseIdcRegistration"
+    },
+    "lakehouseIdcApplicationArn": {
+     "shape": "String"
+    },
+    "dryRun": {
+     "shape": "Boolean"
     }
    }
   },
   "UpdateLakehouseConfigurationResponse": {
    "type": "structure",
    "members": {
-    "catalogArn": {
-     "shape": "String"
+    "namespaceName": {
+     "shape": "NamespaceName"
     },
     "lakehouseIdcApplicationArn": {
      "shape": "String"
@@ -4727,8 +4813,8 @@
     "lakehouseRegistrationStatus": {
      "shape": "String"
     },
-    "namespaceName": {
-     "shape": "NamespaceName"
+    "catalogArn": {
+     "shape": "String"
     }
    }
   },
@@ -4738,8 +4824,8 @@
     "namespaceName"
    ],
    "members": {
-    "adminPasswordSecretKmsKeyId": {
-     "shape": "KmsKeyId"
+    "namespaceName": {
+     "shape": "NamespaceName"
     },
     "adminUserPassword": {
      "shape": "DbPassword"
@@ -4747,17 +4833,14 @@
     "adminUsername": {
      "shape": "DbUser"
     },
+    "kmsKeyId": {
+     "shape": "String"
+    },
     "defaultIamRoleArn": {
      "shape": "String"
     },
     "iamRoles": {
      "shape": "IamRoleArnList"
-    },
-    "kmsKeyId": {
-     "shape": "String"
-    },
-    "logDestinationType": {
-     "shape": "LogDestinationType"
     },
     "logExports": {
      "shape": "LogExportList"
@@ -4765,20 +4848,26 @@
     "manageAdminPassword": {
      "shape": "Boolean"
     },
-    "namespaceName": {
-     "shape": "NamespaceName"
+    "adminPasswordSecretKmsKeyId": {
+     "shape": "KmsKeyId"
+    },
+    "logDestinationType": {
+     "shape": "LogDestinationType"
     },
     "s3TableAction": {
      "shape": "S3TableAction"
     },
-    "s3TableGranularity": {
-     "shape": "S3TableGranularity"
+    "s3TableNames": {
+     "shape": "S3TableNameList"
     },
     "s3TableKmsKeyId": {
      "shape": "KmsKeyId"
     },
-    "s3TableNames": {
-     "shape": "S3TableNameList"
+    "s3TableGranularity": {
+     "shape": "S3TableGranularity"
+    },
+    "identityConfiguration": {
+     "shape": "IdentityConfiguration"
     }
    }
   },
@@ -4799,29 +4888,29 @@
     "scheduledActionName"
    ],
    "members": {
-    "enabled": {
-     "shape": "Boolean"
+    "scheduledActionName": {
+     "shape": "ScheduledActionName"
     },
-    "endTime": {
-     "shape": "Timestamp"
-    },
-    "roleArn": {
-     "shape": "IamRoleArn"
+    "targetAction": {
+     "shape": "TargetAction"
     },
     "schedule": {
      "shape": "Schedule"
     },
+    "roleArn": {
+     "shape": "IamRoleArn"
+    },
+    "enabled": {
+     "shape": "Boolean"
+    },
     "scheduledActionDescription": {
      "shape": "String"
-    },
-    "scheduledActionName": {
-     "shape": "ScheduledActionName"
     },
     "startTime": {
      "shape": "Timestamp"
     },
-    "targetAction": {
-     "shape": "TargetAction"
+    "endTime": {
+     "shape": "Timestamp"
     }
    }
   },
@@ -4864,11 +4953,11 @@
     "snapshotName"
    ],
    "members": {
-    "retentionPeriod": {
-     "shape": "Integer"
-    },
     "snapshotName": {
      "shape": "String"
+    },
+    "retentionPeriod": {
+     "shape": "Integer"
     }
    }
   },
@@ -4903,14 +4992,14 @@
     "usageLimitId"
    ],
    "members": {
+    "usageLimitId": {
+     "shape": "String"
+    },
     "amount": {
      "shape": "Long"
     },
     "breachAction": {
      "shape": "UsageLimitBreachAction"
-    },
-    "usageLimitId": {
-     "shape": "String"
     }
    }
   },
@@ -4928,44 +5017,44 @@
     "workgroupName"
    ],
    "members": {
+    "workgroupName": {
+     "shape": "WorkgroupName"
+    },
     "baseCapacity": {
      "shape": "Integer"
-    },
-    "configParameters": {
-     "shape": "ConfigParameterList"
     },
     "enhancedVpcRouting": {
      "shape": "Boolean"
     },
-    "extraComputeForAutomaticOptimization": {
-     "shape": "Boolean"
-    },
-    "ipAddressType": {
-     "shape": "IpAddressType"
-    },
-    "maxCapacity": {
-     "shape": "Integer"
-    },
-    "port": {
-     "shape": "Integer"
-    },
-    "pricePerformanceTarget": {
-     "shape": "PerformanceTarget"
+    "configParameters": {
+     "shape": "ConfigParameterList"
     },
     "publiclyAccessible": {
      "shape": "Boolean"
     },
+    "subnetIds": {
+     "shape": "SubnetIdList"
+    },
     "securityGroupIds": {
      "shape": "SecurityGroupIdList"
     },
-    "subnetIds": {
-     "shape": "SubnetIdList"
+    "port": {
+     "shape": "Integer"
+    },
+    "maxCapacity": {
+     "shape": "Integer"
+    },
+    "ipAddressType": {
+     "shape": "IpAddressType"
+    },
+    "pricePerformanceTarget": {
+     "shape": "PerformanceTarget"
     },
     "trackName": {
      "shape": "TrackName"
     },
-    "workgroupName": {
-     "shape": "WorkgroupName"
+    "extraComputeForAutomaticOptimization": {
+     "shape": "Boolean"
     }
    }
   },
@@ -4983,26 +5072,26 @@
   "UsageLimit": {
    "type": "structure",
    "members": {
-    "amount": {
-     "shape": "Long"
-    },
-    "breachAction": {
-     "shape": "UsageLimitBreachAction"
-    },
-    "period": {
-     "shape": "UsageLimitPeriod"
-    },
-    "resourceArn": {
+    "usageLimitId": {
      "shape": "String"
     },
     "usageLimitArn": {
      "shape": "String"
     },
-    "usageLimitId": {
+    "resourceArn": {
      "shape": "String"
     },
     "usageType": {
      "shape": "UsageLimitUsageType"
+    },
+    "amount": {
+     "shape": "Long"
+    },
+    "period": {
+     "shape": "UsageLimitPeriod"
+    },
+    "breachAction": {
+     "shape": "UsageLimitBreachAction"
     }
    }
   },
@@ -5052,14 +5141,14 @@
   "VpcEndpoint": {
    "type": "structure",
    "members": {
-    "networkInterfaces": {
-     "shape": "NetworkInterfaceList"
-    },
     "vpcEndpointId": {
      "shape": "String"
     },
     "vpcId": {
      "shape": "String"
+    },
+    "networkInterfaces": {
+     "shape": "NetworkInterfaceList"
     }
    }
   },
@@ -5087,11 +5176,11 @@
   "VpcSecurityGroupMembership": {
    "type": "structure",
    "members": {
-    "status": {
-     "shape": "String"
-    },
     "vpcSecurityGroupId": {
      "shape": "VpcSecurityGroupId"
+    },
+    "status": {
+     "shape": "String"
     }
    }
   },
@@ -5104,17 +5193,50 @@
   "Workgroup": {
    "type": "structure",
    "members": {
+    "workgroupId": {
+     "shape": "String"
+    },
+    "workgroupArn": {
+     "shape": "String"
+    },
+    "workgroupName": {
+     "shape": "WorkgroupName"
+    },
+    "namespaceName": {
+     "shape": "String"
+    },
     "baseCapacity": {
      "shape": "Integer"
+    },
+    "enhancedVpcRouting": {
+     "shape": "Boolean"
     },
     "configParameters": {
      "shape": "ConfigParameterList"
     },
+    "securityGroupIds": {
+     "shape": "SecurityGroupIdList"
+    },
+    "subnetIds": {
+     "shape": "SubnetIdList"
+    },
+    "status": {
+     "shape": "WorkgroupStatus"
+    },
+    "endpoint": {
+     "shape": "Endpoint"
+    },
+    "publiclyAccessible": {
+     "shape": "Boolean"
+    },
     "creationDate": {
      "shape": "SyntheticTimestamp_date_time"
     },
-    "crossAccountVpcs": {
-     "shape": "VpcIds"
+    "port": {
+     "shape": "Integer"
+    },
+    "customDomainName": {
+     "shape": "CustomDomainName"
     },
     "customDomainCertificateArn": {
      "shape": "CustomDomainCertificateArnString"
@@ -5122,65 +5244,32 @@
     "customDomainCertificateExpiryTime": {
      "shape": "SyntheticTimestamp_date_time"
     },
-    "customDomainName": {
-     "shape": "CustomDomainName"
-    },
-    "endpoint": {
-     "shape": "Endpoint"
-    },
-    "enhancedVpcRouting": {
-     "shape": "Boolean"
-    },
-    "extraComputeForAutomaticOptimization": {
-     "shape": "Boolean"
-    },
-    "ipAddressType": {
-     "shape": "IpAddressType"
-    },
-    "maxCapacity": {
-     "shape": "Integer"
-    },
-    "namespaceName": {
+    "workgroupVersion": {
      "shape": "String"
     },
     "patchVersion": {
      "shape": "String"
     },
-    "pendingTrackName": {
-     "shape": "TrackName"
-    },
-    "port": {
+    "maxCapacity": {
      "shape": "Integer"
+    },
+    "crossAccountVpcs": {
+     "shape": "VpcIds"
+    },
+    "ipAddressType": {
+     "shape": "IpAddressType"
     },
     "pricePerformanceTarget": {
      "shape": "PerformanceTarget"
     },
-    "publiclyAccessible": {
-     "shape": "Boolean"
-    },
-    "securityGroupIds": {
-     "shape": "SecurityGroupIdList"
-    },
-    "status": {
-     "shape": "WorkgroupStatus"
-    },
-    "subnetIds": {
-     "shape": "SubnetIdList"
-    },
     "trackName": {
      "shape": "TrackName"
     },
-    "workgroupArn": {
-     "shape": "String"
+    "pendingTrackName": {
+     "shape": "TrackName"
     },
-    "workgroupId": {
-     "shape": "String"
-    },
-    "workgroupName": {
-     "shape": "WorkgroupName"
-    },
-    "workgroupVersion": {
-     "shape": "String"
+    "extraComputeForAutomaticOptimization": {
+     "shape": "Boolean"
     }
    }
   },
@@ -5194,7 +5283,7 @@
    "type": "string",
    "max": 64,
    "min": 3,
-   "pattern": "^[a-z0-9-]+$"
+   "pattern": "[a-z0-9-]+"
   },
   "WorkgroupNameList": {
    "type": "list",

@@ -3739,6 +3739,15 @@
     },
     "TemplateSSMDocumentDetails": {
      "shape": "TemplateSSMDocumentDetails"
+    },
+    "Type": {
+     "shape": "ConformancePackType"
+    },
+    "Source": {
+     "shape": "ConformancePackSource"
+    },
+    "Scope": {
+     "shape": "ConformancePackScope"
     }
    }
   },
@@ -3818,7 +3827,7 @@
    "member": {
     "shape": "ConformancePackInputParameter"
    },
-   "max": 60,
+   "max": 330,
    "min": 0
   },
   "ConformancePackName": {
@@ -3881,12 +3890,45 @@
    "max": 100,
    "min": 0
   },
+  "ConformancePackScope": {
+   "type": "structure",
+   "required": [
+    "TagKey"
+   ],
+   "members": {
+    "TagKey": {
+     "shape": "TagKey"
+    },
+    "TagValue": {
+     "shape": "TagValue"
+    }
+   }
+  },
+  "ConformancePackSource": {
+   "type": "structure",
+   "required": [
+    "SourceIdentifier"
+   ],
+   "members": {
+    "SourceIdentifier": {
+     "shape": "ConformancePackSourceIdentifier"
+    }
+   }
+  },
+  "ConformancePackSourceIdentifier": {
+   "type": "string",
+   "max": 256,
+   "min": 1
+  },
   "ConformancePackState": {
    "type": "string",
    "enum": [
     "CREATE_IN_PROGRESS",
     "CREATE_COMPLETE",
     "CREATE_FAILED",
+    "UPDATE_IN_PROGRESS",
+    "UPDATE_COMPLETE",
+    "UPDATE_FAILED",
     "DELETE_IN_PROGRESS",
     "DELETE_FAILED"
    ]
@@ -3898,7 +3940,6 @@
     "ConformancePackId",
     "ConformancePackArn",
     "ConformancePackState",
-    "StackArn",
     "LastUpdateRequestedTime"
    ],
    "members": {
@@ -3925,6 +3966,9 @@
     },
     "LastUpdateCompletedTime": {
      "shape": "Date"
+    },
+    "Type": {
+     "shape": "ConformancePackType"
     }
    }
   },
@@ -3945,6 +3989,21 @@
    "type": "structure",
    "members": {},
    "exception": true
+  },
+  "ConformancePackType": {
+   "type": "string",
+   "enum": [
+    "CUSTOM",
+    "MANAGED"
+   ]
+  },
+  "ConformancePackTypeList": {
+   "type": "list",
+   "member": {
+    "shape": "ConformancePackType"
+   },
+   "max": 2,
+   "min": 1
   },
   "Connector": {
    "type": "structure",
@@ -3974,6 +4033,9 @@
    "members": {
     "azure": {
      "shape": "AzureConnectorConfiguration"
+    },
+    "gcp": {
+     "shape": "GcpConnectorConfiguration"
     }
    }
   },
@@ -4021,7 +4083,6 @@
     "arn",
     "name",
     "provider",
-    "tenantIdentifier",
     "createdTime"
    ],
    "members": {
@@ -4036,6 +4097,12 @@
     },
     "tenantIdentifier": {
      "shape": "AzureTenantIdentifier"
+    },
+    "gcpOrganizationId": {
+     "shape": "GcpOrganizationId"
+    },
+    "serviceAccountEmail": {
+     "shape": "GcpServiceAccountEmail"
     },
     "createdTime": {
      "shape": "Date"
@@ -4770,6 +4837,9 @@
     "ConformancePackNames": {
      "shape": "ConformancePackNamesList"
     },
+    "Filters": {
+     "shape": "DescribeConformancePacksFilters"
+    },
     "Limit": {
      "shape": "PageSizeLimit"
     },
@@ -4789,11 +4859,22 @@
     }
    }
   },
+  "DescribeConformancePacksFilters": {
+   "type": "structure",
+   "members": {
+    "Types": {
+     "shape": "ConformancePackTypeList"
+    }
+   }
+  },
   "DescribeConformancePacksRequest": {
    "type": "structure",
    "members": {
     "ConformancePackNames": {
      "shape": "ConformancePackNamesList"
+    },
+    "Filters": {
+     "shape": "DescribeConformancePacksFilters"
     },
     "Limit": {
      "shape": "PageSizeLimit"
@@ -5407,6 +5488,41 @@
    },
    "max": 10,
    "min": 0
+  },
+  "GcpConnectorConfiguration": {
+   "type": "structure",
+   "required": [
+    "serviceAccountEmail",
+    "workloadIdentityPoolProvider"
+   ],
+   "members": {
+    "gcpOrganizationId": {
+     "shape": "GcpOrganizationId"
+    },
+    "serviceAccountEmail": {
+     "shape": "GcpServiceAccountEmail"
+    },
+    "workloadIdentityPoolProvider": {
+     "shape": "GcpWorkloadIdentityPoolProvider"
+    }
+   }
+  },
+  "GcpOrganizationId": {
+   "type": "string",
+   "max": 20,
+   "min": 1
+  },
+  "GcpServiceAccountEmail": {
+   "type": "string",
+   "max": 256,
+   "min": 1,
+   "pattern": "^[a-z][a-z0-9\\-]*@[a-z][a-z0-9\\-]*[a-z0-9]\\.iam\\.gserviceaccount\\.com$"
+  },
+  "GcpWorkloadIdentityPoolProvider": {
+   "type": "string",
+   "max": 512,
+   "min": 1,
+   "pattern": "^projects/[0-9]+/locations/global/workloadIdentityPools/[^/]+/providers/[^/]+$"
   },
   "GetAggregateComplianceDetailsByConfigRuleRequest": {
    "type": "structure",
@@ -7112,7 +7228,8 @@
   "Provider": {
    "type": "string",
    "enum": [
-    "AZURE"
+    "AZURE",
+    "GCP"
    ]
   },
   "PutAggregationAuthorizationRequest": {
@@ -7229,6 +7346,12 @@
     },
     "Tags": {
      "shape": "TagsList"
+    },
+    "Source": {
+     "shape": "ConformancePackSource"
+    },
+    "Scope": {
+     "shape": "ConformancePackScope"
     }
    }
   },

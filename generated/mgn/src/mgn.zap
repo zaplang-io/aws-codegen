@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 95 operations — 95 with a generated method,
+# Coverage (rest-json): 106 operations — 106 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   287 structs (140 @derive(Json)), 58 enums, 8 error variants.
-#   29 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   331 structs (156 @derive(Json)), 67 enums, 8 error variants.
+#   34 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -175,6 +175,20 @@ enum DataReplicationState:
 
 @derive(Json)
 @json(open)
+enum DefinitionType:
+    MIGRATION
+    NEW_NETWORK
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DeleteOnTermination:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ExecutionStage:
     MAPPING
     CODE_GENERATION
@@ -254,6 +268,45 @@ enum InitiatedBy:
     START_CUTOVER
     DIAGNOSTIC
     TERMINATE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InsightLevel:
+    RUN
+    SEGMENT
+    CONSTRUCT
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InsightProducerName:
+    MAPPING
+    MAPPING_UPDATE
+    CODE_GENERATION
+    DEPLOY
+    DEPLOYED_STACKS_DELETION
+    ANALYZE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InsightProducerType:
+    JOB
+    API
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InsightType:
+    INTENT_GAP
+    WARNING
+    QUESTION
+    INFO
+    ERROR
+    CONTEXT
+    EXCLUDED
+    BEHAVIOR_CHANGE
     Unknown(str value)
 
 @derive(Json)
@@ -424,6 +477,13 @@ enum NetworkMigrationMapperSegmentType:
 
 @derive(Json)
 @json(open)
+enum OutpostSnapshotLocation:
+    OUTPOST
+    REGION
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum PostLaunchActionExecutionStatus:
     IN_PROGRESS
     SUCCESS
@@ -436,6 +496,30 @@ enum PostLaunchActionsDeploymentType:
     TEST_AND_CUTOVER
     CUTOVER_ONLY
     TEST_ONLY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RemoteSourceActionInvocationStatus:
+    PENDING
+    IN_PROGRESS
+    DELAYED
+    SUCCESS
+    CANCELLED
+    TIMED_OUT
+    FAILED
+    CANCELLING
+    STALLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RemoteSourceActionJobStatus:
+    PENDING
+    RUNNING
+    COMPLETED
+    FAILED
+    STALLED
     Unknown(str value)
 
 @derive(Json)
@@ -500,6 +584,8 @@ enum SourceEnvironment:
     LOGICAL_MODEL
     MODELIZE_IT
     AWS_DISCOVERY_COLLECTOR
+    MIGRATION_PLANNING_ARTIFACTS
+    F5_BIGIP
     Unknown(str value)
 
 @derive(Json)
@@ -734,6 +820,7 @@ struct CreateLaunchConfigurationTemplateRequest:
     Optional[PostLaunchActions] postLaunchActions
     Optional[bool] enableMapAutoTagging
     Optional[str] mapAutoTaggingMpeID
+    Optional[str] mapAutoTaggingKey
     Optional[dict[str, str]] tags
     Optional[LaunchDisposition] launchDisposition
     Optional[TargetInstanceTypeRightSizingMethod] targetInstanceTypeRightSizingMethod
@@ -751,9 +838,11 @@ struct CreateLaunchConfigurationTemplateRequest:
 # rest-json request for CreateNetworkMigrationDefinitionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct CreateNetworkMigrationDefinitionRequest:
+    Optional[str] clientToken
     str name
     Optional[str] description
     Optional[list[SourceConfiguration]] sourceConfigurations
+    Optional[DefinitionType] definitionType
     TargetS3Configuration targetS3Configuration
     TargetNetwork targetNetwork
     Optional[TargetDeployment] targetDeployment
@@ -761,6 +850,39 @@ struct CreateNetworkMigrationDefinitionRequest:
     Optional[list[CidrMapping]] cidrMappings
     Optional[dict[str, str]] tags
     Optional[dict[str, str]] scopeTags
+
+# no @derive(Json): member(s) properties: dict[str, Document], configuration: OperationConfigurationUnion not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateOperation:
+    Optional[str] name
+    Optional[bool] excluded
+    Optional[dict[str, Document]] properties
+    Optional[OperationConfigurationUnion] configuration
+
+# rest-json request for CreateRemoteSourceActionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateRemoteSourceActionRequest:
+    str name
+    Optional[str] description
+    str ssmParameterName
+    Optional[int64] timeoutSeconds
+    Optional[str] operatingSystem
+    Optional[dict[str, str]] tags
+    Optional[str] accountID
+
+# no @derive(Json): member(s) tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateRemoteSourceActionResponse:
+    Optional[str] remoteSourceActionID
+    Optional[str] arn
+    Optional[str] name
+    Optional[str] description
+    Optional[str] ssmParameterName
+    Optional[int64] timeoutSeconds
+    Optional[str] operatingSystem
+    Optional[dict[str, str]] tags
 
 # rest-json request for CreateReplicationConfigurationTemplateRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -781,6 +903,7 @@ struct CreateReplicationConfigurationTemplateRequest:
     Optional[dict[str, str]] tags
     Optional[InternetProtocol] internetProtocol
     Optional[bool] storeSnapshotOnLocalZone
+    Optional[OutpostSnapshotLocation] outpostSnapshotLocation
     Optional[StorageConfiguration] storageConfiguration
 
 # rest-json request for CreateWaveRequest: members bind to the URI/query/headers or the
@@ -808,6 +931,7 @@ struct DataReplicationInfo:
     Optional[DataReplicationError] dataReplicationError
     Optional[str] lastSnapshotDateTime
     Optional[str] replicatorId
+    Optional[str] stagingOutpostArn
 
 @derive(Json)
 struct DataReplicationInfoReplicatedDisk:
@@ -879,6 +1003,17 @@ struct DeleteNetworkMigrationDefinitionResponse:
 
 @derive(Json)
 struct DeleteOperation:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+# rest-json request for DeleteRemoteSourceActionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteRemoteSourceActionRequest:
+    str remoteSourceActionID
+    Optional[str] accountID
+
+@derive(Json)
+struct DeleteRemoteSourceActionResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
@@ -1060,6 +1195,11 @@ struct Disk:
     Optional[int64] bytes_
 
 @derive(Json)
+struct Document:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
 struct EnrichmentSourceS3Configuration:
     str s3Bucket
     str s3BucketOwner
@@ -1119,6 +1259,19 @@ struct FinalizeCutoverRequest:
 struct FsxOntapConfiguration:
     str storageVirtualMachineId
     str credentialsSecretArn
+
+# rest-json request for GetLaunchConfigurationDefaultsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetLaunchConfigurationDefaultsRequest:
+    str sourceServerID
+    Optional[str] accountID
+
+@derive(Json)
+struct GetLaunchConfigurationDefaultsResponse:
+    Optional[str] sourceServerID
+    Optional[int64] smallVolumeMaxSize
+    Optional[SourceServerVolumeConfiguration] smallVolumeConfiguration
+    Optional[SourceServerVolumeConfiguration] largeVolumeConfiguration
 
 # rest-json request for GetLaunchConfigurationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1232,6 +1385,12 @@ struct InitializeServiceResponse:
     Optional[str] reserved
 
 @derive(Json)
+struct InsightMessage:
+    Optional[str] code
+    Optional[str] message
+    Optional[str] topic
+
+@derive(Json)
 struct InternalServerException:
     str message
     Optional[int64] retryAfterSeconds
@@ -1299,6 +1458,7 @@ struct LaunchConfiguration:
     Optional[PostLaunchActions] postLaunchActions
     Optional[bool] enableMapAutoTagging
     Optional[str] mapAutoTaggingMpeID
+    Optional[str] mapAutoTaggingKey
 
 # no @derive(Json): member(s) postLaunchActions: PostLaunchActions, tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1309,6 +1469,7 @@ struct LaunchConfigurationTemplate:
     Optional[PostLaunchActions] postLaunchActions
     Optional[bool] enableMapAutoTagging
     Optional[str] mapAutoTaggingMpeID
+    Optional[str] mapAutoTaggingKey
     Optional[dict[str, str]] tags
     Optional[str] ec2LaunchTemplateID
     Optional[LaunchDisposition] launchDisposition
@@ -1705,6 +1866,31 @@ struct ListNetworkMigrationExecutionsResponse:
     Optional[list[NetworkMigrationExecution]] items
     Optional[str] nextToken
 
+# no @derive(Json): member(s) insightTypes: list[InsightType] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListNetworkMigrationInsightsFilters:
+    Optional[list[InsightType]] insightTypes
+
+# rest-json request for ListNetworkMigrationInsightsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListNetworkMigrationInsightsRequest:
+    str networkMigrationDefinitionID
+    Optional[str] networkMigrationExecutionID
+    Optional[str] producerID
+    Optional[str] segmentID
+    Optional[str] constructID
+    Optional[ListNetworkMigrationInsightsFilters] filters
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) items: list[NetworkMigrationInsight] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListNetworkMigrationInsightsResponse:
+    Optional[list[NetworkMigrationInsight]] items
+    Optional[str] nextToken
+
 # no @derive(Json): member(s) constructIDs: list[str], constructTypes: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -1721,6 +1907,8 @@ struct ListNetworkMigrationMapperSegmentConstructsRequest:
     Optional[ListNetworkMigrationMapperSegmentConstructsFilters] filters
     Optional[int64] maxResults
     Optional[str] nextToken
+    Optional[bool] includeEnrichedProperties
+    Optional[bool] includeConfiguration
 
 # no @derive(Json): member(s) items: list[NetworkMigrationMapperSegmentConstruct] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1793,6 +1981,87 @@ struct ListNetworkMigrationMappingsRequest:
 # (zaplang-io/zap#424).
 struct ListNetworkMigrationMappingsResponse:
     Optional[list[NetworkMigrationMappingJobDetails]] items
+    Optional[str] nextToken
+
+# rest-json request for ListRemoteSourceActionInvocationResultsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListRemoteSourceActionInvocationResultsRequest:
+    str sourceServerID
+    Optional[int64] maxResults
+    Optional[str] nextToken
+    Optional[str] accountID
+
+# no @derive(Json): member(s) items: list[RemoteSourceActionInvocationResult] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListRemoteSourceActionInvocationResultsResponse:
+    Optional[list[RemoteSourceActionInvocationResult]] items
+    Optional[str] nextToken
+
+# rest-json request for ListRemoteSourceActionInvocationsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListRemoteSourceActionInvocationsRequest:
+    str remoteSourceActionJobID
+    Optional[ListRemoteSourceActionInvocationsRequestFilters] filters
+    Optional[int64] maxResults
+    Optional[str] nextToken
+    Optional[str] accountID
+
+# no @derive(Json): member(s) sourceServerArns: list[str], remoteSourceActionArns: list[str], statuses: list[RemoteSourceActionInvocationStatus] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListRemoteSourceActionInvocationsRequestFilters:
+    Optional[list[str]] sourceServerArns
+    Optional[list[str]] remoteSourceActionArns
+    Optional[list[RemoteSourceActionInvocationStatus]] statuses
+
+# no @derive(Json): member(s) items: list[RemoteSourceActionInvocation] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListRemoteSourceActionInvocationsResponse:
+    Optional[list[RemoteSourceActionInvocation]] items
+    Optional[str] nextToken
+
+# rest-json request for ListRemoteSourceActionJobsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListRemoteSourceActionJobsRequest:
+    Optional[ListRemoteSourceActionJobsRequestFilters] filters
+    Optional[int64] maxResults
+    Optional[str] nextToken
+    Optional[str] accountID
+
+# no @derive(Json): member(s) remoteSourceActionJobIDs: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListRemoteSourceActionJobsRequestFilters:
+    Optional[list[str]] remoteSourceActionJobIDs
+
+# no @derive(Json): member(s) items: list[RemoteSourceActionJob] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListRemoteSourceActionJobsResponse:
+    Optional[list[RemoteSourceActionJob]] items
+    Optional[str] nextToken
+
+# rest-json request for ListRemoteSourceActionsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListRemoteSourceActionsRequest:
+    Optional[ListRemoteSourceActionsRequestFilters] filters
+    Optional[int64] maxResults
+    Optional[str] nextToken
+    Optional[str] accountID
+
+# no @derive(Json): member(s) remoteSourceActionIDs: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListRemoteSourceActionsRequestFilters:
+    Optional[list[str]] remoteSourceActionIDs
+
+# no @derive(Json): member(s) items: list[RemoteSourceAction] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListRemoteSourceActionsResponse:
+    Optional[list[RemoteSourceAction]] items
     Optional[str] nextToken
 
 # rest-json request for ListSourceServerActionsRequest: members bind to the URI/query/headers or the
@@ -1966,6 +2235,7 @@ struct NetworkMigrationDefinition:
     Optional[str] name
     Optional[str] description
     Optional[list[SourceConfiguration]] sourceConfigurations
+    Optional[DefinitionType] definitionType
     Optional[TargetS3Configuration] targetS3Configuration
     Optional[TargetNetwork] targetNetwork
     Optional[TargetDeployment] targetDeployment
@@ -1986,6 +2256,7 @@ struct NetworkMigrationDefinitionSummary:
     Optional[str] arn
     Optional[dict[str, str]] tags
     Optional[dict[str, str]] scopeTags
+    Optional[DefinitionType] definitionType
 
 # no @derive(Json): member(s) failedResources: list[NetworkMigrationFailedResourceDetails] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2027,6 +2298,21 @@ struct NetworkMigrationFailedResourceDetails:
     Optional[NetworkMigrationFailedResourceStatus] status
     Optional[str] statusReason
 
+@derive(Json)
+struct NetworkMigrationInsight:
+    Optional[str] networkMigrationDefinitionID
+    Optional[str] networkMigrationExecutionID
+    Optional[str] producerID
+    Optional[InsightProducerType] producerType
+    Optional[InsightProducerName] producerName
+    Optional[str] segmentID
+    Optional[str] constructID
+    Optional[str] insightID
+    Optional[InsightLevel] insightLevel
+    Optional[InsightType] insightType
+    Optional[InsightMessage] insightMessage
+    Optional[DateTime] createdAt
+
 # no @derive(Json): member(s) scopeTags: dict[str, str], referencedSegments: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -2047,7 +2333,7 @@ struct NetworkMigrationMapperSegment:
     Optional[str] targetAccount
     Optional[list[str]] referencedSegments
 
-# no @derive(Json): member(s) properties: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) properties: dict[str, str], enrichedProperties: dict[str, Document], configuration: OperationConfigurationUnion not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct NetworkMigrationMapperSegmentConstruct:
@@ -2060,6 +2346,8 @@ struct NetworkMigrationMapperSegmentConstruct:
     Optional[DateTime] createdAt
     Optional[DateTime] updatedAt
     Optional[dict[str, str]] properties
+    Optional[dict[str, Document]] enrichedProperties
+    Optional[OperationConfigurationUnion] configuration
 
 @derive(Json)
 struct NetworkMigrationMappingJobDetails:
@@ -2085,7 +2373,14 @@ struct NetworkMigrationMappingUpdateJobDetails:
 struct OS:
     Optional[str] fullString
 
-# no @derive(Json): member(s) merge: MergeOperation, split: SplitOperation, update: UpdateOperation not derivable (list/map collections);
+# no @derive(Json): member(s) securityGroup: SecurityGroupConfiguration not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct OperationConfigurationUnion:
+    Optional[SecurityGroupConfiguration] securityGroup
+    Optional[SecurityGroupRuleConfiguration] securityGroupRule
+
+# no @derive(Json): member(s) merge: MergeOperation, split: SplitOperation, update: UpdateOperation, updateV2: UpdateOperationV2, create: CreateOperation not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct OperationUnion:
@@ -2093,6 +2388,8 @@ struct OperationUnion:
     Optional[SplitOperation] split
     Optional[DeleteOperation] delete
     Optional[UpdateOperation] update
+    Optional[UpdateOperationV2] updateV2
+    Optional[CreateOperation] create
 
 # no @derive(Json): member(s) postLaunchActionsStatus: PostLaunchActionsStatus not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2162,6 +2459,51 @@ struct PutTemplateActionRequest:
     Optional[str] description
     Optional[ActionCategory] category
 
+# no @derive(Json): member(s) tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct RemoteSourceAction:
+    Optional[str] remoteSourceActionID
+    Optional[str] arn
+    Optional[str] name
+    Optional[str] description
+    Optional[str] ssmParameterName
+    Optional[int64] timeoutSeconds
+    Optional[str] operatingSystem
+    Optional[dict[str, str]] tags
+
+@derive(Json)
+struct RemoteSourceActionInvocation:
+    Optional[str] sourceServerArn
+    Optional[str] remoteSourceActionArn
+    Optional[str] ssmCommandInvocationID
+    Optional[RemoteSourceActionInvocationStatus] status
+    Optional[DateTime] startedAt
+    Optional[DateTime] endedAt
+
+@derive(Json)
+struct RemoteSourceActionInvocationResult:
+    Optional[str] remoteSourceActionID
+    Optional[str] connectorOwnerAccountID
+    Optional[RemoteSourceActionInvocationStatus] status
+    Optional[DateTime] startedAt
+    Optional[DateTime] endedAt
+
+# no @derive(Json): member(s) sourceServerArns: list[str], remoteSourceActionArns: list[str], tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct RemoteSourceActionJob:
+    Optional[str] remoteSourceActionJobID
+    Optional[str] arn
+    Optional[RemoteSourceActionJobStatus] status
+    Optional[list[str]] sourceServerArns
+    Optional[list[str]] remoteSourceActionArns
+    Optional[str] connectorArn
+    Optional[DateTime] startedAt
+    Optional[DateTime] endedAt
+    Optional[str] statusReason
+    Optional[dict[str, str]] tags
+
 # rest-json request for RemoveSourceServerActionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct RemoveSourceServerActionRequest:
@@ -2207,6 +2549,7 @@ struct ReplicationConfiguration:
     Optional[bool] useFipsEndpoint
     Optional[InternetProtocol] internetProtocol
     Optional[bool] storeSnapshotOnLocalZone
+    Optional[OutpostSnapshotLocation] outpostSnapshotLocation
     Optional[StorageConfiguration] storageConfiguration
 
 @derive(Json)
@@ -2239,6 +2582,7 @@ struct ReplicationConfigurationTemplate:
     Optional[dict[str, str]] tags
     Optional[InternetProtocol] internetProtocol
     Optional[bool] storeSnapshotOnLocalZone
+    Optional[OutpostSnapshotLocation] outpostSnapshotLocation
     Optional[StorageConfiguration] storageConfiguration
 
 @derive(Json)
@@ -2271,6 +2615,55 @@ struct S3Configuration:
     Optional[str] s3Bucket
     Optional[str] s3BucketOwner
     Optional[str] s3Key
+
+# no @derive(Json): member(s) cidrs: list[str], vmUUIDs: list[str], userProvidedIDs: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SecurityGroupAssociations:
+    Optional[list[str]] cidrs
+    Optional[list[str]] vmUUIDs
+    Optional[list[str]] userProvidedIDs
+
+# no @derive(Json): member(s) associations: SecurityGroupAssociations not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SecurityGroupConfiguration:
+    Optional[SecurityGroupAssociations] associations
+
+@derive(Json)
+struct SecurityGroupRuleConfiguration:
+    Optional[bool] enableReferencing
+
+# no @derive(Json): member(s) scopeTags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SegmentCreateOperation:
+    str name
+    Optional[str] description
+    Optional[str] targetAccount
+    Optional[dict[str, str]] scopeTags
+
+@derive(Json)
+struct SegmentDeleteOperation:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+# no @derive(Json): member(s) create: SegmentCreateOperation, update: SegmentUpdateOperation not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SegmentOperation:
+    Optional[SegmentCreateOperation] create
+    Optional[SegmentUpdateOperation] update
+    Optional[SegmentDeleteOperation] delete
+
+# no @derive(Json): member(s) scopeTags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SegmentUpdateOperation:
+    Optional[str] name
+    Optional[str] description
+    Optional[str] targetAccount
+    Optional[dict[str, str]] scopeTags
 
 @derive(Json)
 struct ServiceQuotaExceededException:
@@ -2352,6 +2745,14 @@ struct SourceServerActionsRequestFilters:
 struct SourceServerConnectorAction:
     Optional[str] credentialsSecretArn
     Optional[str] connectorArn
+
+@derive(Json)
+struct SourceServerVolumeConfiguration:
+    Optional[VolumeType] volumeType
+    Optional[int64] iops
+    Optional[int64] throughput
+    Optional[int64] volumeInitializationRate
+    Optional[DeleteOnTermination] deleteOnTermination
 
 @derive(Json)
 struct SplitConstruct:
@@ -2481,9 +2882,11 @@ struct StartNetworkMigrationMappingResponse:
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct StartNetworkMigrationMappingUpdateConstruct:
-    str segmentID
-    str constructID
+    Optional[str] segmentID
+    Optional[str] segmentLogicalID
+    Optional[str] constructID
     str constructType
+    Optional[str] constructLogicalID
     Optional[OperationUnion] operation
 
 # rest-json request for StartNetworkMigrationMappingUpdateRequest: members bind to the URI/query/headers or the
@@ -2498,13 +2901,31 @@ struct StartNetworkMigrationMappingUpdateRequest:
 struct StartNetworkMigrationMappingUpdateResponse:
     Optional[str] jobID
 
-# no @derive(Json): member(s) scopeTags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) operation: SegmentOperation, scopeTags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct StartNetworkMigrationMappingUpdateSegment:
-    str segmentID
+    Optional[str] segmentID
+    Optional[str] segmentLogicalID
+    Optional[SegmentOperation] operation
     Optional[str] targetAccount
     Optional[dict[str, str]] scopeTags
+
+# rest-json request for StartRemoteSourceActionJobRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StartRemoteSourceActionJobRequest:
+    list[str] remoteSourceActionArns
+    str connectorArn
+    list[str] sourceServerArns
+    Optional[str] clientToken
+    Optional[dict[str, str]] tags
+    Optional[str] accountID
+
+# no @derive(Json): member(s) remoteSourceActionJob: RemoteSourceActionJob not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct StartRemoteSourceActionJobResponse:
+    Optional[RemoteSourceActionJob] remoteSourceActionJob
 
 # rest-json request for StartReplicationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -2648,6 +3069,22 @@ struct UpdateConnectorRequest:
     Optional[str] name
     Optional[ConnectorSsmCommandConfig] ssmCommandConfig
 
+# rest-json request for UpdateLaunchConfigurationDefaultsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateLaunchConfigurationDefaultsRequest:
+    str sourceServerID
+    Optional[str] accountID
+    Optional[int64] smallVolumeMaxSize
+    Optional[SourceServerVolumeConfiguration] smallVolumeConfiguration
+    Optional[SourceServerVolumeConfiguration] largeVolumeConfiguration
+
+@derive(Json)
+struct UpdateLaunchConfigurationDefaultsResponse:
+    Optional[str] sourceServerID
+    Optional[int64] smallVolumeMaxSize
+    Optional[SourceServerVolumeConfiguration] smallVolumeConfiguration
+    Optional[SourceServerVolumeConfiguration] largeVolumeConfiguration
+
 # rest-json request for UpdateLaunchConfigurationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct UpdateLaunchConfigurationRequest:
@@ -2662,6 +3099,7 @@ struct UpdateLaunchConfigurationRequest:
     Optional[PostLaunchActions] postLaunchActions
     Optional[bool] enableMapAutoTagging
     Optional[str] mapAutoTaggingMpeID
+    Optional[str] mapAutoTaggingKey
     Optional[str] accountID
 
 # rest-json request for UpdateLaunchConfigurationTemplateRequest: members bind to the URI/query/headers or the
@@ -2671,6 +3109,7 @@ struct UpdateLaunchConfigurationTemplateRequest:
     Optional[PostLaunchActions] postLaunchActions
     Optional[bool] enableMapAutoTagging
     Optional[str] mapAutoTaggingMpeID
+    Optional[str] mapAutoTaggingKey
     Optional[LaunchDisposition] launchDisposition
     Optional[TargetInstanceTypeRightSizingMethod] targetInstanceTypeRightSizingMethod
     Optional[bool] copyPrivateIp
@@ -2697,6 +3136,7 @@ struct UpdateNetworkMigrationDefinitionRequest:
     Optional[VpcProvisioningStrategy] vpcProvisioningStrategy
     Optional[list[CidrMapping]] cidrMappings
     Optional[dict[str, str]] scopeTags
+    Optional[DefinitionType] definitionType
 
 # rest-json request for UpdateNetworkMigrationMapperSegmentRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -2713,6 +3153,40 @@ struct UpdateOperation:
     Optional[str] name
     Optional[bool] excluded
     Optional[dict[str, str]] properties
+
+# no @derive(Json): member(s) properties: dict[str, Document], propertiesToDelete: list[str], configuration: OperationConfigurationUnion not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateOperationV2:
+    Optional[str] name
+    Optional[bool] excluded
+    Optional[dict[str, Document]] properties
+    Optional[list[str]] propertiesToDelete
+    Optional[OperationConfigurationUnion] configuration
+
+# rest-json request for UpdateRemoteSourceActionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateRemoteSourceActionRequest:
+    str remoteSourceActionID
+    Optional[str] name
+    Optional[str] description
+    Optional[str] ssmParameterName
+    Optional[int64] timeoutSeconds
+    Optional[str] operatingSystem
+    Optional[str] accountID
+
+# no @derive(Json): member(s) tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateRemoteSourceActionResponse:
+    Optional[str] remoteSourceActionID
+    Optional[str] arn
+    Optional[str] name
+    Optional[str] description
+    Optional[str] ssmParameterName
+    Optional[int64] timeoutSeconds
+    Optional[str] operatingSystem
+    Optional[dict[str, str]] tags
 
 # rest-json request for UpdateReplicationConfigurationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -2736,6 +3210,7 @@ struct UpdateReplicationConfigurationRequest:
     Optional[str] accountID
     Optional[InternetProtocol] internetProtocol
     Optional[bool] storeSnapshotOnLocalZone
+    Optional[OutpostSnapshotLocation] outpostSnapshotLocation
     Optional[StorageConfiguration] storageConfiguration
 
 # rest-json request for UpdateReplicationConfigurationTemplateRequest: members bind to the URI/query/headers or the
@@ -2758,6 +3233,7 @@ struct UpdateReplicationConfigurationTemplateRequest:
     Optional[bool] useFipsEndpoint
     Optional[InternetProtocol] internetProtocol
     Optional[bool] storeSnapshotOnLocalZone
+    Optional[OutpostSnapshotLocation] outpostSnapshotLocation
     Optional[StorageConfiguration] storageConfiguration
 
 # rest-json request for UpdateSourceServerReplicationTypeRequest: members bind to the URI/query/headers or the
@@ -2958,6 +3434,12 @@ struct DeleteNetworkMigrationDefinitionDocument:
     str networkMigrationDefinitionID
 
 @derive(Json)
+struct DeleteRemoteSourceActionDocument:
+    # document members of DeleteRemoteSourceAction
+    str remoteSourceActionID
+    Optional[str] accountID
+
+@derive(Json)
 struct DeleteReplicationConfigurationTemplateDocument:
     # document members of DeleteReplicationConfigurationTemplate
     str replicationConfigurationTemplateID
@@ -3002,6 +3484,12 @@ struct FinalizeCutoverDocument:
 @derive(Json)
 struct GetLaunchConfigurationDocument:
     # document members of GetLaunchConfiguration
+    str sourceServerID
+    Optional[str] accountID
+
+@derive(Json)
+struct GetLaunchConfigurationDefaultsDocument:
+    # document members of GetLaunchConfigurationDefaults
     str sourceServerID
     Optional[str] accountID
 
@@ -3051,6 +3539,14 @@ struct ListNetworkMigrationDeployedStacksDocument:
     str networkMigrationDefinitionID
     Optional[int64] maxResults
     Optional[str] nextToken
+
+@derive(Json)
+struct ListRemoteSourceActionInvocationResultsDocument:
+    # document members of ListRemoteSourceActionInvocationResults
+    str sourceServerID
+    Optional[int64] maxResults
+    Optional[str] nextToken
+    Optional[str] accountID
 
 @derive(Json)
 struct MarkAsArchivedDocument:
@@ -3156,6 +3652,26 @@ struct UpdateConnectorDocument:
     Optional[ConnectorSsmCommandConfig] ssmCommandConfig
 
 @derive(Json)
+struct UpdateLaunchConfigurationDefaultsDocument:
+    # document members of UpdateLaunchConfigurationDefaults
+    str sourceServerID
+    Optional[str] accountID
+    Optional[int64] smallVolumeMaxSize
+    Optional[SourceServerVolumeConfiguration] smallVolumeConfiguration
+    Optional[SourceServerVolumeConfiguration] largeVolumeConfiguration
+
+@derive(Json)
+struct UpdateRemoteSourceActionDocument:
+    # document members of UpdateRemoteSourceAction
+    str remoteSourceActionID
+    Optional[str] name
+    Optional[str] description
+    Optional[str] ssmParameterName
+    Optional[int64] timeoutSeconds
+    Optional[str] operatingSystem
+    Optional[str] accountID
+
+@derive(Json)
 struct UpdateSourceServerDocument:
     # document members of UpdateSourceServer
     Optional[str] accountID
@@ -3209,6 +3725,26 @@ def mgn_json_arr(list[str] parts) -> str:
 
 # Explicit JSON serializers for document bodies with collection/nested
 # members (the @derive(Json) collection follow-up, zaplang-io/zap#424).
+
+# Serialize CreateOperation to a compact JSON object (declaration order).
+def create_operation_to_json(CreateOperation v) -> str:
+    list[str] parts = []
+    if v.name.is_some():
+        auto u0 = v.name.unwrap()
+        parts.append("\"name\":" + mgn_json_str(u0))
+    if v.excluded.is_some():
+        auto u1 = v.excluded.unwrap()
+        parts.append("\"excluded\":" + json.dumps(JsonValue.Bool(u1)))
+    if v.properties.is_some():
+        auto u2 = v.properties.unwrap()
+        list[str] m3 = []
+        for k3 in sorted(u2.keys()):
+            m3.append(mgn_json_str(k3) + ":" + u2[k3].to_json())
+        parts.append("\"properties\":" + mgn_json_obj(m3))
+    if v.configuration.is_some():
+        auto u4 = v.configuration.unwrap()
+        parts.append("\"configuration\":" + operation_configuration_union_to_json(u4))
+    return mgn_json_obj(parts)
 
 # Serialize DescribeJobsRequestFilters to a compact JSON object (declaration order).
 def describe_jobs_request_filters_to_json(DescribeJobsRequestFilters v) -> str:
@@ -3406,6 +3942,17 @@ def list_network_migration_execution_request_filters_to_json(ListNetworkMigratio
         parts.append("\"networkMigrationExecutionStatuses\":" + mgn_json_arr(e3))
     return mgn_json_obj(parts)
 
+# Serialize ListNetworkMigrationInsightsFilters to a compact JSON object (declaration order).
+def list_network_migration_insights_filters_to_json(ListNetworkMigrationInsightsFilters v) -> str:
+    list[str] parts = []
+    if v.insightTypes.is_some():
+        auto u0 = v.insightTypes.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"insightTypes\":" + mgn_json_arr(e1))
+    return mgn_json_obj(parts)
+
 # Serialize ListNetworkMigrationMapperSegmentConstructsFilters to a compact JSON object (declaration order).
 def list_network_migration_mapper_segment_constructs_filters_to_json(ListNetworkMigrationMapperSegmentConstructsFilters v) -> str:
     list[str] parts = []
@@ -3456,6 +4003,51 @@ def list_network_migration_mappings_filters_to_json(ListNetworkMigrationMappings
         parts.append("\"jobIDs\":" + mgn_json_arr(e1))
     return mgn_json_obj(parts)
 
+# Serialize ListRemoteSourceActionInvocationsRequestFilters to a compact JSON object (declaration order).
+def list_remote_source_action_invocations_request_filters_to_json(ListRemoteSourceActionInvocationsRequestFilters v) -> str:
+    list[str] parts = []
+    if v.sourceServerArns.is_some():
+        auto u0 = v.sourceServerArns.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(mgn_json_str(x1))
+        parts.append("\"sourceServerArns\":" + mgn_json_arr(e1))
+    if v.remoteSourceActionArns.is_some():
+        auto u2 = v.remoteSourceActionArns.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(mgn_json_str(x3))
+        parts.append("\"remoteSourceActionArns\":" + mgn_json_arr(e3))
+    if v.statuses.is_some():
+        auto u4 = v.statuses.unwrap()
+        list[str] e5 = []
+        for x5 in u4:
+            e5.append(x5.to_json())
+        parts.append("\"statuses\":" + mgn_json_arr(e5))
+    return mgn_json_obj(parts)
+
+# Serialize ListRemoteSourceActionJobsRequestFilters to a compact JSON object (declaration order).
+def list_remote_source_action_jobs_request_filters_to_json(ListRemoteSourceActionJobsRequestFilters v) -> str:
+    list[str] parts = []
+    if v.remoteSourceActionJobIDs.is_some():
+        auto u0 = v.remoteSourceActionJobIDs.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(mgn_json_str(x1))
+        parts.append("\"remoteSourceActionJobIDs\":" + mgn_json_arr(e1))
+    return mgn_json_obj(parts)
+
+# Serialize ListRemoteSourceActionsRequestFilters to a compact JSON object (declaration order).
+def list_remote_source_actions_request_filters_to_json(ListRemoteSourceActionsRequestFilters v) -> str:
+    list[str] parts = []
+    if v.remoteSourceActionIDs.is_some():
+        auto u0 = v.remoteSourceActionIDs.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(mgn_json_str(x1))
+        parts.append("\"remoteSourceActionIDs\":" + mgn_json_arr(e1))
+    return mgn_json_obj(parts)
+
 # Serialize ListWavesRequestFilters to a compact JSON object (declaration order).
 def list_waves_request_filters_to_json(ListWavesRequestFilters v) -> str:
     list[str] parts = []
@@ -3481,6 +4073,17 @@ def merge_operation_to_json(MergeOperation v) -> str:
         parts.append("\"mergeConstructs\":" + mgn_json_arr(e1))
     return mgn_json_obj(parts)
 
+# Serialize OperationConfigurationUnion to a compact JSON object (declaration order).
+def operation_configuration_union_to_json(OperationConfigurationUnion v) -> str:
+    list[str] parts = []
+    if v.securityGroup.is_some():
+        auto u0 = v.securityGroup.unwrap()
+        parts.append("\"securityGroup\":" + security_group_configuration_to_json(u0))
+    if v.securityGroupRule.is_some():
+        auto u1 = v.securityGroupRule.unwrap()
+        parts.append("\"securityGroupRule\":" + u1.to_json())
+    return mgn_json_obj(parts)
+
 # Serialize OperationUnion to a compact JSON object (declaration order).
 def operation_union_to_json(OperationUnion v) -> str:
     list[str] parts = []
@@ -3496,6 +4099,12 @@ def operation_union_to_json(OperationUnion v) -> str:
     if v.update.is_some():
         auto u3 = v.update.unwrap()
         parts.append("\"update\":" + update_operation_to_json(u3))
+    if v.updateV2.is_some():
+        auto u4 = v.updateV2.unwrap()
+        parts.append("\"updateV2\":" + update_operation_v2_to_json(u4))
+    if v.create.is_some():
+        auto u5 = v.create.unwrap()
+        parts.append("\"create\":" + create_operation_to_json(u5))
     return mgn_json_obj(parts)
 
 # Serialize PostLaunchActions to a compact JSON object (declaration order).
@@ -3519,6 +4128,89 @@ def post_launch_actions_to_json(PostLaunchActions v) -> str:
         for x5 in u4:
             e5.append(ssm_document_to_json(x5))
         parts.append("\"ssmDocuments\":" + mgn_json_arr(e5))
+    return mgn_json_obj(parts)
+
+# Serialize SecurityGroupAssociations to a compact JSON object (declaration order).
+def security_group_associations_to_json(SecurityGroupAssociations v) -> str:
+    list[str] parts = []
+    if v.cidrs.is_some():
+        auto u0 = v.cidrs.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(mgn_json_str(x1))
+        parts.append("\"cidrs\":" + mgn_json_arr(e1))
+    if v.vmUUIDs.is_some():
+        auto u2 = v.vmUUIDs.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(mgn_json_str(x3))
+        parts.append("\"vmUUIDs\":" + mgn_json_arr(e3))
+    if v.userProvidedIDs.is_some():
+        auto u4 = v.userProvidedIDs.unwrap()
+        list[str] e5 = []
+        for x5 in u4:
+            e5.append(mgn_json_str(x5))
+        parts.append("\"userProvidedIDs\":" + mgn_json_arr(e5))
+    return mgn_json_obj(parts)
+
+# Serialize SecurityGroupConfiguration to a compact JSON object (declaration order).
+def security_group_configuration_to_json(SecurityGroupConfiguration v) -> str:
+    list[str] parts = []
+    if v.associations.is_some():
+        auto u0 = v.associations.unwrap()
+        parts.append("\"associations\":" + security_group_associations_to_json(u0))
+    return mgn_json_obj(parts)
+
+# Serialize SegmentCreateOperation to a compact JSON object (declaration order).
+def segment_create_operation_to_json(SegmentCreateOperation v) -> str:
+    list[str] parts = []
+    parts.append("\"name\":" + mgn_json_str(v.name))
+    if v.description.is_some():
+        auto u0 = v.description.unwrap()
+        parts.append("\"description\":" + mgn_json_str(u0))
+    if v.targetAccount.is_some():
+        auto u1 = v.targetAccount.unwrap()
+        parts.append("\"targetAccount\":" + mgn_json_str(u1))
+    if v.scopeTags.is_some():
+        auto u2 = v.scopeTags.unwrap()
+        list[str] m3 = []
+        for k3 in sorted(u2.keys()):
+            m3.append(mgn_json_str(k3) + ":" + mgn_json_str(u2[k3]))
+        parts.append("\"scopeTags\":" + mgn_json_obj(m3))
+    return mgn_json_obj(parts)
+
+# Serialize SegmentOperation to a compact JSON object (declaration order).
+def segment_operation_to_json(SegmentOperation v) -> str:
+    list[str] parts = []
+    if v.create.is_some():
+        auto u0 = v.create.unwrap()
+        parts.append("\"create\":" + segment_create_operation_to_json(u0))
+    if v.update.is_some():
+        auto u1 = v.update.unwrap()
+        parts.append("\"update\":" + segment_update_operation_to_json(u1))
+    if v.delete.is_some():
+        auto u2 = v.delete.unwrap()
+        parts.append("\"delete\":" + u2.to_json())
+    return mgn_json_obj(parts)
+
+# Serialize SegmentUpdateOperation to a compact JSON object (declaration order).
+def segment_update_operation_to_json(SegmentUpdateOperation v) -> str:
+    list[str] parts = []
+    if v.name.is_some():
+        auto u0 = v.name.unwrap()
+        parts.append("\"name\":" + mgn_json_str(u0))
+    if v.description.is_some():
+        auto u1 = v.description.unwrap()
+        parts.append("\"description\":" + mgn_json_str(u1))
+    if v.targetAccount.is_some():
+        auto u2 = v.targetAccount.unwrap()
+        parts.append("\"targetAccount\":" + mgn_json_str(u2))
+    if v.scopeTags.is_some():
+        auto u3 = v.scopeTags.unwrap()
+        list[str] m4 = []
+        for k4 in sorted(u3.keys()):
+            m4.append(mgn_json_str(k4) + ":" + mgn_json_str(u3[k4]))
+        parts.append("\"scopeTags\":" + mgn_json_obj(m4))
     return mgn_json_obj(parts)
 
 # Serialize SourceServerActionsRequestFilters to a compact JSON object (declaration order).
@@ -3574,27 +4266,45 @@ def ssm_document_to_json(SsmDocument v) -> str:
 # Serialize StartNetworkMigrationMappingUpdateConstruct to a compact JSON object (declaration order).
 def start_network_migration_mapping_update_construct_to_json(StartNetworkMigrationMappingUpdateConstruct v) -> str:
     list[str] parts = []
-    parts.append("\"segmentID\":" + mgn_json_str(v.segmentID))
-    parts.append("\"constructID\":" + mgn_json_str(v.constructID))
+    if v.segmentID.is_some():
+        auto u0 = v.segmentID.unwrap()
+        parts.append("\"segmentID\":" + mgn_json_str(u0))
+    if v.segmentLogicalID.is_some():
+        auto u1 = v.segmentLogicalID.unwrap()
+        parts.append("\"segmentLogicalID\":" + mgn_json_str(u1))
+    if v.constructID.is_some():
+        auto u2 = v.constructID.unwrap()
+        parts.append("\"constructID\":" + mgn_json_str(u2))
     parts.append("\"constructType\":" + mgn_json_str(v.constructType))
+    if v.constructLogicalID.is_some():
+        auto u3 = v.constructLogicalID.unwrap()
+        parts.append("\"constructLogicalID\":" + mgn_json_str(u3))
     if v.operation.is_some():
-        auto u0 = v.operation.unwrap()
-        parts.append("\"operation\":" + operation_union_to_json(u0))
+        auto u4 = v.operation.unwrap()
+        parts.append("\"operation\":" + operation_union_to_json(u4))
     return mgn_json_obj(parts)
 
 # Serialize StartNetworkMigrationMappingUpdateSegment to a compact JSON object (declaration order).
 def start_network_migration_mapping_update_segment_to_json(StartNetworkMigrationMappingUpdateSegment v) -> str:
     list[str] parts = []
-    parts.append("\"segmentID\":" + mgn_json_str(v.segmentID))
+    if v.segmentID.is_some():
+        auto u0 = v.segmentID.unwrap()
+        parts.append("\"segmentID\":" + mgn_json_str(u0))
+    if v.segmentLogicalID.is_some():
+        auto u1 = v.segmentLogicalID.unwrap()
+        parts.append("\"segmentLogicalID\":" + mgn_json_str(u1))
+    if v.operation.is_some():
+        auto u2 = v.operation.unwrap()
+        parts.append("\"operation\":" + segment_operation_to_json(u2))
     if v.targetAccount.is_some():
-        auto u0 = v.targetAccount.unwrap()
-        parts.append("\"targetAccount\":" + mgn_json_str(u0))
+        auto u3 = v.targetAccount.unwrap()
+        parts.append("\"targetAccount\":" + mgn_json_str(u3))
     if v.scopeTags.is_some():
-        auto u1 = v.scopeTags.unwrap()
-        list[str] m2 = []
-        for k2 in sorted(u1.keys()):
-            m2.append(mgn_json_str(k2) + ":" + mgn_json_str(u1[k2]))
-        parts.append("\"scopeTags\":" + mgn_json_obj(m2))
+        auto u4 = v.scopeTags.unwrap()
+        list[str] m5 = []
+        for k5 in sorted(u4.keys()):
+            m5.append(mgn_json_str(k5) + ":" + mgn_json_str(u4[k5]))
+        parts.append("\"scopeTags\":" + mgn_json_obj(m5))
     return mgn_json_obj(parts)
 
 # Serialize TemplateActionsRequestFilters to a compact JSON object (declaration order).
@@ -3623,6 +4333,32 @@ def update_operation_to_json(UpdateOperation v) -> str:
         for k3 in sorted(u2.keys()):
             m3.append(mgn_json_str(k3) + ":" + mgn_json_str(u2[k3]))
         parts.append("\"properties\":" + mgn_json_obj(m3))
+    return mgn_json_obj(parts)
+
+# Serialize UpdateOperationV2 to a compact JSON object (declaration order).
+def update_operation_v2_to_json(UpdateOperationV2 v) -> str:
+    list[str] parts = []
+    if v.name.is_some():
+        auto u0 = v.name.unwrap()
+        parts.append("\"name\":" + mgn_json_str(u0))
+    if v.excluded.is_some():
+        auto u1 = v.excluded.unwrap()
+        parts.append("\"excluded\":" + json.dumps(JsonValue.Bool(u1)))
+    if v.properties.is_some():
+        auto u2 = v.properties.unwrap()
+        list[str] m3 = []
+        for k3 in sorted(u2.keys()):
+            m3.append(mgn_json_str(k3) + ":" + u2[k3].to_json())
+        parts.append("\"properties\":" + mgn_json_obj(m3))
+    if v.propertiesToDelete.is_some():
+        auto u4 = v.propertiesToDelete.unwrap()
+        list[str] e5 = []
+        for x5 in u4:
+            e5.append(mgn_json_str(x5))
+        parts.append("\"propertiesToDelete\":" + mgn_json_arr(e5))
+    if v.configuration.is_some():
+        auto u6 = v.configuration.unwrap()
+        parts.append("\"configuration\":" + operation_configuration_union_to_json(u6))
     return mgn_json_obj(parts)
 
 # A bound mgn client: credentials + region, threaded into every operation.
@@ -3748,48 +4484,51 @@ struct mgnClient:
         if input.mapAutoTaggingMpeID.is_some():
             auto u2 = input.mapAutoTaggingMpeID.unwrap()
             parts.append("\"mapAutoTaggingMpeID\":" + mgn_json_str(u2))
+        if input.mapAutoTaggingKey.is_some():
+            auto u3 = input.mapAutoTaggingKey.unwrap()
+            parts.append("\"mapAutoTaggingKey\":" + mgn_json_str(u3))
         if input.tags.is_some():
-            auto u3 = input.tags.unwrap()
-            list[str] m4 = []
-            for k4 in sorted(u3.keys()):
-                m4.append(mgn_json_str(k4) + ":" + mgn_json_str(u3[k4]))
-            parts.append("\"tags\":" + mgn_json_obj(m4))
+            auto u4 = input.tags.unwrap()
+            list[str] m5 = []
+            for k5 in sorted(u4.keys()):
+                m5.append(mgn_json_str(k5) + ":" + mgn_json_str(u4[k5]))
+            parts.append("\"tags\":" + mgn_json_obj(m5))
         if input.launchDisposition.is_some():
-            auto u5 = input.launchDisposition.unwrap()
-            parts.append("\"launchDisposition\":" + u5.to_json())
+            auto u6 = input.launchDisposition.unwrap()
+            parts.append("\"launchDisposition\":" + u6.to_json())
         if input.targetInstanceTypeRightSizingMethod.is_some():
-            auto u6 = input.targetInstanceTypeRightSizingMethod.unwrap()
-            parts.append("\"targetInstanceTypeRightSizingMethod\":" + u6.to_json())
+            auto u7 = input.targetInstanceTypeRightSizingMethod.unwrap()
+            parts.append("\"targetInstanceTypeRightSizingMethod\":" + u7.to_json())
         if input.copyPrivateIp.is_some():
-            auto u7 = input.copyPrivateIp.unwrap()
-            parts.append("\"copyPrivateIp\":" + json.dumps(JsonValue.Bool(u7)))
+            auto u8 = input.copyPrivateIp.unwrap()
+            parts.append("\"copyPrivateIp\":" + json.dumps(JsonValue.Bool(u8)))
         if input.associatePublicIpAddress.is_some():
-            auto u8 = input.associatePublicIpAddress.unwrap()
-            parts.append("\"associatePublicIpAddress\":" + json.dumps(JsonValue.Bool(u8)))
+            auto u9 = input.associatePublicIpAddress.unwrap()
+            parts.append("\"associatePublicIpAddress\":" + json.dumps(JsonValue.Bool(u9)))
         if input.copyTags.is_some():
-            auto u9 = input.copyTags.unwrap()
-            parts.append("\"copyTags\":" + json.dumps(JsonValue.Bool(u9)))
+            auto u10 = input.copyTags.unwrap()
+            parts.append("\"copyTags\":" + json.dumps(JsonValue.Bool(u10)))
         if input.licensing.is_some():
-            auto u10 = input.licensing.unwrap()
-            parts.append("\"licensing\":" + u10.to_json())
+            auto u11 = input.licensing.unwrap()
+            parts.append("\"licensing\":" + u11.to_json())
         if input.bootMode.is_some():
-            auto u11 = input.bootMode.unwrap()
-            parts.append("\"bootMode\":" + u11.to_json())
+            auto u12 = input.bootMode.unwrap()
+            parts.append("\"bootMode\":" + u12.to_json())
         if input.smallVolumeMaxSize.is_some():
-            auto u12 = input.smallVolumeMaxSize.unwrap()
-            parts.append("\"smallVolumeMaxSize\":" + str(u12))
+            auto u13 = input.smallVolumeMaxSize.unwrap()
+            parts.append("\"smallVolumeMaxSize\":" + str(u13))
         if input.smallVolumeConf.is_some():
-            auto u13 = input.smallVolumeConf.unwrap()
-            parts.append("\"smallVolumeConf\":" + u13.to_json())
+            auto u14 = input.smallVolumeConf.unwrap()
+            parts.append("\"smallVolumeConf\":" + u14.to_json())
         if input.largeVolumeConf.is_some():
-            auto u14 = input.largeVolumeConf.unwrap()
-            parts.append("\"largeVolumeConf\":" + u14.to_json())
+            auto u15 = input.largeVolumeConf.unwrap()
+            parts.append("\"largeVolumeConf\":" + u15.to_json())
         if input.enableParametersEncryption.is_some():
-            auto u15 = input.enableParametersEncryption.unwrap()
-            parts.append("\"enableParametersEncryption\":" + json.dumps(JsonValue.Bool(u15)))
+            auto u16 = input.enableParametersEncryption.unwrap()
+            parts.append("\"enableParametersEncryption\":" + json.dumps(JsonValue.Bool(u16)))
         if input.parametersEncryptionKey.is_some():
-            auto u16 = input.parametersEncryptionKey.unwrap()
-            parts.append("\"parametersEncryptionKey\":" + mgn_json_str(u16))
+            auto u17 = input.parametersEncryptionKey.unwrap()
+            parts.append("\"parametersEncryptionKey\":" + mgn_json_str(u17))
         auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
 
@@ -3799,42 +4538,77 @@ struct mgnClient:
         auto host = endpoints.regional_host(mgn_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/network-migration/CreateNetworkMigrationDefinition", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         list[str] parts = []
+        if input.clientToken.is_some():
+            auto u0 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + mgn_json_str(u0))
+        parts.append("\"name\":" + mgn_json_str(input.name))
+        if input.description.is_some():
+            auto u1 = input.description.unwrap()
+            parts.append("\"description\":" + mgn_json_str(u1))
+        if input.sourceConfigurations.is_some():
+            auto u2 = input.sourceConfigurations.unwrap()
+            list[str] e3 = []
+            for x3 in u2:
+                e3.append(x3.to_json())
+            parts.append("\"sourceConfigurations\":" + mgn_json_arr(e3))
+        if input.definitionType.is_some():
+            auto u4 = input.definitionType.unwrap()
+            parts.append("\"definitionType\":" + u4.to_json())
+        parts.append("\"targetS3Configuration\":" + input.targetS3Configuration.to_json())
+        parts.append("\"targetNetwork\":" + input.targetNetwork.to_json())
+        if input.targetDeployment.is_some():
+            auto u5 = input.targetDeployment.unwrap()
+            parts.append("\"targetDeployment\":" + u5.to_json())
+        if input.vpcProvisioningStrategy.is_some():
+            auto u6 = input.vpcProvisioningStrategy.unwrap()
+            parts.append("\"vpcProvisioningStrategy\":" + u6.to_json())
+        if input.cidrMappings.is_some():
+            auto u7 = input.cidrMappings.unwrap()
+            list[str] e8 = []
+            for x8 in u7:
+                e8.append(x8.to_json())
+            parts.append("\"cidrMappings\":" + mgn_json_arr(e8))
+        if input.tags.is_some():
+            auto u9 = input.tags.unwrap()
+            list[str] m10 = []
+            for k10 in sorted(u9.keys()):
+                m10.append(mgn_json_str(k10) + ":" + mgn_json_str(u9[k10]))
+            parts.append("\"tags\":" + mgn_json_obj(m10))
+        if input.scopeTags.is_some():
+            auto u11 = input.scopeTags.unwrap()
+            list[str] m12 = []
+            for k12 in sorted(u11.keys()):
+                m12.append(mgn_json_str(k12) + ":" + mgn_json_str(u11[k12]))
+            parts.append("\"scopeTags\":" + mgn_json_obj(m12))
+        auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
+
+    # CreateRemoteSourceAction  POST /CreateRemoteSourceAction
+    # errors: ConflictException, ServiceQuotaExceededException, UninitializedAccountException, ValidationException
+    def create_remote_source_action(self, CreateRemoteSourceActionRequest input) -> str:
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/CreateRemoteSourceAction", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
         parts.append("\"name\":" + mgn_json_str(input.name))
         if input.description.is_some():
             auto u0 = input.description.unwrap()
             parts.append("\"description\":" + mgn_json_str(u0))
-        if input.sourceConfigurations.is_some():
-            auto u1 = input.sourceConfigurations.unwrap()
-            list[str] e2 = []
-            for x2 in u1:
-                e2.append(x2.to_json())
-            parts.append("\"sourceConfigurations\":" + mgn_json_arr(e2))
-        parts.append("\"targetS3Configuration\":" + input.targetS3Configuration.to_json())
-        parts.append("\"targetNetwork\":" + input.targetNetwork.to_json())
-        if input.targetDeployment.is_some():
-            auto u3 = input.targetDeployment.unwrap()
-            parts.append("\"targetDeployment\":" + u3.to_json())
-        if input.vpcProvisioningStrategy.is_some():
-            auto u4 = input.vpcProvisioningStrategy.unwrap()
-            parts.append("\"vpcProvisioningStrategy\":" + u4.to_json())
-        if input.cidrMappings.is_some():
-            auto u5 = input.cidrMappings.unwrap()
-            list[str] e6 = []
-            for x6 in u5:
-                e6.append(x6.to_json())
-            parts.append("\"cidrMappings\":" + mgn_json_arr(e6))
+        parts.append("\"ssmParameterName\":" + mgn_json_str(input.ssmParameterName))
+        if input.timeoutSeconds.is_some():
+            auto u1 = input.timeoutSeconds.unwrap()
+            parts.append("\"timeoutSeconds\":" + str(u1))
+        if input.operatingSystem.is_some():
+            auto u2 = input.operatingSystem.unwrap()
+            parts.append("\"operatingSystem\":" + mgn_json_str(u2))
         if input.tags.is_some():
-            auto u7 = input.tags.unwrap()
-            list[str] m8 = []
-            for k8 in sorted(u7.keys()):
-                m8.append(mgn_json_str(k8) + ":" + mgn_json_str(u7[k8]))
-            parts.append("\"tags\":" + mgn_json_obj(m8))
-        if input.scopeTags.is_some():
-            auto u9 = input.scopeTags.unwrap()
-            list[str] m10 = []
-            for k10 in sorted(u9.keys()):
-                m10.append(mgn_json_str(k10) + ":" + mgn_json_str(u9[k10]))
-            parts.append("\"scopeTags\":" + mgn_json_obj(m10))
+            auto u3 = input.tags.unwrap()
+            list[str] m4 = []
+            for k4 in sorted(u3.keys()):
+                m4.append(mgn_json_str(k4) + ":" + mgn_json_str(u3[k4]))
+            parts.append("\"tags\":" + mgn_json_obj(m4))
+        if input.accountID.is_some():
+            auto u5 = input.accountID.unwrap()
+            parts.append("\"accountID\":" + mgn_json_str(u5))
         auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
 
@@ -3879,9 +4653,12 @@ struct mgnClient:
         if input.storeSnapshotOnLocalZone.is_some():
             auto u7 = input.storeSnapshotOnLocalZone.unwrap()
             parts.append("\"storeSnapshotOnLocalZone\":" + json.dumps(JsonValue.Bool(u7)))
+        if input.outpostSnapshotLocation.is_some():
+            auto u8 = input.outpostSnapshotLocation.unwrap()
+            parts.append("\"outpostSnapshotLocation\":" + u8.to_json())
         if input.storageConfiguration.is_some():
-            auto u8 = input.storageConfiguration.unwrap()
-            parts.append("\"storageConfiguration\":" + u8.to_json())
+            auto u9 = input.storageConfiguration.unwrap()
+            parts.append("\"storageConfiguration\":" + u9.to_json())
         auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
 
@@ -3949,6 +4726,15 @@ struct mgnClient:
         auto host = endpoints.regional_host(mgn_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/network-migration/DeleteNetworkMigrationDefinition", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = DeleteNetworkMigrationDefinitionDocument(networkMigrationDefinitionID=input.networkMigrationDefinitionID)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
+
+    # DeleteRemoteSourceAction  POST /DeleteRemoteSourceAction
+    # errors: ConflictException, ResourceNotFoundException, UninitializedAccountException, ValidationException
+    def delete_remote_source_action(self, DeleteRemoteSourceActionRequest input) -> str:
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/DeleteRemoteSourceAction", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = DeleteRemoteSourceActionDocument(remoteSourceActionID=input.remoteSourceActionID, accountID=input.accountID)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
 
@@ -4151,6 +4937,15 @@ struct mgnClient:
         auto host = endpoints.regional_host(mgn_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/GetLaunchConfiguration", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = GetLaunchConfigurationDocument(sourceServerID=input.sourceServerID, accountID=input.accountID)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
+
+    # GetLaunchConfigurationDefaults  POST /GetLaunchConfigurationDefaults
+    # errors: ResourceNotFoundException, UninitializedAccountException, ValidationException
+    def get_launch_configuration_defaults(self, GetLaunchConfigurationDefaultsRequest input) -> str:
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/GetLaunchConfigurationDefaults", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = GetLaunchConfigurationDefaultsDocument(sourceServerID=input.sourceServerID, accountID=input.accountID)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
 
@@ -4454,6 +5249,37 @@ struct mgnClient:
         auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
 
+    # ListNetworkMigrationInsights  POST /network-migration/ListNetworkMigrationInsights
+    # errors: AccessDeniedException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_network_migration_insights(self, ListNetworkMigrationInsightsRequest input) -> str:
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/network-migration/ListNetworkMigrationInsights", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"networkMigrationDefinitionID\":" + mgn_json_str(input.networkMigrationDefinitionID))
+        if input.networkMigrationExecutionID.is_some():
+            auto u0 = input.networkMigrationExecutionID.unwrap()
+            parts.append("\"networkMigrationExecutionID\":" + mgn_json_str(u0))
+        if input.producerID.is_some():
+            auto u1 = input.producerID.unwrap()
+            parts.append("\"producerID\":" + mgn_json_str(u1))
+        if input.segmentID.is_some():
+            auto u2 = input.segmentID.unwrap()
+            parts.append("\"segmentID\":" + mgn_json_str(u2))
+        if input.constructID.is_some():
+            auto u3 = input.constructID.unwrap()
+            parts.append("\"constructID\":" + mgn_json_str(u3))
+        if input.filters.is_some():
+            auto u4 = input.filters.unwrap()
+            parts.append("\"filters\":" + list_network_migration_insights_filters_to_json(u4))
+        if input.maxResults.is_some():
+            auto u5 = input.maxResults.unwrap()
+            parts.append("\"maxResults\":" + str(u5))
+        if input.nextToken.is_some():
+            auto u6 = input.nextToken.unwrap()
+            parts.append("\"nextToken\":" + mgn_json_str(u6))
+        auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
+
     # ListNetworkMigrationMapperSegmentConstructs  POST /network-migration/ListNetworkMigrationMapperSegmentConstructs
     # errors: AccessDeniedException, ResourceNotFoundException, ThrottlingException, ValidationException
     def list_network_migration_mapper_segment_constructs(self, ListNetworkMigrationMapperSegmentConstructsRequest input) -> str:
@@ -4472,6 +5298,12 @@ struct mgnClient:
         if input.nextToken.is_some():
             auto u2 = input.nextToken.unwrap()
             parts.append("\"nextToken\":" + mgn_json_str(u2))
+        if input.includeEnrichedProperties.is_some():
+            auto u3 = input.includeEnrichedProperties.unwrap()
+            parts.append("\"includeEnrichedProperties\":" + json.dumps(JsonValue.Bool(u3)))
+        if input.includeConfiguration.is_some():
+            auto u4 = input.includeConfiguration.unwrap()
+            parts.append("\"includeConfiguration\":" + json.dumps(JsonValue.Bool(u4)))
         auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
 
@@ -4532,6 +5364,79 @@ struct mgnClient:
         if input.nextToken.is_some():
             auto u2 = input.nextToken.unwrap()
             parts.append("\"nextToken\":" + mgn_json_str(u2))
+        auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
+
+    # ListRemoteSourceActionInvocationResults  POST /ListRemoteSourceActionInvocationResults
+    # errors: ResourceNotFoundException, UninitializedAccountException, ValidationException
+    def list_remote_source_action_invocation_results(self, ListRemoteSourceActionInvocationResultsRequest input) -> str:
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/ListRemoteSourceActionInvocationResults", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = ListRemoteSourceActionInvocationResultsDocument(sourceServerID=input.sourceServerID, maxResults=input.maxResults, nextToken=input.nextToken, accountID=input.accountID)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
+
+    # ListRemoteSourceActionInvocations  POST /ListRemoteSourceActionInvocations
+    # errors: ResourceNotFoundException, UninitializedAccountException, ValidationException
+    def list_remote_source_action_invocations(self, ListRemoteSourceActionInvocationsRequest input) -> str:
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/ListRemoteSourceActionInvocations", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"remoteSourceActionJobID\":" + mgn_json_str(input.remoteSourceActionJobID))
+        if input.filters.is_some():
+            auto u0 = input.filters.unwrap()
+            parts.append("\"filters\":" + list_remote_source_action_invocations_request_filters_to_json(u0))
+        if input.maxResults.is_some():
+            auto u1 = input.maxResults.unwrap()
+            parts.append("\"maxResults\":" + str(u1))
+        if input.nextToken.is_some():
+            auto u2 = input.nextToken.unwrap()
+            parts.append("\"nextToken\":" + mgn_json_str(u2))
+        if input.accountID.is_some():
+            auto u3 = input.accountID.unwrap()
+            parts.append("\"accountID\":" + mgn_json_str(u3))
+        auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
+
+    # ListRemoteSourceActionJobs  POST /ListRemoteSourceActionJobs
+    # errors: UninitializedAccountException, ValidationException
+    def list_remote_source_action_jobs(self, ListRemoteSourceActionJobsRequest input) -> str:
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/ListRemoteSourceActionJobs", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.filters.is_some():
+            auto u0 = input.filters.unwrap()
+            parts.append("\"filters\":" + list_remote_source_action_jobs_request_filters_to_json(u0))
+        if input.maxResults.is_some():
+            auto u1 = input.maxResults.unwrap()
+            parts.append("\"maxResults\":" + str(u1))
+        if input.nextToken.is_some():
+            auto u2 = input.nextToken.unwrap()
+            parts.append("\"nextToken\":" + mgn_json_str(u2))
+        if input.accountID.is_some():
+            auto u3 = input.accountID.unwrap()
+            parts.append("\"accountID\":" + mgn_json_str(u3))
+        auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
+
+    # ListRemoteSourceActions  POST /ListRemoteSourceActions
+    # errors: UninitializedAccountException, ValidationException
+    def list_remote_source_actions(self, ListRemoteSourceActionsRequest input) -> str:
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/ListRemoteSourceActions", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.filters.is_some():
+            auto u0 = input.filters.unwrap()
+            parts.append("\"filters\":" + list_remote_source_actions_request_filters_to_json(u0))
+        if input.maxResults.is_some():
+            auto u1 = input.maxResults.unwrap()
+            parts.append("\"maxResults\":" + str(u1))
+        if input.nextToken.is_some():
+            auto u2 = input.nextToken.unwrap()
+            parts.append("\"nextToken\":" + mgn_json_str(u2))
+        if input.accountID.is_some():
+            auto u3 = input.accountID.unwrap()
+            parts.append("\"accountID\":" + mgn_json_str(u3))
         auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
 
@@ -4897,6 +5802,36 @@ struct mgnClient:
         auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
 
+    # StartRemoteSourceActionJob  POST /StartRemoteSourceActionJob
+    # errors: ConflictException, ResourceNotFoundException, ServiceQuotaExceededException, UninitializedAccountException, ValidationException
+    def start_remote_source_action_job(self, StartRemoteSourceActionJobRequest input) -> str:
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/StartRemoteSourceActionJob", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        list[str] e0 = []
+        for x0 in input.remoteSourceActionArns:
+            e0.append(mgn_json_str(x0))
+        parts.append("\"remoteSourceActionArns\":" + mgn_json_arr(e0))
+        parts.append("\"connectorArn\":" + mgn_json_str(input.connectorArn))
+        list[str] e1 = []
+        for x1 in input.sourceServerArns:
+            e1.append(mgn_json_str(x1))
+        parts.append("\"sourceServerArns\":" + mgn_json_arr(e1))
+        if input.clientToken.is_some():
+            auto u2 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + mgn_json_str(u2))
+        if input.tags.is_some():
+            auto u3 = input.tags.unwrap()
+            list[str] m4 = []
+            for k4 in sorted(u3.keys()):
+                m4.append(mgn_json_str(k4) + ":" + mgn_json_str(u3[k4]))
+            parts.append("\"tags\":" + mgn_json_obj(m4))
+        if input.accountID.is_some():
+            auto u5 = input.accountID.unwrap()
+            parts.append("\"accountID\":" + mgn_json_str(u5))
+        auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
+
     # StartReplication  POST /StartReplication
     # errors: ConflictException, ResourceNotFoundException, ServiceQuotaExceededException, UninitializedAccountException, ValidationException
     def start_replication(self, StartReplicationRequest input) -> str:
@@ -5058,10 +5993,22 @@ struct mgnClient:
         if input.mapAutoTaggingMpeID.is_some():
             auto u9 = input.mapAutoTaggingMpeID.unwrap()
             parts.append("\"mapAutoTaggingMpeID\":" + mgn_json_str(u9))
+        if input.mapAutoTaggingKey.is_some():
+            auto u10 = input.mapAutoTaggingKey.unwrap()
+            parts.append("\"mapAutoTaggingKey\":" + mgn_json_str(u10))
         if input.accountID.is_some():
-            auto u10 = input.accountID.unwrap()
-            parts.append("\"accountID\":" + mgn_json_str(u10))
+            auto u11 = input.accountID.unwrap()
+            parts.append("\"accountID\":" + mgn_json_str(u11))
         auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
+
+    # UpdateLaunchConfigurationDefaults  POST /UpdateLaunchConfigurationDefaults
+    # errors: ResourceNotFoundException, UninitializedAccountException, ValidationException
+    def update_launch_configuration_defaults(self, UpdateLaunchConfigurationDefaultsRequest input) -> str:
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/UpdateLaunchConfigurationDefaults", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = UpdateLaunchConfigurationDefaultsDocument(sourceServerID=input.sourceServerID, accountID=input.accountID, smallVolumeMaxSize=input.smallVolumeMaxSize, smallVolumeConfiguration=input.smallVolumeConfiguration, largeVolumeConfiguration=input.largeVolumeConfiguration)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
 
     # UpdateLaunchConfigurationTemplate  POST /UpdateLaunchConfigurationTemplate
@@ -5080,42 +6027,45 @@ struct mgnClient:
         if input.mapAutoTaggingMpeID.is_some():
             auto u2 = input.mapAutoTaggingMpeID.unwrap()
             parts.append("\"mapAutoTaggingMpeID\":" + mgn_json_str(u2))
+        if input.mapAutoTaggingKey.is_some():
+            auto u3 = input.mapAutoTaggingKey.unwrap()
+            parts.append("\"mapAutoTaggingKey\":" + mgn_json_str(u3))
         if input.launchDisposition.is_some():
-            auto u3 = input.launchDisposition.unwrap()
-            parts.append("\"launchDisposition\":" + u3.to_json())
+            auto u4 = input.launchDisposition.unwrap()
+            parts.append("\"launchDisposition\":" + u4.to_json())
         if input.targetInstanceTypeRightSizingMethod.is_some():
-            auto u4 = input.targetInstanceTypeRightSizingMethod.unwrap()
-            parts.append("\"targetInstanceTypeRightSizingMethod\":" + u4.to_json())
+            auto u5 = input.targetInstanceTypeRightSizingMethod.unwrap()
+            parts.append("\"targetInstanceTypeRightSizingMethod\":" + u5.to_json())
         if input.copyPrivateIp.is_some():
-            auto u5 = input.copyPrivateIp.unwrap()
-            parts.append("\"copyPrivateIp\":" + json.dumps(JsonValue.Bool(u5)))
+            auto u6 = input.copyPrivateIp.unwrap()
+            parts.append("\"copyPrivateIp\":" + json.dumps(JsonValue.Bool(u6)))
         if input.associatePublicIpAddress.is_some():
-            auto u6 = input.associatePublicIpAddress.unwrap()
-            parts.append("\"associatePublicIpAddress\":" + json.dumps(JsonValue.Bool(u6)))
+            auto u7 = input.associatePublicIpAddress.unwrap()
+            parts.append("\"associatePublicIpAddress\":" + json.dumps(JsonValue.Bool(u7)))
         if input.copyTags.is_some():
-            auto u7 = input.copyTags.unwrap()
-            parts.append("\"copyTags\":" + json.dumps(JsonValue.Bool(u7)))
+            auto u8 = input.copyTags.unwrap()
+            parts.append("\"copyTags\":" + json.dumps(JsonValue.Bool(u8)))
         if input.licensing.is_some():
-            auto u8 = input.licensing.unwrap()
-            parts.append("\"licensing\":" + u8.to_json())
+            auto u9 = input.licensing.unwrap()
+            parts.append("\"licensing\":" + u9.to_json())
         if input.bootMode.is_some():
-            auto u9 = input.bootMode.unwrap()
-            parts.append("\"bootMode\":" + u9.to_json())
+            auto u10 = input.bootMode.unwrap()
+            parts.append("\"bootMode\":" + u10.to_json())
         if input.smallVolumeMaxSize.is_some():
-            auto u10 = input.smallVolumeMaxSize.unwrap()
-            parts.append("\"smallVolumeMaxSize\":" + str(u10))
+            auto u11 = input.smallVolumeMaxSize.unwrap()
+            parts.append("\"smallVolumeMaxSize\":" + str(u11))
         if input.smallVolumeConf.is_some():
-            auto u11 = input.smallVolumeConf.unwrap()
-            parts.append("\"smallVolumeConf\":" + u11.to_json())
+            auto u12 = input.smallVolumeConf.unwrap()
+            parts.append("\"smallVolumeConf\":" + u12.to_json())
         if input.largeVolumeConf.is_some():
-            auto u12 = input.largeVolumeConf.unwrap()
-            parts.append("\"largeVolumeConf\":" + u12.to_json())
+            auto u13 = input.largeVolumeConf.unwrap()
+            parts.append("\"largeVolumeConf\":" + u13.to_json())
         if input.enableParametersEncryption.is_some():
-            auto u13 = input.enableParametersEncryption.unwrap()
-            parts.append("\"enableParametersEncryption\":" + json.dumps(JsonValue.Bool(u13)))
+            auto u14 = input.enableParametersEncryption.unwrap()
+            parts.append("\"enableParametersEncryption\":" + json.dumps(JsonValue.Bool(u14)))
         if input.parametersEncryptionKey.is_some():
-            auto u14 = input.parametersEncryptionKey.unwrap()
-            parts.append("\"parametersEncryptionKey\":" + mgn_json_str(u14))
+            auto u15 = input.parametersEncryptionKey.unwrap()
+            parts.append("\"parametersEncryptionKey\":" + mgn_json_str(u15))
         auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
 
@@ -5162,6 +6112,9 @@ struct mgnClient:
             for k11 in sorted(u10.keys()):
                 m11.append(mgn_json_str(k11) + ":" + mgn_json_str(u10[k11]))
             parts.append("\"scopeTags\":" + mgn_json_obj(m11))
+        if input.definitionType.is_some():
+            auto u12 = input.definitionType.unwrap()
+            parts.append("\"definitionType\":" + u12.to_json())
         auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
 
@@ -5181,6 +6134,15 @@ struct mgnClient:
                 m1.append(mgn_json_str(k1) + ":" + mgn_json_str(u0[k1]))
             parts.append("\"scopeTags\":" + mgn_json_obj(m1))
         auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
+
+    # UpdateRemoteSourceAction  POST /UpdateRemoteSourceAction
+    # errors: ConflictException, ResourceNotFoundException, UninitializedAccountException, ValidationException
+    def update_remote_source_action(self, UpdateRemoteSourceActionRequest input) -> str:
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/UpdateRemoteSourceAction", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = UpdateRemoteSourceActionDocument(remoteSourceActionID=input.remoteSourceActionID, name=input.name, description=input.description, ssmParameterName=input.ssmParameterName, timeoutSeconds=input.timeoutSeconds, operatingSystem=input.operatingSystem, accountID=input.accountID)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
 
     # UpdateReplicationConfiguration  POST /UpdateReplicationConfiguration
@@ -5253,9 +6215,12 @@ struct mgnClient:
         if input.storeSnapshotOnLocalZone.is_some():
             auto u20 = input.storeSnapshotOnLocalZone.unwrap()
             parts.append("\"storeSnapshotOnLocalZone\":" + json.dumps(JsonValue.Bool(u20)))
+        if input.outpostSnapshotLocation.is_some():
+            auto u21 = input.outpostSnapshotLocation.unwrap()
+            parts.append("\"outpostSnapshotLocation\":" + u21.to_json())
         if input.storageConfiguration.is_some():
-            auto u21 = input.storageConfiguration.unwrap()
-            parts.append("\"storageConfiguration\":" + u21.to_json())
+            auto u22 = input.storageConfiguration.unwrap()
+            parts.append("\"storageConfiguration\":" + u22.to_json())
         auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
 
@@ -5320,9 +6285,12 @@ struct mgnClient:
         if input.storeSnapshotOnLocalZone.is_some():
             auto u17 = input.storeSnapshotOnLocalZone.unwrap()
             parts.append("\"storeSnapshotOnLocalZone\":" + json.dumps(JsonValue.Bool(u17)))
+        if input.outpostSnapshotLocation.is_some():
+            auto u18 = input.outpostSnapshotLocation.unwrap()
+            parts.append("\"outpostSnapshotLocation\":" + u18.to_json())
         if input.storageConfiguration.is_some():
-            auto u18 = input.storageConfiguration.unwrap()
-            parts.append("\"storageConfiguration\":" + u18.to_json())
+            auto u19 = input.storageConfiguration.unwrap()
+            parts.append("\"storageConfiguration\":" + u19.to_json())
         auto bp = restjson.rest_json_document(b, mgn_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, mgn_service(), self.region, host)
 
@@ -5639,6 +6607,19 @@ struct mgnClient:
                 break
             input.nextToken = Optional.Some(np.token)
 
+    # Paginator for ListNetworkMigrationInsights — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: items).
+    def paginate_list_network_migration_insights(self, ListNetworkMigrationInsightsRequest input):
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        while True:
+            auto raw = self.list_network_migration_insights(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
     # Paginator for ListNetworkMigrationMapperSegmentConstructs — yields each Response page, threading the
     # nextToken -> nextToken continuation token until it is absent (result key: items).
     def paginate_list_network_migration_mapper_segment_constructs(self, ListNetworkMigrationMapperSegmentConstructsRequest input):
@@ -5684,6 +6665,58 @@ struct mgnClient:
         auto host = endpoints.regional_host(mgn_service(), self.region)
         while True:
             auto raw = self.list_network_migration_mappings(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListRemoteSourceActionInvocationResults — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: items).
+    def paginate_list_remote_source_action_invocation_results(self, ListRemoteSourceActionInvocationResultsRequest input):
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        while True:
+            auto raw = self.list_remote_source_action_invocation_results(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListRemoteSourceActionInvocations — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: items).
+    def paginate_list_remote_source_action_invocations(self, ListRemoteSourceActionInvocationsRequest input):
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        while True:
+            auto raw = self.list_remote_source_action_invocations(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListRemoteSourceActionJobs — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: items).
+    def paginate_list_remote_source_action_jobs(self, ListRemoteSourceActionJobsRequest input):
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        while True:
+            auto raw = self.list_remote_source_action_jobs(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListRemoteSourceActions — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: items).
+    def paginate_list_remote_source_actions(self, ListRemoteSourceActionsRequest input):
+        auto host = endpoints.regional_host(mgn_service(), self.region)
+        while True:
+            auto raw = self.list_remote_source_actions(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "nextToken")

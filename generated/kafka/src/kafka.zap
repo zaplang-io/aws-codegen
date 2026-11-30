@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 64 operations — 64 with a generated method,
+# Coverage (rest-json): 73 operations — 73 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   270 structs (193 @derive(Json)), 27 enums, 17 error variants.
-#   14 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   295 structs (207 @derive(Json)), 34 enums, 17 error variants.
+#   17 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -42,6 +42,22 @@ def kafka_service() -> str:
     return "kafka"
 
 # --- enums -----------------------------------------------------------------
+
+@derive(Json)
+@json(open)
+enum AssessmentStatus:
+    IN_PROGRESS
+    COMPLETE
+    FAILED
+    DELETING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum BrokerNodeType:
+    STANDARD
+    EXPRESS
+    Unknown(str value)
 
 @derive(Json)
 @json(open)
@@ -120,6 +136,24 @@ enum EnhancedMonitoring:
     PER_BROKER
     PER_TOPIC_PER_BROKER
     PER_TOPIC_PER_PARTITION
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FindingCategory:
+    INFRASTRUCTURE
+    BROKER_CONFIGURATION
+    TOPIC_CONFIGURATION
+    CAPACITY
+    HEALTH
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FindingSeverity:
+    ERROR
+    WARNING
+    INFO
     Unknown(str value)
 
 @derive(Json)
@@ -231,6 +265,31 @@ enum TokenEndpointAuthenticationMethod:
 
 @derive(Json)
 @json(open)
+enum TopicReassignment:
+    AUTO
+    MANUAL
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TopicReassignmentMode:
+    AUTO
+    MANUAL
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TopicReassignmentStatus:
+    PENDING
+    IN_PROGRESS
+    STOPPING
+    COMPLETE
+    FAILED
+    STOPPED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum TopicState:
     CREATING
     UPDATING
@@ -277,6 +336,40 @@ struct AmazonMskCluster:
 struct ApacheKafkaCluster:
     str ApacheKafkaClusterId
     str BootstrapBrokerString
+
+@derive(Json)
+struct AssessmentFinding:
+    FindingCategory Category
+    str FindingId
+    str Message
+    Optional[FindingRemediation] Remediation
+    Optional[str] Resource
+    FindingSeverity Severity
+
+# no @derive(Json): member(s) Tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AssessmentInfo:
+    Optional[str] AssessmentArn
+    Optional[str] AssessmentType
+    Optional[str] ClusterArn
+    Optional[DateTime] CreationTime
+    Optional[AssessmentStatus] Status
+    Optional[dict[str, str]] Tags
+
+@derive(Json)
+struct AssessmentParameters:
+    Optional[str] TargetInstanceType
+
+# no @derive(Json): member(s) ByCategory: dict[str, int64], BySeverity: dict[str, int64] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AssessmentSummary:
+    Optional[dict[str, int64]] ByCategory
+    Optional[dict[str, int64]] BySeverity
+    Optional[bool] FindingsCapped
+    Optional[bool] HasBlockingFindings
+    Optional[int64] TotalFindings
 
 @derive(Json)
 struct AuthorizerLogs:
@@ -352,6 +445,7 @@ struct BrokerNodeGroupInfo:
 struct BrokerNodeInfo:
     Optional[str] AttachedENIId
     Optional[float64] BrokerId
+    Optional[BrokerNodeType] BrokerNodeType
     Optional[str] ClientSubnet
     Optional[str] ClientVpcIpAddress
     Optional[BrokerSoftwareInfo] CurrentBrokerSoftwareInfo
@@ -362,6 +456,11 @@ struct BrokerSoftwareInfo:
     Optional[str] ConfigurationArn
     Optional[int64] ConfigurationRevision
     Optional[str] KafkaVersion
+
+@derive(Json)
+struct BrokerTypeUpgradeInfo:
+    Optional[TopicReassignmentMode] TopicReassignmentMode
+    Optional[str] TopicReassignmentOperationArn
 
 @derive(Json)
 struct Catalog:
@@ -462,6 +561,7 @@ struct ClusterInfo:
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ClusterOperationInfo:
+    Optional[BrokerTypeUpgradeInfo] BrokerTypeUpgradeInfo
     Optional[str] ClientRequestId
     Optional[str] ClusterArn
     Optional[DateTime] CreationTime
@@ -503,6 +603,7 @@ struct ClusterOperationV2:
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ClusterOperationV2Provisioned:
+    Optional[BrokerTypeUpgradeInfo] BrokerTypeUpgradeInfo
     Optional[list[ClusterOperationStep]] OperationSteps
     Optional[MutableClusterInfo] SourceClusterInfo
     Optional[MutableClusterInfo] TargetClusterInfo
@@ -597,6 +698,23 @@ struct ControllerMovedException:
 # (zaplang-io/zap#424).
 struct ControllerNodeInfo:
     Optional[list[str]] Endpoints
+
+# rest-json request for CreateAssessmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateAssessmentRequest:
+    Optional[AssessmentParameters] AssessmentParameters
+    str AssessmentType
+    str ClusterArn
+    Optional[dict[str, str]] Tags
+
+@derive(Json)
+struct CreateAssessmentResponse:
+    Optional[str] AssessmentArn
+    Optional[str] AssessmentType
+    Optional[str] ClusterArn
+    @json(timestamp="iso8601")
+    Optional[DateTime] CreationTime
+    Optional[AssessmentStatus] Status
 
 # rest-json request for CreateChannelRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -731,6 +849,17 @@ struct DeadLetterQueueS3:
     Optional[str] ErrorOutputPrefix
     Optional[str] ExpectedBucketOwner
 
+# rest-json request for DeleteAssessmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteAssessmentRequest:
+    str AssessmentArn
+    str ClusterArn
+
+@derive(Json)
+struct DeleteAssessmentResponse:
+    Optional[str] AssessmentArn
+    Optional[AssessmentStatus] Status
+
 # rest-json request for DeleteChannelRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct DeleteChannelRequest:
@@ -805,6 +934,27 @@ struct DeleteVpcConnectionRequest:
 struct DeleteVpcConnectionResponse:
     Optional[str] VpcConnectionArn
     Optional[VpcConnectionState] State
+
+# rest-json request for DescribeAssessmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DescribeAssessmentRequest:
+    str AssessmentArn
+    str ClusterArn
+
+# no @derive(Json): member(s) Summary: AssessmentSummary, Tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeAssessmentResponse:
+    Optional[str] AssessmentArn
+    Optional[AssessmentParameters] AssessmentParameters
+    Optional[str] AssessmentType
+    Optional[str] ClusterArn
+    Optional[DateTime] CompletionTime
+    Optional[DateTime] CreationTime
+    Optional[AssessmentStatus] Status
+    Optional[str] StatusMessage
+    Optional[AssessmentSummary] Summary
+    Optional[dict[str, str]] Tags
 
 # rest-json request for DescribeChannelRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -945,13 +1095,39 @@ struct DescribeTopicPartitionsResponse:
     Optional[list[TopicPartitionInfo]] Partitions
     Optional[str] NextToken
 
+# rest-json request for DescribeTopicReassignmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DescribeTopicReassignmentRequest:
+    str ClusterArn
+    str TopicReassignmentOperationArn
+
+# no @derive(Json): member(s) TopicsToExclude: list[str], TopicsToInclude: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeTopicReassignmentResponse:
+    Optional[str] ClusterArn
+    Optional[int64] CompletedTopics
+    Optional[DateTime] CreationTime
+    Optional[ErrorInfo] ErrorInfo
+    Optional[DateTime] LastUpdateTime
+    Optional[int64] MigratedPartitions
+    Optional[TopicReassignmentStatus] Status
+    Optional[str] TargetInstanceType
+    Optional[str] TopicReassignmentOperationArn
+    Optional[list[str]] TopicsToExclude
+    Optional[list[str]] TopicsToInclude
+    Optional[int64] TotalPartitions
+    Optional[int64] TotalTopics
+
 # rest-json request for DescribeTopicRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct DescribeTopicRequest:
     str ClusterArn
     str TopicName
 
-@derive(Json)
+# no @derive(Json): member(s) ReplicaIds: list[int64] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct DescribeTopicResponse:
     Optional[str] TopicArn
     Optional[str] TopicName
@@ -959,6 +1135,7 @@ struct DescribeTopicResponse:
     Optional[int64] PartitionCount
     Optional[str] Configs
     Optional[TopicState] Status
+    Optional[list[int64]] ReplicaIds
 
 # rest-json request for DescribeVpcConnectionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1019,6 +1196,11 @@ struct Error:
 struct ErrorInfo:
     Optional[str] ErrorCode
     Optional[str] ErrorString
+
+@derive(Json)
+struct FindingRemediation:
+    Optional[str] Action
+    Optional[str] DocumentationUrl
 
 @derive(Json)
 struct Firehose:
@@ -1208,6 +1390,38 @@ struct KafkaVersion:
     Optional[str] Version
     Optional[KafkaVersionStatus] Status
 
+# rest-json request for ListAssessmentFindingsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListAssessmentFindingsRequest:
+    str AssessmentArn
+    Optional[str] Category
+    str ClusterArn
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+    Optional[str] Severity
+
+# no @derive(Json): member(s) Findings: list[AssessmentFinding] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListAssessmentFindingsResponse:
+    Optional[list[AssessmentFinding]] Findings
+    Optional[str] NextToken
+
+# rest-json request for ListAssessmentsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListAssessmentsRequest:
+    Optional[str] AssessmentType
+    str ClusterArn
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Assessments: list[AssessmentInfo] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListAssessmentsResponse:
+    Optional[list[AssessmentInfo]] Assessments
+    Optional[str] NextToken
+
 # rest-json request for ListChannelsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct ListChannelsRequest:
@@ -1386,6 +1600,21 @@ struct ListTagsForResourceRequest:
 # (zaplang-io/zap#424).
 struct ListTagsForResourceResponse:
     Optional[dict[str, str]] Tags
+
+# rest-json request for ListTopicReassignmentsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListTopicReassignmentsRequest:
+    str ClusterArn
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+    Optional[str] StatusFilter
+
+# no @derive(Json): member(s) Reassignments: list[TopicReassignmentInfo] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListTopicReassignmentsResponse:
+    Optional[str] NextToken
+    Optional[list[TopicReassignmentInfo]] Reassignments
 
 # rest-json request for ListTopicsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1743,10 +1972,36 @@ struct ServiceUnavailableException:
     Optional[str] InvalidParameter
     Optional[str] Message
 
+# rest-json request for StartTopicReassignmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StartTopicReassignmentRequest:
+    Optional[str] ClientToken
+    str ClusterArn
+    str TargetInstanceType
+    Optional[list[str]] TopicsToExclude
+    list[str] TopicsToInclude
+
+@derive(Json)
+struct StartTopicReassignmentResponse:
+    Optional[str] ClusterArn
+    Optional[TopicReassignmentStatus] Status
+    Optional[str] TopicReassignmentOperationArn
+
 @derive(Json)
 struct StateInfo:
     Optional[str] Code
     Optional[str] Message
+
+# rest-json request for StopTopicReassignmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StopTopicReassignmentRequest:
+    str ClusterArn
+    str TopicReassignmentOperationArn
+
+@derive(Json)
+struct StopTopicReassignmentResponse:
+    Optional[TopicReassignmentStatus] Status
+    Optional[str] TopicReassignmentOperationArn
 
 @derive(Json)
 struct StorageInfo:
@@ -1785,13 +2040,16 @@ struct TopicExistsException:
     Optional[str] InvalidParameter
     Optional[str] Message
 
-@derive(Json)
+# no @derive(Json): member(s) ReplicaIds: list[int64] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct TopicInfo:
     Optional[str] TopicArn
     Optional[str] TopicName
     Optional[int64] ReplicationFactor
     Optional[int64] PartitionCount
     Optional[int64] OutOfSyncReplicaCount
+    Optional[list[int64]] ReplicaIds
 
 # no @derive(Json): member(s) Replicas: list[int64], Isr: list[int64] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1801,6 +2059,16 @@ struct TopicPartitionInfo:
     Optional[int64] Leader
     Optional[list[int64]] Replicas
     Optional[list[int64]] Isr
+
+@derive(Json)
+struct TopicReassignmentInfo:
+    Optional[int64] CompletedTopics
+    @json(timestamp="iso8601")
+    Optional[DateTime] CreationTime
+    Optional[TopicReassignmentStatus] Status
+    Optional[str] TargetInstanceType
+    Optional[str] TopicReassignmentOperationArn
+    Optional[int64] TotalTopics
 
 # no @derive(Json): member(s) TopicsToExclude: list[str], TopicsToReplicate: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1880,6 +2148,7 @@ struct UpdateBrokerTypeRequest:
     str ClusterArn
     str CurrentVersion
     str TargetInstanceType
+    Optional[TopicReassignment] TopicReassignment
 
 @derive(Json)
 struct UpdateBrokerTypeResponse:
@@ -2264,6 +2533,7 @@ struct UpdateBrokerTypeDocument:
     # document members of UpdateBrokerType
     str CurrentVersion
     str TargetInstanceType
+    Optional[TopicReassignment] TopicReassignment
 
 @derive(Json)
 struct UpdateChannelDocument:
@@ -2697,6 +2967,27 @@ struct KafkaClient:
         auto bp = restjson.rest_json_document(b, kafka_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, kafka_service(), self.region, host)
 
+    # CreateAssessment  POST /v1/clusters/{clusterArn}/assessments
+    # errors: BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, ServiceUnavailableException, TooManyRequestsException, UnauthorizedException
+    def create_assessment(self, CreateAssessmentRequest input) -> str:
+        auto host = endpoints.regional_host(kafka_service(), self.region)
+        dict[str, str] labels = {}
+        labels["clusterArn"] = input.ClusterArn
+        auto b = binding.HttpBinding(method="POST", path_template="/v1/clusters/{clusterArn}/assessments", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.AssessmentParameters.is_some():
+            auto u0 = input.AssessmentParameters.unwrap()
+            parts.append("\"assessmentParameters\":" + u0.to_json())
+        parts.append("\"assessmentType\":" + kafka_json_str(input.AssessmentType))
+        if input.Tags.is_some():
+            auto u1 = input.Tags.unwrap()
+            list[str] m2 = []
+            for k2 in sorted(u1.keys()):
+                m2.append(kafka_json_str(k2) + ":" + kafka_json_str(u1[k2]))
+            parts.append("\"tags\":" + kafka_json_obj(m2))
+        auto bp = restjson.rest_json_document(b, kafka_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, kafka_service(), self.region, host)
+
     # CreateChannel  POST /v1/clusters/{clusterArn}/channels
     # errors: BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, ServiceUnavailableException, TooManyRequestsException, UnauthorizedException
     def create_channel(self, CreateChannelRequest input) -> str:
@@ -2884,6 +3175,16 @@ struct KafkaClient:
         auto bp = restjson.rest_json_document(b, kafka_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, kafka_service(), self.region, host)
 
+    # DeleteAssessment  DELETE /v1/clusters/{clusterArn}/assessments/{assessmentArn}
+    # errors: BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, ServiceUnavailableException, TooManyRequestsException, UnauthorizedException
+    def delete_assessment(self, DeleteAssessmentRequest input) -> str:
+        auto host = endpoints.regional_host(kafka_service(), self.region)
+        dict[str, str] labels = {}
+        labels["assessmentArn"] = input.AssessmentArn
+        labels["clusterArn"] = input.ClusterArn
+        auto b = binding.HttpBinding(method="DELETE", path_template="/v1/clusters/{clusterArn}/assessments/{assessmentArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, kafka_service(), self.region, host)
+
     # DeleteChannel  DELETE /v1/clusters/{clusterArn}/channels/{channelArn}
     # errors: BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException, ServiceUnavailableException, TooManyRequestsException, UnauthorizedException
     def delete_channel(self, DeleteChannelRequest input) -> str:
@@ -2953,6 +3254,16 @@ struct KafkaClient:
         dict[str, str] labels = {}
         labels["arn"] = input.Arn
         auto b = binding.HttpBinding(method="DELETE", path_template="/v1/vpc-connection/{arn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, kafka_service(), self.region, host)
+
+    # DescribeAssessment  GET /v1/clusters/{clusterArn}/assessments/{assessmentArn}
+    # errors: BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException, ServiceUnavailableException, TooManyRequestsException, UnauthorizedException
+    def describe_assessment(self, DescribeAssessmentRequest input) -> str:
+        auto host = endpoints.regional_host(kafka_service(), self.region)
+        dict[str, str] labels = {}
+        labels["assessmentArn"] = input.AssessmentArn
+        labels["clusterArn"] = input.ClusterArn
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/clusters/{clusterArn}/assessments/{assessmentArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, kafka_service(), self.region, host)
 
     # DescribeChannel  GET /v1/clusters/{clusterArn}/channels/{channelArn}
@@ -3054,6 +3365,16 @@ struct KafkaClient:
         auto b = binding.HttpBinding(method="GET", path_template="/v1/clusters/{clusterArn}/topics/{topicName}/partitions", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, kafka_service(), self.region, host)
 
+    # DescribeTopicReassignment  GET /v1/clusters/{clusterArn}/topic-reassignments/{topicReassignmentOperationArn}
+    # errors: BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException, ServiceUnavailableException, TooManyRequestsException, UnauthorizedException
+    def describe_topic_reassignment(self, DescribeTopicReassignmentRequest input) -> str:
+        auto host = endpoints.regional_host(kafka_service(), self.region)
+        dict[str, str] labels = {}
+        labels["clusterArn"] = input.ClusterArn
+        labels["topicReassignmentOperationArn"] = input.TopicReassignmentOperationArn
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/clusters/{clusterArn}/topic-reassignments/{topicReassignmentOperationArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, kafka_service(), self.region, host)
+
     # DescribeVpcConnection  GET /v1/vpc-connection/{arn}
     # errors: BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException, ServiceUnavailableException, UnauthorizedException
     def describe_vpc_connection(self, DescribeVpcConnectionRequest input) -> str:
@@ -3089,6 +3410,41 @@ struct KafkaClient:
         if input.ClusterArn.is_some():
             query["clusterArn"] = input.ClusterArn.unwrap_or("")
         auto b = binding.HttpBinding(method="GET", path_template="/v1/compatible-kafka-versions", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, kafka_service(), self.region, host)
+
+    # ListAssessmentFindings  GET /v1/clusters/{clusterArn}/assessments/{assessmentArn}/findings
+    # errors: BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, ServiceUnavailableException, TooManyRequestsException, UnauthorizedException
+    def list_assessment_findings(self, ListAssessmentFindingsRequest input) -> str:
+        auto host = endpoints.regional_host(kafka_service(), self.region)
+        dict[str, str] labels = {}
+        labels["assessmentArn"] = input.AssessmentArn
+        labels["clusterArn"] = input.ClusterArn
+        dict[str, str] query = {}
+        if input.Category.is_some():
+            query["category"] = input.Category.unwrap_or("")
+        if input.MaxResults.is_some():
+            query["maxResults"] = str(input.MaxResults.unwrap_or(0))
+        if input.NextToken.is_some():
+            query["nextToken"] = input.NextToken.unwrap_or("")
+        if input.Severity.is_some():
+            query["severity"] = input.Severity.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/clusters/{clusterArn}/assessments/{assessmentArn}/findings", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, kafka_service(), self.region, host)
+
+    # ListAssessments  GET /v1/clusters/{clusterArn}/assessments
+    # errors: BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException, ServiceUnavailableException, TooManyRequestsException, UnauthorizedException
+    def list_assessments(self, ListAssessmentsRequest input) -> str:
+        auto host = endpoints.regional_host(kafka_service(), self.region)
+        dict[str, str] labels = {}
+        labels["clusterArn"] = input.ClusterArn
+        dict[str, str] query = {}
+        if input.AssessmentType.is_some():
+            query["assessmentType"] = input.AssessmentType.unwrap_or("")
+        if input.MaxResults.is_some():
+            query["maxResults"] = str(input.MaxResults.unwrap_or(0))
+        if input.NextToken.is_some():
+            query["nextToken"] = input.NextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/clusters/{clusterArn}/assessments", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, kafka_service(), self.region, host)
 
     # ListChannels  GET /v1/clusters/{clusterArn}/channels
@@ -3268,6 +3624,22 @@ struct KafkaClient:
         auto b = binding.HttpBinding(method="GET", path_template="/v1/tags/{resourceArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, kafka_service(), self.region, host)
 
+    # ListTopicReassignments  GET /v1/clusters/{clusterArn}/topic-reassignments
+    # errors: BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException, ServiceUnavailableException, TooManyRequestsException, UnauthorizedException
+    def list_topic_reassignments(self, ListTopicReassignmentsRequest input) -> str:
+        auto host = endpoints.regional_host(kafka_service(), self.region)
+        dict[str, str] labels = {}
+        labels["clusterArn"] = input.ClusterArn
+        dict[str, str] query = {}
+        if input.MaxResults.is_some():
+            query["maxResults"] = str(input.MaxResults.unwrap_or(0))
+        if input.NextToken.is_some():
+            query["nextToken"] = input.NextToken.unwrap_or("")
+        if input.StatusFilter.is_some():
+            query["statusFilter"] = input.StatusFilter.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/clusters/{clusterArn}/topic-reassignments", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, kafka_service(), self.region, host)
+
     # ListTopics  GET /v1/clusters/{clusterArn}/topics
     # errors: BadRequestException, ForbiddenException, InternalServerErrorException, ServiceUnavailableException, UnauthorizedException
     def list_topics(self, ListTopicsRequest input) -> str:
@@ -3333,6 +3705,41 @@ struct KafkaClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, kafka_service(), self.region, host)
 
+    # StartTopicReassignment  POST /v1/clusters/{clusterArn}/topic-reassignments
+    # errors: BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, ServiceUnavailableException, TooManyRequestsException, UnauthorizedException
+    def start_topic_reassignment(self, StartTopicReassignmentRequest input) -> str:
+        auto host = endpoints.regional_host(kafka_service(), self.region)
+        dict[str, str] labels = {}
+        labels["clusterArn"] = input.ClusterArn
+        auto b = binding.HttpBinding(method="POST", path_template="/v1/clusters/{clusterArn}/topic-reassignments", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.ClientToken.is_some():
+            auto u0 = input.ClientToken.unwrap()
+            parts.append("\"clientToken\":" + kafka_json_str(u0))
+        parts.append("\"targetInstanceType\":" + kafka_json_str(input.TargetInstanceType))
+        if input.TopicsToExclude.is_some():
+            auto u1 = input.TopicsToExclude.unwrap()
+            list[str] e2 = []
+            for x2 in u1:
+                e2.append(kafka_json_str(x2))
+            parts.append("\"topicsToExclude\":" + kafka_json_arr(e2))
+        list[str] e3 = []
+        for x3 in input.TopicsToInclude:
+            e3.append(kafka_json_str(x3))
+        parts.append("\"topicsToInclude\":" + kafka_json_arr(e3))
+        auto bp = restjson.rest_json_document(b, kafka_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, kafka_service(), self.region, host)
+
+    # StopTopicReassignment  POST /v1/clusters/{clusterArn}/topic-reassignments/{topicReassignmentOperationArn}/stop
+    # errors: BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException, ServiceUnavailableException, TooManyRequestsException, UnauthorizedException
+    def stop_topic_reassignment(self, StopTopicReassignmentRequest input) -> str:
+        auto host = endpoints.regional_host(kafka_service(), self.region)
+        dict[str, str] labels = {}
+        labels["clusterArn"] = input.ClusterArn
+        labels["topicReassignmentOperationArn"] = input.TopicReassignmentOperationArn
+        auto b = binding.HttpBinding(method="POST", path_template="/v1/clusters/{clusterArn}/topic-reassignments/{topicReassignmentOperationArn}/stop", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, kafka_service(), self.region, host)
+
     # TagResource  POST /v1/tags/{resourceArn}
     # errors: BadRequestException, InternalServerErrorException, NotFoundException
     def tag_resource(self, TagResourceRequest input) -> str:
@@ -3393,7 +3800,7 @@ struct KafkaClient:
         dict[str, str] labels = {}
         labels["clusterArn"] = input.ClusterArn
         auto b = binding.HttpBinding(method="PUT", path_template="/v1/clusters/{clusterArn}/nodes/type", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto doc = UpdateBrokerTypeDocument(CurrentVersion=input.CurrentVersion, TargetInstanceType=input.TargetInstanceType)
+        auto doc = UpdateBrokerTypeDocument(CurrentVersion=input.CurrentVersion, TargetInstanceType=input.TargetInstanceType, TopicReassignment=input.TopicReassignment)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, kafka_service(), self.region, host)
 
@@ -3562,6 +3969,32 @@ struct KafkaClient:
                 break
             input.NextToken = Optional.Some(np.token)
 
+    # Paginator for ListAssessmentFindings — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: Findings).
+    def paginate_list_assessment_findings(self, ListAssessmentFindingsRequest input):
+        auto host = endpoints.regional_host(kafka_service(), self.region)
+        while True:
+            auto raw = self.list_assessment_findings(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListAssessments — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: Assessments).
+    def paginate_list_assessments(self, ListAssessmentsRequest input):
+        auto host = endpoints.regional_host(kafka_service(), self.region)
+        while True:
+            auto raw = self.list_assessments(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
     # Paginator for ListClientVpcConnections — yields each Response page, threading the
     # NextToken -> NextToken continuation token until it is absent (result key: ClientVpcConnections).
     def paginate_list_client_vpc_connections(self, ListClientVpcConnectionsRequest input):
@@ -3698,6 +4131,19 @@ struct KafkaClient:
         auto host = endpoints.regional_host(kafka_service(), self.region)
         while True:
             auto raw = self.list_scram_secrets(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListTopicReassignments — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: Reassignments).
+    def paginate_list_topic_reassignments(self, ListTopicReassignmentsRequest input):
+        auto host = endpoints.regional_host(kafka_service(), self.region)
+        while True:
+            auto raw = self.list_topic_reassignments(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")

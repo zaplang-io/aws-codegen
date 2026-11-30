@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 15 operations — 15 with a generated method,
+# Coverage (rest-json): 24 operations — 24 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   116 structs (47 @derive(Json)), 15 enums, 7 error variants.
-#   2 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   158 structs (77 @derive(Json)), 20 enums, 8 error variants.
+#   4 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   2 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -54,9 +54,48 @@ enum AgentCoreRuntimeServerProtocol:
 
 @derive(Json)
 @json(open)
+enum AssociationApprovalStatus:
+    APPROVED
+    REJECTED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AssociationStatus:
+    PENDING_APPROVAL
+    APPROVED
+    REJECTED
+    SUSPENDED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum AutoDetectionStatus:
     ACTIVE
     INACTIVE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum BotCategory:
+    advertising
+    archiver
+    content_fetcher
+    email_client
+    http_library
+    link_checker
+    miscellaneous
+    monitoring
+    page_preview
+    scraping_framework
+    search_engine
+    security
+    seo
+    social_media
+    ai_training
+    ai_search
+    ai_assistant
+    ai_content_optimization
     Unknown(str value)
 
 @derive(Json)
@@ -96,6 +135,7 @@ enum RecordType:
     CUSTOM
     SKILL
     GATEWAY
+    WEB_BOT
     Unknown(str value)
 
 @derive(Json)
@@ -129,6 +169,13 @@ enum RegistryRecordFilterName:
 
 @derive(Json)
 @json(open)
+enum RegistryRecordOAuthGrantType:
+    CLIENT_CREDENTIALS
+    AUTHORIZATION_CODE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum RegistryRecordStatus:
     DRAFT
     PENDING_APPROVAL
@@ -139,6 +186,8 @@ enum RegistryRecordStatus:
     UPDATING
     CREATE_FAILED
     UPDATE_FAILED
+    CREATE_PENDING_AUTH
+    UPDATE_PENDING_AUTH
     Unknown(str value)
 
 @derive(Json)
@@ -168,6 +217,17 @@ enum ValidationExceptionReason:
     IdempotentParameterMismatchException
     EventInOtherSession
     ResourceConflict
+    UnsupportedInRegion
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VerificationStatus:
+    ACTION_REQUIRED
+    ACTIVE
+    FAILED
+    SUSPENDED
+    DELETING
     Unknown(str value)
 
 # --- shapes ----------------------------------------------------------------
@@ -211,11 +271,14 @@ struct AgentCoreRuntimeSourceDetails:
     Optional[AuthorizerConfiguration] authorizerConfiguration
     Optional[WorkloadIdentityDetails] workloadIdentityDetails
 
-# no @derive(Json): member(s) skillMd: AgentSkillsMdDescriptor not derivable (list/map collections);
+# no @derive(Json): member(s) skillMd: AgentSkillsMdDescriptor, skillPackage: AgentSkillsPackageDescriptor not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct AgentSkillsAdditionalData:
     Optional[AgentSkillsMdDescriptor] skillMd
+    Optional[AgentSkillsPackageDescriptor] skillPackage
+    Optional[str] repositoryProvider
+    Optional[AgentSkillsSourceConfiguration] sourceConfiguration
 
 # no @derive(Json): member(s) additionalData: AgentSkillsAdditionalData not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -233,11 +296,42 @@ struct AgentSkillsMdDescriptor:
     Optional[str] dataSchemaVersion
     Optional[DescriptorSource] source
 
+# no @derive(Json): member(s) source: DescriptorSource not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AgentSkillsPackageDescriptor:
+    Optional[DescriptorSource] source
+
+@derive(Json)
+struct AgentSkillsSourceConfiguration:
+    Optional[S3SourceConfiguration] s3
+
 # no @derive(Json): member(s) autoApprovalRules: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ApprovalConfiguration:
     Optional[list[str]] autoApprovalRules
+
+# rest-json request for AssociatePublisherRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct AssociatePublisherRequest:
+    str recordArn
+    str publisherArn
+    Optional[str] subdomain
+    Optional[list[str]] categories
+    Optional[str] clientToken
+
+@derive(Json)
+struct AssociatePublisherResponse:
+    str recordArn
+    str publicIdentifier
+    str publisher
+    AssociationStatus status
+    Optional[str] statusReason
+
+@derive(Json)
+struct AuthorizationData:
+    Optional[OAuth2AuthorizationData] oauth2
 
 # no @derive(Json): member(s) customJWTAuthorizer: CustomJWTAuthorizerConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -275,6 +369,27 @@ struct ClaimMatchValueType:
 struct ConflictException:
     Optional[str] message
 
+# rest-json request for CreatePublisherRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreatePublisherRequest:
+    Identifier value
+    Optional[dict[str, str]] tags
+    Optional[str] clientToken
+
+# no @derive(Json): member(s) tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreatePublisherResponse:
+    Identifier value
+    Optional[str] identifierType
+    VerificationStatus status
+    Optional[str] statusReason
+    Optional[DomainChallenge] domainChallenge
+    Optional[dict[str, str]] tags
+    DateTime createdAt
+    DateTime updatedAt
+    str publisherArn
+
 # rest-json request for CreateRegistryRecordRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct CreateRegistryRecordRequest:
@@ -284,6 +399,7 @@ struct CreateRegistryRecordRequest:
     Optional[str] description
     RecordType recordType
     Descriptors descriptors
+    Optional[RegistryRecordArtifactUpload] artifact
     Optional[str] recordVersion
     Optional[str] clientToken
     Optional[list[Provenance]] provenance
@@ -294,6 +410,7 @@ struct CreateRegistryRecordRequest:
 struct CreateRegistryRecordResponse:
     str recordArn
     RegistryRecordStatus status
+    Optional[AuthorizationData] authorizationData
 
 # rest-json request for CreateRegistryRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -348,6 +465,11 @@ struct CustomMetadataSchemaConfiguration:
     Optional[str] defaultSchema
     Optional[list[RecordTypeSchemaOverride]] recordTypeSchemaOverrides
 
+# rest-json request for DeletePublisherRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeletePublisherRequest:
+    str publisherArn
+
 # rest-json request for DeleteRegistryRecordRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct DeleteRegistryRecordRequest:
@@ -368,6 +490,10 @@ struct DeleteRegistryRequest:
 struct DeleteRegistryResponse:
     RegistryStatus status
 
+@derive(Json)
+struct DependencyException:
+    Optional[str] message
+
 # no @derive(Json): member(s) fromUrl: DescriptorSourceFromUrl not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -381,7 +507,7 @@ struct DescriptorSourceFromUrl:
     str url
     Optional[list[RegistryRecordCredentialProviderConfiguration]] credentialProviderConfigurations
 
-# no @derive(Json): member(s) mcpServer: McpServerDescriptor, a2aAgentCard: A2aAgentCardDescriptor, agentSkillsDefinition: AgentSkillsDefinitionDescriptor, http: HttpDescriptor, agui: AgUiDescriptor not derivable (list/map collections);
+# no @derive(Json): member(s) mcpServer: McpServerDescriptor, a2aAgentCard: A2aAgentCardDescriptor, agentSkillsDefinition: AgentSkillsDefinitionDescriptor, http: HttpDescriptor, agui: AgUiDescriptor, signatureAgentCard: SignatureAgentCardDescriptor not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct Descriptors:
@@ -391,6 +517,12 @@ struct Descriptors:
     Optional[CustomDescriptor] custom
     Optional[HttpDescriptor] http
     Optional[AgUiDescriptor] agui
+    Optional[SignatureAgentCardDescriptor] signatureAgentCard
+
+# rest-json request for DisassociatePublisherRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DisassociatePublisherRequest:
+    str recordArn
 
 # no @derive(Json): member(s) authorizerConfiguration: AuthorizerConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -400,8 +532,18 @@ struct DiscoveryConfiguration:
     Optional[RegistryAuthorizerType] authorizerType
 
 @derive(Json)
+struct DomainChallenge:
+    str recordName
+    str recordValue
+
+@derive(Json)
 struct EncryptionConfiguration:
     str kmsKeyArn
+
+# rest-json request for GetPublisherRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetPublisherRequest:
+    str publisherArn
 
 # rest-json request for GetRegistryRecordRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -431,6 +573,8 @@ struct GetRegistryRecordResponse:
     Optional[str] createdBy
     Optional[CustomMetadataDocument] customMetadata
     Optional[CustomMetadataSchemaComplianceStatus] customMetadataSchemaComplianceStatus
+    Optional[RegistryRecordArtifactDownload] artifact
+    Optional[RegistryRecordSynchronizedSource] synchronizedSource
 
 # rest-json request for GetRegistryRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -455,6 +599,13 @@ struct GetRegistryResponse:
     DateTime createdAt
     DateTime updatedAt
 
+@derive(Json)
+struct GitHubSynchronizedSource:
+    str url
+    @json(timestamp="iso8601")
+    DateTime synchronizedAt
+    str commitId
+
 # no @derive(Json): member(s) source: DescriptorSource not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -462,8 +613,39 @@ struct HttpDescriptor:
     Optional[DescriptorSource] source
 
 @derive(Json)
+struct Identifier:
+    Optional[str] domain
+
+@derive(Json)
 struct InternalServerException:
     Optional[str] message
+
+# rest-json request for ListPublisherAssociationsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListPublisherAssociationsRequest:
+    Optional[str] publisherArn
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) items: list[PublisherAssociation] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListPublisherAssociationsResponse:
+    list[PublisherAssociation] items
+    Optional[str] nextToken
+
+# rest-json request for ListPublishersRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListPublishersRequest:
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) items: list[PublisherSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListPublishersResponse:
+    list[PublisherSummary] items
+    Optional[str] nextToken
 
 # rest-json request for ListRegistriesRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -534,6 +716,14 @@ struct McpToolsDescriptor:
     Optional[str] data
     Optional[str] dataSchemaVersion
 
+@derive(Json)
+struct OAuth2AuthorizationData:
+    str authorizationUrl
+    Optional[str] userId
+    Optional[str] authorizationAttemptId
+    @json(timestamp="iso8601")
+    Optional[DateTime] expiresAt
+
 # no @derive(Json): member(s) managedVpcResource: ManagedVpcResource not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -563,6 +753,38 @@ struct ProvenanceSummary:
     str sourceId
     Optional[SourceType] sourceType
 
+# no @derive(Json): member(s) tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct Publisher:
+    Identifier value
+    Optional[str] identifierType
+    VerificationStatus status
+    Optional[str] statusReason
+    Optional[DomainChallenge] domainChallenge
+    Optional[dict[str, str]] tags
+    DateTime createdAt
+    DateTime updatedAt
+    str publisherArn
+
+@derive(Json)
+struct PublisherAssociation:
+    str recordArn
+    str publicIdentifier
+    str publisher
+    AssociationStatus status
+    Optional[str] statusReason
+
+@derive(Json)
+struct PublisherSummary:
+    Identifier value
+    Optional[str] identifierType
+    VerificationStatus status
+    DateTime createdAt
+    str publisherArn
+    Optional[int64] associationCount
+    Optional[int64] pendingAssociationApprovalCount
+
 @derive(Json)
 struct RecordTypeSchemaOverride:
     RecordType recordType
@@ -574,6 +796,16 @@ struct RecordTypeSchemaOverride:
 struct RegistryFilter:
     RegistryFilterName name
     list[str] values
+
+@derive(Json)
+struct RegistryRecordArtifactDownload:
+    Optional[str] sha256
+    Optional[str] downloadUrl
+
+@derive(Json)
+struct RegistryRecordArtifactUpload:
+    bytes content
+    Optional[str] sha256
 
 # no @derive(Json): member(s) credentialProvider: RegistryRecordCredentialProviderUnion not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -607,9 +839,10 @@ struct RegistryRecordIamCredentialProvider:
 # (zaplang-io/zap#424).
 struct RegistryRecordOAuthCredentialProvider:
     str providerArn
-    Optional[str] grantType
+    Optional[RegistryRecordOAuthGrantType] grantType
     Optional[list[str]] scopes
     Optional[dict[str, str]] customParameters
+    Optional[str] returnUrl
 
 # no @derive(Json): member(s) provenanceSummaryList: list[ProvenanceSummary] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -631,6 +864,11 @@ struct RegistryRecordSummary:
     Optional[list[ProvenanceSummary]] provenanceSummaryList
     Optional[CustomMetadataSchemaComplianceStatus] customMetadataSchemaComplianceStatus
 
+@derive(Json)
+struct RegistryRecordSynchronizedSource:
+    Optional[S3SynchronizedSource] s3
+    Optional[GitHubSynchronizedSource] gitHub
+
 # no @derive(Json): member(s) discoveryConfiguration: DiscoveryConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -651,12 +889,37 @@ struct ResourceNotFoundException:
     Optional[str] message
 
 @derive(Json)
+struct S3SourceConfiguration:
+    Optional[str] bucketOwnerAccountId
+
+@derive(Json)
+struct S3SynchronizedSource:
+    str url
+    @json(timestamp="iso8601")
+    DateTime synchronizedAt
+    Optional[str] versionId
+    Optional[str] eTag
+
+@derive(Json)
 struct SelfManagedLatticeResource:
     Optional[str] resourceConfigurationIdentifier
 
 @derive(Json)
 struct ServiceQuotaExceededException:
     Optional[str] message
+
+@derive(Json)
+struct SignatureAgentCardAdditionalData:
+    Optional[BotCategory] category
+
+# no @derive(Json): member(s) source: DescriptorSource not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SignatureAgentCardDescriptor:
+    Optional[str] data
+    Optional[str] dataSchemaVersion
+    Optional[DescriptorSource] source
+    Optional[SignatureAgentCardAdditionalData] additionalData
 
 # no @derive(Json): member(s) agentcoreRuntime: AgentCoreRuntimeSourceDetails, agentcoreGateway: AgentCoreGatewaySourceDetails not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -706,6 +969,18 @@ struct UntagResourceResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
+# rest-json request for UpdatePublisherAssociationApprovalStatusRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdatePublisherAssociationApprovalStatusRequest:
+    str recordArn
+    AssociationApprovalStatus approvalStatus
+    str approvalStatusReason
+
+@derive(Json)
+struct UpdatePublisherAssociationApprovalStatusResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
 # rest-json request for UpdateRegistryRecordRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct UpdateRegistryRecordRequest:
@@ -716,9 +991,11 @@ struct UpdateRegistryRecordRequest:
     Optional[UpdatedDescription] description
     Optional[RecordType] recordType
     Optional[UpdatedDescriptors] descriptors
+    Optional[UpdatedRegistryRecordArtifact] artifact
     Optional[str] recordVersion
     Optional[UpdatedCustomMetadataMap] customMetadata
     Optional[bool] triggerSynchronization
+    Optional[bool] forceAuthentication
     Optional[list[Provenance]] provenance
 
 # no @derive(Json): member(s) descriptors: Descriptors, provenance: list[Provenance] not derivable (list/map collections);
@@ -743,6 +1020,7 @@ struct UpdateRegistryRecordResponse:
     Optional[str] createdBy
     Optional[CustomMetadataDocument] customMetadata
     Optional[CustomMetadataSchemaComplianceStatus] customMetadataSchemaComplianceStatus
+    Optional[AuthorizationData] authorizationData
 
 # rest-json request for UpdateRegistryRecordStatusRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -823,11 +1101,14 @@ struct UpdatedAgUiDescriptorFields:
 struct UpdatedAgentSkillsAdditionalData:
     Optional[UpdatedAgentSkillsAdditionalDataFields] optionalValue
 
-# no @derive(Json): member(s) skillMd: UpdatedAgentSkillsMdDescriptor not derivable (list/map collections);
+# no @derive(Json): member(s) skillMd: UpdatedAgentSkillsMdDescriptor, skillPackage: UpdatedAgentSkillsPackageDescriptor not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct UpdatedAgentSkillsAdditionalDataFields:
     Optional[UpdatedAgentSkillsMdDescriptor] skillMd
+    Optional[UpdatedAgentSkillsPackageDescriptor] skillPackage
+    Optional[UpdatedAgentSkillsRepositoryProvider] repositoryProvider
+    Optional[UpdatedAgentSkillsSourceConfiguration] sourceConfiguration
 
 # no @derive(Json): member(s) optionalValue: UpdatedAgentSkillsDefinitionDescriptorFields not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -857,6 +1138,20 @@ struct UpdatedAgentSkillsMdDescriptorFields:
     Optional[UpdatedDataSchemaVersion] dataSchemaVersion
     Optional[UpdatedDescriptorSource] source
 
+# no @derive(Json): member(s) optionalValue: AgentSkillsPackageDescriptor not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdatedAgentSkillsPackageDescriptor:
+    Optional[AgentSkillsPackageDescriptor] optionalValue
+
+@derive(Json)
+struct UpdatedAgentSkillsRepositoryProvider:
+    Optional[str] optionalValue
+
+@derive(Json)
+struct UpdatedAgentSkillsSourceConfiguration:
+    Optional[AgentSkillsSourceConfiguration] optionalValue
+
 # no @derive(Json): member(s) optionalValue: ApprovalConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -872,6 +1167,10 @@ struct UpdatedAuthorizerConfiguration:
 @derive(Json)
 struct UpdatedAutoDetectionConfiguration:
     Optional[AutoDetectionConfiguration] optionalValue
+
+@derive(Json)
+struct UpdatedBotCategory:
+    Optional[BotCategory] optionalValue
 
 @derive(Json)
 struct UpdatedCustomDescriptor:
@@ -915,7 +1214,7 @@ struct UpdatedDescriptorSource:
 struct UpdatedDescriptors:
     Optional[UpdatedDescriptorsFields] optionalValue
 
-# no @derive(Json): member(s) mcpServer: UpdatedMcpServerDescriptor, a2aAgentCard: UpdatedA2aAgentCardDescriptor, agentSkillsDefinition: UpdatedAgentSkillsDefinitionDescriptor, http: UpdatedHttpDescriptor, agui: UpdatedAgUiDescriptor not derivable (list/map collections);
+# no @derive(Json): member(s) mcpServer: UpdatedMcpServerDescriptor, a2aAgentCard: UpdatedA2aAgentCardDescriptor, agentSkillsDefinition: UpdatedAgentSkillsDefinitionDescriptor, http: UpdatedHttpDescriptor, agui: UpdatedAgUiDescriptor, signatureAgentCard: UpdatedSignatureAgentCardDescriptor not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct UpdatedDescriptorsFields:
@@ -925,6 +1224,7 @@ struct UpdatedDescriptorsFields:
     Optional[UpdatedCustomDescriptor] custom
     Optional[UpdatedHttpDescriptor] http
     Optional[UpdatedAgUiDescriptor] agui
+    Optional[UpdatedSignatureAgentCardDescriptor] signatureAgentCard
 
 # no @derive(Json): member(s) authorizerConfiguration: UpdatedAuthorizerConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -980,6 +1280,52 @@ struct UpdatedMcpToolsDescriptorFields:
     Optional[UpdatedDescriptorData] data
     Optional[UpdatedDataSchemaVersion] dataSchemaVersion
 
+@derive(Json)
+struct UpdatedRegistryRecordArtifact:
+    Optional[RegistryRecordArtifactUpload] optionalValue
+
+@derive(Json)
+struct UpdatedSignatureAgentCardAdditionalData:
+    Optional[UpdatedSignatureAgentCardAdditionalDataFields] optionalValue
+
+@derive(Json)
+struct UpdatedSignatureAgentCardAdditionalDataFields:
+    Optional[UpdatedBotCategory] category
+
+# no @derive(Json): member(s) optionalValue: UpdatedSignatureAgentCardDescriptorFields not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdatedSignatureAgentCardDescriptor:
+    Optional[UpdatedSignatureAgentCardDescriptorFields] optionalValue
+
+# no @derive(Json): member(s) source: UpdatedDescriptorSource not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdatedSignatureAgentCardDescriptorFields:
+    Optional[UpdatedDescriptorData] data
+    Optional[UpdatedDataSchemaVersion] dataSchemaVersion
+    Optional[UpdatedDescriptorSource] source
+    Optional[UpdatedSignatureAgentCardAdditionalData] additionalData
+
+# rest-json request for ValidatePublisherRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ValidatePublisherRequest:
+    str publisherArn
+
+# no @derive(Json): member(s) tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ValidatePublisherResponse:
+    Identifier value
+    Optional[str] identifierType
+    VerificationStatus status
+    Optional[str] statusReason
+    Optional[DomainChallenge] domainChallenge
+    Optional[dict[str, str]] tags
+    DateTime createdAt
+    DateTime updatedAt
+    str publisherArn
+
 # no @derive(Json): member(s) fieldList: list[ValidationExceptionField] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -1011,6 +1357,7 @@ struct WorkloadIdentityDetails:
 enum Agent_Registry_ControlErrorKind:
     AccessDeniedException
     ConflictException
+    DependencyException
     InternalServerException
     ResourceNotFoundException
     ServiceQuotaExceededException
@@ -1027,6 +1374,8 @@ def agent_registry_control_error_kind(str code) -> Agent_Registry_ControlErrorKi
         return Agent_Registry_ControlErrorKind.AccessDeniedException
     if name == "ConflictException":
         return Agent_Registry_ControlErrorKind.ConflictException
+    if name == "DependencyException":
+        return Agent_Registry_ControlErrorKind.DependencyException
     if name == "InternalServerException":
         return Agent_Registry_ControlErrorKind.InternalServerException
     if name == "ResourceNotFoundException":
@@ -1051,6 +1400,8 @@ def agent_registry_control_error_name(Agent_Registry_ControlErrorKind k) -> str:
             return "AccessDeniedException"
         case Agent_Registry_ControlErrorKind.ConflictException:
             return "ConflictException"
+        case Agent_Registry_ControlErrorKind.DependencyException:
+            return "DependencyException"
         case Agent_Registry_ControlErrorKind.InternalServerException:
             return "InternalServerException"
         case Agent_Registry_ControlErrorKind.ResourceNotFoundException:
@@ -1068,6 +1419,12 @@ def agent_registry_control_error_name(Agent_Registry_ControlErrorKind k) -> str:
 
 # Per-operation JSON document bodies (the unbound "document" members of an
 # operation's input, serialized with @derive(Json)).
+
+@derive(Json)
+struct UpdatePublisherAssociationApprovalStatusDocument:
+    # document members of UpdatePublisherAssociationApprovalStatus
+    AssociationApprovalStatus approvalStatus
+    str approvalStatusReason
 
 @derive(Json)
 struct UpdateRegistryRecordStatusDocument:
@@ -1164,6 +1521,15 @@ def agent_skills_additional_data_to_json(AgentSkillsAdditionalData v) -> str:
     if v.skillMd.is_some():
         auto u0 = v.skillMd.unwrap()
         parts.append("\"skillMd\":" + agent_skills_md_descriptor_to_json(u0))
+    if v.skillPackage.is_some():
+        auto u1 = v.skillPackage.unwrap()
+        parts.append("\"skillPackage\":" + agent_skills_package_descriptor_to_json(u1))
+    if v.repositoryProvider.is_some():
+        auto u2 = v.repositoryProvider.unwrap()
+        parts.append("\"repositoryProvider\":" + agent_registry_control_json_str(u2))
+    if v.sourceConfiguration.is_some():
+        auto u3 = v.sourceConfiguration.unwrap()
+        parts.append("\"sourceConfiguration\":" + u3.to_json())
     return agent_registry_control_json_obj(parts)
 
 # Serialize AgentSkillsDefinitionDescriptor to a compact JSON object (declaration order).
@@ -1192,6 +1558,14 @@ def agent_skills_md_descriptor_to_json(AgentSkillsMdDescriptor v) -> str:
     if v.source.is_some():
         auto u2 = v.source.unwrap()
         parts.append("\"source\":" + descriptor_source_to_json(u2))
+    return agent_registry_control_json_obj(parts)
+
+# Serialize AgentSkillsPackageDescriptor to a compact JSON object (declaration order).
+def agent_skills_package_descriptor_to_json(AgentSkillsPackageDescriptor v) -> str:
+    list[str] parts = []
+    if v.source.is_some():
+        auto u0 = v.source.unwrap()
+        parts.append("\"source\":" + descriptor_source_to_json(u0))
     return agent_registry_control_json_obj(parts)
 
 # Serialize ApprovalConfiguration to a compact JSON object (declaration order).
@@ -1336,6 +1710,9 @@ def descriptors_to_json(Descriptors v) -> str:
     if v.agui.is_some():
         auto u5 = v.agui.unwrap()
         parts.append("\"agui\":" + ag_ui_descriptor_to_json(u5))
+    if v.signatureAgentCard.is_some():
+        auto u6 = v.signatureAgentCard.unwrap()
+        parts.append("\"signatureAgentCard\":" + signature_agent_card_descriptor_to_json(u6))
     return agent_registry_control_json_obj(parts)
 
 # Serialize DiscoveryConfiguration to a compact JSON object (declaration order).
@@ -1475,7 +1852,7 @@ def registry_record_o_auth_credential_provider_to_json(RegistryRecordOAuthCreden
     parts.append("\"providerArn\":" + agent_registry_control_json_str(v.providerArn))
     if v.grantType.is_some():
         auto u0 = v.grantType.unwrap()
-        parts.append("\"grantType\":" + agent_registry_control_json_str(u0))
+        parts.append("\"grantType\":" + u0.to_json())
     if v.scopes.is_some():
         auto u1 = v.scopes.unwrap()
         list[str] e2 = []
@@ -1488,6 +1865,26 @@ def registry_record_o_auth_credential_provider_to_json(RegistryRecordOAuthCreden
         for k4 in sorted(u3.keys()):
             m4.append(agent_registry_control_json_str(k4) + ":" + agent_registry_control_json_str(u3[k4]))
         parts.append("\"customParameters\":" + agent_registry_control_json_obj(m4))
+    if v.returnUrl.is_some():
+        auto u5 = v.returnUrl.unwrap()
+        parts.append("\"returnUrl\":" + agent_registry_control_json_str(u5))
+    return agent_registry_control_json_obj(parts)
+
+# Serialize SignatureAgentCardDescriptor to a compact JSON object (declaration order).
+def signature_agent_card_descriptor_to_json(SignatureAgentCardDescriptor v) -> str:
+    list[str] parts = []
+    if v.data.is_some():
+        auto u0 = v.data.unwrap()
+        parts.append("\"data\":" + agent_registry_control_json_str(u0))
+    if v.dataSchemaVersion.is_some():
+        auto u1 = v.dataSchemaVersion.unwrap()
+        parts.append("\"dataSchemaVersion\":" + agent_registry_control_json_str(u1))
+    if v.source.is_some():
+        auto u2 = v.source.unwrap()
+        parts.append("\"source\":" + descriptor_source_to_json(u2))
+    if v.additionalData.is_some():
+        auto u3 = v.additionalData.unwrap()
+        parts.append("\"additionalData\":" + u3.to_json())
     return agent_registry_control_json_obj(parts)
 
 # Serialize SourceDetails to a compact JSON object (declaration order).
@@ -1553,6 +1950,15 @@ def updated_agent_skills_additional_data_fields_to_json(UpdatedAgentSkillsAdditi
     if v.skillMd.is_some():
         auto u0 = v.skillMd.unwrap()
         parts.append("\"skillMd\":" + updated_agent_skills_md_descriptor_to_json(u0))
+    if v.skillPackage.is_some():
+        auto u1 = v.skillPackage.unwrap()
+        parts.append("\"skillPackage\":" + updated_agent_skills_package_descriptor_to_json(u1))
+    if v.repositoryProvider.is_some():
+        auto u2 = v.repositoryProvider.unwrap()
+        parts.append("\"repositoryProvider\":" + u2.to_json())
+    if v.sourceConfiguration.is_some():
+        auto u3 = v.sourceConfiguration.unwrap()
+        parts.append("\"sourceConfiguration\":" + u3.to_json())
     return agent_registry_control_json_obj(parts)
 
 # Serialize UpdatedAgentSkillsDefinitionDescriptor to a compact JSON object (declaration order).
@@ -1597,6 +2003,14 @@ def updated_agent_skills_md_descriptor_fields_to_json(UpdatedAgentSkillsMdDescri
     if v.source.is_some():
         auto u2 = v.source.unwrap()
         parts.append("\"source\":" + updated_descriptor_source_to_json(u2))
+    return agent_registry_control_json_obj(parts)
+
+# Serialize UpdatedAgentSkillsPackageDescriptor to a compact JSON object (declaration order).
+def updated_agent_skills_package_descriptor_to_json(UpdatedAgentSkillsPackageDescriptor v) -> str:
+    list[str] parts = []
+    if v.optionalValue.is_some():
+        auto u0 = v.optionalValue.unwrap()
+        parts.append("\"optionalValue\":" + agent_skills_package_descriptor_to_json(u0))
     return agent_registry_control_json_obj(parts)
 
 # Serialize UpdatedApprovalConfiguration to a compact JSON object (declaration order).
@@ -1660,6 +2074,9 @@ def updated_descriptors_fields_to_json(UpdatedDescriptorsFields v) -> str:
     if v.agui.is_some():
         auto u5 = v.agui.unwrap()
         parts.append("\"agui\":" + updated_ag_ui_descriptor_to_json(u5))
+    if v.signatureAgentCard.is_some():
+        auto u6 = v.signatureAgentCard.unwrap()
+        parts.append("\"signatureAgentCard\":" + updated_signature_agent_card_descriptor_to_json(u6))
     return agent_registry_control_json_obj(parts)
 
 # Serialize UpdatedDiscoveryConfiguration to a compact JSON object (declaration order).
@@ -1711,10 +2128,77 @@ def updated_mcp_server_descriptor_fields_to_json(UpdatedMcpServerDescriptorField
         parts.append("\"additionalData\":" + u3.to_json())
     return agent_registry_control_json_obj(parts)
 
+# Serialize UpdatedSignatureAgentCardDescriptor to a compact JSON object (declaration order).
+def updated_signature_agent_card_descriptor_to_json(UpdatedSignatureAgentCardDescriptor v) -> str:
+    list[str] parts = []
+    if v.optionalValue.is_some():
+        auto u0 = v.optionalValue.unwrap()
+        parts.append("\"optionalValue\":" + updated_signature_agent_card_descriptor_fields_to_json(u0))
+    return agent_registry_control_json_obj(parts)
+
+# Serialize UpdatedSignatureAgentCardDescriptorFields to a compact JSON object (declaration order).
+def updated_signature_agent_card_descriptor_fields_to_json(UpdatedSignatureAgentCardDescriptorFields v) -> str:
+    list[str] parts = []
+    if v.data.is_some():
+        auto u0 = v.data.unwrap()
+        parts.append("\"data\":" + u0.to_json())
+    if v.dataSchemaVersion.is_some():
+        auto u1 = v.dataSchemaVersion.unwrap()
+        parts.append("\"dataSchemaVersion\":" + u1.to_json())
+    if v.source.is_some():
+        auto u2 = v.source.unwrap()
+        parts.append("\"source\":" + updated_descriptor_source_to_json(u2))
+    if v.additionalData.is_some():
+        auto u3 = v.additionalData.unwrap()
+        parts.append("\"additionalData\":" + u3.to_json())
+    return agent_registry_control_json_obj(parts)
+
 # A bound Agent_Registry_Control client: credentials + region, threaded into every operation.
 struct Agent_Registry_ControlClient:
     core.Credentials creds
     str region
+
+    # AssociatePublisher  POST /associations
+    # errors: AccessDeniedException, ConflictException, DependencyException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def associate_publisher(self, AssociatePublisherRequest input) -> str:
+        auto host = endpoints.regional_host(agent_registry_control_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/associations", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"recordArn\":" + agent_registry_control_json_str(input.recordArn))
+        parts.append("\"publisherArn\":" + agent_registry_control_json_str(input.publisherArn))
+        if input.subdomain.is_some():
+            auto u0 = input.subdomain.unwrap()
+            parts.append("\"subdomain\":" + agent_registry_control_json_str(u0))
+        if input.categories.is_some():
+            auto u1 = input.categories.unwrap()
+            list[str] e2 = []
+            for x2 in u1:
+                e2.append(agent_registry_control_json_str(x2))
+            parts.append("\"categories\":" + agent_registry_control_json_arr(e2))
+        if input.clientToken.is_some():
+            auto u3 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + agent_registry_control_json_str(u3))
+        auto bp = restjson.rest_json_document(b, agent_registry_control_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, agent_registry_control_service(), self.region, host)
+
+    # CreatePublisher  POST /publishers
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_publisher(self, CreatePublisherRequest input) -> str:
+        auto host = endpoints.regional_host(agent_registry_control_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/publishers", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"value\":" + input.value.to_json())
+        if input.tags.is_some():
+            auto u0 = input.tags.unwrap()
+            list[str] m1 = []
+            for k1 in sorted(u0.keys()):
+                m1.append(agent_registry_control_json_str(k1) + ":" + agent_registry_control_json_str(u0[k1]))
+            parts.append("\"tags\":" + agent_registry_control_json_obj(m1))
+        if input.clientToken.is_some():
+            auto u2 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + agent_registry_control_json_str(u2))
+        auto bp = restjson.rest_json_document(b, agent_registry_control_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, agent_registry_control_service(), self.region, host)
 
     # CreateRegistry  POST /registries
     # errors: AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException
@@ -1770,29 +2254,41 @@ struct Agent_Registry_ControlClient:
             parts.append("\"description\":" + agent_registry_control_json_str(u1))
         parts.append("\"recordType\":" + input.recordType.to_json())
         parts.append("\"descriptors\":" + descriptors_to_json(input.descriptors))
+        if input.artifact.is_some():
+            auto u2 = input.artifact.unwrap()
+            parts.append("\"artifact\":" + u2.to_json())
         if input.recordVersion.is_some():
-            auto u2 = input.recordVersion.unwrap()
-            parts.append("\"recordVersion\":" + agent_registry_control_json_str(u2))
+            auto u3 = input.recordVersion.unwrap()
+            parts.append("\"recordVersion\":" + agent_registry_control_json_str(u3))
         if input.clientToken.is_some():
-            auto u3 = input.clientToken.unwrap()
-            parts.append("\"clientToken\":" + agent_registry_control_json_str(u3))
+            auto u4 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + agent_registry_control_json_str(u4))
         if input.provenance.is_some():
-            auto u4 = input.provenance.unwrap()
-            list[str] e5 = []
-            for x5 in u4:
-                e5.append(provenance_to_json(x5))
-            parts.append("\"provenance\":" + agent_registry_control_json_arr(e5))
+            auto u5 = input.provenance.unwrap()
+            list[str] e6 = []
+            for x6 in u5:
+                e6.append(provenance_to_json(x6))
+            parts.append("\"provenance\":" + agent_registry_control_json_arr(e6))
         if input.customMetadata.is_some():
-            auto u6 = input.customMetadata.unwrap()
-            parts.append("\"customMetadata\":" + u6.to_json())
+            auto u7 = input.customMetadata.unwrap()
+            parts.append("\"customMetadata\":" + u7.to_json())
         if input.tags.is_some():
-            auto u7 = input.tags.unwrap()
-            list[str] m8 = []
-            for k8 in sorted(u7.keys()):
-                m8.append(agent_registry_control_json_str(k8) + ":" + agent_registry_control_json_str(u7[k8]))
-            parts.append("\"tags\":" + agent_registry_control_json_obj(m8))
+            auto u8 = input.tags.unwrap()
+            list[str] m9 = []
+            for k9 in sorted(u8.keys()):
+                m9.append(agent_registry_control_json_str(k9) + ":" + agent_registry_control_json_str(u8[k9]))
+            parts.append("\"tags\":" + agent_registry_control_json_obj(m9))
         auto bp = restjson.rest_json_document(b, agent_registry_control_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, agent_registry_control_service(), self.region, host)
+
+    # DeletePublisher  DELETE /publishers/{publisherArn}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_publisher(self, DeletePublisherRequest input) -> str:
+        auto host = endpoints.regional_host(agent_registry_control_service(), self.region)
+        dict[str, str] labels = {}
+        labels["publisherArn"] = input.publisherArn
+        auto b = binding.HttpBinding(method="DELETE", path_template="/publishers/{publisherArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, agent_registry_control_service(), self.region, host)
 
     # DeleteRegistry  DELETE /registries/{registryId}
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
@@ -1813,6 +2309,24 @@ struct Agent_Registry_ControlClient:
         auto b = binding.HttpBinding(method="DELETE", path_template="/registries/{registryId}/records/{recordId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, agent_registry_control_service(), self.region, host)
 
+    # DisassociatePublisher  DELETE /associations/{recordArn+}
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def disassociate_publisher(self, DisassociatePublisherRequest input) -> str:
+        auto host = endpoints.regional_host(agent_registry_control_service(), self.region)
+        dict[str, str] greedy_labels = {}
+        greedy_labels["recordArn"] = input.recordArn
+        auto b = binding.HttpBinding(method="DELETE", path_template="/associations/{recordArn+}", labels={}, greedy_labels=greedy_labels, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, agent_registry_control_service(), self.region, host)
+
+    # GetPublisher  GET /publishers/{publisherArn}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_publisher(self, GetPublisherRequest input) -> str:
+        auto host = endpoints.regional_host(agent_registry_control_service(), self.region)
+        dict[str, str] labels = {}
+        labels["publisherArn"] = input.publisherArn
+        auto b = binding.HttpBinding(method="GET", path_template="/publishers/{publisherArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, agent_registry_control_service(), self.region, host)
+
     # GetRegistry  GET /registries/{registryId}
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def get_registry(self, GetRegistryRequest input) -> str:
@@ -1830,6 +2344,32 @@ struct Agent_Registry_ControlClient:
         labels["registryId"] = input.registryId
         labels["recordId"] = input.recordId
         auto b = binding.HttpBinding(method="GET", path_template="/registries/{registryId}/records/{recordId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, agent_registry_control_service(), self.region, host)
+
+    # ListPublisherAssociations  GET /associations
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_publisher_associations(self, ListPublisherAssociationsRequest input) -> str:
+        auto host = endpoints.regional_host(agent_registry_control_service(), self.region)
+        dict[str, str] query = {}
+        if input.publisherArn.is_some():
+            query["publisherArn"] = input.publisherArn.unwrap_or("")
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/associations", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, agent_registry_control_service(), self.region, host)
+
+    # ListPublishers  GET /publishers
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_publishers(self, ListPublishersRequest input) -> str:
+        auto host = endpoints.regional_host(agent_registry_control_service(), self.region)
+        dict[str, str] query = {}
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/publishers", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, agent_registry_control_service(), self.region, host)
 
     # ListRegistries  POST /registries-list
@@ -1921,6 +2461,17 @@ struct Agent_Registry_ControlClient:
         auto b = binding.HttpBinding(method="DELETE", path_template="/tags/{resourceArn+}", labels={}, greedy_labels=greedy_labels, query={}, multi_query=multi_query, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, agent_registry_control_service(), self.region, host)
 
+    # UpdatePublisherAssociationApprovalStatus  PATCH /associations/{recordArn+}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ThrottlingException, ValidationException
+    def update_publisher_association_approval_status(self, UpdatePublisherAssociationApprovalStatusRequest input) -> str:
+        auto host = endpoints.regional_host(agent_registry_control_service(), self.region)
+        dict[str, str] greedy_labels = {}
+        greedy_labels["recordArn"] = input.recordArn
+        auto b = binding.HttpBinding(method="PATCH", path_template="/associations/{recordArn+}", labels={}, greedy_labels=greedy_labels, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = UpdatePublisherAssociationApprovalStatusDocument(approvalStatus=input.approvalStatus, approvalStatusReason=input.approvalStatusReason)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, agent_registry_control_service(), self.region, host)
+
     # UpdateRegistry  PATCH /registries/{registryId}
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def update_registry(self, UpdateRegistryRequest input) -> str:
@@ -1974,21 +2525,27 @@ struct Agent_Registry_ControlClient:
         if input.descriptors.is_some():
             auto u4 = input.descriptors.unwrap()
             parts.append("\"descriptors\":" + updated_descriptors_to_json(u4))
+        if input.artifact.is_some():
+            auto u5 = input.artifact.unwrap()
+            parts.append("\"artifact\":" + u5.to_json())
         if input.recordVersion.is_some():
-            auto u5 = input.recordVersion.unwrap()
-            parts.append("\"recordVersion\":" + agent_registry_control_json_str(u5))
+            auto u6 = input.recordVersion.unwrap()
+            parts.append("\"recordVersion\":" + agent_registry_control_json_str(u6))
         if input.customMetadata.is_some():
-            auto u6 = input.customMetadata.unwrap()
-            parts.append("\"customMetadata\":" + u6.to_json())
+            auto u7 = input.customMetadata.unwrap()
+            parts.append("\"customMetadata\":" + u7.to_json())
         if input.triggerSynchronization.is_some():
-            auto u7 = input.triggerSynchronization.unwrap()
-            parts.append("\"triggerSynchronization\":" + json.dumps(JsonValue.Bool(u7)))
+            auto u8 = input.triggerSynchronization.unwrap()
+            parts.append("\"triggerSynchronization\":" + json.dumps(JsonValue.Bool(u8)))
+        if input.forceAuthentication.is_some():
+            auto u9 = input.forceAuthentication.unwrap()
+            parts.append("\"forceAuthentication\":" + json.dumps(JsonValue.Bool(u9)))
         if input.provenance.is_some():
-            auto u8 = input.provenance.unwrap()
-            list[str] e9 = []
-            for x9 in u8:
-                e9.append(provenance_to_json(x9))
-            parts.append("\"provenance\":" + agent_registry_control_json_arr(e9))
+            auto u10 = input.provenance.unwrap()
+            list[str] e11 = []
+            for x11 in u10:
+                e11.append(provenance_to_json(x11))
+            parts.append("\"provenance\":" + agent_registry_control_json_arr(e11))
         auto bp = restjson.rest_json_document(b, agent_registry_control_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, agent_registry_control_service(), self.region, host)
 
@@ -2003,6 +2560,41 @@ struct Agent_Registry_ControlClient:
         auto doc = UpdateRegistryRecordStatusDocument(status=input.status, statusReason=input.statusReason)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, agent_registry_control_service(), self.region, host)
+
+    # ValidatePublisher  POST /publishers/{publisherArn}/verification
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ThrottlingException, ValidationException
+    def validate_publisher(self, ValidatePublisherRequest input) -> str:
+        auto host = endpoints.regional_host(agent_registry_control_service(), self.region)
+        dict[str, str] labels = {}
+        labels["publisherArn"] = input.publisherArn
+        auto b = binding.HttpBinding(method="POST", path_template="/publishers/{publisherArn}/verification", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, agent_registry_control_service(), self.region, host)
+
+    # Paginator for ListPublisherAssociations — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: items).
+    def paginate_list_publisher_associations(self, ListPublisherAssociationsRequest input):
+        auto host = endpoints.regional_host(agent_registry_control_service(), self.region)
+        while True:
+            auto raw = self.list_publisher_associations(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListPublishers — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: items).
+    def paginate_list_publishers(self, ListPublishersRequest input):
+        auto host = endpoints.regional_host(agent_registry_control_service(), self.region)
+        while True:
+            auto raw = self.list_publishers(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
 
     # Paginator for ListRegistries — yields each Response page, threading the
     # nextToken -> nextToken continuation token until it is absent (result key: registries).

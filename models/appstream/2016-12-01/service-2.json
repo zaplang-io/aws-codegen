@@ -2252,6 +2252,42 @@
     }
    ]
   },
+  "UpdateImageBuilder": {
+   "name": "UpdateImageBuilder",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "UpdateImageBuilderRequest"
+   },
+   "output": {
+    "shape": "UpdateImageBuilderResult"
+   },
+   "errors": [
+    {
+     "shape": "ConcurrentModificationException"
+    },
+    {
+     "shape": "IncompatibleImageException"
+    },
+    {
+     "shape": "InvalidAccountStatusException"
+    },
+    {
+     "shape": "InvalidParameterCombinationException"
+    },
+    {
+     "shape": "OperationNotPermittedException"
+    },
+    {
+     "shape": "RequestLimitExceededException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    }
+   ]
+  },
   "UpdateImagePermissions": {
    "name": "UpdateImagePermissions",
    "http": {
@@ -2402,7 +2438,8 @@
     "PRINTING_TO_LOCAL_DEVICE",
     "DOMAIN_PASSWORD_SIGNIN",
     "DOMAIN_SMART_CARD_SIGNIN",
-    "AUTO_TIME_ZONE_REDIRECTION"
+    "AUTO_TIME_ZONE_REDIRECTION",
+    "SMART_CARD_REDIRECTION"
    ]
   },
   "AdminAppLicenseUsageList": {
@@ -2463,6 +2500,12 @@
     "ScreenshotsUploadEnabled": {
      "shape": "BooleanObject"
     },
+    "ReplaySessionEnabled": {
+     "shape": "BooleanObject"
+    },
+    "KmsKeyArn": {
+     "shape": "KmsKeyArn"
+    },
     "ScreenResolution": {
      "shape": "ScreenResolution"
     },
@@ -2485,6 +2528,12 @@
     },
     "ScreenshotsUploadEnabled": {
      "shape": "BooleanObject"
+    },
+    "ReplaySessionEnabled": {
+     "shape": "BooleanObject"
+    },
+    "KmsKeyArn": {
+     "shape": "KmsKeyArn"
     },
     "ScreenResolution": {
      "shape": "ScreenResolution"
@@ -3282,7 +3331,7 @@
    "type": "structure",
    "members": {
     "StreamingURL": {
-     "shape": "String"
+     "shape": "StreamingUrl"
     },
     "Expires": {
      "shape": "Timestamp"
@@ -3626,6 +3675,9 @@
     },
     "DisableIMDSV1": {
      "shape": "BooleanObject"
+    },
+    "AgentAccessConfig": {
+     "shape": "ImageBuilderAgentAccessConfig"
     }
    }
   },
@@ -3655,7 +3707,7 @@
    "type": "structure",
    "members": {
     "StreamingURL": {
-     "shape": "String"
+     "shape": "StreamingUrl"
     },
     "Expires": {
      "shape": "Timestamp"
@@ -3756,6 +3808,9 @@
     "ContentRedirection": {
      "shape": "ContentRedirection"
     },
+    "WebAuthnRedirection": {
+     "shape": "WebAuthnRedirection"
+    },
     "AgentAccessConfig": {
      "shape": "AgentAccessConfig"
     },
@@ -3804,7 +3859,7 @@
    "type": "structure",
    "members": {
     "StreamingURL": {
-     "shape": "String"
+     "shape": "StreamingUrl"
     },
     "Expires": {
      "shape": "Timestamp"
@@ -5504,8 +5559,75 @@
     },
     "DisableIMDSV1": {
      "shape": "BooleanObject"
+    },
+    "AgentAccessConfig": {
+     "shape": "ImageBuilderAgentAccessConfig"
     }
    }
+  },
+  "ImageBuilderAgentAccessConfig": {
+   "type": "structure",
+   "required": [
+    "Settings",
+    "ScreenResolution",
+    "ScreenImageFormat"
+   ],
+   "members": {
+    "Settings": {
+     "shape": "AgentAccessSettingList"
+    },
+    "S3BucketArn": {
+     "shape": "S3BucketArn"
+    },
+    "ScreenshotsUploadEnabled": {
+     "shape": "BooleanObject"
+    },
+    "ScreenResolution": {
+     "shape": "ScreenResolution"
+    },
+    "ScreenImageFormat": {
+     "shape": "ScreenImageFormat"
+    },
+    "UserControlMode": {
+     "shape": "UserControlMode"
+    }
+   }
+  },
+  "ImageBuilderAgentAccessConfigForUpdate": {
+   "type": "structure",
+   "members": {
+    "Settings": {
+     "shape": "AgentAccessSettingList"
+    },
+    "S3BucketArn": {
+     "shape": "S3BucketArn"
+    },
+    "ScreenshotsUploadEnabled": {
+     "shape": "BooleanObject"
+    },
+    "ScreenResolution": {
+     "shape": "ScreenResolution"
+    },
+    "ScreenImageFormat": {
+     "shape": "ScreenImageFormat"
+    },
+    "UserControlMode": {
+     "shape": "UserControlMode"
+    }
+   }
+  },
+  "ImageBuilderAttribute": {
+   "type": "string",
+   "enum": [
+    "AGENT_ACCESS_CONFIG"
+   ]
+  },
+  "ImageBuilderAttributes": {
+   "type": "list",
+   "member": {
+    "shape": "ImageBuilderAttribute"
+   },
+   "max": 2
   },
   "ImageBuilderList": {
    "type": "list",
@@ -5698,6 +5820,10 @@
     "httpStatusCode": 400
    },
    "exception": true
+  },
+  "KmsKeyArn": {
+   "type": "string",
+   "pattern": "^arn:aws(?:\\-cn|\\-iso\\-b|\\-iso|\\-us\\-gov)?:kms:[a-z0-9\\-]+:\\d{12}:key/[A-Za-z0-9\\-]+$"
   },
   "LastReportGenerationExecutionError": {
    "type": "structure",
@@ -5985,6 +6111,20 @@
     "TCP",
     "UDP"
    ]
+  },
+  "ProcessCompatibilityList": {
+   "type": "list",
+   "member": {
+    "shape": "ProcessImageName"
+   },
+   "max": 100,
+   "min": 1
+  },
+  "ProcessImageName": {
+   "type": "string",
+   "max": 260,
+   "min": 1,
+   "pattern": "^[\\p{L}0-9_](?:[\\p{L}0-9._ ()+-]*[\\p{L}0-9._()+-])?(?<!\\.[eE][xX][eE])\\.[eE][xX][eE]$"
   },
   "RedirectURL": {
    "type": "string",
@@ -6351,6 +6491,9 @@
     "ContentRedirection": {
      "shape": "ContentRedirection"
     },
+    "WebAuthnRedirection": {
+     "shape": "WebAuthnRedirection"
+    },
     "AgentAccessConfig": {
      "shape": "AgentAccessConfig"
     },
@@ -6375,8 +6518,10 @@
     "ACCESS_ENDPOINTS",
     "STREAMING_EXPERIENCE_SETTINGS",
     "CONTENT_REDIRECTION",
+    "WEB_AUTHN_REDIRECTION",
     "AGENT_ACCESS_CONFIG",
-    "STORAGE_CONNECTOR_AUTHENTICATION"
+    "STORAGE_CONNECTOR_AUTHENTICATION",
+    "AGENT_ACCESS_CONFIG_KMS_KEY_ARN"
    ]
   },
   "StackAttributes": {
@@ -6597,6 +6742,10 @@
      "shape": "PreferredProtocol"
     }
    }
+  },
+  "StreamingUrl": {
+   "type": "string",
+   "sensitive": true
   },
   "StreamingUrlUserId": {
    "type": "string",
@@ -7025,6 +7174,37 @@
     }
    }
   },
+  "UpdateImageBuilderRequest": {
+   "type": "structure",
+   "required": [
+    "Name"
+   ],
+   "members": {
+    "Name": {
+     "shape": "Name"
+    },
+    "Description": {
+     "shape": "Description"
+    },
+    "DisplayName": {
+     "shape": "DisplayName"
+    },
+    "AgentAccessConfig": {
+     "shape": "ImageBuilderAgentAccessConfigForUpdate"
+    },
+    "AttributesToDelete": {
+     "shape": "ImageBuilderAttributes"
+    }
+   }
+  },
+  "UpdateImageBuilderResult": {
+   "type": "structure",
+   "members": {
+    "ImageBuilder": {
+     "shape": "ImageBuilder"
+    }
+   }
+  },
   "UpdateImagePermissionsRequest": {
    "type": "structure",
    "required": [
@@ -7097,6 +7277,9 @@
     "ContentRedirection": {
      "shape": "ContentRedirection"
     },
+    "WebAuthnRedirection": {
+     "shape": "WebAuthnRedirection"
+    },
     "AgentAccessConfig": {
      "shape": "AgentAccessConfigForUpdate"
     },
@@ -7157,7 +7340,7 @@
    "type": "string",
    "max": 2048,
    "min": 1,
-   "pattern": "^(\\*|https?://[^\\s,;]+)$"
+   "pattern": "^((https?|ftp|sftp)://|mailto:)[^\\s,;<>]+$"
   },
   "UrlPatternList": {
    "type": "list",
@@ -7405,6 +7588,20 @@
     },
     "SecurityGroupIds": {
      "shape": "SecurityGroupIdList"
+    }
+   }
+  },
+  "WebAuthnRedirection": {
+   "type": "structure",
+   "required": [
+    "Enabled"
+   ],
+   "members": {
+    "Enabled": {
+     "shape": "BooleanObject"
+    },
+    "ProcessCompatibilityList": {
+     "shape": "ProcessCompatibilityList"
     }
    }
   },

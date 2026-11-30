@@ -14,9 +14,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (v0, awsJson only): 32 operations — 32 with a generated method,
+# Coverage (v0, awsJson only): 34 operations — 34 with a generated method,
 #   0 skipped (input has a non-string-keyed map or free-form document member).
-#   124 structs (76 @derive(Json)), 15 enums, 8 error variants.
+#   130 structs (80 @derive(Json)), 15 enums, 8 error variants.
 #   11 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -70,6 +70,7 @@ enum BillingFeature:
     CREDIT_LEVEL_SHARING
     BILLING_ALERTS
     CREDIT_PREFERENCE_OPTIONS
+    BENEFIT_LEVEL_SHARING
     Unknown(str value)
 
 @derive(Json)
@@ -379,6 +380,11 @@ struct CancelContractualInvestmentAttestationResponse:
 struct ChargeAccount:
     str accountId
     str chargePercentage
+
+@derive(Json)
+struct ChildCredit:
+    Optional[str] creditId
+    str amount
 
 @derive(Json)
 struct ConflictException:
@@ -975,6 +981,28 @@ struct ServiceQuotaExceededException:
     str serviceCode
     str quotaCode
 
+# no @derive(Json): member(s) portions: list[SplitPortion] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SplitCreditRequest:
+    str creditId
+    list[SplitPortion] portions
+    Optional[str] clientToken
+    Optional[bool] dryRun
+
+# no @derive(Json): member(s) childCredits: list[ChildCredit] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SplitCreditResponse:
+    str parentCreditId
+    list[ChildCredit] childCredits
+    bool dryRun
+
+@derive(Json)
+struct SplitPortion:
+    str amount
+    Optional[str] description
+
 @derive(Json)
 struct StringSearch:
     str searchOption
@@ -1007,6 +1035,21 @@ struct ThrottlingException:
 struct TimeRange:
     Optional[DateTime] beginDateInclusive
     Optional[DateTime] endDateInclusive
+
+@derive(Json)
+struct TransferCreditRequest:
+    str creditId
+    str destinationAccountId
+    Optional[str] clientToken
+    Optional[bool] dryRun
+
+@derive(Json)
+struct TransferCreditResponse:
+    str sourceCreditId
+    Optional[str] newCreditId
+    str destinationAccountId
+    str amount
+    bool dryRun
 
 # no @derive(Json): member(s) resourceTagKeys: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1367,6 +1410,22 @@ def list_billing_views_request_to_json(ListBillingViewsRequest v) -> str:
         parts.append("\"nextToken\":" + billing_json_str(u10))
     return billing_json_obj(parts)
 
+# Serialize SplitCreditRequest to a compact JSON object (declaration order).
+def split_credit_request_to_json(SplitCreditRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"creditId\":" + billing_json_str(v.creditId))
+    list[str] e0 = []
+    for x0 in v.portions:
+        e0.append(x0.to_json())
+    parts.append("\"portions\":" + billing_json_arr(e0))
+    if v.clientToken.is_some():
+        auto u1 = v.clientToken.unwrap()
+        parts.append("\"clientToken\":" + billing_json_str(u1))
+    if v.dryRun.is_some():
+        auto u2 = v.dryRun.unwrap()
+        parts.append("\"dryRun\":" + json.dumps(JsonValue.Bool(u2)))
+    return billing_json_obj(parts)
+
 # Serialize TagResourceRequest to a compact JSON object (declaration order).
 def tag_resource_request_to_json(TagResourceRequest v) -> str:
     list[str] parts = []
@@ -1595,11 +1654,23 @@ struct BillingClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(billing_protocol(), self.creds, self.region, "RedeemCredits", body)
 
+    # SplitCredit
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def split_credit(self, SplitCreditRequest input) -> str:
+        auto body = split_credit_request_to_json(input)
+        return awsjson.awsjson_request_now(billing_protocol(), self.creds, self.region, "SplitCredit", body)
+
     # TagResource
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def tag_resource(self, TagResourceRequest input) -> str:
         auto body = tag_resource_request_to_json(input)
         return awsjson.awsjson_request_now(billing_protocol(), self.creds, self.region, "TagResource", body)
+
+    # TransferCredit
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def transfer_credit(self, TransferCreditRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(billing_protocol(), self.creds, self.region, "TransferCredit", body)
 
     # UntagResource
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException

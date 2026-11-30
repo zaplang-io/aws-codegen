@@ -17,7 +17,7 @@
 #
 # Coverage (query): 51 operations — 51 with a generated method,
 #   0 skipped (a member type is not yet serializable (nesting/map)).
-#   214 structs (plain carriers), 27 enums, 56 error variants.
+#   215 structs (plain carriers), 29 enums, 56 error variants.
 #   0 paginators generated (10 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (5 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
@@ -87,6 +87,22 @@ enum CapacityReservationStateEnum:
     pending
     rebalancing
     failed
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ClientCertificateIdentityFilterField:
+    subject_cn
+    subject_ou
+    san_dns
+    san_uri
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ClientCertificateIdentityFilterMatchType:
+    exact
+    prefix
     Unknown(str value)
 
 @derive(Json)
@@ -387,6 +403,12 @@ struct CertificateNotFoundException:
 struct Cipher:
     Optional[str] Name
     Optional[int64] Priority
+
+struct ClientCertificateIdentityFilter:
+    str Field
+    str Action
+    str MatchType
+    str Value
 
 struct CreateListenerInput:
     str LoadBalancerArn
@@ -940,6 +962,7 @@ struct MutualAuthenticationAttributes:
     Optional[bool] IgnoreClientCertificateExpiry
     Optional[str] TrustStoreAssociationStatus
     Optional[str] AdvertiseTrustStoreCaNames
+    Optional[list[ClientCertificateIdentityFilter]] ClientCertificateIdentityFilters
 
 struct OperationNotPermittedException:
     # empty shape in the model; reserved field keeps it valid
@@ -1719,6 +1742,14 @@ def certificate_to_query(list[query.QueryPair] p, str prefix, Certificate v) -> 
         p = query.query_scalar(p, query.query_key(prefix, "IsDefault"), t1)
     return p
 
+# Serialize ClientCertificateIdentityFilter into the query form parameters under `prefix`.
+def client_certificate_identity_filter_to_query(list[query.QueryPair] p, str prefix, ClientCertificateIdentityFilter v) -> list[query.QueryPair]:
+    p = query.query_scalar(p, query.query_key(prefix, "Field"), v.Field)
+    p = query.query_scalar(p, query.query_key(prefix, "Action"), v.Action)
+    p = query.query_scalar(p, query.query_key(prefix, "MatchType"), v.MatchType)
+    p = query.query_scalar(p, query.query_key(prefix, "Value"), v.Value)
+    return p
+
 # Serialize FixedResponseActionConfig into the query form parameters under `prefix`.
 def fixed_response_action_config_to_query(list[query.QueryPair] p, str prefix, FixedResponseActionConfig v) -> list[query.QueryPair]:
     if v.MessageBody.is_some():
@@ -1850,6 +1881,11 @@ def mutual_authentication_attributes_to_query(list[query.QueryPair] p, str prefi
     if v.AdvertiseTrustStoreCaNames.is_some():
         auto t3 = v.AdvertiseTrustStoreCaNames.unwrap()
         p = query.query_scalar(p, query.query_key(prefix, "AdvertiseTrustStoreCaNames"), t3)
+    auto qi4 = 1
+    for qe5 in v.ClientCertificateIdentityFilters.unwrap_or([]):
+        auto t6 = qe5
+        p = client_certificate_identity_filter_to_query(p, query.query_key(prefix, "ClientCertificateIdentityFilters") + ".member" + "." + str(qi4), t6)
+        qi4 = qi4 + 1
     return p
 
 # Serialize PathPatternConditionConfig into the query form parameters under `prefix`.

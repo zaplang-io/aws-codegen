@@ -88,6 +88,40 @@
     },
     {
      "shape": "UnsupportedAvailabilityZone"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ]
+  },
+  "CreateMountSession": {
+   "name": "CreateMountSession",
+   "http": {
+    "method": "POST",
+    "requestUri": "/2015-02-01/file-systems/{FileSystemId}/mount-sessions",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "CreateMountSessionRequest"
+   },
+   "output": {
+    "shape": "CreateMountSessionResponse"
+   },
+   "errors": [
+    {
+     "shape": "BadRequest"
+    },
+    {
+     "shape": "FileSystemNotFound"
+    },
+    {
+     "shape": "IncorrectFileSystemLifeCycleState"
+    },
+    {
+     "shape": "InternalServerError"
+    },
+    {
+     "shape": "ThrottlingException"
     }
    ]
   },
@@ -143,6 +177,9 @@
     },
     {
      "shape": "AvailabilityZonesMismatch"
+    },
+    {
+     "shape": "ThrottlingException"
     }
    ]
   },
@@ -313,6 +350,9 @@
     },
     {
      "shape": "MountTargetNotFound"
+    },
+    {
+     "shape": "ThrottlingException"
     }
    ]
   },
@@ -338,6 +378,9 @@
     },
     {
      "shape": "ReplicationNotFound"
+    },
+    {
+     "shape": "ThrottlingException"
     }
    ]
   },
@@ -694,6 +737,9 @@
     },
     {
      "shape": "SecurityGroupNotFound"
+    },
+    {
+     "shape": "ThrottlingException"
     }
    ]
   },
@@ -1202,6 +1248,39 @@
     }
    }
   },
+  "CreateMountSessionRequest": {
+   "type": "structure",
+   "required": [
+    "FileSystemId"
+   ],
+   "members": {
+    "FileSystemId": {
+     "shape": "FileSystemId",
+     "location": "uri",
+     "locationName": "FileSystemId"
+    },
+    "PreferredAvailabilityZoneId": {
+     "shape": "AvailabilityZoneId"
+    },
+    "NetworkOrigin": {
+     "shape": "NetworkOrigin"
+    }
+   }
+  },
+  "CreateMountSessionResponse": {
+   "type": "structure",
+   "members": {
+    "FileSystemId": {
+     "shape": "FileSystemId"
+    },
+    "PreferredAvailabilityZoneId": {
+     "shape": "AvailabilityZoneId"
+    },
+    "Endpoints": {
+     "shape": "MountSessionEndpoints"
+    }
+   }
+  },
   "CreateMountTargetRequest": {
    "type": "structure",
    "required": [
@@ -1440,10 +1519,14 @@
    "type": "structure",
    "members": {
     "NextToken": {
-     "shape": "Token"
+     "shape": "Token",
+     "location": "querystring",
+     "locationName": "NextToken"
     },
     "MaxResults": {
-     "shape": "MaxResults"
+     "shape": "MaxResults",
+     "location": "querystring",
+     "locationName": "MaxResults"
     }
    }
   },
@@ -2196,6 +2279,38 @@
     }
    }
   },
+  "MountSessionEndpoint": {
+   "type": "structure",
+   "members": {
+    "AvailabilityZoneId": {
+     "shape": "AvailabilityZoneId"
+    },
+    "Ipv4Address": {
+     "shape": "IpAddress"
+    },
+    "Ipv6Address": {
+     "shape": "Ipv6Address"
+    },
+    "Port": {
+     "shape": "MountSessionPort"
+    },
+    "MountToken": {
+     "shape": "MountToken"
+    },
+    "IssuedAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "MountSessionEndpoints": {
+   "type": "list",
+   "member": {
+    "shape": "MountSessionEndpoint"
+   }
+  },
+  "MountSessionPort": {
+   "type": "integer"
+  },
   "MountTargetConflict": {
    "type": "structure",
    "required": [
@@ -2259,6 +2374,9 @@
     },
     "VpcId": {
      "shape": "VpcId"
+    },
+    "StatusMessage": {
+     "shape": "StatusMessage"
     }
    }
   },
@@ -2292,6 +2410,11 @@
    },
    "exception": true
   },
+  "MountToken": {
+   "type": "string",
+   "max": 4096,
+   "sensitive": true
+  },
   "Name": {
    "type": "string"
   },
@@ -2315,6 +2438,13 @@
     "httpStatusCode": 409
    },
    "exception": true
+  },
+  "NetworkOrigin": {
+   "type": "string",
+   "enum": [
+    "AWS_NETWORK",
+    "EXTERNAL_NETWORK"
+   ]
   },
   "NoFreeAddressesInSubnet": {
    "type": "structure",
@@ -2483,7 +2613,7 @@
    "type": "string",
    "max": 64,
    "min": 1,
-   "pattern": "^[a-z]{2}-((iso[a-z]{0,1}-)|(gov-)){0,1}[a-z]+-{0,1}[0-9]{0,1}$"
+   "pattern": "^[a-z]{2,4}-((iso[a-z]{0,1}-)|(gov-)|(de-)){0,1}[a-z]+-{0,1}[0-9]{0,1}$"
   },
   "ReplicationAlreadyExists": {
    "type": "structure",
@@ -2738,7 +2868,7 @@
    "type": "string",
    "max": 128,
    "min": 1,
-   "pattern": "^(?![aA]{1}[wW]{1}[sS]{1}:)([\\p{L}\\p{Z}\\p{N}_.:/=+\\-@]+)$"
+   "pattern": "^([\\p{L}\\p{Z}\\p{N}_.:/=+\\-@]+)$"
   },
   "TagKeys": {
    "type": "list",

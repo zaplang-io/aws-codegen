@@ -17,7 +17,7 @@
 #
 # Coverage (rest-json): 103 operations — 103 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   448 structs (216 @derive(Json)), 58 enums, 7 error variants.
+#   450 structs (218 @derive(Json)), 59 enums, 7 error variants.
 #   23 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -81,6 +81,7 @@ enum AllowedAggregateExpressionType:
 enum AnalysisFormat:
     SQL
     PYSPARK_1_0
+    PYSPARK_2_0
     Unknown(str value)
 
 @derive(Json)
@@ -427,6 +428,13 @@ enum ParameterType:
     TIMESTAMP_LTZ
     TIMESTAMP_NTZ
     TINYINT
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PopulateIntermediateTableAnalysisType:
+    QUERY
+    JOB
     Unknown(str value)
 
 @derive(Json)
@@ -2482,7 +2490,7 @@ struct IntermediateTable:
 struct IntermediateTableActiveVersion:
     str versionId
     str analysisId
-    str analysisType
+    PopulateIntermediateTableAnalysisType analysisType
     Optional[str] kmsKeyArn
     Optional[dict[str, str]] parameters
     IntermediateTableInheritedConstraints inheritedConstraints
@@ -2530,11 +2538,12 @@ struct IntermediateTableColumn:
     str name
     str type
 
-# no @derive(Json): member(s) queryComputeConfiguration: WorkerComputeConfiguration not derivable (list/map collections);
+# no @derive(Json): member(s) queryComputeConfiguration: WorkerComputeConfiguration, jobComputeConfiguration: ProtectedJobComputeConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct IntermediateTableComputeConfiguration:
     Optional[WorkerComputeConfiguration] queryComputeConfiguration
+    Optional[ProtectedJobComputeConfiguration] jobComputeConfiguration
 
 @derive(Json)
 struct IntermediateTableDependency:
@@ -2594,7 +2603,7 @@ struct IntermediateTableVersionSummary:
     DateTime createTime
     str analysisId
     IntermediateTableVersionStatus status
-    str analysisType
+    PopulateIntermediateTableAnalysisType analysisType
     Optional[str] kmsKeyArn
     Optional[DateTime] expirationTime
 
@@ -3146,12 +3155,17 @@ struct PopulateIntermediateTableInput:
 @derive(Json)
 struct PopulateIntermediateTableOutput:
     str analysisId
-    str analysisType
+    PopulateIntermediateTableAnalysisType analysisType
     str versionId
 
 @derive(Json)
 struct PopulationAnalysisConfiguration:
     Optional[PopulationAnalysisSqlParameters] sqlParameters
+    Optional[PopulationAnalysisJobParameters] jobParameters
+
+@derive(Json)
+struct PopulationAnalysisJobParameters:
+    str analysisTemplateArn
 
 @derive(Json)
 struct PopulationAnalysisSqlParameters:
@@ -3291,6 +3305,7 @@ struct ProtectedJobDirectAnalysisConfigurationDetails:
 struct ProtectedJobError:
     str message
     str code
+    Optional[RetryInfo] retry
 
 @derive(Json)
 struct ProtectedJobMemberOutputConfigurationInput:
@@ -3315,6 +3330,7 @@ struct ProtectedJobOutputConfigurationInput:
 struct ProtectedJobOutputConfigurationOutput:
     Optional[ProtectedJobS3OutputConfigurationOutput] s3
     Optional[ProtectedJobMemberOutputConfigurationOutput] member
+    Optional[IntermediateTableOutputConfiguration] intermediateTable
 
 # no @derive(Json): member(s) parameters: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -3350,6 +3366,7 @@ struct ProtectedJobS3Output:
 
 @derive(Json)
 struct ProtectedJobS3OutputConfigurationInput:
+    Optional[ResultFormat] resultFormat
     str bucket
     Optional[str] keyPrefix
 
@@ -3378,6 +3395,7 @@ struct ProtectedJobSummary:
     ProtectedJobStatus status
     list[ProtectedJobReceiverConfiguration] receiverConfigurations
     Optional[str] jobComputePayerAccountId
+    Optional[IntermediateTableOutputConfiguration] intermediateTableConfiguration
 
 # no @derive(Json): member(s) properties: WorkerComputeConfigurationProperties not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -3427,6 +3445,7 @@ struct ProtectedQueryDistributeOutputConfigurationLocation:
 struct ProtectedQueryError:
     str message
     str code
+    Optional[RetryInfo] retry
 
 @derive(Json)
 struct ProtectedQueryMemberOutputConfiguration:
@@ -3530,6 +3549,10 @@ struct ResourceNotFoundException:
     str message
     str resourceId
     ResourceType resourceType
+
+@derive(Json)
+struct RetryInfo:
+    Optional[bool] retryable
 
 @derive(Json)
 struct S3Location:
@@ -4593,6 +4616,9 @@ def intermediate_table_compute_configuration_to_json(IntermediateTableComputeCon
     if v.queryComputeConfiguration.is_some():
         auto u0 = v.queryComputeConfiguration.unwrap()
         parts.append("\"queryComputeConfiguration\":" + worker_compute_configuration_to_json(u0))
+    if v.jobComputeConfiguration.is_some():
+        auto u1 = v.jobComputeConfiguration.unwrap()
+        parts.append("\"jobComputeConfiguration\":" + protected_job_compute_configuration_to_json(u1))
     return cleanrooms_json_obj(parts)
 
 # Serialize MLMemberAbilities to a compact JSON object (declaration order).

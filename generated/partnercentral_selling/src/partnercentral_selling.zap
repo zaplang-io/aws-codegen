@@ -14,10 +14,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (v0, awsJson only): 45 operations — 45 with a generated method,
+# Coverage (v0, awsJson only): 63 operations — 63 with a generated method,
 #   0 skipped (input has a non-string-keyed map or free-form document member).
-#   182 structs (106 @derive(Json)), 41 enums, 7 error variants.
-#   12 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   268 structs (151 @derive(Json)), 61 enums, 7 error variants.
+#   20 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -38,6 +38,31 @@ def partnercentral_selling_protocol() -> awsjson.AwsJson:
     return awsjson.awsjson_1_0("AWSPartnerCentralSelling", "partnercentral-selling")
 
 # --- enums -----------------------------------------------------------------
+
+@derive(Json)
+@json(open)
+enum AccessDeniedExceptionErrorCode:
+    INCOMPATIBLE_BENEFIT_AWS_PARTNER_STATE
+    SEARCH_OPPORTUNITIES_NOT_ENABLED
+    SEARCH_OPPORTUNITIES_DATA_NOT_ROUTED_TO_DDB
+    OPPORTUNITY_BULK_JOB_NOT_ENABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AggregatableField:
+    ENRICHMENT_STATUS
+    AWS_INDUSTRY
+    SEGMENT
+    REGION
+    SOLUTION_CATEGORY
+    ACCOUNT_PLANNING_QUALIFICATION
+    PROGRAM_ELIGIBILITY
+    MARKETPLACE_ENGAGEMENT_SCORE
+    GEO
+    COUNTRY
+    SOLUTION_SCORE
+    Unknown(str value)
 
 @derive(Json)
 @json(open)
@@ -142,6 +167,46 @@ enum AwsOpportunityStage:
 
 @derive(Json)
 @json(open)
+enum BulkJobStatus:
+    SUBMITTED
+    IN_PROGRESS
+    COMPLETED
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum BulkOperationType:
+    BULK_CREATE
+    BULK_UPDATE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum BulkRecordStatus:
+    SUCCEEDED
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum BulkReportStatus:
+    NOT_STARTED
+    IN_PROGRESS
+    AVAILABLE
+    FAILED
+    EXPIRED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum BulkReportType:
+    FAILED_RECORDS
+    ALL_RECORDS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum Channel:
     AWS_Marketing_Central
     Content_Syndication
@@ -196,6 +261,14 @@ enum CompetitorName:
     Other__Cost_Optimization
     No_Competition
     _Other
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ContactWindow:
+    MORNING
+    AFTERNOON
+    EVENING
     Unknown(str value)
 
 @derive(Json)
@@ -627,6 +700,25 @@ enum CurrencyCode:
 
 @derive(Json)
 @json(open)
+enum CustomerAccountFailureReason:
+    DUPLICATE_CUSTOMER_MATCH
+    PROCESSING_ERROR
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DayOfWeek:
+    MONDAY
+    TUESDAY
+    WEDNESDAY
+    THURSDAY
+    FRIDAY
+    SATURDAY
+    SUNDAY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum DeliveryModel:
     SaaS_or_PaaS
     BYOL_or_AMI
@@ -642,6 +734,14 @@ enum EngagementContextType:
     CustomerProject
     Lead
     ProspectingResult
+    CustomerAccount
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum EngagementGroupSortName:
+    Count
+    UpdatedAt
     Unknown(str value)
 
 @derive(Json)
@@ -649,6 +749,7 @@ enum EngagementContextType:
 enum EngagementInvitationPayloadType:
     OpportunityInvitation
     LeadInvitation
+    AccountPlanningInvitation
     Unknown(str value)
 
 @derive(Json)
@@ -657,6 +758,99 @@ enum EngagementScore:
     High
     Medium
     Low
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum EngagementSearchFilterName:
+    EngagementId
+    Title
+    PartnerId
+    CreatedAt
+    LastModifiedAt
+    MemberCount
+    ProspectingCustomerGeo
+    ProspectingCustomerRegion
+    ProspectingCustomerIndustry
+    ProspectingCustomerSegment
+    ProspectingCustomerCountry
+    ProspectingCustomerCompanySize
+    ProspectingInsightsMarketplaceEngagementScore
+    ProspectingInsightsSolutionCategory
+    ProspectingInsightsSolutionSubCategory
+    LeadQualificationStatus
+    LeadReadinessScore
+    LeadCustomerIndustry
+    LeadCustomerCountryCode
+    LeadCustomerAwsMaturity
+    LeadCustomerMarketSegment
+    LeadInteractionsSourceType
+    LeadCustomerCompanyName
+    LeadInteractionsContactFirstName
+    LeadInteractionsContactLastName
+    LeadInteractionsUsecase
+    LeadInteractionsSourceName
+    LeadInteractionsContactBusinessTitle
+    ContextType
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum EngagementSearchSortName:
+    EngagementId
+    Title
+    PartnerId
+    CreatedAt
+    LastModifiedAt
+    MemberCount
+    ProspectingCustomerGeo
+    ProspectingCustomerRegion
+    ProspectingCustomerIndustry
+    ProspectingCustomerSegment
+    ProspectingCustomerCountry
+    ProspectingCustomerCompanySize
+    ProspectingInsightsMarketplaceEngagementScore
+    ProspectingInsightsSolutionCategory
+    ProspectingInsightsSolutionSubCategory
+    LeadQualificationStatus
+    LeadReadinessScore
+    LeadCustomerIndustry
+    LeadCustomerCountryCode
+    LeadCustomerAwsMaturity
+    LeadCustomerMarketSegment
+    LeadCustomerCompanyName
+    LeadInteractionsContactFirstName
+    LeadInteractionsContactLastName
+    LeadInteractionsUsecase
+    LeadInteractionsContactBusinessTitle
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum EnrichmentStatus:
+    PENDING
+    ENRICHED
+    NO_MATCH_FOUND
+    ACTION_REQUIRED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FilterableField:
+    ENRICHMENT_STATUS
+    COMPANY_NAME
+    AWS_INDUSTRY
+    ACCOUNT_PLANNING_QUALIFICATION
+    PROGRAM_ELIGIBILITY
+    IMPORT_ID
+    CREATED_DATE
+    LAST_MODIFIED_DATE
+    GEO
+    COUNTRY
+    SEGMENT
+    SOLUTION_CATEGORY
+    MARKETPLACE_ENGAGEMENT_SCORE
+    SOLUTION_SCORE
     Unknown(str value)
 
 @derive(Json)
@@ -734,6 +928,63 @@ enum OpportunityOrigin:
 
 @derive(Json)
 @json(open)
+enum OpportunitySearchFilterName:
+    OpportunityId
+    Stage
+    ReviewStatus
+    CustomerCompanyName
+    LastModifiedDate
+    TargetCloseDate
+    CreatedDate
+    CountryCode
+    PartnerProjectTitle
+    OpportunityType
+    PartnerOpportunityIdentifier
+    Industry
+    AwsAccountId
+    ApnPrograms
+    Origin
+    Tags
+    NextStep
+    OfferId
+    OfferSetId
+    AwsMarketplaceSolution
+    CosellMotion
+    OpportunityOwner
+    EstimatedMrr
+    EngagementScore
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum OpportunitySearchSortName:
+    OpportunityId
+    Stage
+    ReviewStatus
+    CustomerCompanyName
+    LastModifiedDate
+    TargetCloseDate
+    CreatedDate
+    CountryCode
+    PartnerProjectTitle
+    OpportunityType
+    PartnerOpportunityIdentifier
+    Industry
+    AwsAccountId
+    Origin
+    NextStep
+    CosellMotion
+    OpportunityOwner
+    EngagementScore
+    EstimatedMrr
+    Tags
+    OfferId
+    OfferSetId
+    ApnPrograms
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum OpportunitySortName:
     LastModifiedDate
     Identifier
@@ -785,6 +1036,14 @@ enum ProspectingTaskStatus:
     IN_PROGRESS
     COMPLETED
     FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ReadinessLevel:
+    SalesReady
+    MarketingReady
+    LowPotential
     Unknown(str value)
 
 @derive(Json)
@@ -887,6 +1146,14 @@ enum SalesInvolvementType:
 
 @derive(Json)
 @json(open)
+enum SearchEngagementScore:
+    High
+    Medium
+    Low
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum SolutionSortName:
     Identifier
     Name
@@ -908,6 +1175,16 @@ enum SolutionStatus:
 enum SortOrder:
     ASCENDING
     DESCENDING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SortableField:
+    COMPANY_NAME
+    CREATED_DATE
+    LAST_MODIFIED_DATE
+    MARKETPLACE_ENGAGEMENT_SCORE
+    SOLUTION_SCORE
     Unknown(str value)
 
 @derive(Json)
@@ -969,7 +1246,7 @@ struct AcceptEngagementInvitationRequest:
 @derive(Json)
 struct AccessDeniedException:
     Optional[str] Message
-    Optional[str] Reason
+    Optional[AccessDeniedExceptionErrorCode] Reason
 
 @derive(Json)
 struct Account:
@@ -980,6 +1257,22 @@ struct Account:
     Optional[str] AwsAccountId
     Optional[Address] Address
     Optional[str] Duns
+
+@derive(Json)
+struct AccountCustomer:
+    Optional[str] Industry
+    str CompanyName
+    Optional[str] WebsiteUrl
+    Optional[CountryCode] CountryCode
+
+# no @derive(Json): member(s) SenderContacts: list[SenderContact] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AccountPlanningInvitationPayload:
+    Optional[str] AccountIdentifier
+    Optional[AccountCustomer] Customer
+    Optional[list[SenderContact]] SenderContacts
+    Optional[PreferredContactWindow] PreferredContact
 
 @derive(Json)
 struct AccountReceiver:
@@ -1009,6 +1302,20 @@ struct AddressSummary:
     Optional[str] StateOrRegion
     Optional[CountryCode] CountryCode
 
+# no @derive(Json): member(s) GroupBy: list[AggregatableField] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AggregationRequest:
+    list[AggregatableField] GroupBy
+
+# no @derive(Json): member(s) GroupBy: list[AggregatableField], Buckets: list[Bucket] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AggregationResult:
+    list[AggregatableField] GroupBy
+    list[Bucket] Buckets
+    int64 OtherCount
+
 @derive(Json)
 struct AssignOpportunityRequest:
     str Catalog
@@ -1029,6 +1336,61 @@ struct AssociateOpportunityRequest:
     str OpportunityIdentifier
     RelatedEntityType RelatedEntityType
     str RelatedEntityIdentifier
+
+# no @derive(Json): member(s) Customer: AwsEnrichmentCustomer not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AwsEnrichment:
+    Optional[AwsEnrichmentCustomer] Customer
+    Optional[AwsEnrichmentInsights] Insights
+
+# no @derive(Json): member(s) EligiblePrograms: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AwsEnrichmentCustomer:
+    Optional[str] AccountName
+    Optional[str] Industry
+    Optional[str] SubIndustry
+    Optional[str] Sector
+    Optional[str] Segment
+    Optional[str] CompanySize
+    Optional[str] Region
+    Optional[str] SubRegion
+    Optional[str] Geo
+    Optional[str] Country
+    Optional[str] CustomerAccountPlanningQualification
+    Optional[list[str]] EligiblePrograms
+
+# no @derive(Json): member(s) EligiblePrograms: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AwsEnrichmentCustomerSummary:
+    Optional[str] Industry
+    Optional[str] AccountPlanningQualification
+    Optional[list[str]] EligiblePrograms
+    Optional[str] Geo
+    Optional[str] Country
+    Optional[str] Segment
+
+@derive(Json)
+struct AwsEnrichmentInsights:
+    Optional[str] MarketplaceEngagementScore
+    Optional[str] SolutionCategory
+    Optional[str] SolutionScore
+    Optional[str] SolutionSubCategory
+
+@derive(Json)
+struct AwsEnrichmentInsightsSummary:
+    Optional[str] MarketplaceEngagementScore
+    Optional[str] SolutionCategory
+    Optional[str] SolutionScore
+
+# no @derive(Json): member(s) Customer: AwsEnrichmentCustomerSummary not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AwsEnrichmentSummary:
+    Optional[AwsEnrichmentCustomerSummary] Customer
+    Optional[AwsEnrichmentInsightsSummary] Insights
 
 # no @derive(Json): member(s) Contacts: list[Contact] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1088,6 +1450,7 @@ struct AwsOpportunitySummaryFullView:
     Optional[AwsOpportunityCustomer] Customer
     Optional[AwsOpportunityProject] Project
     Optional[str] CosellMotion
+    Optional[str] CosellMotionReason
     Optional[AwsSoftwareRevenue] SoftwareRevenue
 
 # no @derive(Json): member(s) Categories: list[str], Optimizations: list[AwsProductOptimization] not derivable (list/map collections);
@@ -1146,6 +1509,34 @@ struct AwsTeamMember:
     Optional[AwsMemberBusinessTitle] BusinessTitle
 
 @derive(Json)
+struct BestOutreachWindow:
+    DayOfWeek Day
+    str StartTimeUtc
+    str EndTimeUtc
+
+# no @derive(Json): member(s) Values: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct Bucket:
+    list[str] Values
+    int64 Count
+
+@derive(Json)
+struct BulkJobResult:
+    str RequestId
+    BulkRecordStatus Status
+    Optional[str] ResourceIdentifier
+    Optional[str] ErrorCode
+    Optional[str] ErrorMessage
+
+# no @derive(Json): member(s) BestOutreachWindows: list[BestOutreachWindow] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ChannelRecommendation:
+    str RecommendedChannel
+    Optional[list[BestOutreachWindow]] BestOutreachWindows
+
+@derive(Json)
 struct ConflictException:
     Optional[str] Message
 
@@ -1156,6 +1547,26 @@ struct Contact:
     Optional[str] LastName
     Optional[str] BusinessTitle
     Optional[str] Phone
+
+# no @derive(Json): member(s) Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateCustomerAccountRequest:
+    str Catalog
+    CustomerAccountData Account
+    Optional[str] PartnerAccountIdentifier
+    Optional[list[Tag]] Tags
+    Optional[str] ClientToken
+
+@derive(Json)
+struct CreateCustomerAccountResponse:
+    str Arn
+    str Id
+    EnrichmentStatus Status
+    str Catalog
+    Optional[str] PartnerAccountIdentifier
+    @json(timestamp="iso8601")
+    DateTime CreatedDate
 
 # no @derive(Json): member(s) Payload: EngagementContextPayload not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1278,6 +1689,67 @@ struct Customer:
     Optional[list[Contact]] Contacts
 
 @derive(Json)
+struct CustomerAccountBulkJobFilter:
+    Optional[str] Identifier
+    Optional[BulkJobStatus] Status
+
+@derive(Json)
+struct CustomerAccountBulkJobSummary:
+    str Arn
+    str Id
+    BulkJobStatus Status
+    Optional[str] FileName
+    int64 TotalRecords
+    int64 ProcessedRecords
+    int64 SuccessCount
+    int64 FailureCount
+    int64 DeletedCount
+    Optional[str] FailureReason
+    @json(timestamp="iso8601")
+    DateTime CreatedAt
+    @json(timestamp="iso8601")
+    Optional[DateTime] CompletedAt
+
+@derive(Json)
+struct CustomerAccountContext:
+    Optional[str] AccountIdentifier
+    Optional[AccountCustomer] Customer
+
+@derive(Json)
+struct CustomerAccountData:
+    str CompanyName
+    Optional[str] WebsiteUrl
+    Optional[str] Duns
+    Optional[Address] Address
+    Optional[str] Industry
+    Optional[str] OtherIndustry
+    Optional[str] Domain
+    Optional[str] ParentCompanyName
+
+@derive(Json)
+struct CustomerAccountDetailsSummary:
+    str CompanyName
+
+@derive(Json)
+struct CustomerAccountSort:
+    SortableField SortBy
+    SortOrder SortOrder
+
+# no @derive(Json): member(s) AwsEnrichment: AwsEnrichmentSummary not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CustomerAccountSummary:
+    str Arn
+    str Id
+    str Catalog
+    EnrichmentStatus EnrichmentStatus
+    Optional[str] PartnerAccountIdentifier
+    DateTime CreatedDate
+    DateTime LastModifiedDate
+    CustomerAccountDetailsSummary CustomerAccount
+    Optional[AwsEnrichmentSummary] AwsEnrichment
+
+@derive(Json)
 struct CustomerProjectsContext:
     Optional[EngagementCustomer] Customer
     Optional[EngagementCustomerProjectDetails] Project
@@ -1285,6 +1757,16 @@ struct CustomerProjectsContext:
 @derive(Json)
 struct CustomerSummary:
     Optional[AccountSummary] Account
+
+@derive(Json)
+struct DeleteCustomerAccountRequest:
+    str Catalog
+    str Identifier
+
+@derive(Json)
+struct DeleteCustomerAccountResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 @derive(Json)
 struct DeleteResourceSnapshotJobRequest:
@@ -1313,6 +1795,7 @@ struct EngagementContextPayload:
     Optional[CustomerProjectsContext] CustomerProject
     Optional[LeadContext] Lead
     Optional[ProspectingResult] ProspectingResult
+    Optional[CustomerAccountContext] CustomerAccount
 
 @derive(Json)
 struct EngagementCustomer:
@@ -1326,6 +1809,23 @@ struct EngagementCustomerProjectDetails:
     str Title
     str BusinessProblem
     str TargetCompletionDate
+
+@derive(Json)
+struct EngagementGroupSort:
+    EngagementGroupSortName SortBy
+    SortOrder SortOrder
+
+@derive(Json)
+struct EngagementGroupSummary:
+    str Id
+    Optional[str] Arn
+    Optional[str] Catalog
+    Optional[str] Name
+    Optional[str] Description
+    Optional[int64] Count
+    Optional[ReadinessLevel] ReadinessLevel
+    @json(timestamp="iso8601")
+    Optional[DateTime] UpdatedAt
 
 @derive(Json)
 struct EngagementInvitationSummary:
@@ -1372,6 +1872,57 @@ struct EngagementResourceAssociationSummary:
     Optional[str] ResourceId
     Optional[str] CreatedBy
 
+# no @derive(Json): member(s) AndAllFilters: list[EngagementSearchFilter], OrAllFilters: list[EngagementSearchFilter], NotFilter: EngagementSearchFilter, EqualsTo: EngagementSearchPredicate, ContainsAny: EngagementSearchPredicate, ContainsAll: EngagementSearchPredicate, GreaterThan: EngagementSearchPredicate, GreaterThanOrEquals: EngagementSearchPredicate, LessThan: EngagementSearchPredicate, LessThanOrEquals: EngagementSearchPredicate not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct EngagementSearchFilter:
+    Optional[list[EngagementSearchFilter]] AndAllFilters
+    Optional[list[EngagementSearchFilter]] OrAllFilters
+    Optional[EngagementSearchFilter] NotFilter
+    Optional[EngagementSearchPredicate] EqualsTo
+    Optional[EngagementSearchPredicate] ContainsAny
+    Optional[EngagementSearchPredicate] ContainsAll
+    Optional[EngagementSearchPredicate] GreaterThan
+    Optional[EngagementSearchPredicate] GreaterThanOrEquals
+    Optional[EngagementSearchPredicate] LessThan
+    Optional[EngagementSearchPredicate] LessThanOrEquals
+
+# no @derive(Json): member(s) StringListValue: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct EngagementSearchFilterValue:
+    Optional[str] StringValue
+    Optional[list[str]] StringListValue
+    Optional[int64] LongValue
+    Optional[DateTime] DateValue
+
+# no @derive(Json): member(s) Value: EngagementSearchFilterValue not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct EngagementSearchPredicate:
+    EngagementSearchFilterName Key
+    EngagementSearchFilterValue Value
+
+@derive(Json)
+struct EngagementSearchSort:
+    EngagementSearchSortName SortBy
+    SortOrder SortOrder
+
+# no @derive(Json): member(s) Contexts: list[EngagementContextDetails] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct EngagementSearchSummary:
+    Optional[str] Id
+    Optional[str] Arn
+    Optional[str] Title
+    Optional[str] Description
+    Optional[DateTime] CreatedAt
+    Optional[str] CreatedBy
+    Optional[int64] MemberCount
+    Optional[DateTime] ModifiedAt
+    Optional[str] ModifiedBy
+    Optional[list[EngagementContextDetails]] Contexts
+
 @derive(Json)
 struct EngagementSort:
     SortOrder SortOrder
@@ -1391,7 +1942,7 @@ struct EngagementSummary:
     Optional[str] ModifiedBy
     Optional[list[EngagementContextType]] ContextTypes
 
-# no @derive(Json): member(s) ProspectingResultAws: InvitationProspectingResultAws not derivable (list/map collections);
+# no @derive(Json): member(s) ProspectingResultAws: InvitationProspectingResultAws, LeadInsights: LeadInsights not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct EnrichmentContext:
@@ -1410,6 +1961,37 @@ struct ExpectedCustomerSpend:
     str Frequency
     str TargetCompany
     Optional[str] EstimationUrl
+
+# no @derive(Json): member(s) AndAllFilters: list[Filter], OrAllFilters: list[Filter], NotFilter: Filter, EqualsTo: FilterCondition, ContainsAny: FilterCondition, ContainsAll: FilterCondition, GreaterThan: FilterCondition, GreaterThanOrEquals: FilterCondition, LessThan: FilterCondition, LessThanOrEquals: FilterCondition not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct Filter:
+    Optional[list[Filter]] AndAllFilters
+    Optional[list[Filter]] OrAllFilters
+    Optional[Filter] NotFilter
+    Optional[FilterCondition] EqualsTo
+    Optional[FilterCondition] ContainsAny
+    Optional[FilterCondition] ContainsAll
+    Optional[FilterCondition] GreaterThan
+    Optional[FilterCondition] GreaterThanOrEquals
+    Optional[FilterCondition] LessThan
+    Optional[FilterCondition] LessThanOrEquals
+
+# no @derive(Json): member(s) Value: FilterValue not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct FilterCondition:
+    FilterableField Key
+    FilterValue Value
+
+# no @derive(Json): member(s) StringListValue: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct FilterValue:
+    Optional[str] StringValue
+    Optional[list[str]] StringListValue
+    Optional[int64] LongValue
+    Optional[DateTime] DateValue
 
 @derive(Json)
 struct GetAwsOpportunitySummaryRequest:
@@ -1432,8 +2014,86 @@ struct GetAwsOpportunitySummaryResponse:
     Optional[AwsOpportunityCustomer] Customer
     Optional[AwsOpportunityProject] Project
     Optional[str] CosellMotion
+    Optional[str] CosellMotionReason
     Optional[AwsSoftwareRevenue] SoftwareRevenue
     str Catalog
+
+@derive(Json)
+struct GetCustomerAccountBulkJobReportUrlRequest:
+    str Catalog
+    str Identifier
+    Optional[BulkReportType] ReportType
+
+@derive(Json)
+struct GetCustomerAccountBulkJobReportUrlResponse:
+    BulkReportStatus ReportStatus
+    BulkReportType ReportType
+    Optional[str] Url
+    @json(timestamp="iso8601")
+    Optional[DateTime] ExpiresAt
+    Optional[str] FailureReason
+
+@derive(Json)
+struct GetCustomerAccountBulkJobRequest:
+    str Catalog
+    str Identifier
+
+@derive(Json)
+struct GetCustomerAccountBulkJobResponse:
+    str Arn
+    str Id
+    BulkJobStatus Status
+    Optional[str] FileName
+    int64 TotalRecords
+    int64 ProcessedRecords
+    int64 SuccessCount
+    int64 FailureCount
+    int64 DeletedCount
+    Optional[str] FailureReason
+    @json(timestamp="iso8601")
+    DateTime CreatedAt
+    @json(timestamp="iso8601")
+    Optional[DateTime] CompletedAt
+
+@derive(Json)
+struct GetCustomerAccountRequest:
+    str Catalog
+    str Identifier
+
+# no @derive(Json): member(s) Issues: list[Issue], AwsEnrichment: AwsEnrichment, Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetCustomerAccountResponse:
+    str Arn
+    str Id
+    str Catalog
+    EnrichmentStatus EnrichmentStatus
+    Optional[str] PartnerAccountIdentifier
+    DateTime CreatedDate
+    DateTime LastModifiedDate
+    Optional[list[Issue]] Issues
+    Optional[AwsEnrichment] AwsEnrichment
+    Optional[CustomerAccountFailureReason] ReasonCode
+    Optional[str] Message
+    Optional[str] ExistingCustomerAccountArn
+    CustomerAccountData Account
+    Optional[list[Tag]] Tags
+
+# no @derive(Json): member(s) Filter: Filter, Aggregations: list[AggregationRequest] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetCustomerAccountStatisticsRequest:
+    str Catalog
+    Optional[Filter] Filter
+    Optional[list[AggregationRequest]] Aggregations
+    Optional[bool] IncludeMissing
+
+# no @derive(Json): member(s) Aggregations: list[AggregationResult] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetCustomerAccountStatisticsResponse:
+    int64 TotalCount
+    Optional[list[AggregationResult]] Aggregations
 
 @derive(Json)
 struct GetEngagementInvitationRequest:
@@ -1482,6 +2142,23 @@ struct GetEngagementResponse:
     Optional[DateTime] ModifiedAt
     Optional[str] ModifiedBy
     Optional[list[EngagementContextDetails]] Contexts
+
+@derive(Json)
+struct GetOpportunityBulkJobReportUrlRequest:
+    str Catalog
+    str JobId
+    str ReportFormat
+    Optional[BulkReportType] ReportType
+
+@derive(Json)
+struct GetOpportunityBulkJobReportUrlResponse:
+    BulkReportStatus ReportStatus
+    BulkReportType ReportType
+    str ReportFormat
+    Optional[str] Url
+    @json(timestamp="iso8601")
+    Optional[DateTime] ExpiresAt
+    Optional[str] FailureReason
 
 @derive(Json)
 struct GetOpportunityRequest:
@@ -1601,6 +2278,12 @@ struct InvitationProspectingResultAws:
     Optional[ProspectingInsights] Insights
 
 @derive(Json)
+struct Issue:
+    Optional[str] Severity
+    Optional[str] Code
+    Optional[str] Message
+
+@derive(Json)
 struct LastModifiedDate:
     @json(timestamp="iso8601")
     Optional[DateTime] AfterLastModifiedDate
@@ -1622,7 +2305,7 @@ struct LeadContact:
     str LastName
     Optional[str] Phone
 
-# no @derive(Json): member(s) Interactions: list[LeadInteraction] not derivable (list/map collections);
+# no @derive(Json): member(s) Insights: LeadInsights, Interactions: list[LeadInteraction] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct LeadContext:
@@ -1640,9 +2323,12 @@ struct LeadCustomer:
     Optional[str] AwsMaturity
     Optional[str] MarketSegment
 
-@derive(Json)
+# no @derive(Json): member(s) ChannelRecommendation: ChannelRecommendation not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct LeadInsights:
     Optional[str] LeadReadinessScore
+    Optional[ChannelRecommendation] ChannelRecommendation
 
 @derive(Json)
 struct LeadInteraction:
@@ -1709,6 +2395,35 @@ struct LifeCycleSummary:
     Optional[str] ReviewStatusReason
 
 @derive(Json)
+struct ListCustomerAccountBulkJobResultsRequest:
+    str Catalog
+    str Identifier
+    Optional[BulkRecordStatus] Status
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Results: list[BulkJobResult] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListCustomerAccountBulkJobResultsResponse:
+    list[BulkJobResult] Results
+    Optional[str] NextToken
+
+@derive(Json)
+struct ListCustomerAccountBulkJobsRequest:
+    str Catalog
+    Optional[CustomerAccountBulkJobFilter] Filter
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) items: list[CustomerAccountBulkJobSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListCustomerAccountBulkJobsResponse:
+    list[CustomerAccountBulkJobSummary] items
+    Optional[str] NextToken
+
+@derive(Json)
 struct ListEngagementByAcceptingInvitationTaskSummary:
     Optional[str] TaskId
     Optional[str] TaskArn
@@ -1773,6 +2488,24 @@ struct ListEngagementFromOpportunityTasksRequest:
 # (zaplang-io/zap#424).
 struct ListEngagementFromOpportunityTasksResponse:
     Optional[list[ListEngagementFromOpportunityTaskSummary]] TaskSummaries
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) EngagementGroupIdentifiers: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListEngagementGroupsRequest:
+    str Catalog
+    Optional[ReadinessLevel] ReadinessLevel
+    Optional[EngagementGroupSort] Sort
+    Optional[list[str]] EngagementGroupIdentifiers
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) EngagementGroupSummaries: list[EngagementGroupSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListEngagementGroupsResponse:
+    Optional[list[EngagementGroupSummary]] EngagementGroupSummaries
     Optional[str] NextToken
 
 # no @derive(Json): member(s) PayloadType: list[EngagementInvitationPayloadType], Status: list[InvitationStatus], EngagementIdentifier: list[str], SenderAwsAccountId: list[str] not derivable (list/map collections);
@@ -1869,6 +2602,36 @@ struct ListOpportunitiesRequest:
 # (zaplang-io/zap#424).
 struct ListOpportunitiesResponse:
     list[OpportunitySummary] OpportunitySummaries
+    Optional[str] NextToken
+
+@derive(Json)
+struct ListOpportunityBulkJobResultsRequest:
+    str Catalog
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+    str JobId
+    Optional[BulkRecordStatus] Status
+
+# no @derive(Json): member(s) Results: list[BulkJobResult] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListOpportunityBulkJobResultsResponse:
+    list[BulkJobResult] Results
+    Optional[str] NextToken
+
+@derive(Json)
+struct ListOpportunityBulkJobsRequest:
+    str Catalog
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+    Optional[str] JobId
+    Optional[BulkJobStatus] Status
+
+# no @derive(Json): member(s) OpportunityBulkJobSummaries: list[OpportunityBulkJobSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListOpportunityBulkJobsResponse:
+    list[OpportunityBulkJobSummary] OpportunityBulkJobSummaries
     Optional[str] NextToken
 
 @derive(Json)
@@ -2017,6 +2780,24 @@ struct NextStepsHistory:
     DateTime Time
 
 @derive(Json)
+struct OpportunityBulkJobSummary:
+    str JobId
+    BulkJobStatus Status
+    int64 TotalRecords
+    int64 ProcessedRecords
+    int64 SuccessCount
+    int64 FailureCount
+    @json(timestamp="iso8601")
+    DateTime CreatedAt
+    @json(timestamp="iso8601")
+    Optional[DateTime] StartedAt
+    @json(timestamp="iso8601")
+    Optional[DateTime] CompletedAt
+    Optional[str] FailureReason
+    Optional[str] FileName
+    Optional[BulkOperationType] OperationType
+
+@derive(Json)
 struct OpportunityEngagementInvitationSort:
     SortOrder SortOrder
     str SortBy
@@ -2029,11 +2810,131 @@ struct OpportunityInvitationPayload:
     list[ReceiverResponsibility] ReceiverResponsibilities
     EngagementCustomer Customer
     ProjectDetails Project
+    Optional[OpportunityType] OpportunityType
 
 @derive(Json)
 struct OpportunityQuality:
     Optional[int64] Score
     Optional[str] Trend
+
+@derive(Json)
+struct OpportunitySearchAccount:
+    Optional[str] CompanyName
+    Optional[Industry] Industry
+    Optional[str] AwsAccountId
+    Optional[OpportunitySearchAddress] Address
+
+@derive(Json)
+struct OpportunitySearchAddress:
+    Optional[CountryCode] CountryCode
+
+@derive(Json)
+struct OpportunitySearchAwsSummary:
+    Optional[OpportunityOrigin] Origin
+    Optional[str] CosellMotion
+    Optional[OpportunitySearchInsights] Insights
+
+@derive(Json)
+struct OpportunitySearchCustomer:
+    Optional[OpportunitySearchAccount] Account
+
+@derive(Json)
+struct OpportunitySearchExpectedCustomerSpend:
+    Optional[str] Amount
+    CurrencyCode CurrencyCode
+
+# no @derive(Json): member(s) AndAllFilters: list[OpportunitySearchFilter], OrAllFilters: list[OpportunitySearchFilter], NotFilter: OpportunitySearchFilter, EqualsTo: OpportunitySearchPredicate, ContainsAny: OpportunitySearchPredicate, ContainsAll: OpportunitySearchPredicate, GreaterThan: OpportunitySearchPredicate, GreaterThanOrEquals: OpportunitySearchPredicate, LessThan: OpportunitySearchPredicate, LessThanOrEquals: OpportunitySearchPredicate not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct OpportunitySearchFilter:
+    Optional[list[OpportunitySearchFilter]] AndAllFilters
+    Optional[list[OpportunitySearchFilter]] OrAllFilters
+    Optional[OpportunitySearchFilter] NotFilter
+    Optional[OpportunitySearchPredicate] EqualsTo
+    Optional[OpportunitySearchPredicate] ContainsAny
+    Optional[OpportunitySearchPredicate] ContainsAll
+    Optional[OpportunitySearchPredicate] GreaterThan
+    Optional[OpportunitySearchPredicate] GreaterThanOrEquals
+    Optional[OpportunitySearchPredicate] LessThan
+    Optional[OpportunitySearchPredicate] LessThanOrEquals
+
+# no @derive(Json): member(s) StringListValue: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct OpportunitySearchFilterValue:
+    Optional[str] StringValue
+    Optional[list[str]] StringListValue
+    Optional[int64] LongValue
+    Optional[float64] DoubleValue
+    Optional[DateTime] DateValue
+
+@derive(Json)
+struct OpportunitySearchInsights:
+    Optional[SearchEngagementScore] EngagementScore
+    Optional[OpportunitySearchOpportunityQuality] OpportunityQuality
+
+@derive(Json)
+struct OpportunitySearchLifeCycle:
+    Optional[ReviewStatus] ReviewStatus
+    Optional[Stage] Stage
+    Optional[str] NextSteps
+    Optional[str] TargetCloseDate
+
+@derive(Json)
+struct OpportunitySearchOpportunityQuality:
+    Optional[int64] Score
+
+# no @derive(Json): member(s) Value: OpportunitySearchFilterValue not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct OpportunitySearchPredicate:
+    OpportunitySearchFilterName Key
+    OpportunitySearchFilterValue Value
+
+# no @derive(Json): member(s) ApnPrograms: list[str], ExpectedCustomerSpend: list[OpportunitySearchExpectedCustomerSpend] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct OpportunitySearchProject:
+    Optional[str] Title
+    Optional[list[str]] ApnPrograms
+    Optional[list[OpportunitySearchExpectedCustomerSpend]] ExpectedCustomerSpend
+
+# no @derive(Json): member(s) AwsMarketplaceOffers: list[str], AwsMarketplaceOfferSets: list[str], AwsMarketplaceSolutions: list[str], Solutions: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct OpportunitySearchRelatedEntityIdentifiers:
+    Optional[list[str]] AwsMarketplaceOffers
+    Optional[list[str]] AwsMarketplaceOfferSets
+    Optional[list[str]] AwsMarketplaceSolutions
+    Optional[list[str]] Solutions
+
+@derive(Json)
+struct OpportunitySearchSort:
+    OpportunitySearchSortName SortBy
+    SortOrder SortOrder
+
+# no @derive(Json): member(s) Project: OpportunitySearchProject, Tags: list[Tag], RelatedEntityIdentifiers: OpportunitySearchRelatedEntityIdentifiers, OpportunityTeam: list[OpportunitySearchTeamMember] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct OpportunitySearchSummary:
+    str Id
+    DateTime LastModifiedDate
+    DateTime CreatedDate
+    Optional[OpportunityType] OpportunityType
+    Optional[str] PartnerOpportunityIdentifier
+    Optional[OpportunitySearchLifeCycle] LifeCycle
+    Optional[OpportunitySearchCustomer] Customer
+    Optional[OpportunitySearchProject] Project
+    Optional[list[Tag]] Tags
+    Optional[OpportunitySearchRelatedEntityIdentifiers] RelatedEntityIdentifiers
+    Optional[list[OpportunitySearchTeamMember]] OpportunityTeam
+    Optional[OpportunitySearchAwsSummary] AwsOpportunitySummary
+
+@derive(Json)
+struct OpportunitySearchTeamMember:
+    Optional[str] FirstName
+    Optional[str] LastName
+    Optional[str] BusinessTitle
 
 @derive(Json)
 struct OpportunitySort:
@@ -2067,12 +2968,18 @@ struct OpportunitySummaryView:
     Optional[ProjectView] Project
     Optional[RelatedEntityIdentifiers] RelatedEntityIdentifiers
 
-# no @derive(Json): member(s) OpportunityInvitation: OpportunityInvitationPayload not derivable (list/map collections);
+# no @derive(Json): member(s) OpportunityInvitation: OpportunityInvitationPayload, AccountPlanningInvitation: AccountPlanningInvitationPayload not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct Payload:
     Optional[OpportunityInvitationPayload] OpportunityInvitation
     Optional[LeadInvitationPayload] LeadInvitation
+    Optional[AccountPlanningInvitationPayload] AccountPlanningInvitation
+
+@derive(Json)
+struct PreferredContactWindow:
+    Optional[ContactWindow] Window
+    Optional[str] Timezone
 
 @derive(Json)
 struct ProfileNextStepsHistory:
@@ -2252,6 +3159,60 @@ struct ResourceSnapshotSummary:
     Optional[str] ResourceSnapshotTemplateName
     Optional[str] CreatedBy
 
+# no @derive(Json): member(s) Filter: Filter not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SearchCustomerAccountsRequest:
+    str Catalog
+    Optional[Filter] Filter
+    Optional[CustomerAccountSort] Sort
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) CustomerAccountSummaries: list[CustomerAccountSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SearchCustomerAccountsResponse:
+    list[CustomerAccountSummary] CustomerAccountSummaries
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Filter: EngagementSearchFilter not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SearchEngagementsRequest:
+    str Catalog
+    Optional[str] Keyword
+    Optional[EngagementSearchFilter] Filter
+    Optional[str] GroupId
+    Optional[EngagementSearchSort] Sort
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) EngagementSearchSummaries: list[EngagementSearchSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SearchEngagementsResponse:
+    Optional[list[EngagementSearchSummary]] EngagementSearchSummaries
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Filter: OpportunitySearchFilter not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SearchOpportunitiesRequest:
+    str Catalog
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+    Optional[str] Keyword
+    Optional[OpportunitySearchFilter] Filter
+    Optional[OpportunitySearchSort] Sort
+
+# no @derive(Json): member(s) OpportunitySearchSummaries: list[OpportunitySearchSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SearchOpportunitiesResponse:
+    list[OpportunitySearchSummary] OpportunitySearchSummaries
+    Optional[str] NextToken
+
 @derive(Json)
 struct SenderContact:
     str Email
@@ -2292,6 +3253,20 @@ struct SolutionSort:
 struct SortObject:
     Optional[str] SortBy
     Optional[SortOrder] SortOrder
+
+@derive(Json)
+struct StartCustomerAccountBulkJobRequest:
+    str Catalog
+    str ClientToken
+    str FileUri
+
+@derive(Json)
+struct StartCustomerAccountBulkJobResponse:
+    str Arn
+    str Id
+    BulkJobStatus Status
+    @json(timestamp="iso8601")
+    DateTime CreatedAt
 
 # no @derive(Json): member(s) Tags: list[Tag] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2338,6 +3313,17 @@ struct StartEngagementFromOpportunityTaskResponse:
     Optional[str] ResourceSnapshotJobId
     Optional[str] EngagementId
     Optional[str] EngagementInvitationId
+
+@derive(Json)
+struct StartOpportunityBulkJobRequest:
+    str Catalog
+    str ClientToken
+    str FileURI
+    str FileFormat
+
+@derive(Json)
+struct StartOpportunityBulkJobResponse:
+    str JobId
 
 # no @derive(Json): member(s) Tags: list[Tag] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2440,7 +3426,28 @@ struct UntagResourceResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
-# no @derive(Json): member(s) ProspectingResult: ProspectingResult not derivable (list/map collections);
+@derive(Json)
+struct UpdateCustomerAccountRequest:
+    str Catalog
+    str Identifier
+    CustomerAccountData Account
+    Optional[str] PartnerAccountIdentifier
+    @json(timestamp="iso8601")
+    DateTime LastModifiedDate
+
+@derive(Json)
+struct UpdateCustomerAccountResponse:
+    str Arn
+    str Id
+    EnrichmentStatus Status
+    str Catalog
+    Optional[str] PartnerAccountIdentifier
+    @json(timestamp="iso8601")
+    DateTime CreatedDate
+    @json(timestamp="iso8601")
+    DateTime LastModifiedDate
+
+# no @derive(Json): member(s) Lead: UpdateLeadContext, ProspectingResult: ProspectingResult not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct UpdateEngagementContextPayload:
@@ -2467,7 +3474,9 @@ struct UpdateEngagementContextResponse:
     DateTime EngagementLastModifiedAt
     str ContextId
 
-@derive(Json)
+# no @derive(Json): member(s) Insights: LeadInsights not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct UpdateLeadContext:
     Optional[str] QualificationStatus
     LeadCustomer Customer
@@ -2614,6 +3623,66 @@ def partnercentral_selling_json_ts_iso(DateTime dt) -> str:
 # Explicit JSON serializers for input shapes with collection/nested members
 # (the @derive(Json) collection follow-up, zaplang-io/zap#424).
 
+# Serialize AccountPlanningInvitationPayload to a compact JSON object (declaration order).
+def account_planning_invitation_payload_to_json(AccountPlanningInvitationPayload v) -> str:
+    list[str] parts = []
+    if v.AccountIdentifier.is_some():
+        auto u0 = v.AccountIdentifier.unwrap()
+        parts.append("\"AccountIdentifier\":" + partnercentral_selling_json_str(u0))
+    if v.Customer.is_some():
+        auto u1 = v.Customer.unwrap()
+        parts.append("\"Customer\":" + u1.to_json())
+    if v.SenderContacts.is_some():
+        auto u2 = v.SenderContacts.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(x3.to_json())
+        parts.append("\"SenderContacts\":" + partnercentral_selling_json_arr(e3))
+    if v.PreferredContact.is_some():
+        auto u4 = v.PreferredContact.unwrap()
+        parts.append("\"PreferredContact\":" + u4.to_json())
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize AggregationRequest to a compact JSON object (declaration order).
+def aggregation_request_to_json(AggregationRequest v) -> str:
+    list[str] parts = []
+    list[str] e0 = []
+    for x0 in v.GroupBy:
+        e0.append(x0.to_json())
+    parts.append("\"GroupBy\":" + partnercentral_selling_json_arr(e0))
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize ChannelRecommendation to a compact JSON object (declaration order).
+def channel_recommendation_to_json(ChannelRecommendation v) -> str:
+    list[str] parts = []
+    parts.append("\"RecommendedChannel\":" + partnercentral_selling_json_str(v.RecommendedChannel))
+    if v.BestOutreachWindows.is_some():
+        auto u0 = v.BestOutreachWindows.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"BestOutreachWindows\":" + partnercentral_selling_json_arr(e1))
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize CreateCustomerAccountRequest to a compact JSON object (declaration order).
+def create_customer_account_request_to_json(CreateCustomerAccountRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"Catalog\":" + partnercentral_selling_json_str(v.Catalog))
+    parts.append("\"Account\":" + v.Account.to_json())
+    if v.PartnerAccountIdentifier.is_some():
+        auto u0 = v.PartnerAccountIdentifier.unwrap()
+        parts.append("\"PartnerAccountIdentifier\":" + partnercentral_selling_json_str(u0))
+    if v.Tags.is_some():
+        auto u1 = v.Tags.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(x2.to_json())
+        parts.append("\"Tags\":" + partnercentral_selling_json_arr(e2))
+    if v.ClientToken.is_some():
+        auto u3 = v.ClientToken.unwrap()
+        parts.append("\"ClientToken\":" + partnercentral_selling_json_str(u3))
+    return partnercentral_selling_json_obj(parts)
+
 # Serialize CreateEngagementContextRequest to a compact JSON object (declaration order).
 def create_engagement_context_request_to_json(CreateEngagementContextRequest v) -> str:
     list[str] parts = []
@@ -2759,6 +3828,163 @@ def engagement_context_payload_to_json(EngagementContextPayload v) -> str:
     if v.ProspectingResult.is_some():
         auto u2 = v.ProspectingResult.unwrap()
         parts.append("\"ProspectingResult\":" + prospecting_result_to_json(u2))
+    if v.CustomerAccount.is_some():
+        auto u3 = v.CustomerAccount.unwrap()
+        parts.append("\"CustomerAccount\":" + u3.to_json())
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize EngagementSearchFilter to a compact JSON object (declaration order).
+def engagement_search_filter_to_json(EngagementSearchFilter v) -> str:
+    list[str] parts = []
+    if v.AndAllFilters.is_some():
+        auto u0 = v.AndAllFilters.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(engagement_search_filter_to_json(x1))
+        parts.append("\"AndAllFilters\":" + partnercentral_selling_json_arr(e1))
+    if v.OrAllFilters.is_some():
+        auto u2 = v.OrAllFilters.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(engagement_search_filter_to_json(x3))
+        parts.append("\"OrAllFilters\":" + partnercentral_selling_json_arr(e3))
+    if v.NotFilter.is_some():
+        auto u4 = v.NotFilter.unwrap()
+        parts.append("\"NotFilter\":" + engagement_search_filter_to_json(u4))
+    if v.EqualsTo.is_some():
+        auto u5 = v.EqualsTo.unwrap()
+        parts.append("\"EqualsTo\":" + engagement_search_predicate_to_json(u5))
+    if v.ContainsAny.is_some():
+        auto u6 = v.ContainsAny.unwrap()
+        parts.append("\"ContainsAny\":" + engagement_search_predicate_to_json(u6))
+    if v.ContainsAll.is_some():
+        auto u7 = v.ContainsAll.unwrap()
+        parts.append("\"ContainsAll\":" + engagement_search_predicate_to_json(u7))
+    if v.GreaterThan.is_some():
+        auto u8 = v.GreaterThan.unwrap()
+        parts.append("\"GreaterThan\":" + engagement_search_predicate_to_json(u8))
+    if v.GreaterThanOrEquals.is_some():
+        auto u9 = v.GreaterThanOrEquals.unwrap()
+        parts.append("\"GreaterThanOrEquals\":" + engagement_search_predicate_to_json(u9))
+    if v.LessThan.is_some():
+        auto u10 = v.LessThan.unwrap()
+        parts.append("\"LessThan\":" + engagement_search_predicate_to_json(u10))
+    if v.LessThanOrEquals.is_some():
+        auto u11 = v.LessThanOrEquals.unwrap()
+        parts.append("\"LessThanOrEquals\":" + engagement_search_predicate_to_json(u11))
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize EngagementSearchFilterValue to a compact JSON object (declaration order).
+def engagement_search_filter_value_to_json(EngagementSearchFilterValue v) -> str:
+    list[str] parts = []
+    if v.StringValue.is_some():
+        auto u0 = v.StringValue.unwrap()
+        parts.append("\"StringValue\":" + partnercentral_selling_json_str(u0))
+    if v.StringListValue.is_some():
+        auto u1 = v.StringListValue.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(partnercentral_selling_json_str(x2))
+        parts.append("\"StringListValue\":" + partnercentral_selling_json_arr(e2))
+    if v.LongValue.is_some():
+        auto u3 = v.LongValue.unwrap()
+        parts.append("\"LongValue\":" + str(u3))
+    if v.DateValue.is_some():
+        auto u4 = v.DateValue.unwrap()
+        parts.append("\"DateValue\":" + partnercentral_selling_json_ts_iso(u4))
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize EngagementSearchPredicate to a compact JSON object (declaration order).
+def engagement_search_predicate_to_json(EngagementSearchPredicate v) -> str:
+    list[str] parts = []
+    parts.append("\"Key\":" + v.Key.to_json())
+    parts.append("\"Value\":" + engagement_search_filter_value_to_json(v.Value))
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize Filter to a compact JSON object (declaration order).
+def filter_to_json(Filter v) -> str:
+    list[str] parts = []
+    if v.AndAllFilters.is_some():
+        auto u0 = v.AndAllFilters.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(filter_to_json(x1))
+        parts.append("\"AndAllFilters\":" + partnercentral_selling_json_arr(e1))
+    if v.OrAllFilters.is_some():
+        auto u2 = v.OrAllFilters.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(filter_to_json(x3))
+        parts.append("\"OrAllFilters\":" + partnercentral_selling_json_arr(e3))
+    if v.NotFilter.is_some():
+        auto u4 = v.NotFilter.unwrap()
+        parts.append("\"NotFilter\":" + filter_to_json(u4))
+    if v.EqualsTo.is_some():
+        auto u5 = v.EqualsTo.unwrap()
+        parts.append("\"EqualsTo\":" + filter_condition_to_json(u5))
+    if v.ContainsAny.is_some():
+        auto u6 = v.ContainsAny.unwrap()
+        parts.append("\"ContainsAny\":" + filter_condition_to_json(u6))
+    if v.ContainsAll.is_some():
+        auto u7 = v.ContainsAll.unwrap()
+        parts.append("\"ContainsAll\":" + filter_condition_to_json(u7))
+    if v.GreaterThan.is_some():
+        auto u8 = v.GreaterThan.unwrap()
+        parts.append("\"GreaterThan\":" + filter_condition_to_json(u8))
+    if v.GreaterThanOrEquals.is_some():
+        auto u9 = v.GreaterThanOrEquals.unwrap()
+        parts.append("\"GreaterThanOrEquals\":" + filter_condition_to_json(u9))
+    if v.LessThan.is_some():
+        auto u10 = v.LessThan.unwrap()
+        parts.append("\"LessThan\":" + filter_condition_to_json(u10))
+    if v.LessThanOrEquals.is_some():
+        auto u11 = v.LessThanOrEquals.unwrap()
+        parts.append("\"LessThanOrEquals\":" + filter_condition_to_json(u11))
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize FilterCondition to a compact JSON object (declaration order).
+def filter_condition_to_json(FilterCondition v) -> str:
+    list[str] parts = []
+    parts.append("\"Key\":" + v.Key.to_json())
+    parts.append("\"Value\":" + filter_value_to_json(v.Value))
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize FilterValue to a compact JSON object (declaration order).
+def filter_value_to_json(FilterValue v) -> str:
+    list[str] parts = []
+    if v.StringValue.is_some():
+        auto u0 = v.StringValue.unwrap()
+        parts.append("\"StringValue\":" + partnercentral_selling_json_str(u0))
+    if v.StringListValue.is_some():
+        auto u1 = v.StringListValue.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(partnercentral_selling_json_str(x2))
+        parts.append("\"StringListValue\":" + partnercentral_selling_json_arr(e2))
+    if v.LongValue.is_some():
+        auto u3 = v.LongValue.unwrap()
+        parts.append("\"LongValue\":" + str(u3))
+    if v.DateValue.is_some():
+        auto u4 = v.DateValue.unwrap()
+        parts.append("\"DateValue\":" + partnercentral_selling_json_ts_iso(u4))
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize GetCustomerAccountStatisticsRequest to a compact JSON object (declaration order).
+def get_customer_account_statistics_request_to_json(GetCustomerAccountStatisticsRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"Catalog\":" + partnercentral_selling_json_str(v.Catalog))
+    if v.Filter.is_some():
+        auto u0 = v.Filter.unwrap()
+        parts.append("\"Filter\":" + filter_to_json(u0))
+    if v.Aggregations.is_some():
+        auto u1 = v.Aggregations.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(aggregation_request_to_json(x2))
+        parts.append("\"Aggregations\":" + partnercentral_selling_json_arr(e2))
+    if v.IncludeMissing.is_some():
+        auto u3 = v.IncludeMissing.unwrap()
+        parts.append("\"IncludeMissing\":" + json.dumps(JsonValue.Bool(u3)))
     return partnercentral_selling_json_obj(parts)
 
 # Serialize Invitation to a compact JSON object (declaration order).
@@ -2774,7 +4000,7 @@ def lead_context_to_json(LeadContext v) -> str:
     list[str] parts = []
     if v.Insights.is_some():
         auto u0 = v.Insights.unwrap()
-        parts.append("\"Insights\":" + u0.to_json())
+        parts.append("\"Insights\":" + lead_insights_to_json(u0))
     if v.QualificationStatus.is_some():
         auto u1 = v.QualificationStatus.unwrap()
         parts.append("\"QualificationStatus\":" + partnercentral_selling_json_str(u1))
@@ -2783,6 +4009,17 @@ def lead_context_to_json(LeadContext v) -> str:
     for x2 in v.Interactions:
         e2.append(x2.to_json())
     parts.append("\"Interactions\":" + partnercentral_selling_json_arr(e2))
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize LeadInsights to a compact JSON object (declaration order).
+def lead_insights_to_json(LeadInsights v) -> str:
+    list[str] parts = []
+    if v.LeadReadinessScore.is_some():
+        auto u0 = v.LeadReadinessScore.unwrap()
+        parts.append("\"LeadReadinessScore\":" + partnercentral_selling_json_str(u0))
+    if v.ChannelRecommendation.is_some():
+        auto u1 = v.ChannelRecommendation.unwrap()
+        parts.append("\"ChannelRecommendation\":" + channel_recommendation_to_json(u1))
     return partnercentral_selling_json_obj(parts)
 
 # Serialize LifeCycle to a compact JSON object (declaration order).
@@ -2893,6 +4130,30 @@ def list_engagement_from_opportunity_tasks_request_to_json(ListEngagementFromOpp
         for x10 in u9:
             e10.append(partnercentral_selling_json_str(x10))
         parts.append("\"EngagementIdentifier\":" + partnercentral_selling_json_arr(e10))
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize ListEngagementGroupsRequest to a compact JSON object (declaration order).
+def list_engagement_groups_request_to_json(ListEngagementGroupsRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"Catalog\":" + partnercentral_selling_json_str(v.Catalog))
+    if v.ReadinessLevel.is_some():
+        auto u0 = v.ReadinessLevel.unwrap()
+        parts.append("\"ReadinessLevel\":" + u0.to_json())
+    if v.Sort.is_some():
+        auto u1 = v.Sort.unwrap()
+        parts.append("\"Sort\":" + u1.to_json())
+    if v.EngagementGroupIdentifiers.is_some():
+        auto u2 = v.EngagementGroupIdentifiers.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(partnercentral_selling_json_str(x3))
+        parts.append("\"EngagementGroupIdentifiers\":" + partnercentral_selling_json_arr(e3))
+    if v.MaxResults.is_some():
+        auto u4 = v.MaxResults.unwrap()
+        parts.append("\"MaxResults\":" + str(u4))
+    if v.NextToken.is_some():
+        auto u5 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + partnercentral_selling_json_str(u5))
     return partnercentral_selling_json_obj(parts)
 
 # Serialize ListEngagementInvitationsRequest to a compact JSON object (declaration order).
@@ -3186,6 +4447,80 @@ def opportunity_invitation_payload_to_json(OpportunityInvitationPayload v) -> st
     parts.append("\"ReceiverResponsibilities\":" + partnercentral_selling_json_arr(e2))
     parts.append("\"Customer\":" + v.Customer.to_json())
     parts.append("\"Project\":" + project_details_to_json(v.Project))
+    if v.OpportunityType.is_some():
+        auto u3 = v.OpportunityType.unwrap()
+        parts.append("\"OpportunityType\":" + u3.to_json())
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize OpportunitySearchFilter to a compact JSON object (declaration order).
+def opportunity_search_filter_to_json(OpportunitySearchFilter v) -> str:
+    list[str] parts = []
+    if v.AndAllFilters.is_some():
+        auto u0 = v.AndAllFilters.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(opportunity_search_filter_to_json(x1))
+        parts.append("\"AndAllFilters\":" + partnercentral_selling_json_arr(e1))
+    if v.OrAllFilters.is_some():
+        auto u2 = v.OrAllFilters.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(opportunity_search_filter_to_json(x3))
+        parts.append("\"OrAllFilters\":" + partnercentral_selling_json_arr(e3))
+    if v.NotFilter.is_some():
+        auto u4 = v.NotFilter.unwrap()
+        parts.append("\"NotFilter\":" + opportunity_search_filter_to_json(u4))
+    if v.EqualsTo.is_some():
+        auto u5 = v.EqualsTo.unwrap()
+        parts.append("\"EqualsTo\":" + opportunity_search_predicate_to_json(u5))
+    if v.ContainsAny.is_some():
+        auto u6 = v.ContainsAny.unwrap()
+        parts.append("\"ContainsAny\":" + opportunity_search_predicate_to_json(u6))
+    if v.ContainsAll.is_some():
+        auto u7 = v.ContainsAll.unwrap()
+        parts.append("\"ContainsAll\":" + opportunity_search_predicate_to_json(u7))
+    if v.GreaterThan.is_some():
+        auto u8 = v.GreaterThan.unwrap()
+        parts.append("\"GreaterThan\":" + opportunity_search_predicate_to_json(u8))
+    if v.GreaterThanOrEquals.is_some():
+        auto u9 = v.GreaterThanOrEquals.unwrap()
+        parts.append("\"GreaterThanOrEquals\":" + opportunity_search_predicate_to_json(u9))
+    if v.LessThan.is_some():
+        auto u10 = v.LessThan.unwrap()
+        parts.append("\"LessThan\":" + opportunity_search_predicate_to_json(u10))
+    if v.LessThanOrEquals.is_some():
+        auto u11 = v.LessThanOrEquals.unwrap()
+        parts.append("\"LessThanOrEquals\":" + opportunity_search_predicate_to_json(u11))
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize OpportunitySearchFilterValue to a compact JSON object (declaration order).
+def opportunity_search_filter_value_to_json(OpportunitySearchFilterValue v) -> str:
+    list[str] parts = []
+    if v.StringValue.is_some():
+        auto u0 = v.StringValue.unwrap()
+        parts.append("\"StringValue\":" + partnercentral_selling_json_str(u0))
+    if v.StringListValue.is_some():
+        auto u1 = v.StringListValue.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(partnercentral_selling_json_str(x2))
+        parts.append("\"StringListValue\":" + partnercentral_selling_json_arr(e2))
+    if v.LongValue.is_some():
+        auto u3 = v.LongValue.unwrap()
+        parts.append("\"LongValue\":" + str(u3))
+    if v.DoubleValue.is_some():
+        auto u4 = v.DoubleValue.unwrap()
+        parts.append("\"DoubleValue\":" + str(u4))
+    if v.DateValue.is_some():
+        auto u5 = v.DateValue.unwrap()
+        parts.append("\"DateValue\":" + partnercentral_selling_json_ts_iso(u5))
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize OpportunitySearchPredicate to a compact JSON object (declaration order).
+def opportunity_search_predicate_to_json(OpportunitySearchPredicate v) -> str:
+    list[str] parts = []
+    parts.append("\"Key\":" + v.Key.to_json())
+    parts.append("\"Value\":" + opportunity_search_filter_value_to_json(v.Value))
     return partnercentral_selling_json_obj(parts)
 
 # Serialize Payload to a compact JSON object (declaration order).
@@ -3197,6 +4532,9 @@ def payload_to_json(Payload v) -> str:
     if v.LeadInvitation.is_some():
         auto u1 = v.LeadInvitation.unwrap()
         parts.append("\"LeadInvitation\":" + u1.to_json())
+    if v.AccountPlanningInvitation.is_some():
+        auto u2 = v.AccountPlanningInvitation.unwrap()
+        parts.append("\"AccountPlanningInvitation\":" + account_planning_invitation_payload_to_json(u2))
     return partnercentral_selling_json_obj(parts)
 
 # Serialize Project to a compact JSON object (declaration order).
@@ -3345,6 +4683,69 @@ def prospecting_result_customer_to_json(ProspectingResultCustomer v) -> str:
         parts.append("\"PublicProfileSummary\":" + partnercentral_selling_json_str(u11))
     return partnercentral_selling_json_obj(parts)
 
+# Serialize SearchCustomerAccountsRequest to a compact JSON object (declaration order).
+def search_customer_accounts_request_to_json(SearchCustomerAccountsRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"Catalog\":" + partnercentral_selling_json_str(v.Catalog))
+    if v.Filter.is_some():
+        auto u0 = v.Filter.unwrap()
+        parts.append("\"Filter\":" + filter_to_json(u0))
+    if v.Sort.is_some():
+        auto u1 = v.Sort.unwrap()
+        parts.append("\"Sort\":" + u1.to_json())
+    if v.MaxResults.is_some():
+        auto u2 = v.MaxResults.unwrap()
+        parts.append("\"MaxResults\":" + str(u2))
+    if v.NextToken.is_some():
+        auto u3 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + partnercentral_selling_json_str(u3))
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize SearchEngagementsRequest to a compact JSON object (declaration order).
+def search_engagements_request_to_json(SearchEngagementsRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"Catalog\":" + partnercentral_selling_json_str(v.Catalog))
+    if v.Keyword.is_some():
+        auto u0 = v.Keyword.unwrap()
+        parts.append("\"Keyword\":" + partnercentral_selling_json_str(u0))
+    if v.Filter.is_some():
+        auto u1 = v.Filter.unwrap()
+        parts.append("\"Filter\":" + engagement_search_filter_to_json(u1))
+    if v.GroupId.is_some():
+        auto u2 = v.GroupId.unwrap()
+        parts.append("\"GroupId\":" + partnercentral_selling_json_str(u2))
+    if v.Sort.is_some():
+        auto u3 = v.Sort.unwrap()
+        parts.append("\"Sort\":" + u3.to_json())
+    if v.MaxResults.is_some():
+        auto u4 = v.MaxResults.unwrap()
+        parts.append("\"MaxResults\":" + str(u4))
+    if v.NextToken.is_some():
+        auto u5 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + partnercentral_selling_json_str(u5))
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize SearchOpportunitiesRequest to a compact JSON object (declaration order).
+def search_opportunities_request_to_json(SearchOpportunitiesRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"Catalog\":" + partnercentral_selling_json_str(v.Catalog))
+    if v.MaxResults.is_some():
+        auto u0 = v.MaxResults.unwrap()
+        parts.append("\"MaxResults\":" + str(u0))
+    if v.NextToken.is_some():
+        auto u1 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + partnercentral_selling_json_str(u1))
+    if v.Keyword.is_some():
+        auto u2 = v.Keyword.unwrap()
+        parts.append("\"Keyword\":" + partnercentral_selling_json_str(u2))
+    if v.Filter.is_some():
+        auto u3 = v.Filter.unwrap()
+        parts.append("\"Filter\":" + opportunity_search_filter_to_json(u3))
+    if v.Sort.is_some():
+        auto u4 = v.Sort.unwrap()
+        parts.append("\"Sort\":" + u4.to_json())
+    return partnercentral_selling_json_obj(parts)
+
 # Serialize StartEngagementByAcceptingInvitationTaskRequest to a compact JSON object (declaration order).
 def start_engagement_by_accepting_invitation_task_request_to_json(StartEngagementByAcceptingInvitationTaskRequest v) -> str:
     list[str] parts = []
@@ -3426,7 +4827,7 @@ def update_engagement_context_payload_to_json(UpdateEngagementContextPayload v) 
     list[str] parts = []
     if v.Lead.is_some():
         auto u0 = v.Lead.unwrap()
-        parts.append("\"Lead\":" + u0.to_json())
+        parts.append("\"Lead\":" + update_lead_context_to_json(u0))
     if v.CustomerProject.is_some():
         auto u1 = v.CustomerProject.unwrap()
         parts.append("\"CustomerProject\":" + u1.to_json())
@@ -3444,6 +4845,21 @@ def update_engagement_context_request_to_json(UpdateEngagementContextRequest v) 
     parts.append("\"EngagementLastModifiedAt\":" + partnercentral_selling_json_ts_iso(v.EngagementLastModifiedAt))
     parts.append("\"Type\":" + v.Type.to_json())
     parts.append("\"Payload\":" + update_engagement_context_payload_to_json(v.Payload))
+    return partnercentral_selling_json_obj(parts)
+
+# Serialize UpdateLeadContext to a compact JSON object (declaration order).
+def update_lead_context_to_json(UpdateLeadContext v) -> str:
+    list[str] parts = []
+    if v.QualificationStatus.is_some():
+        auto u0 = v.QualificationStatus.unwrap()
+        parts.append("\"QualificationStatus\":" + partnercentral_selling_json_str(u0))
+    parts.append("\"Customer\":" + v.Customer.to_json())
+    if v.Interaction.is_some():
+        auto u1 = v.Interaction.unwrap()
+        parts.append("\"Interaction\":" + u1.to_json())
+    if v.Insights.is_some():
+        auto u2 = v.Insights.unwrap()
+        parts.append("\"Insights\":" + lead_insights_to_json(u2))
     return partnercentral_selling_json_obj(parts)
 
 # Serialize UpdateOpportunityRequest to a compact JSON object (declaration order).
@@ -3507,6 +4923,12 @@ struct PartnerCentral_SellingClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "AssociateOpportunity", body)
 
+    # CreateCustomerAccount
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_customer_account(self, CreateCustomerAccountRequest input) -> str:
+        auto body = create_customer_account_request_to_json(input)
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "CreateCustomerAccount", body)
+
     # CreateEngagement
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def create_engagement(self, CreateEngagementRequest input) -> str:
@@ -3543,6 +4965,12 @@ struct PartnerCentral_SellingClient:
         auto body = create_resource_snapshot_job_request_to_json(input)
         return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "CreateResourceSnapshotJob", body)
 
+    # DeleteCustomerAccount
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def delete_customer_account(self, DeleteCustomerAccountRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "DeleteCustomerAccount", body)
+
     # DeleteResourceSnapshotJob
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def delete_resource_snapshot_job(self, DeleteResourceSnapshotJobRequest input) -> str:
@@ -3561,6 +4989,30 @@ struct PartnerCentral_SellingClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "GetAwsOpportunitySummary", body)
 
+    # GetCustomerAccount
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_customer_account(self, GetCustomerAccountRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "GetCustomerAccount", body)
+
+    # GetCustomerAccountBulkJob
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_customer_account_bulk_job(self, GetCustomerAccountBulkJobRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "GetCustomerAccountBulkJob", body)
+
+    # GetCustomerAccountBulkJobReportUrl
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_customer_account_bulk_job_report_url(self, GetCustomerAccountBulkJobReportUrlRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "GetCustomerAccountBulkJobReportUrl", body)
+
+    # GetCustomerAccountStatistics
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def get_customer_account_statistics(self, GetCustomerAccountStatisticsRequest input) -> str:
+        auto body = get_customer_account_statistics_request_to_json(input)
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "GetCustomerAccountStatistics", body)
+
     # GetEngagement
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def get_engagement(self, GetEngagementRequest input) -> str:
@@ -3578,6 +5030,12 @@ struct PartnerCentral_SellingClient:
     def get_opportunity(self, GetOpportunityRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "GetOpportunity", body)
+
+    # GetOpportunityBulkJobReportUrl
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_opportunity_bulk_job_report_url(self, GetOpportunityBulkJobReportUrlRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "GetOpportunityBulkJobReportUrl", body)
 
     # GetProspectingFromEngagementTask
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
@@ -3603,6 +5061,18 @@ struct PartnerCentral_SellingClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "GetSellingSystemSettings", body)
 
+    # ListCustomerAccountBulkJobResults
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_customer_account_bulk_job_results(self, ListCustomerAccountBulkJobResultsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "ListCustomerAccountBulkJobResults", body)
+
+    # ListCustomerAccountBulkJobs
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_customer_account_bulk_jobs(self, ListCustomerAccountBulkJobsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "ListCustomerAccountBulkJobs", body)
+
     # ListEngagementByAcceptingInvitationTasks
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def list_engagement_by_accepting_invitation_tasks(self, ListEngagementByAcceptingInvitationTasksRequest input) -> str:
@@ -3614,6 +5084,12 @@ struct PartnerCentral_SellingClient:
     def list_engagement_from_opportunity_tasks(self, ListEngagementFromOpportunityTasksRequest input) -> str:
         auto body = list_engagement_from_opportunity_tasks_request_to_json(input)
         return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "ListEngagementFromOpportunityTasks", body)
+
+    # ListEngagementGroups
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_engagement_groups(self, ListEngagementGroupsRequest input) -> str:
+        auto body = list_engagement_groups_request_to_json(input)
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "ListEngagementGroups", body)
 
     # ListEngagementInvitations
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
@@ -3644,6 +5120,18 @@ struct PartnerCentral_SellingClient:
     def list_opportunities(self, ListOpportunitiesRequest input) -> str:
         auto body = list_opportunities_request_to_json(input)
         return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "ListOpportunities", body)
+
+    # ListOpportunityBulkJobResults
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_opportunity_bulk_job_results(self, ListOpportunityBulkJobResultsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "ListOpportunityBulkJobResults", body)
+
+    # ListOpportunityBulkJobs
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_opportunity_bulk_jobs(self, ListOpportunityBulkJobsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "ListOpportunityBulkJobs", body)
 
     # ListOpportunityFromEngagementTasks
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
@@ -3693,6 +5181,30 @@ struct PartnerCentral_SellingClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "RejectEngagementInvitation", body)
 
+    # SearchCustomerAccounts
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def search_customer_accounts(self, SearchCustomerAccountsRequest input) -> str:
+        auto body = search_customer_accounts_request_to_json(input)
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "SearchCustomerAccounts", body)
+
+    # SearchEngagements
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def search_engagements(self, SearchEngagementsRequest input) -> str:
+        auto body = search_engagements_request_to_json(input)
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "SearchEngagements", body)
+
+    # SearchOpportunities
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def search_opportunities(self, SearchOpportunitiesRequest input) -> str:
+        auto body = search_opportunities_request_to_json(input)
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "SearchOpportunities", body)
+
+    # StartCustomerAccountBulkJob
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def start_customer_account_bulk_job(self, StartCustomerAccountBulkJobRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "StartCustomerAccountBulkJob", body)
+
     # StartEngagementByAcceptingInvitationTask
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def start_engagement_by_accepting_invitation_task(self, StartEngagementByAcceptingInvitationTaskRequest input) -> str:
@@ -3704,6 +5216,12 @@ struct PartnerCentral_SellingClient:
     def start_engagement_from_opportunity_task(self, StartEngagementFromOpportunityTaskRequest input) -> str:
         auto body = start_engagement_from_opportunity_task_request_to_json(input)
         return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "StartEngagementFromOpportunityTask", body)
+
+    # StartOpportunityBulkJob
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def start_opportunity_bulk_job(self, StartOpportunityBulkJobRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "StartOpportunityBulkJob", body)
 
     # StartOpportunityFromEngagementTask
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
@@ -3747,6 +5265,12 @@ struct PartnerCentral_SellingClient:
         auto body = untag_resource_request_to_json(input)
         return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "UntagResource", body)
 
+    # UpdateCustomerAccount
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def update_customer_account(self, UpdateCustomerAccountRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "UpdateCustomerAccount", body)
+
     # UpdateEngagementContext
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def update_engagement_context(self, UpdateEngagementContextRequest input) -> str:
@@ -3758,6 +5282,34 @@ struct PartnerCentral_SellingClient:
     def update_opportunity(self, UpdateOpportunityRequest input) -> str:
         auto body = update_opportunity_request_to_json(input)
         return awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "UpdateOpportunity", body)
+
+    # Paginator for ListCustomerAccountBulkJobResults — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: Results).
+    def paginate_list_customer_account_bulk_job_results(self, ListCustomerAccountBulkJobResultsRequest input):
+        auto host = endpoints.regional_host(partnercentral_selling_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "ListCustomerAccountBulkJobResults", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListCustomerAccountBulkJobs — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: items).
+    def paginate_list_customer_account_bulk_jobs(self, ListCustomerAccountBulkJobsRequest input):
+        auto host = endpoints.regional_host(partnercentral_selling_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "ListCustomerAccountBulkJobs", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
 
     # Paginator for ListEngagementByAcceptingInvitationTasks — yields each Response page, threading the
     # NextToken -> NextToken continuation token until the output token is absent (result key: TaskSummaries).
@@ -3780,6 +5332,20 @@ struct PartnerCentral_SellingClient:
         while True:
             auto body = list_engagement_from_opportunity_tasks_request_to_json(input)
             auto raw = awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "ListEngagementFromOpportunityTasks", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListEngagementGroups — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: EngagementGroupSummaries).
+    def paginate_list_engagement_groups(self, ListEngagementGroupsRequest input):
+        auto host = endpoints.regional_host(partnercentral_selling_protocol().service, self.region)
+        while True:
+            auto body = list_engagement_groups_request_to_json(input)
+            auto raw = awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "ListEngagementGroups", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")
@@ -3857,6 +5423,34 @@ struct PartnerCentral_SellingClient:
                 break
             input.NextToken = Optional.Some(np.token)
 
+    # Paginator for ListOpportunityBulkJobResults — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: Results).
+    def paginate_list_opportunity_bulk_job_results(self, ListOpportunityBulkJobResultsRequest input):
+        auto host = endpoints.regional_host(partnercentral_selling_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "ListOpportunityBulkJobResults", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListOpportunityBulkJobs — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: OpportunityBulkJobSummaries).
+    def paginate_list_opportunity_bulk_jobs(self, ListOpportunityBulkJobsRequest input):
+        auto host = endpoints.regional_host(partnercentral_selling_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "ListOpportunityBulkJobs", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
     # Paginator for ListOpportunityFromEngagementTasks — yields each Response page, threading the
     # NextToken -> NextToken continuation token until the output token is absent (result key: TaskSummaries).
     def paginate_list_opportunity_from_engagement_tasks(self, ListOpportunityFromEngagementTasksRequest input):
@@ -3920,6 +5514,48 @@ struct PartnerCentral_SellingClient:
         while True:
             auto body = list_solutions_request_to_json(input)
             auto raw = awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "ListSolutions", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for SearchCustomerAccounts — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: CustomerAccountSummaries).
+    def paginate_search_customer_accounts(self, SearchCustomerAccountsRequest input):
+        auto host = endpoints.regional_host(partnercentral_selling_protocol().service, self.region)
+        while True:
+            auto body = search_customer_accounts_request_to_json(input)
+            auto raw = awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "SearchCustomerAccounts", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for SearchEngagements — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: EngagementSearchSummaries).
+    def paginate_search_engagements(self, SearchEngagementsRequest input):
+        auto host = endpoints.regional_host(partnercentral_selling_protocol().service, self.region)
+        while True:
+            auto body = search_engagements_request_to_json(input)
+            auto raw = awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "SearchEngagements", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for SearchOpportunities — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: OpportunitySearchSummaries).
+    def paginate_search_opportunities(self, SearchOpportunitiesRequest input):
+        auto host = endpoints.regional_host(partnercentral_selling_protocol().service, self.region)
+        while True:
+            auto body = search_opportunities_request_to_json(input)
+            auto raw = awsjson.awsjson_request_now(partnercentral_selling_protocol(), self.creds, self.region, "SearchOpportunities", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")

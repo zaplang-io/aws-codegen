@@ -682,6 +682,9 @@
     "policy": {
      "shape": "PolicyDocument"
     },
+    "metricGroups": {
+     "shape": "MetricGroupRequestList"
+    },
     "bypassPolicyLockoutSafetyCheck": {
      "shape": "BypassPolicyLockoutSafetyCheck"
     }
@@ -720,6 +723,9 @@
     },
     "endpoint": {
      "shape": "Endpoint"
+    },
+    "metricGroups": {
+     "shape": "MetricGroupResponseList"
     }
    }
   },
@@ -1010,6 +1016,9 @@
     },
     "endpoint": {
      "shape": "Endpoint"
+    },
+    "metricGroups": {
+     "shape": "MetricGroupResponseList"
     }
    }
   },
@@ -1281,6 +1290,50 @@
    "box": true,
    "max": 100,
    "min": 1
+  },
+  "MetricGroup": {
+   "type": "string",
+   "enum": [
+    "STATEMENT_STATISTICS"
+   ]
+  },
+  "MetricGroupRequest": {
+   "type": "structure",
+   "required": [
+    "metricGroup"
+   ],
+   "members": {
+    "metricGroup": {
+     "shape": "MetricGroup"
+    }
+   }
+  },
+  "MetricGroupRequestList": {
+   "type": "list",
+   "member": {
+    "shape": "MetricGroupRequest"
+   },
+   "max": 20,
+   "min": 0
+  },
+  "MetricGroupResponse": {
+   "type": "structure",
+   "required": [
+    "metricGroup"
+   ],
+   "members": {
+    "metricGroup": {
+     "shape": "MetricGroup"
+    }
+   }
+  },
+  "MetricGroupResponseList": {
+   "type": "list",
+   "member": {
+    "shape": "MetricGroupResponse"
+   },
+   "max": 20,
+   "min": 0
   },
   "MultiRegionProperties": {
    "type": "structure",
@@ -1645,6 +1698,9 @@
     },
     "multiRegionProperties": {
      "shape": "MultiRegionProperties"
+    },
+    "metricGroups": {
+     "shape": "MetricGroupRequestList"
     }
    }
   },

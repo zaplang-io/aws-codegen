@@ -1789,6 +1789,10 @@
     },
     "Alias": {
      "shape": "Alias"
+    },
+    "SessionMetadata": {
+     "shape": "JsonValue",
+     "jsonvalue": true
     }
    }
   },

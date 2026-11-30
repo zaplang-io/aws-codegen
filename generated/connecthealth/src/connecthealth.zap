@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 16 operations — 16 with a generated method,
+# Coverage (rest-json): 23 operations — 23 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   76 structs (57 @derive(Json)), 12 enums, 7 error variants.
-#   2 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   110 structs (83 @derive(Json)), 20 enums, 7 error variants.
+#   3 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -44,6 +44,14 @@ def health_agent_service() -> str:
 
 @derive(Json)
 @json(open)
+enum ChecklistItemStatus:
+    DISCUSSED
+    PARTIALLY_DISCUSSED
+    NOT_DISCUSSED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum CustomTemplateBase:
     HISTORY_AND_PHYSICAL
     GIRPP
@@ -51,6 +59,17 @@ enum CustomTemplateBase:
     SIRP
     BIRP
     BEHAVIORAL_SOAP
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DatasetStatus:
+    CREATING
+    ACTIVE
+    CREATE_FAILED
+    DELETING
+    DELETE_FAILED
+    DELETED
     Unknown(str value)
 
 @derive(Json)
@@ -63,9 +82,23 @@ enum DomainStatus:
 
 @derive(Json)
 @json(open)
+enum EncounterType:
+    TELEHEALTH
+    IN_PERSON
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum EncryptionType:
     AWS_OWNED_KEY
     CUSTOMER_MANAGED_KEY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FeedbackArtifactType:
+    CLINICAL_DOC
+    MEDICAL_CODES
     Unknown(str value)
 
 @derive(Json)
@@ -121,10 +154,43 @@ enum MedicalScribeStreamStatus:
 
 @derive(Json)
 @json(open)
+enum PatientStatus:
+    NEW
+    ESTABLISHED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PeriodontalReviewReason:
+    SITE_NOT_CHARTED
+    VALUE_NOT_CHARTED
+    READING_COUNT_MISMATCH
+    LINE_UNCLEAR
+    TOOTH_UNCLEAR
+    MISSING_TOOTH_CONFLICT
+    MEASUREMENT_NOT_CHARTED
+    SESSION_ISSUE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PeriodontalSiteName:
+    DB
+    B
+    MB
+    DL
+    L
+    ML
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum PostStreamArtifactGenerationStatus:
     IN_PROGRESS
     FAILED
     COMPLETED
+    PENDING
+    SKIPPED
     Unknown(str value)
 
 @derive(Json)
@@ -133,6 +199,15 @@ enum Pronouns:
     HE_HIM
     SHE_HER
     THEY_THEM
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum Sex:
+    MALE
+    FEMALE
+    NON_BINARY
+    UNKNOWN
     Unknown(str value)
 
 @derive(Json)
@@ -165,6 +240,18 @@ struct ArtifactDetails:
     Optional[PostStreamArtifactGenerationStatus] status
     Optional[str] failureReason
 
+# no @derive(Json): member(s) items: list[ChecklistItem] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct Checklist:
+    str checklistId
+    list[ChecklistItem] items
+
+@derive(Json)
+struct ChecklistItem:
+    str itemKey
+    ChecklistItemStatus status
+
 @derive(Json)
 struct ClinicalNoteGenerationResult:
     Optional[ArtifactDetails] noteResult
@@ -184,6 +271,22 @@ struct ClinicalNoteGenerationSettingsResponse:
 @derive(Json)
 struct ConflictException:
     Optional[str] message
+
+# rest-json request for CreateDatasetInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateDatasetInput:
+    str domainId
+    str name
+    DatasetConfig config
+    Optional[str] clientToken
+
+@derive(Json)
+struct CreateDatasetOutput:
+    str arn
+    str datasetId
+    str type
+    DatasetStatus status
+    DateTime createdAt
 
 # rest-json request for CreateDomainInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -238,6 +341,25 @@ struct CustomTemplate:
 struct CustomTemplateResponse:
     Optional[CustomTemplateBase] templateType
 
+@derive(Json)
+struct DatasetArtifacts:
+    Optional[MedicalCodingDatasetArtifacts] medicalCoding
+
+@derive(Json)
+struct DatasetConfig:
+    Optional[MedicalCodingDatasetConfig] medicalCoding
+
+@derive(Json)
+struct DatasetSummary:
+    str arn
+    str datasetId
+    str name
+    str type
+    DatasetStatus status
+    Optional[str] statusDetails
+    DateTime createdAt
+    DateTime updatedAt
+
 # rest-json request for DeactivateSubscriptionInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct DeactivateSubscriptionInput:
@@ -247,6 +369,18 @@ struct DeactivateSubscriptionInput:
 @derive(Json)
 struct DeactivateSubscriptionOutput:
     Optional[SubscriptionDescription] subscription
+
+# rest-json request for DeleteDatasetInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteDatasetInput:
+    str domainId
+    str datasetId
+
+@derive(Json)
+struct DeleteDatasetOutput:
+    str arn
+    str datasetId
+    DatasetStatus status
 
 # rest-json request for DeleteDomainInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -270,6 +404,7 @@ struct DomainSummary:
 @derive(Json)
 struct EncounterContext:
     Optional[str] unstructuredContext
+    Optional[MedicalCodingContext] medicalCodingContext
 
 @derive(Json)
 struct EncryptionContext:
@@ -280,6 +415,25 @@ struct EncryptionContext:
 struct FHIRServer:
     str fhirEndpoint
     Optional[str] oauthToken
+
+# rest-json request for GetDatasetInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetDatasetInput:
+    str domainId
+    str datasetId
+
+@derive(Json)
+struct GetDatasetOutput:
+    str arn
+    str datasetId
+    str name
+    str type
+    DatasetConfig config
+    DatasetStatus status
+    Optional[str] statusDetails
+    Optional[DatasetArtifacts] artifacts
+    DateTime createdAt
+    DateTime updatedAt
 
 # rest-json request for GetDomainInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -300,6 +454,29 @@ struct GetDomainOutput:
     Optional[WebAppConfiguration] webAppConfiguration
     DateTime createdAt
     Optional[dict[str, str]] tags
+
+# rest-json request for GetMedicalCodingJobRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetMedicalCodingJobRequest:
+    str domainId
+    str jobId
+
+@derive(Json)
+struct GetMedicalCodingJobResponse:
+    str jobId
+    str jobArn
+    JobStatus jobStatus
+    @json(timestamp="iso8601")
+    Optional[DateTime] creationTime
+    @json(timestamp="iso8601")
+    Optional[DateTime] updatedTime
+    str text
+    Optional[MedicalCodesPatientContext] patientContext
+    Optional[MedicalCodesEncounterContext] encounterContext
+    MedicalCodingOutputDataConfig outputDataConfig
+    Optional[str] datasetId
+    Optional[MedicalCodingOutput] medicalCodingOutput
+    Optional[str] statusDetails
 
 # rest-json request for GetMedicalScribeListeningSessionInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -367,6 +544,21 @@ struct InsightsOutput:
 struct InternalServerException:
     Optional[str] message
 
+# rest-json request for ListDatasetsInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListDatasetsInput:
+    str domainId
+    Optional[str] type
+    Optional[str] nextToken
+    Optional[int64] maxResults
+
+# no @derive(Json): member(s) items: list[DatasetSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListDatasetsOutput:
+    list[DatasetSummary] items
+    Optional[str] nextToken
+
 # rest-json request for ListDomainsInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct ListDomainsInput:
@@ -416,6 +608,61 @@ struct ManagedTemplateResponse:
     Optional[ManagedNoteTemplate] templateType
 
 @derive(Json)
+struct MedicalCodeGenerationResult:
+    Optional[ArtifactDetails] medicalCodesResult
+    Optional[str] jobId
+
+@derive(Json)
+struct MedicalCodeGenerationSettings:
+    bool enabled
+
+@derive(Json)
+struct MedicalCodeGenerationSettingsResponse:
+    Optional[bool] enabled
+
+@derive(Json)
+struct MedicalCodesEncounterContext:
+    Optional[EncounterType] encounterType
+    Optional[str] encounterReason
+    Optional[bool] afterHours
+    Optional[str] encounterDate
+    Optional[int64] encounterDurationMinutes
+
+@derive(Json)
+struct MedicalCodesPatientContext:
+    Optional[Sex] sex
+    Optional[PatientStatus] status
+    Optional[str] dateOfBirth
+    Optional[str] insurance
+
+@derive(Json)
+struct MedicalCodingContext:
+    Optional[Sex] sex
+    Optional[PatientStatus] status
+    Optional[str] dateOfBirth
+    Optional[EncounterType] encounterType
+    Optional[str] encounterReason
+    Optional[bool] afterHours
+    Optional[str] encounterDate
+
+@derive(Json)
+struct MedicalCodingDatasetArtifacts:
+    Optional[str] evaluationS3Uri
+
+@derive(Json)
+struct MedicalCodingDatasetConfig:
+    str s3InputPath
+    str s3OutputPath
+
+@derive(Json)
+struct MedicalCodingOutput:
+    str uri
+
+@derive(Json)
+struct MedicalCodingOutputDataConfig:
+    str s3OutputPath
+
+@derive(Json)
 struct MedicalScribeAudioEvent:
     bytes audioChunk
 
@@ -427,6 +674,13 @@ struct MedicalScribeBinaryAudioEvent:
 struct MedicalScribeChannelDefinition:
     int64 channelId
     MedicalScribeParticipantRole participantRole
+
+# no @derive(Json): member(s) checklists: list[Checklist] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct MedicalScribeChecklistEvent:
+    int64 snapshotVersion
+    list[Checklist] checklists
 
 # no @derive(Json): member(s) postStreamActionSettings: MedicalScribePostStreamActionSettings, channelDefinitions: list[MedicalScribeChannelDefinition] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -459,15 +713,28 @@ struct MedicalScribeListeningSessionDetails:
     Optional[MedicalScribePostStreamActionSettingsResponse] postStreamActionSettings
     Optional[MedicalScribePostStreamActionsResult] postStreamActionResult
     Optional[bool] encounterContextProvided
+    Optional[bool] medicalCodingContextProvided
     Optional[MedicalScribeStreamStatus] streamStatus
     Optional[DateTime] streamCreationTime
     Optional[DateTime] streamEndTime
 
-@derive(Json)
+# no @derive(Json): member(s) periodontalChartEvent: MedicalScribePeriodontalChartEvent, checklistEvent: MedicalScribeChecklistEvent not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct MedicalScribeOutputStream:
     Optional[MedicalScribeTranscriptEvent] transcriptEvent
     Optional[InternalServerException] internalFailureException
     Optional[ValidationException] validationException
+    Optional[MedicalScribePeriodontalChartEvent] periodontalChartEvent
+    Optional[MedicalScribeChecklistEvent] checklistEvent
+
+# no @derive(Json): member(s) teeth: list[PeriodontalTooth], reviewItems: list[PeriodontalReview] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct MedicalScribePeriodontalChartEvent:
+    int64 snapshotVersion
+    list[PeriodontalTooth] teeth
+    Optional[list[PeriodontalReview]] reviewItems
 
 # no @derive(Json): member(s) clinicalNoteGenerationSettings: ClinicalNoteGenerationSettings not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -475,15 +742,18 @@ struct MedicalScribeOutputStream:
 struct MedicalScribePostStreamActionSettings:
     str outputS3Uri
     ClinicalNoteGenerationSettings clinicalNoteGenerationSettings
+    Optional[MedicalCodeGenerationSettings] medicalCodeGenerationSettings
 
 @derive(Json)
 struct MedicalScribePostStreamActionSettingsResponse:
     str outputS3Uri
     ClinicalNoteGenerationSettingsResponse clinicalNoteGenerationSettings
+    Optional[MedicalCodeGenerationSettingsResponse] medicalCodeGenerationSettings
 
 @derive(Json)
 struct MedicalScribePostStreamActionsResult:
     Optional[ClinicalNoteGenerationResult] clinicalNoteGenerationResult
+    Optional[MedicalCodeGenerationResult] medicalCodeGenerationResult
 
 @derive(Json)
 struct MedicalScribeSessionControlEvent:
@@ -528,6 +798,32 @@ struct PatientInsightsPatientContext:
     Optional[str] dateOfBirth
     Optional[Pronouns] pronouns
 
+# no @derive(Json): member(s) sites: list[PeriodontalSiteName] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PeriodontalReview:
+    PeriodontalReviewReason reason
+    Optional[int64] toothNumber
+    Optional[list[PeriodontalSiteName]] sites
+
+@derive(Json)
+struct PeriodontalSite:
+    PeriodontalSiteName site
+    Optional[int64] probingDepth
+    Optional[int64] recession
+    Optional[bool] bleeding
+    Optional[bool] suppuration
+
+# no @derive(Json): member(s) sites: list[PeriodontalSite] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PeriodontalTooth:
+    int64 toothNumber
+    bool missing
+    Optional[int64] mobility
+    Optional[int64] furcation
+    Optional[list[PeriodontalSite]] sites
+
 @derive(Json)
 struct ResourceNotFoundException:
     Optional[str] message
@@ -539,6 +835,24 @@ struct S3Source:
 @derive(Json)
 struct ServiceQuotaExceededException:
     Optional[str] message
+
+# rest-json request for StartMedicalCodingJobRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StartMedicalCodingJobRequest:
+    str domainId
+    str text
+    Optional[MedicalCodesPatientContext] patientContext
+    Optional[MedicalCodesEncounterContext] encounterContext
+    MedicalCodingOutputDataConfig outputDataConfig
+    Optional[str] datasetId
+    Optional[str] clientToken
+
+@derive(Json)
+struct StartMedicalCodingJobResponse:
+    str jobArn
+    str jobId
+    @json(timestamp="iso8601")
+    Optional[DateTime] creationTime
 
 # rest-json request for StartMedicalScribeListeningSessionInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -553,7 +867,9 @@ struct StartMedicalScribeListeningSessionInput:
     str mediaEncoding
     Optional[MedicalScribeInputStream] inputStream
 
-@derive(Json)
+# no @derive(Json): member(s) responseStream: MedicalScribeOutputStream not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct StartMedicalScribeListeningSessionOutput:
     Optional[str] sessionId
     Optional[str] domainId
@@ -582,6 +898,23 @@ struct StartPatientInsightsJobResponse:
     str jobId
     @json(timestamp="iso8601")
     Optional[DateTime] creationTime
+
+# rest-json request for SubmitFeedbackRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct SubmitFeedbackRequest:
+    str domainId
+    str artifactSourceId
+    Optional[str] subscriptionId
+    FeedbackArtifactType artifactType
+    str signedArtifactS3Uri
+    Optional[str] generatedArtifactS3Uri
+    Optional[str] comments
+    Optional[str] clientToken
+
+@derive(Json)
+struct SubmitFeedbackResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 @derive(Json)
 struct SubscriptionDescription:
@@ -700,6 +1033,37 @@ def health_agent_error_name(ConnectHealthErrorKind k) -> str:
 
 # --- client ----------------------------------------------------------------
 
+# Per-operation JSON document bodies (the unbound "document" members of an
+# operation's input, serialized with @derive(Json)).
+
+@derive(Json)
+struct CreateDatasetDocument:
+    # document members of CreateDataset
+    str name
+    DatasetConfig config
+    Optional[str] clientToken
+
+@derive(Json)
+struct StartMedicalCodingJobDocument:
+    # document members of StartMedicalCodingJob
+    str text
+    Optional[MedicalCodesPatientContext] patientContext
+    Optional[MedicalCodesEncounterContext] encounterContext
+    MedicalCodingOutputDataConfig outputDataConfig
+    Optional[str] datasetId
+    Optional[str] clientToken
+
+@derive(Json)
+struct SubmitFeedbackDocument:
+    # document members of SubmitFeedback
+    str artifactSourceId
+    Optional[str] subscriptionId
+    FeedbackArtifactType artifactType
+    str signedArtifactS3Uri
+    Optional[str] generatedArtifactS3Uri
+    Optional[str] comments
+    Optional[str] clientToken
+
 # JSON body helpers (compact, declaration-order objects): the collection
 # serialization @derive(Json) does not emit yet (zaplang-io/zap#424). `_json_str`
 # escapes+quotes via the prelude JSON writer; `_json_obj`/`_json_arr` comma-join
@@ -797,6 +1161,9 @@ def medical_scribe_post_stream_action_settings_to_json(MedicalScribePostStreamAc
     list[str] parts = []
     parts.append("\"outputS3Uri\":" + health_agent_json_str(v.outputS3Uri))
     parts.append("\"clinicalNoteGenerationSettings\":" + clinical_note_generation_settings_to_json(v.clinicalNoteGenerationSettings))
+    if v.medicalCodeGenerationSettings.is_some():
+        auto u0 = v.medicalCodeGenerationSettings.unwrap()
+        parts.append("\"medicalCodeGenerationSettings\":" + u0.to_json())
     return health_agent_json_obj(parts)
 
 # Serialize NoteTemplateSettings to a compact JSON object (declaration order).
@@ -824,6 +1191,17 @@ struct ConnectHealthClient:
         labels["subscriptionId"] = input.subscriptionId
         auto b = binding.HttpBinding(method="POST", path_template="/domains/{domainId}/subscriptions/{subscriptionId}/activate", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, health_agent_service(), self.region, host)
+
+    # CreateDataset  POST /domains/{domainId}/datasets
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_dataset(self, CreateDatasetInput input) -> str:
+        auto host = endpoints.regional_host(health_agent_service(), self.region)
+        dict[str, str] labels = {}
+        labels["domainId"] = input.domainId
+        auto b = binding.HttpBinding(method="POST", path_template="/domains/{domainId}/datasets", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = CreateDatasetDocument(name=input.name, config=input.config, clientToken=input.clientToken)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, health_agent_service(), self.region, host)
 
     # CreateDomain  POST /domain
     # errors: ServiceQuotaExceededException
@@ -866,6 +1244,16 @@ struct ConnectHealthClient:
         auto b = binding.HttpBinding(method="POST", path_template="/domains/{domainId}/subscriptions/{subscriptionId}/deactivate", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, health_agent_service(), self.region, host)
 
+    # DeleteDataset  DELETE /domains/{domainId}/datasets/{datasetId}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_dataset(self, DeleteDatasetInput input) -> str:
+        auto host = endpoints.regional_host(health_agent_service(), self.region)
+        dict[str, str] labels = {}
+        labels["domainId"] = input.domainId
+        labels["datasetId"] = input.datasetId
+        auto b = binding.HttpBinding(method="DELETE", path_template="/domains/{domainId}/datasets/{datasetId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, health_agent_service(), self.region, host)
+
     # DeleteDomain  DELETE /domain/{domainId}
     # errors: ResourceNotFoundException
     def delete_domain(self, DeleteDomainInput input) -> str:
@@ -875,6 +1263,16 @@ struct ConnectHealthClient:
         auto b = binding.HttpBinding(method="DELETE", path_template="/domain/{domainId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, health_agent_service(), self.region, host)
 
+    # GetDataset  GET /domains/{domainId}/datasets/{datasetId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_dataset(self, GetDatasetInput input) -> str:
+        auto host = endpoints.regional_host(health_agent_service(), self.region)
+        dict[str, str] labels = {}
+        labels["domainId"] = input.domainId
+        labels["datasetId"] = input.datasetId
+        auto b = binding.HttpBinding(method="GET", path_template="/domains/{domainId}/datasets/{datasetId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, health_agent_service(), self.region, host)
+
     # GetDomain  GET /domain/{domainId}
     # errors: ResourceNotFoundException
     def get_domain(self, GetDomainInput input) -> str:
@@ -882,6 +1280,16 @@ struct ConnectHealthClient:
         dict[str, str] labels = {}
         labels["domainId"] = input.domainId
         auto b = binding.HttpBinding(method="GET", path_template="/domain/{domainId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, health_agent_service(), self.region, host)
+
+    # GetMedicalCodingJob  GET /domain/{domainId}/medical-coding-job/{jobId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_medical_coding_job(self, GetMedicalCodingJobRequest input) -> str:
+        auto host = endpoints.regional_host(health_agent_service(), self.region)
+        dict[str, str] labels = {}
+        labels["domainId"] = input.domainId
+        labels["jobId"] = input.jobId
+        auto b = binding.HttpBinding(method="GET", path_template="/domain/{domainId}/medical-coding-job/{jobId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, health_agent_service(), self.region, host)
 
     # GetMedicalScribeListeningSession  GET /medical-scribe-stream/domain/{domainId}/subscription/{subscriptionId}/session/{sessionId}
@@ -913,6 +1321,22 @@ struct ConnectHealthClient:
         labels["domainId"] = input.domainId
         labels["subscriptionId"] = input.subscriptionId
         auto b = binding.HttpBinding(method="GET", path_template="/domains/{domainId}/subscriptions/{subscriptionId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, health_agent_service(), self.region, host)
+
+    # ListDatasets  GET /domains/{domainId}/datasets
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_datasets(self, ListDatasetsInput input) -> str:
+        auto host = endpoints.regional_host(health_agent_service(), self.region)
+        dict[str, str] labels = {}
+        labels["domainId"] = input.domainId
+        dict[str, str] query = {}
+        if input.type.is_some():
+            query["type"] = input.type.unwrap_or("")
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        auto b = binding.HttpBinding(method="GET", path_template="/domains/{domainId}/datasets", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, health_agent_service(), self.region, host)
 
     # ListDomains  GET /domain
@@ -949,6 +1373,17 @@ struct ConnectHealthClient:
         labels["resourceArn"] = input.resourceArn
         auto b = binding.HttpBinding(method="GET", path_template="/tags/{resourceArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, health_agent_service(), self.region, host)
+
+    # StartMedicalCodingJob  POST /domain/{domainId}/medical-coding-job
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def start_medical_coding_job(self, StartMedicalCodingJobRequest input) -> str:
+        auto host = endpoints.regional_host(health_agent_service(), self.region)
+        dict[str, str] labels = {}
+        labels["domainId"] = input.domainId
+        auto b = binding.HttpBinding(method="POST", path_template="/domain/{domainId}/medical-coding-job", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = StartMedicalCodingJobDocument(text=input.text, patientContext=input.patientContext, encounterContext=input.encounterContext, outputDataConfig=input.outputDataConfig, datasetId=input.datasetId, clientToken=input.clientToken)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, health_agent_service(), self.region, host)
 
     # StartMedicalScribeListeningSession  POST /medical-scribe-stream/
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
@@ -988,6 +1423,17 @@ struct ConnectHealthClient:
         auto bp = restjson.rest_json_document(b, health_agent_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, health_agent_service(), self.region, host)
 
+    # SubmitFeedback  POST /domain/{domainId}/feedback
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def submit_feedback(self, SubmitFeedbackRequest input) -> str:
+        auto host = endpoints.regional_host(health_agent_service(), self.region)
+        dict[str, str] labels = {}
+        labels["domainId"] = input.domainId
+        auto b = binding.HttpBinding(method="POST", path_template="/domain/{domainId}/feedback", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = SubmitFeedbackDocument(artifactSourceId=input.artifactSourceId, subscriptionId=input.subscriptionId, artifactType=input.artifactType, signedArtifactS3Uri=input.signedArtifactS3Uri, generatedArtifactS3Uri=input.generatedArtifactS3Uri, comments=input.comments, clientToken=input.clientToken)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, health_agent_service(), self.region, host)
+
     # TagResource  POST /tags/{resourceArn}
     def tag_resource(self, TagResourceInput input) -> str:
         auto host = endpoints.regional_host(health_agent_service(), self.region)
@@ -1011,6 +1457,19 @@ struct ConnectHealthClient:
         multi_query["tagKeys"] = input.tagKeys
         auto b = binding.HttpBinding(method="DELETE", path_template="/tags/{resourceArn}", labels=labels, greedy_labels={}, query={}, multi_query=multi_query, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, health_agent_service(), self.region, host)
+
+    # Paginator for ListDatasets — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: items).
+    def paginate_list_datasets(self, ListDatasetsInput input):
+        auto host = endpoints.regional_host(health_agent_service(), self.region)
+        while True:
+            auto raw = self.list_datasets(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
 
     # Paginator for ListDomains — yields each Response page, threading the
     # nextToken -> nextToken continuation token until it is absent (result key: domains).

@@ -18,6 +18,41 @@
   "uid": "bedrock-2023-04-20"
  },
  "operations": {
+  "ArchiveProject": {
+   "name": "ArchiveProject",
+   "http": {
+    "method": "POST",
+    "requestUri": "/projects/{projectIdentifier}/archive",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "ArchiveProjectRequest"
+   },
+   "output": {
+    "shape": "ArchiveProjectResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "idempotent": true
+  },
   "BatchDeleteAdvancedPromptOptimizationJob": {
    "name": "BatchDeleteAdvancedPromptOptimizationJob",
    "http": {
@@ -728,6 +763,43 @@
    ],
    "idempotent": true
   },
+  "CreateProject": {
+   "name": "CreateProject",
+   "http": {
+    "method": "POST",
+    "requestUri": "/projects",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "CreateProjectRequest"
+   },
+   "output": {
+    "shape": "CreateProjectResponse"
+   },
+   "errors": [
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "TooManyTagsException"
+    },
+    {
+     "shape": "ServiceQuotaExceededException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ]
+  },
   "CreatePromptRouter": {
    "name": "CreatePromptRouter",
    "http": {
@@ -800,6 +872,35 @@
     },
     {
      "shape": "ServiceQuotaExceededException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "idempotent": true
+  },
+  "DeleteAccountDataRetentionStorage": {
+   "name": "DeleteAccountDataRetentionStorage",
+   "http": {
+    "method": "DELETE",
+    "requestUri": "/v1/data_retention/storage/{modelProvider}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "DeleteAccountDataRetentionStorageRequest"
+   },
+   "output": {
+    "shape": "DeleteAccountDataRetentionStorageResponse"
+   },
+   "errors": [
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
     },
     {
      "shape": "ThrottlingException"
@@ -1223,6 +1324,67 @@
    ],
    "idempotent": true
   },
+  "DeleteOrganizationDataRetentionStorage": {
+   "name": "DeleteOrganizationDataRetentionStorage",
+   "http": {
+    "method": "DELETE",
+    "requestUri": "/v1/data_retention/organization-storage/{modelProvider}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "DeleteOrganizationDataRetentionStorageRequest"
+   },
+   "output": {
+    "shape": "DeleteOrganizationDataRetentionStorageResponse"
+   },
+   "errors": [
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "idempotent": true
+  },
+  "DeleteProjectDataRetentionStorage": {
+   "name": "DeleteProjectDataRetentionStorage",
+   "http": {
+    "method": "DELETE",
+    "requestUri": "/v1/projects/{projectIdentifier}/data_retention/storage/{modelProvider}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "DeleteProjectDataRetentionStorageRequest"
+   },
+   "output": {
+    "shape": "DeleteProjectDataRetentionStorageResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "idempotent": true
+  },
   "DeletePromptRouter": {
    "name": "DeletePromptRouter",
    "http": {
@@ -1402,6 +1564,38 @@
     "shape": "GetAccountDataRetentionResponse"
    },
    "errors": [
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "readonly": true
+  },
+  "GetAccountDataRetentionStorage": {
+   "name": "GetAccountDataRetentionStorage",
+   "http": {
+    "method": "GET",
+    "requestUri": "/v1/data_retention/storage/{modelProvider}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetAccountDataRetentionStorageRequest"
+   },
+   "output": {
+    "shape": "GetAccountDataRetentionStorageResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
     {
      "shape": "AccessDeniedException"
     },
@@ -2115,6 +2309,102 @@
    ],
    "readonly": true
   },
+  "GetOrganizationDataRetentionStorage": {
+   "name": "GetOrganizationDataRetentionStorage",
+   "http": {
+    "method": "GET",
+    "requestUri": "/v1/data_retention/organization-storage/{modelProvider}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetOrganizationDataRetentionStorageRequest"
+   },
+   "output": {
+    "shape": "GetOrganizationDataRetentionStorageResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "readonly": true
+  },
+  "GetProject": {
+   "name": "GetProject",
+   "http": {
+    "method": "GET",
+    "requestUri": "/projects/{projectIdentifier}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetProjectRequest"
+   },
+   "output": {
+    "shape": "GetProjectResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "readonly": true
+  },
+  "GetProjectDataRetentionStorage": {
+   "name": "GetProjectDataRetentionStorage",
+   "http": {
+    "method": "GET",
+    "requestUri": "/v1/projects/{projectIdentifier}/data_retention/storage/{modelProvider}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetProjectDataRetentionStorageRequest"
+   },
+   "output": {
+    "shape": "GetProjectDataRetentionStorageResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "readonly": true
+  },
   "GetPromptRouter": {
    "name": "GetPromptRouter",
    "http": {
@@ -2191,6 +2481,134 @@
    },
    "output": {
     "shape": "GetResourcePolicyResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "readonly": true
+  },
+  "GetTrustedAccessProgram": {
+   "name": "GetTrustedAccessProgram",
+   "http": {
+    "method": "GET",
+    "requestUri": "/trusted-access-programs/{programIdentifier}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetTrustedAccessProgramRequest"
+   },
+   "output": {
+    "shape": "GetTrustedAccessProgramResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "readonly": true
+  },
+  "GetTrustedAccessProgramAccountEnrollment": {
+   "name": "GetTrustedAccessProgramAccountEnrollment",
+   "http": {
+    "method": "GET",
+    "requestUri": "/trusted-access-programs/{programIdentifier}/account-enrollment",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetTrustedAccessProgramAccountEnrollmentRequest"
+   },
+   "output": {
+    "shape": "GetTrustedAccessProgramAccountEnrollmentResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "readonly": true
+  },
+  "GetTrustedAccessProgramOrganizationEnrollment": {
+   "name": "GetTrustedAccessProgramOrganizationEnrollment",
+   "http": {
+    "method": "GET",
+    "requestUri": "/trusted-access-programs/{programIdentifier}/organization-enrollment",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetTrustedAccessProgramOrganizationEnrollmentRequest"
+   },
+   "output": {
+    "shape": "GetTrustedAccessProgramOrganizationEnrollmentResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "readonly": true
+  },
+  "GetTrustedAccessProgramProjectEnrollment": {
+   "name": "GetTrustedAccessProgramProjectEnrollment",
+   "http": {
+    "method": "GET",
+    "requestUri": "/trusted-access-programs/{programIdentifier}/project-enrollment/{projectIdentifier}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetTrustedAccessProgramProjectEnrollmentRequest"
+   },
+   "output": {
+    "shape": "GetTrustedAccessProgramProjectEnrollmentResponse"
    },
    "errors": [
     {
@@ -2821,6 +3239,35 @@
    ],
    "readonly": true
   },
+  "ListProjects": {
+   "name": "ListProjects",
+   "http": {
+    "method": "GET",
+    "requestUri": "/projects",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "ListProjectsRequest"
+   },
+   "output": {
+    "shape": "ListProjectsResponse"
+   },
+   "errors": [
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "readonly": true
+  },
   "ListPromptRouters": {
    "name": "ListPromptRouters",
    "http": {
@@ -2910,6 +3357,38 @@
     }
    ]
   },
+  "ListTrustedAccessPrograms": {
+   "name": "ListTrustedAccessPrograms",
+   "http": {
+    "method": "GET",
+    "requestUri": "/trusted-access-programs",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "ListTrustedAccessProgramsRequest"
+   },
+   "output": {
+    "shape": "ListTrustedAccessProgramsResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "readonly": true
+  },
   "PutAccountDataRetention": {
    "name": "PutAccountDataRetention",
    "http": {
@@ -2929,6 +3408,38 @@
     },
     {
      "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "idempotent": true
+  },
+  "PutAccountDataRetentionStorage": {
+   "name": "PutAccountDataRetentionStorage",
+   "http": {
+    "method": "PUT",
+    "requestUri": "/v1/data_retention/storage/{modelProvider}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "PutAccountDataRetentionStorageRequest"
+   },
+   "output": {
+    "shape": "PutAccountDataRetentionStorageResponse"
+   },
+   "errors": [
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
     },
     {
      "shape": "InternalServerException"
@@ -3003,6 +3514,73 @@
    ],
    "idempotent": true
   },
+  "PutOrganizationDataRetentionStorage": {
+   "name": "PutOrganizationDataRetentionStorage",
+   "http": {
+    "method": "PUT",
+    "requestUri": "/v1/data_retention/organization-storage/{modelProvider}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "PutOrganizationDataRetentionStorageRequest"
+   },
+   "output": {
+    "shape": "PutOrganizationDataRetentionStorageResponse"
+   },
+   "errors": [
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "idempotent": true
+  },
+  "PutProjectDataRetentionStorage": {
+   "name": "PutProjectDataRetentionStorage",
+   "http": {
+    "method": "PUT",
+    "requestUri": "/v1/projects/{projectIdentifier}/data_retention/storage/{modelProvider}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "PutProjectDataRetentionStorageRequest"
+   },
+   "output": {
+    "shape": "PutProjectDataRetentionStorageResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "idempotent": true
+  },
   "PutResourcePolicy": {
    "name": "PutResourcePolicy",
    "http": {
@@ -3017,6 +3595,111 @@
     "shape": "PutResourcePolicyResponse"
    },
    "errors": [
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "idempotent": true
+  },
+  "PutTrustedAccessProgramAccountEnrollment": {
+   "name": "PutTrustedAccessProgramAccountEnrollment",
+   "http": {
+    "method": "PUT",
+    "requestUri": "/trusted-access-programs/{programIdentifier}/account-enrollment",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "PutTrustedAccessProgramAccountEnrollmentRequest"
+   },
+   "output": {
+    "shape": "PutTrustedAccessProgramAccountEnrollmentResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "idempotent": true
+  },
+  "PutTrustedAccessProgramOrganizationEnrollment": {
+   "name": "PutTrustedAccessProgramOrganizationEnrollment",
+   "http": {
+    "method": "PUT",
+    "requestUri": "/trusted-access-programs/{programIdentifier}/organization-enrollment",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "PutTrustedAccessProgramOrganizationEnrollmentRequest"
+   },
+   "output": {
+    "shape": "PutTrustedAccessProgramOrganizationEnrollmentResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "idempotent": true
+  },
+  "PutTrustedAccessProgramProjectEnrollment": {
+   "name": "PutTrustedAccessProgramProjectEnrollment",
+   "http": {
+    "method": "PUT",
+    "requestUri": "/trusted-access-programs/{programIdentifier}/project-enrollment/{projectIdentifier}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "PutTrustedAccessProgramProjectEnrollmentRequest"
+   },
+   "output": {
+    "shape": "PutTrustedAccessProgramProjectEnrollmentResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
     {
      "shape": "AccessDeniedException"
     },
@@ -3165,6 +3848,99 @@
     },
     {
      "shape": "ResourceInUseException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ]
+  },
+  "StartTrustedAccessProgramAccountApplication": {
+   "name": "StartTrustedAccessProgramAccountApplication",
+   "http": {
+    "method": "POST",
+    "requestUri": "/trusted-access-programs/{programIdentifier}/account-application",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "StartTrustedAccessProgramAccountApplicationRequest"
+   },
+   "output": {
+    "shape": "StartTrustedAccessProgramAccountApplicationResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ]
+  },
+  "StartTrustedAccessProgramOrganizationApplication": {
+   "name": "StartTrustedAccessProgramOrganizationApplication",
+   "http": {
+    "method": "POST",
+    "requestUri": "/trusted-access-programs/{programIdentifier}/organization-application",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "StartTrustedAccessProgramOrganizationApplicationRequest"
+   },
+   "output": {
+    "shape": "StartTrustedAccessProgramOrganizationApplicationResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ]
+  },
+  "StartTrustedAccessProgramProjectApplication": {
+   "name": "StartTrustedAccessProgramProjectApplication",
+   "http": {
+    "method": "POST",
+    "requestUri": "/trusted-access-programs/{programIdentifier}/project-application/{projectIdentifier}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "StartTrustedAccessProgramProjectApplicationRequest"
+   },
+   "output": {
+    "shape": "StartTrustedAccessProgramProjectApplicationResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
     },
     {
      "shape": "ThrottlingException"
@@ -3590,6 +4366,40 @@
     }
    ]
   },
+  "UpdateProject": {
+   "name": "UpdateProject",
+   "http": {
+    "method": "POST",
+    "requestUri": "/projects/{projectIdentifier}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "UpdateProjectRequest"
+   },
+   "output": {
+    "shape": "UpdateProjectResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ]
+  },
   "UpdateProvisionedModelThroughput": {
    "name": "UpdateProvisionedModelThroughput",
    "http": {
@@ -3877,6 +4687,53 @@
     "ModelEvaluation",
     "RagEvaluation"
    ]
+  },
+  "ArchiveProjectRequest": {
+   "type": "structure",
+   "required": [
+    "projectIdentifier"
+   ],
+   "members": {
+    "projectIdentifier": {
+     "shape": "ProjectIdentifier",
+     "location": "uri",
+     "locationName": "projectIdentifier"
+    }
+   }
+  },
+  "ArchiveProjectResponse": {
+   "type": "structure",
+   "required": [
+    "id",
+    "arn",
+    "name",
+    "status",
+    "createdAt",
+    "dataRetention"
+   ],
+   "members": {
+    "id": {
+     "shape": "ProjectResourceId"
+    },
+    "arn": {
+     "shape": "ProjectArn"
+    },
+    "name": {
+     "shape": "ProjectName"
+    },
+    "status": {
+     "shape": "ProjectStatus"
+    },
+    "createdAt": {
+     "shape": "Timestamp"
+    },
+    "archivedAt": {
+     "shape": "Timestamp"
+    },
+    "dataRetention": {
+     "shape": "ProjectDataRetention"
+    }
+   }
   },
   "Arn": {
    "type": "string",
@@ -7092,6 +7949,57 @@
     }
    }
   },
+  "CreateProjectRequest": {
+   "type": "structure",
+   "required": [
+    "name"
+   ],
+   "members": {
+    "name": {
+     "shape": "ProjectName"
+    },
+    "tags": {
+     "shape": "TagList"
+    },
+    "dataRetention": {
+     "shape": "ProjectDataRetention"
+    }
+   }
+  },
+  "CreateProjectResponse": {
+   "type": "structure",
+   "required": [
+    "id",
+    "arn",
+    "name",
+    "status",
+    "createdAt",
+    "dataRetention"
+   ],
+   "members": {
+    "id": {
+     "shape": "ProjectResourceId"
+    },
+    "arn": {
+     "shape": "ProjectArn"
+    },
+    "name": {
+     "shape": "ProjectName"
+    },
+    "status": {
+     "shape": "ProjectStatus"
+    },
+    "createdAt": {
+     "shape": "Timestamp"
+    },
+    "archivedAt": {
+     "shape": "Timestamp"
+    },
+    "dataRetention": {
+     "shape": "ProjectDataRetention"
+    }
+   }
+  },
   "CreatePromptRouterRequest": {
    "type": "structure",
    "required": [
@@ -7439,6 +8347,78 @@
     "inherit"
    ]
   },
+  "DataRetentionStorageBucketArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 1,
+   "pattern": "arn:aws(-[^:]+)?:s3:::[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]"
+  },
+  "DataRetentionStorageConfiguration": {
+   "type": "structure",
+   "required": [
+    "kmsKeyArn",
+    "s3BucketArn",
+    "s3BucketOwner"
+   ],
+   "members": {
+    "kmsKeyArn": {
+     "shape": "KmsKeyArn"
+    },
+    "s3BucketArn": {
+     "shape": "DataRetentionStorageBucketArn"
+    },
+    "s3BucketOwner": {
+     "shape": "AccountId"
+    }
+   }
+  },
+  "DataRetentionStorageDestination": {
+   "type": "string",
+   "enum": [
+    "customer_managed",
+    "amazon_managed"
+   ]
+  },
+  "DataRetentionStorageModelProvider": {
+   "type": "string",
+   "enum": [
+    "anthropic",
+    "openai"
+   ]
+  },
+  "DataRetentionStorageResourceStatus": {
+   "type": "string",
+   "enum": [
+    "pending",
+    "active",
+    "access_denied"
+   ]
+  },
+  "DataRetentionStorageScope": {
+   "type": "string",
+   "enum": [
+    "account",
+    "organization",
+    "project"
+   ]
+  },
+  "DeleteAccountDataRetentionStorageRequest": {
+   "type": "structure",
+   "required": [
+    "modelProvider"
+   ],
+   "members": {
+    "modelProvider": {
+     "shape": "DataRetentionStorageModelProvider",
+     "location": "uri",
+     "locationName": "modelProvider"
+    }
+   }
+  },
+  "DeleteAccountDataRetentionStorageResponse": {
+   "type": "structure",
+   "members": {}
+  },
   "DeleteAutomatedReasoningPolicyBuildWorkflowRequest": {
    "type": "structure",
    "required": [
@@ -7663,6 +8643,46 @@
    "members": {}
   },
   "DeleteModelInvocationLoggingConfigurationResponse": {
+   "type": "structure",
+   "members": {}
+  },
+  "DeleteOrganizationDataRetentionStorageRequest": {
+   "type": "structure",
+   "required": [
+    "modelProvider"
+   ],
+   "members": {
+    "modelProvider": {
+     "shape": "DataRetentionStorageModelProvider",
+     "location": "uri",
+     "locationName": "modelProvider"
+    }
+   }
+  },
+  "DeleteOrganizationDataRetentionStorageResponse": {
+   "type": "structure",
+   "members": {}
+  },
+  "DeleteProjectDataRetentionStorageRequest": {
+   "type": "structure",
+   "required": [
+    "projectIdentifier",
+    "modelProvider"
+   ],
+   "members": {
+    "projectIdentifier": {
+     "shape": "ProjectIdentifier",
+     "location": "uri",
+     "locationName": "projectIdentifier"
+    },
+    "modelProvider": {
+     "shape": "DataRetentionStorageModelProvider",
+     "location": "uri",
+     "locationName": "modelProvider"
+    }
+   }
+  },
+  "DeleteProjectDataRetentionStorageResponse": {
    "type": "structure",
    "members": {}
   },
@@ -8572,6 +9592,51 @@
     }
    }
   },
+  "GetAccountDataRetentionStorageRequest": {
+   "type": "structure",
+   "required": [
+    "modelProvider"
+   ],
+   "members": {
+    "modelProvider": {
+     "shape": "DataRetentionStorageModelProvider",
+     "location": "uri",
+     "locationName": "modelProvider"
+    }
+   }
+  },
+  "GetAccountDataRetentionStorageResponse": {
+   "type": "structure",
+   "required": [
+    "scope",
+    "modelProvider",
+    "storageDestination",
+    "updatedAt"
+   ],
+   "members": {
+    "scope": {
+     "shape": "DataRetentionStorageScope"
+    },
+    "modelProvider": {
+     "shape": "DataRetentionStorageModelProvider"
+    },
+    "storageDestination": {
+     "shape": "DataRetentionStorageDestination"
+    },
+    "storageConfiguration": {
+     "shape": "DataRetentionStorageConfiguration"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
+    },
+    "kmsKeyStatus": {
+     "shape": "DataRetentionStorageResourceStatus"
+    },
+    "s3BucketStatus": {
+     "shape": "DataRetentionStorageResourceStatus"
+    }
+   }
+  },
   "GetAdvancedPromptOptimizationJobRequest": {
    "type": "structure",
    "required": [
@@ -9198,6 +10263,11 @@
      "shape": "GetFoundationModelIdentifier",
      "location": "uri",
      "locationName": "modelIdentifier"
+    },
+    "projectIdentifier": {
+     "shape": "ProjectIdentifier",
+     "location": "querystring",
+     "locationName": "projectIdentifier"
     }
    }
   },
@@ -9361,6 +10431,11 @@
      "shape": "InferenceProfileIdentifier",
      "location": "uri",
      "locationName": "inferenceProfileIdentifier"
+    },
+    "projectIdentifier": {
+     "shape": "ProjectIdentifier",
+     "location": "querystring",
+     "locationName": "projectIdentifier"
     }
    }
   },
@@ -9737,6 +10812,153 @@
     }
    }
   },
+  "GetOrganizationDataRetentionStorageRequest": {
+   "type": "structure",
+   "required": [
+    "modelProvider"
+   ],
+   "members": {
+    "modelProvider": {
+     "shape": "DataRetentionStorageModelProvider",
+     "location": "uri",
+     "locationName": "modelProvider"
+    }
+   }
+  },
+  "GetOrganizationDataRetentionStorageResponse": {
+   "type": "structure",
+   "required": [
+    "scope",
+    "modelProvider",
+    "storageDestination",
+    "updatedAt"
+   ],
+   "members": {
+    "scope": {
+     "shape": "DataRetentionStorageScope"
+    },
+    "modelProvider": {
+     "shape": "DataRetentionStorageModelProvider"
+    },
+    "storageDestination": {
+     "shape": "DataRetentionStorageDestination"
+    },
+    "storageConfiguration": {
+     "shape": "DataRetentionStorageConfiguration"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
+    },
+    "kmsKeyStatus": {
+     "shape": "DataRetentionStorageResourceStatus"
+    },
+    "s3BucketStatus": {
+     "shape": "DataRetentionStorageResourceStatus"
+    }
+   }
+  },
+  "GetProjectDataRetentionStorageRequest": {
+   "type": "structure",
+   "required": [
+    "projectIdentifier",
+    "modelProvider"
+   ],
+   "members": {
+    "projectIdentifier": {
+     "shape": "ProjectIdentifier",
+     "location": "uri",
+     "locationName": "projectIdentifier"
+    },
+    "modelProvider": {
+     "shape": "DataRetentionStorageModelProvider",
+     "location": "uri",
+     "locationName": "modelProvider"
+    }
+   }
+  },
+  "GetProjectDataRetentionStorageResponse": {
+   "type": "structure",
+   "required": [
+    "scope",
+    "modelProvider",
+    "storageDestination",
+    "updatedAt",
+    "projectArn"
+   ],
+   "members": {
+    "scope": {
+     "shape": "DataRetentionStorageScope"
+    },
+    "modelProvider": {
+     "shape": "DataRetentionStorageModelProvider"
+    },
+    "storageDestination": {
+     "shape": "DataRetentionStorageDestination"
+    },
+    "storageConfiguration": {
+     "shape": "DataRetentionStorageConfiguration"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
+    },
+    "kmsKeyStatus": {
+     "shape": "DataRetentionStorageResourceStatus"
+    },
+    "s3BucketStatus": {
+     "shape": "DataRetentionStorageResourceStatus"
+    },
+    "projectArn": {
+     "shape": "ProjectArn"
+    }
+   }
+  },
+  "GetProjectRequest": {
+   "type": "structure",
+   "required": [
+    "projectIdentifier"
+   ],
+   "members": {
+    "projectIdentifier": {
+     "shape": "ProjectIdentifier",
+     "location": "uri",
+     "locationName": "projectIdentifier"
+    }
+   }
+  },
+  "GetProjectResponse": {
+   "type": "structure",
+   "required": [
+    "id",
+    "arn",
+    "name",
+    "status",
+    "createdAt",
+    "dataRetention"
+   ],
+   "members": {
+    "id": {
+     "shape": "ProjectResourceId"
+    },
+    "arn": {
+     "shape": "ProjectArn"
+    },
+    "name": {
+     "shape": "ProjectName"
+    },
+    "status": {
+     "shape": "ProjectStatus"
+    },
+    "createdAt": {
+     "shape": "Timestamp"
+    },
+    "archivedAt": {
+     "shape": "Timestamp"
+    },
+    "dataRetention": {
+     "shape": "ProjectDataRetention"
+    }
+   }
+  },
   "GetPromptRouterRequest": {
    "type": "structure",
    "required": [
@@ -9881,6 +11103,166 @@
    "members": {
     "resourcePolicy": {
      "shape": "ResourcePolicyDocument"
+    }
+   }
+  },
+  "GetTrustedAccessProgramAccountEnrollmentRequest": {
+   "type": "structure",
+   "required": [
+    "programIdentifier"
+   ],
+   "members": {
+    "programIdentifier": {
+     "shape": "TrustedAccessProgramIdentifier",
+     "location": "uri",
+     "locationName": "programIdentifier"
+    }
+   }
+  },
+  "GetTrustedAccessProgramAccountEnrollmentResponse": {
+   "type": "structure",
+   "required": [
+    "optIn"
+   ],
+   "members": {
+    "optIn": {
+     "shape": "TrustedAccessProgramOptIn"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "GetTrustedAccessProgramOrganizationEnrollmentRequest": {
+   "type": "structure",
+   "required": [
+    "programIdentifier"
+   ],
+   "members": {
+    "programIdentifier": {
+     "shape": "TrustedAccessProgramIdentifier",
+     "location": "uri",
+     "locationName": "programIdentifier"
+    }
+   }
+  },
+  "GetTrustedAccessProgramOrganizationEnrollmentResponse": {
+   "type": "structure",
+   "required": [
+    "optIn"
+   ],
+   "members": {
+    "optIn": {
+     "shape": "TrustedAccessProgramOptIn"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "GetTrustedAccessProgramProjectEnrollmentRequest": {
+   "type": "structure",
+   "required": [
+    "programIdentifier",
+    "projectIdentifier"
+   ],
+   "members": {
+    "programIdentifier": {
+     "shape": "TrustedAccessProgramIdentifier",
+     "location": "uri",
+     "locationName": "programIdentifier"
+    },
+    "projectIdentifier": {
+     "shape": "ProjectIdentifier",
+     "location": "uri",
+     "locationName": "projectIdentifier"
+    }
+   }
+  },
+  "GetTrustedAccessProgramProjectEnrollmentResponse": {
+   "type": "structure",
+   "required": [
+    "optIn"
+   ],
+   "members": {
+    "optIn": {
+     "shape": "TrustedAccessProgramOptIn"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "GetTrustedAccessProgramRequest": {
+   "type": "structure",
+   "required": [
+    "programIdentifier"
+   ],
+   "members": {
+    "programIdentifier": {
+     "shape": "TrustedAccessProgramIdentifier",
+     "location": "uri",
+     "locationName": "programIdentifier"
+    },
+    "projectIdentifier": {
+     "shape": "ProjectIdentifier",
+     "location": "querystring",
+     "locationName": "projectIdentifier"
+    }
+   }
+  },
+  "GetTrustedAccessProgramResponse": {
+   "type": "structure",
+   "required": [
+    "programId",
+    "name",
+    "description",
+    "providerName",
+    "detailsUrl",
+    "status",
+    "source",
+    "resolvedFor",
+    "optIn"
+   ],
+   "members": {
+    "programId": {
+     "shape": "TrustedAccessProgramId"
+    },
+    "name": {
+     "shape": "TrustedAccessProgramName"
+    },
+    "description": {
+     "shape": "String"
+    },
+    "providerName": {
+     "shape": "BrandedName"
+    },
+    "detailsUrl": {
+     "shape": "TrustedAccessProgramUrl"
+    },
+    "enrollmentUrl": {
+     "shape": "TrustedAccessProgramUrl"
+    },
+    "status": {
+     "shape": "TrustedAccessProgramStatus"
+    },
+    "statusReason": {
+     "shape": "String"
+    },
+    "source": {
+     "shape": "TrustedAccessProgramScope"
+    },
+    "eligibilityScope": {
+     "shape": "TrustedAccessProgramScope"
+    },
+    "resolvedFor": {
+     "shape": "TrustedAccessResolutionContext"
+    },
+    "optIn": {
+     "shape": "TrustedAccessProgramOptIn"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
     }
    }
   },
@@ -12080,6 +13462,11 @@
      "shape": "InferenceType",
      "location": "querystring",
      "locationName": "byInferenceType"
+    },
+    "projectIdentifier": {
+     "shape": "ProjectIdentifier",
+     "location": "querystring",
+     "locationName": "projectIdentifier"
     }
    }
   },
@@ -12193,6 +13580,11 @@
      "shape": "InferenceProfileType",
      "location": "querystring",
      "locationName": "type"
+    },
+    "projectIdentifier": {
+     "shape": "ProjectIdentifier",
+     "location": "querystring",
+     "locationName": "projectIdentifier"
     }
    }
   },
@@ -12472,6 +13864,40 @@
     }
    }
   },
+  "ListProjectsRequest": {
+   "type": "structure",
+   "members": {
+    "nextToken": {
+     "shape": "PaginationToken",
+     "location": "querystring",
+     "locationName": "nextToken"
+    },
+    "maxResults": {
+     "shape": "ProjectMaxResults",
+     "location": "querystring",
+     "locationName": "maxResults"
+    },
+    "statusFilter": {
+     "shape": "ProjectStatus",
+     "location": "querystring",
+     "locationName": "statusFilter"
+    }
+   }
+  },
+  "ListProjectsResponse": {
+   "type": "structure",
+   "required": [
+    "projectSummaries"
+   ],
+   "members": {
+    "projectSummaries": {
+     "shape": "ProjectSummaryList"
+    },
+    "nextToken": {
+     "shape": "PaginationToken"
+    }
+   }
+  },
   "ListPromptRoutersRequest": {
    "type": "structure",
    "members": {
@@ -12580,6 +14006,40 @@
    "members": {
     "tags": {
      "shape": "TagList"
+    }
+   }
+  },
+  "ListTrustedAccessProgramsRequest": {
+   "type": "structure",
+   "members": {
+    "projectIdentifier": {
+     "shape": "ProjectIdentifier",
+     "location": "querystring",
+     "locationName": "projectIdentifier"
+    },
+    "maxResults": {
+     "shape": "MaxResults",
+     "location": "querystring",
+     "locationName": "maxResults"
+    },
+    "nextToken": {
+     "shape": "PaginationToken",
+     "location": "querystring",
+     "locationName": "nextToken"
+    }
+   }
+  },
+  "ListTrustedAccessProgramsResponse": {
+   "type": "structure",
+   "required": [
+    "programSummaries"
+   ],
+   "members": {
+    "programSummaries": {
+     "shape": "TrustedAccessProgramSummaries"
+    },
+    "nextToken": {
+     "shape": "PaginationToken"
     }
    }
   },
@@ -13411,6 +14871,95 @@
     }
    }
   },
+  "ProjectArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 1,
+   "pattern": "arn:aws(-[^:]+)?:bedrock:[0-9a-z-]{1,20}:[0-9]{12}:project/[a-zA-Z0-9_-]+"
+  },
+  "ProjectDataRetention": {
+   "type": "structure",
+   "required": [
+    "mode"
+   ],
+   "members": {
+    "mode": {
+     "shape": "DataRetentionMode"
+    }
+   }
+  },
+  "ProjectIdentifier": {
+   "type": "string",
+   "max": 2048,
+   "min": 1,
+   "pattern": "([a-zA-Z0-9_-]+|arn:aws(-[^:]+)?:bedrock:[0-9a-z-]{1,20}:[0-9]{12}:project/[a-zA-Z0-9_-]+)"
+  },
+  "ProjectMaxResults": {
+   "type": "integer",
+   "box": true,
+   "max": 100,
+   "min": 1
+  },
+  "ProjectName": {
+   "type": "string",
+   "max": 127,
+   "min": 1,
+   "pattern": ".*\\S.*",
+   "sensitive": true
+  },
+  "ProjectResourceId": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9_-]+"
+  },
+  "ProjectStatus": {
+   "type": "string",
+   "enum": [
+    "active",
+    "archived"
+   ]
+  },
+  "ProjectSummary": {
+   "type": "structure",
+   "required": [
+    "id",
+    "arn",
+    "name",
+    "status",
+    "createdAt",
+    "dataRetention"
+   ],
+   "members": {
+    "id": {
+     "shape": "ProjectResourceId"
+    },
+    "arn": {
+     "shape": "ProjectArn"
+    },
+    "name": {
+     "shape": "ProjectName"
+    },
+    "status": {
+     "shape": "ProjectStatus"
+    },
+    "createdAt": {
+     "shape": "Timestamp"
+    },
+    "archivedAt": {
+     "shape": "Timestamp"
+    },
+    "dataRetention": {
+     "shape": "ProjectDataRetention"
+    }
+   }
+  },
+  "ProjectSummaryList": {
+   "type": "list",
+   "member": {
+    "shape": "ProjectSummary"
+   }
+  },
   "PromptRouterArn": {
    "type": "string",
    "max": 2048,
@@ -13635,6 +15184,58 @@
     }
    }
   },
+  "PutAccountDataRetentionStorageRequest": {
+   "type": "structure",
+   "required": [
+    "modelProvider",
+    "storageDestination"
+   ],
+   "members": {
+    "modelProvider": {
+     "shape": "DataRetentionStorageModelProvider",
+     "location": "uri",
+     "locationName": "modelProvider"
+    },
+    "storageDestination": {
+     "shape": "DataRetentionStorageDestination"
+    },
+    "storageConfiguration": {
+     "shape": "DataRetentionStorageConfiguration"
+    }
+   }
+  },
+  "PutAccountDataRetentionStorageResponse": {
+   "type": "structure",
+   "required": [
+    "scope",
+    "modelProvider",
+    "storageDestination",
+    "updatedAt"
+   ],
+   "members": {
+    "scope": {
+     "shape": "DataRetentionStorageScope"
+    },
+    "modelProvider": {
+     "shape": "DataRetentionStorageModelProvider"
+    },
+    "storageDestination": {
+     "shape": "DataRetentionStorageDestination"
+    },
+    "storageConfiguration": {
+     "shape": "DataRetentionStorageConfiguration"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
+    },
+    "kmsKeyStatus": {
+     "shape": "DataRetentionStorageResourceStatus"
+    },
+    "s3BucketStatus": {
+     "shape": "DataRetentionStorageResourceStatus"
+    }
+   }
+  },
   "PutEnforcedGuardrailConfigurationRequest": {
    "type": "structure",
    "required": [
@@ -13678,6 +15279,120 @@
    "type": "structure",
    "members": {}
   },
+  "PutOrganizationDataRetentionStorageRequest": {
+   "type": "structure",
+   "required": [
+    "modelProvider",
+    "storageDestination"
+   ],
+   "members": {
+    "modelProvider": {
+     "shape": "DataRetentionStorageModelProvider",
+     "location": "uri",
+     "locationName": "modelProvider"
+    },
+    "storageDestination": {
+     "shape": "DataRetentionStorageDestination"
+    },
+    "storageConfiguration": {
+     "shape": "DataRetentionStorageConfiguration"
+    }
+   }
+  },
+  "PutOrganizationDataRetentionStorageResponse": {
+   "type": "structure",
+   "required": [
+    "scope",
+    "modelProvider",
+    "storageDestination",
+    "updatedAt"
+   ],
+   "members": {
+    "scope": {
+     "shape": "DataRetentionStorageScope"
+    },
+    "modelProvider": {
+     "shape": "DataRetentionStorageModelProvider"
+    },
+    "storageDestination": {
+     "shape": "DataRetentionStorageDestination"
+    },
+    "storageConfiguration": {
+     "shape": "DataRetentionStorageConfiguration"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
+    },
+    "kmsKeyStatus": {
+     "shape": "DataRetentionStorageResourceStatus"
+    },
+    "s3BucketStatus": {
+     "shape": "DataRetentionStorageResourceStatus"
+    }
+   }
+  },
+  "PutProjectDataRetentionStorageRequest": {
+   "type": "structure",
+   "required": [
+    "projectIdentifier",
+    "modelProvider",
+    "storageDestination"
+   ],
+   "members": {
+    "projectIdentifier": {
+     "shape": "ProjectIdentifier",
+     "location": "uri",
+     "locationName": "projectIdentifier"
+    },
+    "modelProvider": {
+     "shape": "DataRetentionStorageModelProvider",
+     "location": "uri",
+     "locationName": "modelProvider"
+    },
+    "storageDestination": {
+     "shape": "DataRetentionStorageDestination"
+    },
+    "storageConfiguration": {
+     "shape": "DataRetentionStorageConfiguration"
+    }
+   }
+  },
+  "PutProjectDataRetentionStorageResponse": {
+   "type": "structure",
+   "required": [
+    "scope",
+    "modelProvider",
+    "storageDestination",
+    "updatedAt",
+    "projectArn"
+   ],
+   "members": {
+    "scope": {
+     "shape": "DataRetentionStorageScope"
+    },
+    "modelProvider": {
+     "shape": "DataRetentionStorageModelProvider"
+    },
+    "storageDestination": {
+     "shape": "DataRetentionStorageDestination"
+    },
+    "storageConfiguration": {
+     "shape": "DataRetentionStorageConfiguration"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
+    },
+    "kmsKeyStatus": {
+     "shape": "DataRetentionStorageResourceStatus"
+    },
+    "s3BucketStatus": {
+     "shape": "DataRetentionStorageResourceStatus"
+    },
+    "projectArn": {
+     "shape": "ProjectArn"
+    }
+   }
+  },
   "PutResourcePolicyRequest": {
    "type": "structure",
    "required": [
@@ -13698,6 +15413,108 @@
    "members": {
     "resourceArn": {
      "shape": "ResourcePolicyResourceArn"
+    }
+   }
+  },
+  "PutTrustedAccessProgramAccountEnrollmentRequest": {
+   "type": "structure",
+   "required": [
+    "programIdentifier",
+    "optIn"
+   ],
+   "members": {
+    "programIdentifier": {
+     "shape": "TrustedAccessProgramIdentifier",
+     "location": "uri",
+     "locationName": "programIdentifier"
+    },
+    "optIn": {
+     "shape": "TrustedAccessProgramOptIn"
+    }
+   }
+  },
+  "PutTrustedAccessProgramAccountEnrollmentResponse": {
+   "type": "structure",
+   "required": [
+    "optIn",
+    "updatedAt"
+   ],
+   "members": {
+    "optIn": {
+     "shape": "TrustedAccessProgramOptIn"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "PutTrustedAccessProgramOrganizationEnrollmentRequest": {
+   "type": "structure",
+   "required": [
+    "programIdentifier",
+    "optIn"
+   ],
+   "members": {
+    "programIdentifier": {
+     "shape": "TrustedAccessProgramIdentifier",
+     "location": "uri",
+     "locationName": "programIdentifier"
+    },
+    "optIn": {
+     "shape": "TrustedAccessProgramOptIn"
+    }
+   }
+  },
+  "PutTrustedAccessProgramOrganizationEnrollmentResponse": {
+   "type": "structure",
+   "required": [
+    "optIn",
+    "updatedAt"
+   ],
+   "members": {
+    "optIn": {
+     "shape": "TrustedAccessProgramOptIn"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "PutTrustedAccessProgramProjectEnrollmentRequest": {
+   "type": "structure",
+   "required": [
+    "programIdentifier",
+    "projectIdentifier",
+    "optIn"
+   ],
+   "members": {
+    "programIdentifier": {
+     "shape": "TrustedAccessProgramIdentifier",
+     "location": "uri",
+     "locationName": "programIdentifier"
+    },
+    "projectIdentifier": {
+     "shape": "ProjectIdentifier",
+     "location": "uri",
+     "locationName": "projectIdentifier"
+    },
+    "optIn": {
+     "shape": "TrustedAccessProgramOptIn"
+    }
+   }
+  },
+  "PutTrustedAccessProgramProjectEnrollmentResponse": {
+   "type": "structure",
+   "required": [
+    "optIn",
+    "updatedAt"
+   ],
+   "members": {
+    "optIn": {
+     "shape": "TrustedAccessProgramOptIn"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
     }
    }
   },
@@ -14421,6 +16238,84 @@
     }
    }
   },
+  "StartTrustedAccessProgramAccountApplicationRequest": {
+   "type": "structure",
+   "required": [
+    "programIdentifier"
+   ],
+   "members": {
+    "programIdentifier": {
+     "shape": "TrustedAccessProgramIdentifier",
+     "location": "uri",
+     "locationName": "programIdentifier"
+    }
+   }
+  },
+  "StartTrustedAccessProgramAccountApplicationResponse": {
+   "type": "structure",
+   "required": [
+    "result"
+   ],
+   "members": {
+    "result": {
+     "shape": "TrustedAccessProgramApplicationResult"
+    }
+   }
+  },
+  "StartTrustedAccessProgramOrganizationApplicationRequest": {
+   "type": "structure",
+   "required": [
+    "programIdentifier"
+   ],
+   "members": {
+    "programIdentifier": {
+     "shape": "TrustedAccessProgramIdentifier",
+     "location": "uri",
+     "locationName": "programIdentifier"
+    }
+   }
+  },
+  "StartTrustedAccessProgramOrganizationApplicationResponse": {
+   "type": "structure",
+   "required": [
+    "result"
+   ],
+   "members": {
+    "result": {
+     "shape": "TrustedAccessProgramApplicationResult"
+    }
+   }
+  },
+  "StartTrustedAccessProgramProjectApplicationRequest": {
+   "type": "structure",
+   "required": [
+    "programIdentifier",
+    "projectIdentifier"
+   ],
+   "members": {
+    "programIdentifier": {
+     "shape": "TrustedAccessProgramIdentifier",
+     "location": "uri",
+     "locationName": "programIdentifier"
+    },
+    "projectIdentifier": {
+     "shape": "ProjectIdentifier",
+     "location": "uri",
+     "locationName": "projectIdentifier"
+    }
+   }
+  },
+  "StartTrustedAccessProgramProjectApplicationResponse": {
+   "type": "structure",
+   "required": [
+    "result"
+   ],
+   "members": {
+    "result": {
+     "shape": "TrustedAccessProgramApplicationResult"
+    }
+   }
+  },
   "Status": {
    "type": "string",
    "enum": [
@@ -14601,7 +16496,7 @@
    "type": "string",
    "max": 1011,
    "min": 20,
-   "pattern": ".*(^[a-zA-Z0-9][a-zA-Z0-9\\-]*$)|(^arn:aws(-[^:]+)?:bedrock:[a-z0-9-]{1,20}:[0-9]{12}:custom-model/(imported)/[a-z0-9]{12}$)|(^arn:aws(-[^:]+)?:bedrock:[a-z0-9-]{1,20}:([0-9]{12}|)((:(fine-tuning-job|model-customization-job|custom-model)/[a-z0-9-]{1,63}[.]{1}[a-z0-9-]{1,63}([a-z0-9-]{1,63}[.]){0,2}[a-z0-9-]{1,63}([:][a-z0-9-]{1,63}){0,2}(/[a-z0-9]{12})$)|(:guardrail/[a-z0-9]+$)|(:automated-reasoning-policy/[a-zA-Z0-9]+(:[a-zA-Z0-9]+)?$)|(:(inference-profile|application-inference-profile)/[a-zA-Z0-9-:.]+$)|(:(provisioned-model|model-invocation-job|model-evaluation-job|evaluation-job|model-import-job|imported-model|async-invoke|provisioned-model-v2|provisioned-model-reservation|prompt-router|custom-model-deployment)/[a-z0-9]{12}$))).*"
+   "pattern": ".*(^[a-zA-Z0-9][a-zA-Z0-9\\-]*$)|(^arn:aws(-[^:]+)?:bedrock:[a-z0-9-]{1,20}:[0-9]{12}:custom-model/(imported)/[a-z0-9]{12}$)|(^arn:aws(-[^:]+)?:bedrock:[a-z0-9-]{1,20}:([0-9]{12}|)((:(fine-tuning-job|model-customization-job|custom-model)/[a-z0-9-]{1,63}[.]{1}[a-z0-9-]{1,63}([a-z0-9-]{1,63}[.]){0,2}[a-z0-9-]{1,63}([:][a-z0-9-]{1,63}){0,2}(/[a-z0-9]{12})$)|(:guardrail/[a-z0-9]+$)|(:automated-reasoning-policy/[a-zA-Z0-9]+(:[a-zA-Z0-9]+)?$)|(:(inference-profile|application-inference-profile)/[a-zA-Z0-9-:.]+$)|(:project/(proj_[a-z2-7]{20}|default)$)|(:(provisioned-model|model-invocation-job|model-evaluation-job|evaluation-job|model-import-job|imported-model|async-invoke|provisioned-model-v2|provisioned-model-reservation|prompt-router|custom-model-deployment)/[a-z0-9]{12}$))).*"
   },
   "TeacherModelConfig": {
    "type": "structure",
@@ -14741,6 +16636,163 @@
    "members": {
     "trainingLoss": {
      "shape": "MetricFloat"
+    }
+   }
+  },
+  "TrustedAccessProgramApplicationResult": {
+   "type": "structure",
+   "members": {
+    "providerHandoff": {
+     "shape": "TrustedAccessProgramProviderHandoff"
+    }
+   },
+   "union": true
+  },
+  "TrustedAccessProgramApplicationToken": {
+   "type": "string",
+   "min": 1,
+   "sensitive": true
+  },
+  "TrustedAccessProgramId": {
+   "type": "string",
+   "max": 64,
+   "min": 3,
+   "pattern": "[a-z0-9]+-[a-z0-9-]+"
+  },
+  "TrustedAccessProgramIdentifier": {
+   "type": "string",
+   "max": 115,
+   "min": 3,
+   "pattern": "([a-z0-9]+-[a-z0-9-]+|arn:aws(-[^:]+)?:bedrock::aws:trusted-access-program/[a-z0-9]+-[a-z0-9-]+)"
+  },
+  "TrustedAccessProgramName": {
+   "type": "string",
+   "max": 128,
+   "min": 1
+  },
+  "TrustedAccessProgramOptIn": {
+   "type": "string",
+   "enum": [
+    "inherit",
+    "enabled",
+    "disabled"
+   ]
+  },
+  "TrustedAccessProgramProviderHandoff": {
+   "type": "structure",
+   "required": [
+    "applicationToken",
+    "applicationTokenExpiresAt"
+   ],
+   "members": {
+    "enrollmentUrl": {
+     "shape": "TrustedAccessProgramUrl"
+    },
+    "applicationToken": {
+     "shape": "TrustedAccessProgramApplicationToken"
+    },
+    "applicationTokenExpiresAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "TrustedAccessProgramScope": {
+   "type": "string",
+   "enum": [
+    "organization",
+    "account",
+    "project",
+    "program_default"
+   ]
+  },
+  "TrustedAccessProgramStatus": {
+   "type": "string",
+   "enum": [
+    "requestable",
+    "eligible",
+    "enabled",
+    "disabled",
+    "revoked"
+   ]
+  },
+  "TrustedAccessProgramSummaries": {
+   "type": "list",
+   "member": {
+    "shape": "TrustedAccessProgramSummary"
+   }
+  },
+  "TrustedAccessProgramSummary": {
+   "type": "structure",
+   "required": [
+    "programId",
+    "name",
+    "description",
+    "providerName",
+    "detailsUrl",
+    "status",
+    "source",
+    "resolvedFor",
+    "optIn"
+   ],
+   "members": {
+    "programId": {
+     "shape": "TrustedAccessProgramId"
+    },
+    "name": {
+     "shape": "TrustedAccessProgramName"
+    },
+    "description": {
+     "shape": "String"
+    },
+    "providerName": {
+     "shape": "BrandedName"
+    },
+    "detailsUrl": {
+     "shape": "TrustedAccessProgramUrl"
+    },
+    "enrollmentUrl": {
+     "shape": "TrustedAccessProgramUrl"
+    },
+    "status": {
+     "shape": "TrustedAccessProgramStatus"
+    },
+    "statusReason": {
+     "shape": "String"
+    },
+    "source": {
+     "shape": "TrustedAccessProgramScope"
+    },
+    "eligibilityScope": {
+     "shape": "TrustedAccessProgramScope"
+    },
+    "resolvedFor": {
+     "shape": "TrustedAccessResolutionContext"
+    },
+    "optIn": {
+     "shape": "TrustedAccessProgramOptIn"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "TrustedAccessProgramUrl": {
+   "type": "string",
+   "max": 4096,
+   "min": 1,
+   "pattern": "https://[^\\s]+"
+  },
+  "TrustedAccessResolutionContext": {
+   "type": "structure",
+   "required": [
+    "accountId"
+   ],
+   "members": {
+    "accountId": {
+     "shape": "AccountId"
+    },
+    "projectArn": {
+     "shape": "ProjectArn"
     }
    }
   },
@@ -15047,6 +17099,59 @@
    "members": {
     "marketplaceModelEndpoint": {
      "shape": "MarketplaceModelEndpoint"
+    }
+   }
+  },
+  "UpdateProjectRequest": {
+   "type": "structure",
+   "required": [
+    "projectIdentifier"
+   ],
+   "members": {
+    "projectIdentifier": {
+     "shape": "ProjectIdentifier",
+     "location": "uri",
+     "locationName": "projectIdentifier"
+    },
+    "name": {
+     "shape": "ProjectName"
+    },
+    "dataRetention": {
+     "shape": "ProjectDataRetention"
+    }
+   }
+  },
+  "UpdateProjectResponse": {
+   "type": "structure",
+   "required": [
+    "id",
+    "arn",
+    "name",
+    "status",
+    "createdAt",
+    "dataRetention"
+   ],
+   "members": {
+    "id": {
+     "shape": "ProjectResourceId"
+    },
+    "arn": {
+     "shape": "ProjectArn"
+    },
+    "name": {
+     "shape": "ProjectName"
+    },
+    "status": {
+     "shape": "ProjectStatus"
+    },
+    "createdAt": {
+     "shape": "Timestamp"
+    },
+    "archivedAt": {
+     "shape": "Timestamp"
+    },
+    "dataRetention": {
+     "shape": "ProjectDataRetention"
     }
    }
   },

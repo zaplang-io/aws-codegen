@@ -66,6 +66,7 @@ enum ProviderType:
     GitLab
     GitLabSelfManaged
     AzureDevOps
+    GitHubEnterpriseCloudDataResidency
     Unknown(str value)
 
 @derive(Json)
@@ -129,12 +130,14 @@ struct Connection:
     Optional[str] OwnerAccountId
     Optional[str] ConnectionStatus
     Optional[str] HostArn
+    Optional[str] ProviderEndpoint
 
 struct CreateConnectionInput:
     Optional[str] ProviderType
     str ConnectionName
     Optional[list[Tag]] Tags
     Optional[str] HostArn
+    Optional[str] ProviderEndpoint
 
 struct CreateConnectionOutput:
     str ConnectionArn
@@ -276,8 +279,8 @@ struct LimitExceededException:
     Optional[str] Message
 
 struct ListConnectionsInput:
-    Optional[str] ProviderTypeFilter
     Optional[str] HostArnFilter
+    Optional[str] ProviderTypeFilter
     Optional[int64] MaxResults
     Optional[str] NextToken
 
@@ -648,6 +651,10 @@ def create_connection_input_to_cbor(CreateConnectionInput v) -> cbor.CborValue:
         auto u3 = v.HostArn.unwrap()
         keys.append("HostArn")
         vals.append(cbor.cbor_text(u3))
+    if v.ProviderEndpoint.is_some():
+        auto u4 = v.ProviderEndpoint.unwrap()
+        keys.append("ProviderEndpoint")
+        vals.append(cbor.cbor_text(u4))
     return cbor.cbor_map(keys, vals)
 
 # Serialize CreateHostInput to a CBOR map (member wire name -> value, model order).
@@ -830,13 +837,13 @@ def get_sync_configuration_input_to_cbor(GetSyncConfigurationInput v) -> cbor.Cb
 def list_connections_input_to_cbor(ListConnectionsInput v) -> cbor.CborValue:
     list[str] keys = []
     list[cbor.CborValue] vals = []
-    if v.ProviderTypeFilter.is_some():
-        auto u0 = v.ProviderTypeFilter.unwrap()
-        keys.append("ProviderTypeFilter")
-        vals.append(cbor.cbor_text(u0))
     if v.HostArnFilter.is_some():
-        auto u1 = v.HostArnFilter.unwrap()
+        auto u0 = v.HostArnFilter.unwrap()
         keys.append("HostArnFilter")
+        vals.append(cbor.cbor_text(u0))
+    if v.ProviderTypeFilter.is_some():
+        auto u1 = v.ProviderTypeFilter.unwrap()
+        keys.append("ProviderTypeFilter")
         vals.append(cbor.cbor_text(u1))
     if v.MaxResults.is_some():
         auto u2 = v.MaxResults.unwrap()
@@ -1060,7 +1067,7 @@ struct CodeConnectionsClient:
     str region
 
     # CreateConnection
-    # errors: LimitExceededException, ResourceNotFoundException, ResourceUnavailableException
+    # errors: InvalidInputException, LimitExceededException, ResourceNotFoundException, ResourceUnavailableException, UnsupportedProviderTypeException
     def create_connection(self, CreateConnectionInput input) -> bytes:
         auto body = cbor.cbor_encode(create_connection_input_to_cbor(input))
         auto host = endpoints.regional_host(codeconnections_service(), self.region)
@@ -1078,7 +1085,7 @@ struct CodeConnectionsClient:
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # CreateRepositoryLink
-    # errors: AccessDeniedException, ConcurrentModificationException, InternalServerException, InvalidInputException, LimitExceededException, ResourceAlreadyExistsException, ThrottlingException
+    # errors: AccessDeniedException, ConcurrentModificationException, InternalServerException, InvalidInputException, LimitExceededException, ResourceAlreadyExistsException, ResourceNotFoundException, ThrottlingException
     def create_repository_link(self, CreateRepositoryLinkInput input) -> bytes:
         auto body = cbor.cbor_encode(create_repository_link_input_to_cbor(input))
         auto host = endpoints.regional_host(codeconnections_service(), self.region)
@@ -1087,7 +1094,7 @@ struct CodeConnectionsClient:
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # CreateSyncConfiguration
-    # errors: AccessDeniedException, ConcurrentModificationException, InternalServerException, InvalidInputException, LimitExceededException, ResourceAlreadyExistsException, ThrottlingException
+    # errors: AccessDeniedException, ConcurrentModificationException, InternalServerException, InvalidInputException, LimitExceededException, ResourceAlreadyExistsException, ResourceNotFoundException, ThrottlingException
     def create_sync_configuration(self, CreateSyncConfigurationInput input) -> bytes:
         auto body = cbor.cbor_encode(create_sync_configuration_input_to_cbor(input))
         auto host = endpoints.regional_host(codeconnections_service(), self.region)

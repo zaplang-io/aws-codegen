@@ -270,6 +270,40 @@
    ],
    "idempotent": true
   },
+  "CreateLocalBackupVault": {
+   "name": "CreateLocalBackupVault",
+   "http": {
+    "method": "PUT",
+    "requestUri": "/local-backup-vaults/{backupVaultName}"
+   },
+   "input": {
+    "shape": "CreateLocalBackupVaultInput"
+   },
+   "output": {
+    "shape": "CreateLocalBackupVaultOutput"
+   },
+   "errors": [
+    {
+     "shape": "AlreadyExistsException"
+    },
+    {
+     "shape": "InvalidParameterValueException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "MissingParameterValueException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
+    }
+   ],
+   "idempotent": true
+  },
   "CreateLogicallyAirGappedBackupVault": {
    "name": "CreateLogicallyAirGappedBackupVault",
    "http": {
@@ -583,6 +617,9 @@
     },
     {
      "shape": "InvalidRequestException"
+    },
+    {
+     "shape": "ConflictException"
     }
    ],
    "idempotent": true
@@ -3654,6 +3691,9 @@
     },
     "ScanActions": {
      "shape": "ScanActions"
+    },
+    "LocalBackupConfiguration": {
+     "shape": "LocalBackupConfiguration"
     }
    }
   },
@@ -3702,6 +3742,9 @@
     },
     "ScanActions": {
      "shape": "ScanActions"
+    },
+    "LocalBackupConfiguration": {
+     "shape": "LocalBackupConfiguration"
     }
    }
   },
@@ -3811,6 +3854,13 @@
     "EKS_RESTORE_OBJECT_FAILED",
     "EKS_RESTORE_OBJECT_SKIPPED",
     "EKS_BACKUP_OBJECT_FAILED",
+    "EKS_RESTORE_MODIFICATION_SUCCESS",
+    "EKS_RESTORE_MODIFICATION_FAILED",
+    "LOG_BACKUP_PENDING",
+    "LOG_BACKUP_CAPTURING",
+    "LOG_BACKUP_NOT_CAPTURING",
+    "LOG_BACKUP_UNKNOWN",
+    "LOG_BACKUP_RANGE_BREAK",
     "ACCESS_POINT_AVAILABLE",
     "ACCESS_POINT_CREATION_FAILED",
     "ACCESS_POINT_DELETED",
@@ -3872,6 +3922,9 @@
     },
     "EncryptionKeyType": {
      "shape": "EncryptionKeyType"
+    },
+    "ApplianceArn": {
+     "shape": "ARN"
     }
    }
   },
@@ -4465,6 +4518,48 @@
     },
     "RecoveryPointSelection": {
      "shape": "RecoveryPointSelection"
+    }
+   }
+  },
+  "CreateLocalBackupVaultInput": {
+   "type": "structure",
+   "required": [
+    "ApplianceArn",
+    "BackupVaultName",
+    "EncryptionKeyArn"
+   ],
+   "members": {
+    "ApplianceArn": {
+     "shape": "string"
+    },
+    "BackupVaultName": {
+     "shape": "BackupVaultName",
+     "location": "uri",
+     "locationName": "backupVaultName"
+    },
+    "BackupVaultTags": {
+     "shape": "Tags"
+    },
+    "EncryptionKeyArn": {
+     "shape": "ARN"
+    },
+    "CreatorRequestId": {
+     "shape": "string",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "CreateLocalBackupVaultOutput": {
+   "type": "structure",
+   "members": {
+    "BackupVaultName": {
+     "shape": "BackupVaultName"
+    },
+    "BackupVaultArn": {
+     "shape": "ARN"
+    },
+    "CreationDate": {
+     "shape": "timestamp"
     }
    }
   },
@@ -5131,6 +5226,9 @@
     },
     "MessageCategory": {
      "shape": "string"
+    },
+    "JobStatusCode": {
+     "shape": "string"
     }
    }
   },
@@ -5205,6 +5303,9 @@
     },
     "EncryptionKeyType": {
      "shape": "EncryptionKeyType"
+    },
+    "ApplianceArn": {
+     "shape": "ARN"
     }
    }
   },
@@ -5459,6 +5560,9 @@
     },
     "ResourceTypeManagementPreference": {
      "shape": "ResourceTypeManagementPreference"
+    },
+    "ResourceTypeOptInIncremental": {
+     "shape": "ResourceTypeOptInIncremental"
     }
    }
   },
@@ -6035,6 +6139,9 @@
     },
     "BackupVaultEvents": {
      "shape": "BackupVaultEvents"
+    },
+    "ReportsInS3": {
+     "shape": "ReportsInS3Configuration"
     }
    }
   },
@@ -6643,7 +6750,8 @@
   "LifecycleDeleteAfterEvent": {
    "type": "string",
    "enum": [
-    "DELETE_AFTER_COPY"
+    "DELETE_AFTER_COPY",
+    "DELETE_AFTER_NEXT_BACKUP"
    ]
   },
   "LimitExceededException": {
@@ -8143,6 +8251,23 @@
     }
    }
   },
+  "LocalBackupConfiguration": {
+   "type": "structure",
+   "required": [
+    "DeleteAfterDays"
+   ],
+   "members": {
+    "BackupToLocalVaultOnly": {
+     "shape": "Boolean"
+    },
+    "DeleteAfterDays": {
+     "shape": "Long"
+    },
+    "DeleteAfterNextBackup": {
+     "shape": "Boolean"
+    }
+   }
+  },
   "Long": {
    "type": "long"
   },
@@ -8321,6 +8446,9 @@
     },
     "BackupVaultEvents": {
      "shape": "BackupVaultEvents"
+    },
+    "ReportsInS3": {
+     "shape": "ReportsInS3Configuration"
     }
    }
   },
@@ -8722,6 +8850,28 @@
     }
    }
   },
+  "ReportsInS3Configuration": {
+   "type": "structure",
+   "required": [
+    "BucketName",
+    "ExpectedBucketOwner",
+    "ResourceTypes"
+   ],
+   "members": {
+    "BucketName": {
+     "shape": "S3BucketName"
+    },
+    "KeyPrefix": {
+     "shape": "S3KeyPrefix"
+    },
+    "ExpectedBucketOwner": {
+     "shape": "AccountId"
+    },
+    "ResourceTypes": {
+     "shape": "ResourceTypes"
+    }
+   }
+  },
   "RequesterComment": {
    "type": "string",
    "sensitive": true
@@ -8796,6 +8946,15 @@
    }
   },
   "ResourceTypeManagementPreference": {
+   "type": "map",
+   "key": {
+    "shape": "ResourceType"
+   },
+   "value": {
+    "shape": "IsEnabled"
+   }
+  },
+  "ResourceTypeOptInIncremental": {
    "type": "map",
    "key": {
     "shape": "ResourceType"
@@ -9333,6 +9492,17 @@
     "SNAPSHOTS",
     "CONTINUOUS_AND_SNAPSHOTS"
    ]
+  },
+  "S3BucketName": {
+   "type": "string",
+   "max": 63,
+   "min": 3,
+   "pattern": "^[a-z0-9]+([.\\-][a-z0-9]+)*$"
+  },
+  "S3KeyPrefix": {
+   "type": "string",
+   "max": 200,
+   "min": 0
   },
   "ScanAction": {
    "type": "structure",
@@ -10283,6 +10453,9 @@
     },
     "ResourceTypeManagementPreference": {
      "shape": "ResourceTypeManagementPreference"
+    },
+    "ResourceTypeOptInIncremental": {
+     "shape": "ResourceTypeOptInIncremental"
     }
    }
   },
@@ -10469,7 +10642,8 @@
    "enum": [
     "BACKUP_VAULT",
     "LOGICALLY_AIR_GAPPED_BACKUP_VAULT",
-    "RESTORE_ACCESS_BACKUP_VAULT"
+    "RESTORE_ACCESS_BACKUP_VAULT",
+    "LOCAL_BACKUP_VAULT"
    ]
   },
   "WindowMinutes": {

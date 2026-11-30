@@ -17,7 +17,7 @@
 #
 # Coverage (query): 77 operations — 77 with a generated method,
 #   0 skipped (a member type is not yet serializable (nesting/map)).
-#   295 structs (plain carriers), 31 enums, 79 error variants.
+#   297 structs (plain carriers), 32 enums, 79 error variants.
 #   0 paginators generated (19 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (4 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
@@ -137,6 +137,16 @@ enum InputAuthenticationType:
     password
     no_password_required
     iam
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum IntegrationStatus:
+    enabled
+    disabled
+    enabling
+    disabling
+    failed
     Unknown(str value)
 
 @derive(Json)
@@ -707,6 +717,7 @@ struct CreateServerlessCacheRequest:
     Optional[str] DailySnapshotTime
     Optional[str] NetworkType
     Optional[str] ConnectionType
+    Optional[list[IntegrationRequest]] Integrations
 
 struct CreateServerlessCacheResponse:
     Optional[ServerlessCache] ServerlessCache
@@ -1120,6 +1131,13 @@ struct IncreaseReplicaCountResult:
 struct InsufficientCacheClusterCapacityFault:
     # empty shape in the model; reserved field keeps it valid
     Optional[str] reserved
+
+struct Integration:
+    Optional[str] IntegrationType
+    Optional[str] Status
+
+struct IntegrationRequest:
+    Optional[str] IntegrationType
 
 struct InvalidARNFault:
     # empty shape in the model; reserved field keeps it valid
@@ -1677,6 +1695,7 @@ struct ServerlessCache:
     Optional[str] NetworkType
     Optional[str] ConnectionType
     Optional[MigrationSummary] Migration
+    Optional[list[Integration]] Integrations
 
 struct ServerlessCacheAlreadyExistsFault:
     # empty shape in the model; reserved field keeps it valid
@@ -2511,6 +2530,13 @@ def filter_to_query(list[query.QueryPair] p, str prefix, Filter v) -> list[query
     p = query.query_list(p, query.query_key(prefix, "Values"), "member", v.Values)
     return p
 
+# Serialize IntegrationRequest into the query form parameters under `prefix`.
+def integration_request_to_query(list[query.QueryPair] p, str prefix, IntegrationRequest v) -> list[query.QueryPair]:
+    if v.IntegrationType.is_some():
+        auto t0 = v.IntegrationType.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "IntegrationType"), t0)
+    return p
+
 # Serialize KinesisFirehoseDestinationDetails into the query form parameters under `prefix`.
 def kinesis_firehose_destination_details_to_query(list[query.QueryPair] p, str prefix, KinesisFirehoseDestinationDetails v) -> list[query.QueryPair]:
     if v.DeliveryStream.is_some():
@@ -3026,6 +3052,11 @@ struct ElastiCacheClient:
             p = query.query_scalar(p, "NetworkType", input.NetworkType.unwrap())
         if input.ConnectionType.is_some():
             p = query.query_scalar(p, "ConnectionType", input.ConnectionType.unwrap())
+        auto qi8 = 1
+        for qe9 in input.Integrations.unwrap_or([]):
+            auto t10 = qe9
+            p = integration_request_to_query(p, "Integrations.IntegrationRequest." + str(qi8), t10)
+            qi8 = qi8 + 1
         return query.query_request(self.creds, elasticache_service(), self.region, p)
 
     # CreateServerlessCacheSnapshot

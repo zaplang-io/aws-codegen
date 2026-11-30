@@ -16,10 +16,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (smithy-rpc-v2-cbor): 15 operations — 15 with a generated method,
+# Coverage (smithy-rpc-v2-cbor): 27 operations — 27 with a generated method,
 #   0 skipped (input has a non-text-keyed map member).
-#   52 structs (plain carriers), 8 enums, 3 error variants.
-#   0 paginators generated (8 paginated ops skipped) from paginators-1.json.
+#   75 structs (plain carriers), 12 enums, 3 error variants.
+#   0 paginators generated (10 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
 # method); enum-typed members are carried as their plain wire string.
@@ -77,6 +77,34 @@ enum EventTypePersona:
 
 @derive(Json)
 @json(open)
+enum OrganizationTagType:
+    ORGANIZATION_RESOURCE_TAG
+    ORGANIZATION_ACCOUNT_TAG
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TagKeyStatus:
+    PENDING
+    ACTIVE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TagsOnboardingStatus:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TagsOnboardingStatusForOrganization:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum entityStatusCode:
     IMPAIRED
     UNIMPAIRED
@@ -112,10 +140,23 @@ enum eventTypeCategory:
 
 # --- shapes ----------------------------------------------------------------
 
+struct AccountEntity:
+    Optional[str] accountId
+    Optional[dict[str, str]] accountTags
+
 struct AccountEntityAggregate:
     Optional[str] accountId
     Optional[int64] count
     Optional[dict[str, int64]] statuses
+
+struct AccountTag:
+    Optional[str] key
+    Optional[str] value
+    Optional[str] type
+
+struct AffectedAccountFilter:
+    Optional[str] eventArn
+    Optional[dict[str, list[str]]] tags
 
 struct AffectedEntity:
     Optional[str] entityArn
@@ -125,11 +166,28 @@ struct AffectedEntity:
     Optional[str] awsAccountId
     Optional[DateTime] lastUpdatedTime
     Optional[str] statusCode
-    Optional[dict[str, str]] tags
+    Optional[dict[str, str]] resourceTags
+    Optional[dict[str, str]] accountTags
     Optional[dict[str, str]] entityMetadata
 
 struct ConcurrentModificationException:
     Optional[str] message
+
+struct ConfigureTagsForOrganizationRequest:
+    list[TagKeyForOrganization] tagKeys
+
+struct ConfigureTagsForOrganizationResponse:
+    Optional[list[OrganizationTagKey]] configuredTagKeys
+
+struct ConfigureTagsRequest:
+    list[ConfigureTagsTagKey] tagKeys
+
+struct ConfigureTagsResponse:
+    Optional[list[ResourceTagKey]] configuredTagKeys
+
+struct ConfigureTagsTagKey:
+    str key
+    Optional[bool] enabledForEventBridge
 
 struct DateTimeRange:
     Optional[DateTime] from
@@ -139,9 +197,11 @@ struct DescribeAffectedAccountsForOrganizationRequest:
     str eventArn
     Optional[str] nextToken
     Optional[int64] maxResults
+    Optional[AffectedAccountFilter] filter
 
 struct DescribeAffectedAccountsForOrganizationResponse:
     Optional[list[str]] affectedAccounts
+    Optional[list[AccountEntity]] affectedAccountEntities
     Optional[str] eventScopeCode
     Optional[str] nextToken
 
@@ -170,12 +230,14 @@ struct DescribeAffectedEntitiesResponse:
 struct DescribeEntityAggregatesForOrganizationRequest:
     list[str] eventArns
     Optional[list[str]] awsAccountIds
+    Optional[OrganizationEntityAggregateFilter] filter
 
 struct DescribeEntityAggregatesForOrganizationResponse:
     Optional[list[OrganizationEntityAggregate]] organizationEntityAggregates
 
 struct DescribeEntityAggregatesRequest:
     Optional[list[str]] eventArns
+    Optional[EntityAggregateFilter] filter
 
 struct DescribeEntityAggregatesResponse:
     Optional[list[EntityAggregate]] entityAggregates
@@ -248,22 +310,58 @@ struct DescribeServiceLifecycleResponse:
     Optional[list[ServiceLifecycle]] serviceLifecycles
     Optional[str] nextToken
 
+struct DescribeTagKeysForOrganizationResponse:
+    Optional[list[OrganizationTagKey]] keys
+
+struct DescribeTagKeysResponse:
+    Optional[list[ResourceTagKey]] keys
+
+struct DescribeTagsForOrganizationFilter:
+    Optional[list[str]] tagTypes
+
+struct DescribeTagsForOrganizationRequest:
+    Optional[DescribeTagsForOrganizationFilter] filter
+    Optional[str] nextToken
+    Optional[int64] maxResults
+
+struct DescribeTagsForOrganizationResponse:
+    Optional[list[OrganizationTag]] tags
+    Optional[str] nextToken
+
+struct DescribeTagsOnboardingStatusForOrganizationResponse:
+    Optional[str] status
+
+struct DescribeTagsOnboardingStatusResponse:
+    Optional[str] status
+
+struct DescribeTagsRequest:
+    Optional[str] nextToken
+    Optional[int64] maxResults
+
+struct DescribeTagsResponse:
+    Optional[list[AccountTag]] tags
+    Optional[str] nextToken
+
 struct EntityAccountFilter:
     str eventArn
     Optional[str] awsAccountId
     Optional[list[str]] statusCodes
+    Optional[dict[str, list[str]]] tags
 
 struct EntityAggregate:
     Optional[str] eventArn
     Optional[int64] count
     Optional[dict[str, int64]] statuses
 
+struct EntityAggregateFilter:
+    Optional[dict[str, list[str]]] tags
+
 struct EntityFilter:
     list[str] eventArns
     Optional[list[str]] entityArns
     Optional[list[str]] entityValues
     Optional[list[DateTimeRange]] lastUpdatedTimes
-    Optional[list[dict[str, str]]] tags
+    Optional[dict[str, list[str]]] tags
     Optional[list[str]] statusCodes
 
 struct Event:
@@ -315,7 +413,7 @@ struct EventFilter:
     Optional[list[str]] entityArns
     Optional[list[str]] entityValues
     Optional[list[str]] eventTypeCategories
-    Optional[list[dict[str, str]]] tags
+    Optional[dict[str, list[str]]] tags
     Optional[list[str]] eventStatusCodes
     Optional[list[str]] personas
 
@@ -354,6 +452,9 @@ struct OrganizationEntityAggregate:
     Optional[int64] count
     Optional[dict[str, int64]] statuses
     Optional[list[AccountEntityAggregate]] accounts
+
+struct OrganizationEntityAggregateFilter:
+    Optional[dict[str, list[str]]] tags
 
 struct OrganizationEvent:
     Optional[str] arn
@@ -395,6 +496,22 @@ struct OrganizationEventFilter:
     Optional[list[str]] eventTypeCategories
     Optional[list[str]] eventStatusCodes
     Optional[list[str]] personas
+    Optional[dict[str, list[str]]] tags
+
+struct OrganizationTag:
+    Optional[str] key
+    Optional[str] value
+    Optional[str] type
+
+struct OrganizationTagKey:
+    Optional[str] key
+    Optional[bool] enabledForEventBridge
+    Optional[str] status
+
+struct ResourceTagKey:
+    Optional[str] key
+    Optional[bool] enabledForEventBridge
+    Optional[str] status
 
 struct ServiceLifecycle:
     Optional[str] service
@@ -405,6 +522,10 @@ struct ServiceLifecycle:
 
 struct ServiceLifecycleFilter:
     Optional[str] service
+
+struct TagKeyForOrganization:
+    str key
+    Optional[bool] enabledForEventBridge
 
 struct UnsupportedLocale:
     Optional[str] message
@@ -468,10 +589,68 @@ def health_error_name(HealthErrorKind k) -> str:
 #   DescribeEvents
 #   DescribeEventsForOrganization
 #   DescribeServiceLifecycle
+#   DescribeTags
+#   DescribeTagsForOrganization
 
 # CBOR body serializers: each builds a `cbor.CborValue` map for its shape
 # (member wire name -> value, model order) for `cbor.cbor_encode` (zaplang-io/
 # zap#428).
+
+# Serialize AffectedAccountFilter to a CBOR map (member wire name -> value, model order).
+def affected_account_filter_to_cbor(AffectedAccountFilter v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.eventArn.is_some():
+        auto u0 = v.eventArn.unwrap()
+        keys.append("eventArn")
+        vals.append(cbor.cbor_text(u0))
+    if v.tags.is_some():
+        auto u1 = v.tags.unwrap()
+        list[str] mk2 = []
+        list[cbor.CborValue] mv2 = []
+        for k2 in sorted(u1.keys()):
+            list[cbor.CborValue] e3 = []
+            for x3 in u1[k2]:
+                e3.append(cbor.cbor_text(x3))
+            mk2.append(k2)
+            mv2.append(cbor.cbor_list(e3))
+        keys.append("tags")
+        vals.append(cbor.cbor_map(mk2, mv2))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ConfigureTagsForOrganizationRequest to a CBOR map (member wire name -> value, model order).
+def configure_tags_for_organization_request_to_cbor(ConfigureTagsForOrganizationRequest v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    list[cbor.CborValue] e0 = []
+    for x0 in v.tagKeys:
+        e0.append(tag_key_for_organization_to_cbor(x0))
+    keys.append("tagKeys")
+    vals.append(cbor.cbor_list(e0))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ConfigureTagsRequest to a CBOR map (member wire name -> value, model order).
+def configure_tags_request_to_cbor(ConfigureTagsRequest v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    list[cbor.CborValue] e0 = []
+    for x0 in v.tagKeys:
+        e0.append(configure_tags_tag_key_to_cbor(x0))
+    keys.append("tagKeys")
+    vals.append(cbor.cbor_list(e0))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ConfigureTagsTagKey to a CBOR map (member wire name -> value, model order).
+def configure_tags_tag_key_to_cbor(ConfigureTagsTagKey v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("key")
+    vals.append(cbor.cbor_text(v.key))
+    if v.enabledForEventBridge.is_some():
+        auto u0 = v.enabledForEventBridge.unwrap()
+        keys.append("enabledForEventBridge")
+        vals.append(cbor.cbor_bool(u0))
+    return cbor.cbor_map(keys, vals)
 
 # Serialize DateTimeRange to a CBOR map (member wire name -> value, model order).
 def date_time_range_to_cbor(DateTimeRange v) -> cbor.CborValue:
@@ -501,6 +680,10 @@ def describe_affected_accounts_for_organization_request_to_cbor(DescribeAffected
         auto u1 = v.maxResults.unwrap()
         keys.append("maxResults")
         vals.append(cbor.cbor_int(u1))
+    if v.filter.is_some():
+        auto u2 = v.filter.unwrap()
+        keys.append("filter")
+        vals.append(affected_account_filter_to_cbor(u2))
     return cbor.cbor_map(keys, vals)
 
 # Serialize DescribeAffectedEntitiesForOrganizationRequest to a CBOR map (member wire name -> value, model order).
@@ -571,6 +754,10 @@ def describe_entity_aggregates_for_organization_request_to_cbor(DescribeEntityAg
             e2.append(cbor.cbor_text(x2))
         keys.append("awsAccountIds")
         vals.append(cbor.cbor_list(e2))
+    if v.filter.is_some():
+        auto u3 = v.filter.unwrap()
+        keys.append("filter")
+        vals.append(organization_entity_aggregate_filter_to_cbor(u3))
     return cbor.cbor_map(keys, vals)
 
 # Serialize DescribeEntityAggregatesRequest to a CBOR map (member wire name -> value, model order).
@@ -584,6 +771,10 @@ def describe_entity_aggregates_request_to_cbor(DescribeEntityAggregatesRequest v
             e1.append(cbor.cbor_text(x1))
         keys.append("eventArns")
         vals.append(cbor.cbor_list(e1))
+    if v.filter.is_some():
+        auto u2 = v.filter.unwrap()
+        keys.append("filter")
+        vals.append(entity_aggregate_filter_to_cbor(u2))
     return cbor.cbor_map(keys, vals)
 
 # Serialize DescribeEventAggregatesRequest to a CBOR map (member wire name -> value, model order).
@@ -720,6 +911,51 @@ def describe_service_lifecycle_request_to_cbor(DescribeServiceLifecycleRequest v
         vals.append(cbor.cbor_int(u2))
     return cbor.cbor_map(keys, vals)
 
+# Serialize DescribeTagsForOrganizationFilter to a CBOR map (member wire name -> value, model order).
+def describe_tags_for_organization_filter_to_cbor(DescribeTagsForOrganizationFilter v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.tagTypes.is_some():
+        auto u0 = v.tagTypes.unwrap()
+        list[cbor.CborValue] e1 = []
+        for x1 in u0:
+            e1.append(cbor.cbor_text(x1))
+        keys.append("tagTypes")
+        vals.append(cbor.cbor_list(e1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize DescribeTagsForOrganizationRequest to a CBOR map (member wire name -> value, model order).
+def describe_tags_for_organization_request_to_cbor(DescribeTagsForOrganizationRequest v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.filter.is_some():
+        auto u0 = v.filter.unwrap()
+        keys.append("filter")
+        vals.append(describe_tags_for_organization_filter_to_cbor(u0))
+    if v.nextToken.is_some():
+        auto u1 = v.nextToken.unwrap()
+        keys.append("nextToken")
+        vals.append(cbor.cbor_text(u1))
+    if v.maxResults.is_some():
+        auto u2 = v.maxResults.unwrap()
+        keys.append("maxResults")
+        vals.append(cbor.cbor_int(u2))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize DescribeTagsRequest to a CBOR map (member wire name -> value, model order).
+def describe_tags_request_to_cbor(DescribeTagsRequest v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.nextToken.is_some():
+        auto u0 = v.nextToken.unwrap()
+        keys.append("nextToken")
+        vals.append(cbor.cbor_text(u0))
+    if v.maxResults.is_some():
+        auto u1 = v.maxResults.unwrap()
+        keys.append("maxResults")
+        vals.append(cbor.cbor_int(u1))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize EntityAccountFilter to a CBOR map (member wire name -> value, model order).
 def entity_account_filter_to_cbor(EntityAccountFilter v) -> cbor.CborValue:
     list[str] keys = []
@@ -737,6 +973,36 @@ def entity_account_filter_to_cbor(EntityAccountFilter v) -> cbor.CborValue:
             e2.append(cbor.cbor_text(x2))
         keys.append("statusCodes")
         vals.append(cbor.cbor_list(e2))
+    if v.tags.is_some():
+        auto u3 = v.tags.unwrap()
+        list[str] mk4 = []
+        list[cbor.CborValue] mv4 = []
+        for k4 in sorted(u3.keys()):
+            list[cbor.CborValue] e5 = []
+            for x5 in u3[k4]:
+                e5.append(cbor.cbor_text(x5))
+            mk4.append(k4)
+            mv4.append(cbor.cbor_list(e5))
+        keys.append("tags")
+        vals.append(cbor.cbor_map(mk4, mv4))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize EntityAggregateFilter to a CBOR map (member wire name -> value, model order).
+def entity_aggregate_filter_to_cbor(EntityAggregateFilter v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.tags.is_some():
+        auto u0 = v.tags.unwrap()
+        list[str] mk1 = []
+        list[cbor.CborValue] mv1 = []
+        for k1 in sorted(u0.keys()):
+            list[cbor.CborValue] e2 = []
+            for x2 in u0[k1]:
+                e2.append(cbor.cbor_text(x2))
+            mk1.append(k1)
+            mv1.append(cbor.cbor_list(e2))
+        keys.append("tags")
+        vals.append(cbor.cbor_map(mk1, mv1))
     return cbor.cbor_map(keys, vals)
 
 # Serialize EntityFilter to a CBOR map (member wire name -> value, model order).
@@ -771,16 +1037,16 @@ def entity_filter_to_cbor(EntityFilter v) -> cbor.CborValue:
         vals.append(cbor.cbor_list(e6))
     if v.tags.is_some():
         auto u7 = v.tags.unwrap()
-        list[cbor.CborValue] e8 = []
-        for x8 in u7:
-            list[str] mk9 = []
-            list[cbor.CborValue] mv9 = []
-            for k9 in sorted(x8.keys()):
-                mk9.append(k9)
-                mv9.append(cbor.cbor_text(x8[k9]))
-            e8.append(cbor.cbor_map(mk9, mv9))
+        list[str] mk8 = []
+        list[cbor.CborValue] mv8 = []
+        for k8 in sorted(u7.keys()):
+            list[cbor.CborValue] e9 = []
+            for x9 in u7[k8]:
+                e9.append(cbor.cbor_text(x9))
+            mk8.append(k8)
+            mv8.append(cbor.cbor_list(e9))
         keys.append("tags")
-        vals.append(cbor.cbor_list(e8))
+        vals.append(cbor.cbor_map(mk8, mv8))
     if v.statusCodes.is_some():
         auto u10 = v.statusCodes.unwrap()
         list[cbor.CborValue] e11 = []
@@ -892,16 +1158,16 @@ def event_filter_to_cbor(EventFilter v) -> cbor.CborValue:
         vals.append(cbor.cbor_list(e23))
     if v.tags.is_some():
         auto u24 = v.tags.unwrap()
-        list[cbor.CborValue] e25 = []
-        for x25 in u24:
-            list[str] mk26 = []
-            list[cbor.CborValue] mv26 = []
-            for k26 in sorted(x25.keys()):
-                mk26.append(k26)
-                mv26.append(cbor.cbor_text(x25[k26]))
-            e25.append(cbor.cbor_map(mk26, mv26))
+        list[str] mk25 = []
+        list[cbor.CborValue] mv25 = []
+        for k25 in sorted(u24.keys()):
+            list[cbor.CborValue] e26 = []
+            for x26 in u24[k25]:
+                e26.append(cbor.cbor_text(x26))
+            mk25.append(k25)
+            mv25.append(cbor.cbor_list(e26))
         keys.append("tags")
-        vals.append(cbor.cbor_list(e25))
+        vals.append(cbor.cbor_map(mk25, mv25))
     if v.eventStatusCodes.is_some():
         auto u27 = v.eventStatusCodes.unwrap()
         list[cbor.CborValue] e28 = []
@@ -957,6 +1223,24 @@ def event_type_filter_to_cbor(EventTypeFilter v) -> cbor.CborValue:
             e9.append(cbor.cbor_text(x9))
         keys.append("personas")
         vals.append(cbor.cbor_list(e9))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize OrganizationEntityAggregateFilter to a CBOR map (member wire name -> value, model order).
+def organization_entity_aggregate_filter_to_cbor(OrganizationEntityAggregateFilter v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.tags.is_some():
+        auto u0 = v.tags.unwrap()
+        list[str] mk1 = []
+        list[cbor.CborValue] mv1 = []
+        for k1 in sorted(u0.keys()):
+            list[cbor.CborValue] e2 = []
+            for x2 in u0[k1]:
+                e2.append(cbor.cbor_text(x2))
+            mk1.append(k1)
+            mv1.append(cbor.cbor_list(e2))
+        keys.append("tags")
+        vals.append(cbor.cbor_map(mk1, mv1))
     return cbor.cbor_map(keys, vals)
 
 # Serialize OrganizationEventFilter to a CBOR map (member wire name -> value, model order).
@@ -1045,6 +1329,18 @@ def organization_event_filter_to_cbor(OrganizationEventFilter v) -> cbor.CborVal
             e22.append(cbor.cbor_text(x22))
         keys.append("personas")
         vals.append(cbor.cbor_list(e22))
+    if v.tags.is_some():
+        auto u23 = v.tags.unwrap()
+        list[str] mk24 = []
+        list[cbor.CborValue] mv24 = []
+        for k24 in sorted(u23.keys()):
+            list[cbor.CborValue] e25 = []
+            for x25 in u23[k24]:
+                e25.append(cbor.cbor_text(x25))
+            mk24.append(k24)
+            mv24.append(cbor.cbor_list(e25))
+        keys.append("tags")
+        vals.append(cbor.cbor_map(mk24, mv24))
     return cbor.cbor_map(keys, vals)
 
 # Serialize ServiceLifecycleFilter to a CBOR map (member wire name -> value, model order).
@@ -1057,10 +1353,38 @@ def service_lifecycle_filter_to_cbor(ServiceLifecycleFilter v) -> cbor.CborValue
         vals.append(cbor.cbor_text(u0))
     return cbor.cbor_map(keys, vals)
 
+# Serialize TagKeyForOrganization to a CBOR map (member wire name -> value, model order).
+def tag_key_for_organization_to_cbor(TagKeyForOrganization v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("key")
+    vals.append(cbor.cbor_text(v.key))
+    if v.enabledForEventBridge.is_some():
+        auto u0 = v.enabledForEventBridge.unwrap()
+        keys.append("enabledForEventBridge")
+        vals.append(cbor.cbor_bool(u0))
+    return cbor.cbor_map(keys, vals)
+
 # A bound Health client: credentials + region, threaded into every operation.
 struct HealthClient:
     core.Credentials creds
     str region
+
+    # ConfigureTags
+    def configure_tags(self, ConfigureTagsRequest input) -> bytes:
+        auto body = cbor.cbor_encode(configure_tags_request_to_cbor(input))
+        auto host = endpoints.regional_host(health_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(health_service(), self.region, host, "AWSHealth_20160804", "ConfigureTags", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # ConfigureTagsForOrganization
+    def configure_tags_for_organization(self, ConfigureTagsForOrganizationRequest input) -> bytes:
+        auto body = cbor.cbor_encode(configure_tags_for_organization_request_to_cbor(input))
+        auto host = endpoints.regional_host(health_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(health_service(), self.region, host, "AWSHealth_20160804", "ConfigureTagsForOrganization", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # DescribeAffectedAccountsForOrganization
     # errors: InvalidPaginationToken
@@ -1177,6 +1501,60 @@ struct HealthClient:
         auto req = cbor.cbor_build_request(health_service(), self.region, host, "AWSHealth_20160804", "DescribeServiceLifecycle", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # DescribeTagKeys
+    def describe_tag_keys(self) -> bytes:
+        list[int64] empty = []
+        auto body = bytes(empty)
+        auto host = endpoints.regional_host(health_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(health_service(), self.region, host, "AWSHealth_20160804", "DescribeTagKeys", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # DescribeTagKeysForOrganization
+    def describe_tag_keys_for_organization(self) -> bytes:
+        list[int64] empty = []
+        auto body = bytes(empty)
+        auto host = endpoints.regional_host(health_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(health_service(), self.region, host, "AWSHealth_20160804", "DescribeTagKeysForOrganization", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # DescribeTags
+    # errors: InvalidPaginationToken
+    def describe_tags(self, DescribeTagsRequest input) -> bytes:
+        auto body = cbor.cbor_encode(describe_tags_request_to_cbor(input))
+        auto host = endpoints.regional_host(health_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(health_service(), self.region, host, "AWSHealth_20160804", "DescribeTags", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # DescribeTagsForOrganization
+    # errors: InvalidPaginationToken
+    def describe_tags_for_organization(self, DescribeTagsForOrganizationRequest input) -> bytes:
+        auto body = cbor.cbor_encode(describe_tags_for_organization_request_to_cbor(input))
+        auto host = endpoints.regional_host(health_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(health_service(), self.region, host, "AWSHealth_20160804", "DescribeTagsForOrganization", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # DescribeTagsOnboardingStatus
+    def describe_tags_onboarding_status(self) -> bytes:
+        list[int64] empty = []
+        auto body = bytes(empty)
+        auto host = endpoints.regional_host(health_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(health_service(), self.region, host, "AWSHealth_20160804", "DescribeTagsOnboardingStatus", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # DescribeTagsOnboardingStatusForOrganization
+    def describe_tags_onboarding_status_for_organization(self) -> bytes:
+        list[int64] empty = []
+        auto body = bytes(empty)
+        auto host = endpoints.regional_host(health_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(health_service(), self.region, host, "AWSHealth_20160804", "DescribeTagsOnboardingStatusForOrganization", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # DisableHealthServiceAccessForOrganization
     # errors: ConcurrentModificationException
     def disable_health_service_access_for_organization(self) -> bytes:
@@ -1187,6 +1565,24 @@ struct HealthClient:
         auto req = cbor.cbor_build_request(health_service(), self.region, host, "AWSHealth_20160804", "DisableHealthServiceAccessForOrganization", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # DisableTags
+    def disable_tags(self) -> bytes:
+        list[int64] empty = []
+        auto body = bytes(empty)
+        auto host = endpoints.regional_host(health_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(health_service(), self.region, host, "AWSHealth_20160804", "DisableTags", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # DisableTagsForOrganization
+    def disable_tags_for_organization(self) -> bytes:
+        list[int64] empty = []
+        auto body = bytes(empty)
+        auto host = endpoints.regional_host(health_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(health_service(), self.region, host, "AWSHealth_20160804", "DisableTagsForOrganization", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # EnableHealthServiceAccessForOrganization
     # errors: ConcurrentModificationException
     def enable_health_service_access_for_organization(self) -> bytes:
@@ -1195,6 +1591,24 @@ struct HealthClient:
         auto host = endpoints.regional_host(health_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(health_service(), self.region, host, "AWSHealth_20160804", "EnableHealthServiceAccessForOrganization", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # EnableTags
+    def enable_tags(self) -> bytes:
+        list[int64] empty = []
+        auto body = bytes(empty)
+        auto host = endpoints.regional_host(health_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(health_service(), self.region, host, "AWSHealth_20160804", "EnableTags", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # EnableTagsForOrganization
+    def enable_tags_for_organization(self) -> bytes:
+        list[int64] empty = []
+        auto body = bytes(empty)
+        auto host = endpoints.regional_host(health_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(health_service(), self.region, host, "AWSHealth_20160804", "EnableTagsForOrganization", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
 # Construct a HealthClient bound to credentials + region.

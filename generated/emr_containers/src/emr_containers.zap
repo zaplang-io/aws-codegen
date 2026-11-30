@@ -102,6 +102,9 @@ enum VirtualClusterState:
     TERMINATING
     TERMINATED
     ARRESTED
+    SUBMITTED
+    BOOTSTRAPPING
+    TERMINATED_WITH_ERRORS
     Unknown(str value)
 
 # --- shapes ----------------------------------------------------------------
@@ -756,6 +759,8 @@ struct VirtualCluster:
     Optional[bool] sessionEnabled
     Optional[SchedulerConfiguration] schedulerConfiguration
     Optional[SchedulerStatus] schedulerStatus
+    Optional[str] stateDetails
+    Optional[FailureReason] failureReason
 
 # --- errors ----------------------------------------------------------------
 

@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 49 operations — 49 with a generated method,
+# Coverage (rest-json): 64 operations — 64 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   124 structs (91 @derive(Json)), 14 enums, 8 error variants.
-#   3 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   182 structs (138 @derive(Json)), 29 enums, 9 error variants.
+#   5 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -41,6 +41,49 @@ def s3tables_service() -> str:
     return "s3tables"
 
 # --- enums -----------------------------------------------------------------
+
+@derive(Json)
+@json(open)
+enum ChannelErrorCode:
+    kms_key_disabled
+    kms_access_denied
+    kms_key_not_found
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ChannelState:
+    active
+    failing
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ChecksumAlgorithm:
+    CRC32
+    CRC32C
+    CRC64NVME
+    SHA1
+    SHA256
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CompressionCodec:
+    zstd
+    snappy
+    gzip
+    uncompressed
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FindingCategory:
+    access
+    metadata
+    data
+    internal
+    Unknown(str value)
 
 @derive(Json)
 @json(open)
@@ -67,6 +110,13 @@ enum IcebergSortDirection:
 
 @derive(Json)
 @json(open)
+enum IncompatibleValuesPolicy:
+    fail
+    setNull
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum JobStatus:
     Not_Yet_Run
     Successful
@@ -79,6 +129,63 @@ enum JobStatus:
 enum MaintenanceStatus:
     enabled
     disabled
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum MigrationFailureCode:
+    rolePermissions
+    sourcePermissions
+    destinationPermissions
+    resourceNotFound
+    sourceNotSupported
+    objectMigrationReport
+    objectCompatibilityReport
+    tableCompatibilityReport
+    internalError
+    reportBucketNotSupported
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum MigrationRequestedState:
+    queued
+    cancelled
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum MigrationState:
+    new
+    planning
+    pendingReview
+    queued
+    migrating
+    succeeded
+    failed
+    cancelling
+    cancelled
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum MigrationType:
+    start
+    sync
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PartitionDateSource:
+    EventTime
+    DeliveryTime
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PayloadFormat:
+    JSON
+    AVRO
     Unknown(str value)
 
 @derive(Json)
@@ -101,6 +208,21 @@ enum SSEAlgorithm:
 enum StorageClass:
     STANDARD
     INTELLIGENT_TIERING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum StorageLensMetricsCategoryType:
+    ActivityMetrics
+    MaintenanceMetrics
+    StorageMetrics
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum StorageLensOutputFormat:
+    CSV
+    Parquet
     Unknown(str value)
 
 @derive(Json)
@@ -148,6 +270,13 @@ enum TableType:
     aws
     Unknown(str value)
 
+@derive(Json)
+@json(open)
+enum UnmatchedSourceFieldsPolicy:
+    fail
+    drop
+    Unknown(str value)
+
 # --- shapes ----------------------------------------------------------------
 
 @derive(Json)
@@ -157,6 +286,11 @@ struct AccessDeniedException:
 @derive(Json)
 struct BadRequestException:
     Optional[str] message
+
+# rest-json request for CompleteTableMigrationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CompleteTableMigrationRequest:
+    str tableARN
 
 @derive(Json)
 struct ConflictException:
@@ -204,11 +338,26 @@ struct CreateTableResponse:
     str tableARN
     str versionToken
 
+@derive(Json)
+struct DataMigrationOverview:
+    MaintenanceSettings maintenanceSettings
+    MigrationPolicies migrationPolicies
+
+@derive(Json)
+struct DataMigrationSettings:
+    Optional[MaintenanceSettings] maintenanceSettings
+    Optional[MigrationPolicies] migrationPolicies
+
 # rest-json request for DeleteNamespaceRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct DeleteNamespaceRequest:
     str tableBucketARN
     str namespace
+
+# rest-json request for DeleteStorageLensConfigurationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteStorageLensConfigurationRequest:
+    str storageLensId
 
 # rest-json request for DeleteTableBucketEncryptionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -257,6 +406,30 @@ struct DeleteTableRequest:
     str name
     Optional[str] versionToken
 
+# no @derive(Json): member(s) tags: dict[str, str], schema: IcebergSchemaV2, icebergSortOrder: IcebergSortOrder not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DestinationTable:
+    str tableBucketARN
+    str namespace
+    str name
+    Optional[EncryptionConfiguration] encryptionConfiguration
+    Optional[StorageClassConfiguration] storageClassConfiguration
+    Optional[dict[str, str]] tags
+    Optional[MigrationTableProperties] properties
+    Optional[IcebergSchemaV2] schema
+    Optional[IcebergSortOrder] icebergSortOrder
+
+# rest-json request for DisassociateTableReplicationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DisassociateTableReplicationRequest:
+    str tableArn
+
+@derive(Json)
+struct DisassociateTableReplicationResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
 @derive(Json)
 struct Document:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
@@ -270,6 +443,19 @@ struct EncryptionConfiguration:
 @derive(Json)
 struct ForbiddenException:
     Optional[str] message
+
+# rest-json request for GetChannelRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetChannelRequest:
+    str tableARN
+    Optional[str] channelId
+
+@derive(Json)
+struct GetChannelResponse:
+    ChannelState state
+    int64 approximateNumberOfBufferedRows
+    Optional[ChannelErrorCode] errorCode
+    Optional[str] errorMessage
 
 # rest-json request for GetNamespaceRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -288,6 +474,17 @@ struct GetNamespaceResponse:
     Optional[str] namespaceId
     Optional[str] tableBucketId
 
+# rest-json request for GetStorageLensConfigurationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetStorageLensConfigurationRequest:
+    str storageLensId
+
+# no @derive(Json): member(s) storageLensConfiguration: StorageLensConfiguration not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetStorageLensConfigurationResponse:
+    StorageLensConfiguration storageLensConfiguration
+
 # rest-json request for GetTableBucketEncryptionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetTableBucketEncryptionRequest:
@@ -296,6 +493,15 @@ struct GetTableBucketEncryptionRequest:
 @derive(Json)
 struct GetTableBucketEncryptionResponse:
     EncryptionConfiguration encryptionConfiguration
+
+# rest-json request for GetTableBucketLoggingRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetTableBucketLoggingRequest:
+    str tableBucketARN
+
+@derive(Json)
+struct GetTableBucketLoggingResponse:
+    TableBucketLoggingStatus tableBucketLoggingStatus
 
 # rest-json request for GetTableBucketMaintenanceConfigurationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -416,6 +622,36 @@ struct GetTableMetadataLocationResponse:
     Optional[str] metadataLocation
     str warehouseLocation
 
+# rest-json request for GetTableMigrationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetTableMigrationRequest:
+    Optional[str] migrationId
+    Optional[str] tableARN
+
+# no @derive(Json): member(s) migrationOutput: MigrationOutputOverview not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetTableMigrationResponse:
+    str migrationId
+    str tableBucketARN
+    str namespace
+    Optional[str] tableARN
+    str name
+    MigrationType type
+    MigrationState state
+    str roleARN
+    bool reviewMigrationPlan
+    Optional[bool] hasValidPlan
+    DateTime createdAt
+    DateTime stateUpdatedAt
+    Optional[MigrationFailureReason] failureReason
+    Optional[PlanningStats] planningStats
+    Optional[MigrationStats] migrationStats
+    str sourceType
+    SourceConfiguration source
+    DataMigrationOverview dataMigration
+    MigrationOutputOverview migrationOutput
+
 # rest-json request for GetTablePolicyRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetTablePolicyRequest:
@@ -515,6 +751,12 @@ struct GetTableStorageClassResponse:
     StorageClassConfiguration storageClassConfiguration
 
 @derive(Json)
+struct GlueTableSource:
+    str catalogId
+    str databaseName
+    str tableName
+
+@derive(Json)
 struct IcebergCompactionSettings:
     Optional[int64] targetFileSizeMB
     Optional[IcebergCompactionStrategy] strategy
@@ -607,6 +849,18 @@ struct ListNamespacesResponse:
     list[NamespaceSummary] namespaces
     Optional[str] continuationToken
 
+# rest-json request for ListStorageLensConfigurationsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListStorageLensConfigurationsRequest:
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) storageLensConfigurations: list[StorageLensConfigurationSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListStorageLensConfigurationsResponse:
+    Optional[str] nextToken
+    list[StorageLensConfigurationSummary] storageLensConfigurations
+
 # rest-json request for ListTableBucketsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct ListTableBucketsRequest:
@@ -622,6 +876,26 @@ struct ListTableBucketsRequest:
 struct ListTableBucketsResponse:
     list[TableBucketSummary] tableBuckets
     Optional[str] continuationToken
+
+# rest-json request for ListTableMigrationsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListTableMigrationsRequest:
+    Optional[str] tableBucketARN
+    Optional[str] namespace
+    Optional[str] name
+    Optional[str] tableARN
+    # wire string of the MigrationState enum (querystring binding)
+    Optional[str] state
+    Optional[bool] hasValidPlan
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) migrations: list[MigrationSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListTableMigrationsResponse:
+    list[MigrationSummary] migrations
+    Optional[str] nextToken
 
 # rest-json request for ListTablesRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -651,12 +925,91 @@ struct ListTagsForResourceResponse:
     Optional[dict[str, str]] tags
 
 @derive(Json)
+struct LoggingEnabled:
+    str targetBucket
+    str targetPrefix
+    TargetObjectKeyFormat targetObjectKeyFormat
+
+@derive(Json)
+struct MaintenanceSettings:
+    Optional[MigrationCompactionSettings] icebergCompaction
+    Optional[MigrationSnapshotManagementSettings] icebergSnapshotManagement
+
+@derive(Json)
 struct ManagedTableInformation:
     Optional[ReplicationInformation] replicationInformation
 
 @derive(Json)
 struct MethodNotAllowedException:
     Optional[str] message
+
+@derive(Json)
+struct MigrationCompactionSettings:
+    Optional[int64] targetFileSizeMB
+    Optional[IcebergCompactionStrategy] strategy
+
+@derive(Json)
+struct MigrationFailureReason:
+    MigrationFailureCode code
+    Optional[str] detail
+
+@derive(Json)
+struct MigrationOutputConfiguration:
+    str bucket
+    Optional[MigrationReportPrefixes] prefixes
+
+# no @derive(Json): member(s) tableCompatibilityReport: ReportOverview, objectCompatibilityReport: ReportOverview, objectMigrationReport: ReportOverview not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct MigrationOutputOverview:
+    str bucket
+    ReportOverview tableCompatibilityReport
+    ReportOverview objectCompatibilityReport
+    ReportOverview objectMigrationReport
+
+@derive(Json)
+struct MigrationPolicies:
+    Optional[UnmatchedSourceFieldsPolicy] unmatchedSourceFieldsPolicy
+    Optional[IncompatibleValuesPolicy] incompatibleValuesPolicy
+
+@derive(Json)
+struct MigrationReportPrefixes:
+    Optional[str] tableCompatibilityReport
+    Optional[str] objectCompatibilityReport
+    Optional[str] objectMigrationReport
+
+@derive(Json)
+struct MigrationSnapshotManagementSettings:
+    Optional[int64] minSnapshotsToKeep
+    Optional[int64] maxSnapshotAgeHours
+
+@derive(Json)
+struct MigrationStats:
+    Optional[int64] objectsMigrated
+    Optional[int64] objectsFailedMigration
+    Optional[int64] objectsPendingMigration
+
+@derive(Json)
+struct MigrationSummary:
+    str migrationId
+    str tableBucketARN
+    str namespace
+    Optional[str] tableARN
+    str name
+    MigrationType type
+    MigrationState state
+    Optional[bool] hasValidPlan
+    @json(timestamp="iso8601")
+    DateTime createdAt
+    @json(timestamp="iso8601")
+    DateTime stateUpdatedAt
+
+@derive(Json)
+struct MigrationTableProperties:
+    Optional[str] writeFormat
+    Optional[int64] icebergFormatVersion
+    Optional[CompressionCodec] compressionCodec
+    Optional[bool] dictionaryEncoding
 
 # no @derive(Json): member(s) namespace: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -673,11 +1026,53 @@ struct NamespaceSummary:
 struct NotFoundException:
     Optional[str] message
 
+@derive(Json)
+struct PartitionedPrefix:
+    PartitionDateSource partitionDateSource
+
+@derive(Json)
+struct PlanningStats:
+    Optional[int64] objectsScanned
+    Optional[int64] objectsPlanned
+    Optional[int64] partitionCount
+
+# rest-json request for PutRowsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutRowsRequest:
+    str tableARN
+    Optional[str] channelId
+    bytes payload
+    # wire string of the PayloadFormat enum (header binding)
+    str payloadFormat
+    # wire string of the ChecksumAlgorithm enum (header binding)
+    Optional[str] checksumAlgorithm
+
+@derive(Json)
+struct PutRowsResponse:
+    int64 acceptedRows
+
+# rest-json request for PutStorageLensConfigurationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutStorageLensConfigurationRequest:
+    str storageLensId
+    StorageLensConfiguration storageLensConfiguration
+    Optional[dict[str, str]] tags
+
+@derive(Json)
+struct PutStorageLensConfigurationResponse:
+    str arn
+
 # rest-json request for PutTableBucketEncryptionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct PutTableBucketEncryptionRequest:
     str tableBucketARN
     EncryptionConfiguration encryptionConfiguration
+
+# rest-json request for PutTableBucketLoggingRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutTableBucketLoggingRequest:
+    str tableBucketARN
+    TableBucketLoggingStatus tableBucketLoggingStatus
 
 # rest-json request for PutTableBucketMaintenanceConfigurationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -777,6 +1172,24 @@ struct ReplicationDestinationStatusModel:
 struct ReplicationInformation:
     str sourceTableARN
 
+# no @derive(Json): member(s) invalidFindings: dict[FindingCategory, int64] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ReportOverview:
+    Optional[str] prefix
+    Optional[str] key
+    Optional[str] checksumCRC64NVME
+    Optional[dict[FindingCategory, int64]] invalidFindings
+
+@derive(Json)
+struct S3BucketDestination:
+    StorageLensOutputFormat format
+    str outputSchemaVersion
+    str accountId
+    str arn
+    Optional[str] prefix
+    Optional[EncryptionConfiguration] encryption
+
 @derive(Json)
 struct SchemaField:
     Optional[int64] id
@@ -793,8 +1206,95 @@ struct SchemaV2Field:
     Optional[str] doc
 
 @derive(Json)
+struct ServiceUnavailableException:
+    Optional[str] message
+
+@derive(Json)
+struct SourceConfiguration:
+    Optional[GlueTableSource] glueTable
+
+# rest-json request for StartTableMigrationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StartTableMigrationRequest:
+    str roleARN
+    DestinationTable destinationTable
+    str sourceType
+    SourceConfiguration source
+    Optional[DataMigrationSettings] dataMigration
+    Optional[bool] reviewMigrationPlan
+    MigrationOutputConfiguration migrationOutput
+
+@derive(Json)
+struct StartTableMigrationResponse:
+    str migrationId
+    MigrationState state
+
+@derive(Json)
 struct StorageClassConfiguration:
     StorageClass storageClass
+
+@derive(Json)
+struct StorageLensAwsOrg:
+    Optional[str] arn
+
+# no @derive(Json): member(s) advancedMetricsCategories: list[StorageLensMetricsCategoryType], include: StorageLensScope, exclude: StorageLensScope not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct StorageLensConfiguration:
+    str id
+    list[StorageLensMetricsCategoryType] advancedMetricsCategories
+    Optional[StorageLensScope] include
+    Optional[StorageLensScope] exclude
+    Optional[StorageLensDataExport] dataExport
+    bool isEnabled
+    Optional[StorageLensAwsOrg] awsOrg
+    Optional[str] storageLensArn
+
+@derive(Json)
+struct StorageLensConfigurationItem:
+    bool isEnabled
+
+@derive(Json)
+struct StorageLensConfigurationSummary:
+    str homeRegion
+    str id
+    str storageLensArn
+    Optional[bool] isEnabled
+
+@derive(Json)
+struct StorageLensDataExport:
+    Optional[StorageLensConfigurationItem] cloudWatchMetrics
+    Optional[S3BucketDestination] s3BucketDestination
+    Optional[StorageLensTableDestination] storageLensTableDestination
+
+# no @derive(Json): member(s) tableBuckets: list[str], regions: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct StorageLensScope:
+    Optional[list[str]] tableBuckets
+    Optional[list[str]] regions
+
+@derive(Json)
+struct StorageLensTableDestination:
+    bool isEnabled
+    Optional[EncryptionConfiguration] encryption
+
+# rest-json request for SyncTableMigrationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct SyncTableMigrationRequest:
+    str roleARN
+    str tableARN
+    Optional[bool] reviewMigrationPlan
+    MigrationOutputConfiguration migrationOutput
+
+@derive(Json)
+struct SyncTableMigrationResponse:
+    str migrationId
+    MigrationState state
+
+@derive(Json)
+struct TableBucketLoggingStatus:
+    Optional[LoggingEnabled] loggingEnabled
 
 @derive(Json)
 struct TableBucketMaintenanceConfigurationValue:
@@ -905,6 +1405,10 @@ struct TagResourceResponse:
     Optional[str] reserved
 
 @derive(Json)
+struct TargetObjectKeyFormat:
+    PartitionedPrefix partitionedPrefix
+
+@derive(Json)
 struct TooManyRequestsException:
     Optional[str] message
 
@@ -938,6 +1442,20 @@ struct UpdateTableMetadataLocationResponse:
     str versionToken
     str metadataLocation
 
+# rest-json request for UpdateTableMigrationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateTableMigrationRequest:
+    Optional[str] tableARN
+    Optional[str] migrationId
+    MigrationRequestedState requestedState
+    Optional[str] updateDescription
+
+@derive(Json)
+struct UpdateTableMigrationResponse:
+    str migrationId
+    MigrationState state
+    Optional[str] tableARN
+
 # --- errors ----------------------------------------------------------------
 
 # Typed service errors (#361): the per-service enum + classifier + name
@@ -957,6 +1475,7 @@ enum S3TablesErrorKind:
     InternalServerErrorException
     MethodNotAllowedException
     NotFoundException
+    ServiceUnavailableException
     TooManyRequestsException
     Unknown(str code)
 
@@ -979,6 +1498,8 @@ def s3tables_error_kind(str code) -> S3TablesErrorKind:
         return S3TablesErrorKind.MethodNotAllowedException
     if name == "NotFoundException":
         return S3TablesErrorKind.NotFoundException
+    if name == "ServiceUnavailableException":
+        return S3TablesErrorKind.ServiceUnavailableException
     if name == "TooManyRequestsException":
         return S3TablesErrorKind.TooManyRequestsException
     return S3TablesErrorKind.Unknown(name)
@@ -1005,6 +1526,8 @@ def s3tables_error_name(S3TablesErrorKind k) -> str:
             return "MethodNotAllowedException"
         case S3TablesErrorKind.NotFoundException:
             return "NotFoundException"
+        case S3TablesErrorKind.ServiceUnavailableException:
+            return "ServiceUnavailableException"
         case S3TablesErrorKind.TooManyRequestsException:
             return "TooManyRequestsException"
         case S3TablesErrorKind.Unknown(c):
@@ -1019,6 +1542,11 @@ def s3tables_error_name(S3TablesErrorKind k) -> str:
 struct PutTableBucketEncryptionDocument:
     # document members of PutTableBucketEncryption
     EncryptionConfiguration encryptionConfiguration
+
+@derive(Json)
+struct PutTableBucketLoggingDocument:
+    # document members of PutTableBucketLogging
+    TableBucketLoggingStatus tableBucketLoggingStatus
 
 @derive(Json)
 struct PutTableBucketMaintenanceConfigurationDocument:
@@ -1058,10 +1586,24 @@ struct RenameTableDocument:
     Optional[str] versionToken
 
 @derive(Json)
+struct SyncTableMigrationDocument:
+    # document members of SyncTableMigration
+    str roleARN
+    str tableARN
+    Optional[bool] reviewMigrationPlan
+    MigrationOutputConfiguration migrationOutput
+
+@derive(Json)
 struct UpdateTableMetadataLocationDocument:
     # document members of UpdateTableMetadataLocation
     str versionToken
     str metadataLocation
+
+@derive(Json)
+struct UpdateTableMigrationDocument:
+    # document members of UpdateTableMigration
+    MigrationRequestedState requestedState
+    Optional[str] updateDescription
 
 # JSON body helpers (compact, declaration-order objects): the collection
 # serialization @derive(Json) does not emit yet (zaplang-io/zap#424). `_json_str`
@@ -1092,6 +1634,35 @@ def s3tables_json_arr(list[str] parts) -> str:
 
 # Explicit JSON serializers for document bodies with collection/nested
 # members (the @derive(Json) collection follow-up, zaplang-io/zap#424).
+
+# Serialize DestinationTable to a compact JSON object (declaration order).
+def destination_table_to_json(DestinationTable v) -> str:
+    list[str] parts = []
+    parts.append("\"tableBucketARN\":" + s3tables_json_str(v.tableBucketARN))
+    parts.append("\"namespace\":" + s3tables_json_str(v.namespace))
+    parts.append("\"name\":" + s3tables_json_str(v.name))
+    if v.encryptionConfiguration.is_some():
+        auto u0 = v.encryptionConfiguration.unwrap()
+        parts.append("\"encryptionConfiguration\":" + u0.to_json())
+    if v.storageClassConfiguration.is_some():
+        auto u1 = v.storageClassConfiguration.unwrap()
+        parts.append("\"storageClassConfiguration\":" + u1.to_json())
+    if v.tags.is_some():
+        auto u2 = v.tags.unwrap()
+        list[str] m3 = []
+        for k3 in sorted(u2.keys()):
+            m3.append(s3tables_json_str(k3) + ":" + s3tables_json_str(u2[k3]))
+        parts.append("\"tags\":" + s3tables_json_obj(m3))
+    if v.properties.is_some():
+        auto u4 = v.properties.unwrap()
+        parts.append("\"properties\":" + u4.to_json())
+    if v.schema.is_some():
+        auto u5 = v.schema.unwrap()
+        parts.append("\"schema\":" + iceberg_schema_v2_to_json(u5))
+    if v.icebergSortOrder.is_some():
+        auto u6 = v.icebergSortOrder.unwrap()
+        parts.append("\"icebergSortOrder\":" + iceberg_sort_order_to_json(u6))
+    return s3tables_json_obj(parts)
 
 # Serialize IcebergMetadata to a compact JSON object (declaration order).
 def iceberg_metadata_to_json(IcebergMetadata v) -> str:
@@ -1166,6 +1737,49 @@ def iceberg_sort_order_to_json(IcebergSortOrder v) -> str:
     parts.append("\"fields\":" + s3tables_json_arr(e0))
     return s3tables_json_obj(parts)
 
+# Serialize StorageLensConfiguration to a compact JSON object (declaration order).
+def storage_lens_configuration_to_json(StorageLensConfiguration v) -> str:
+    list[str] parts = []
+    parts.append("\"id\":" + s3tables_json_str(v.id))
+    list[str] e0 = []
+    for x0 in v.advancedMetricsCategories:
+        e0.append(x0.to_json())
+    parts.append("\"advancedMetricsCategories\":" + s3tables_json_arr(e0))
+    if v.include.is_some():
+        auto u1 = v.include.unwrap()
+        parts.append("\"include\":" + storage_lens_scope_to_json(u1))
+    if v.exclude.is_some():
+        auto u2 = v.exclude.unwrap()
+        parts.append("\"exclude\":" + storage_lens_scope_to_json(u2))
+    if v.dataExport.is_some():
+        auto u3 = v.dataExport.unwrap()
+        parts.append("\"dataExport\":" + u3.to_json())
+    parts.append("\"isEnabled\":" + json.dumps(JsonValue.Bool(v.isEnabled)))
+    if v.awsOrg.is_some():
+        auto u4 = v.awsOrg.unwrap()
+        parts.append("\"awsOrg\":" + u4.to_json())
+    if v.storageLensArn.is_some():
+        auto u5 = v.storageLensArn.unwrap()
+        parts.append("\"storageLensArn\":" + s3tables_json_str(u5))
+    return s3tables_json_obj(parts)
+
+# Serialize StorageLensScope to a compact JSON object (declaration order).
+def storage_lens_scope_to_json(StorageLensScope v) -> str:
+    list[str] parts = []
+    if v.tableBuckets.is_some():
+        auto u0 = v.tableBuckets.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(s3tables_json_str(x1))
+        parts.append("\"tableBuckets\":" + s3tables_json_arr(e1))
+    if v.regions.is_some():
+        auto u2 = v.regions.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(s3tables_json_str(x3))
+        parts.append("\"regions\":" + s3tables_json_arr(e3))
+    return s3tables_json_obj(parts)
+
 # Serialize TableBucketReplicationConfiguration to a compact JSON object (declaration order).
 def table_bucket_replication_configuration_to_json(TableBucketReplicationConfiguration v) -> str:
     list[str] parts = []
@@ -1212,10 +1826,25 @@ def table_replication_rule_to_json(TableReplicationRule v) -> str:
     parts.append("\"destinations\":" + s3tables_json_arr(e0))
     return s3tables_json_obj(parts)
 
+# Render a bool bound to a URI/query/header slot as its wire text.
+def s3tables_bind_bool(bool b) -> str:
+    if b:
+        return "true"
+    return "false"
+
 # A bound S3Tables client: credentials + region, threaded into every operation.
 struct S3TablesClient:
     core.Credentials creds
     str region
+
+    # CompleteTableMigration  POST /complete-table-migration
+    # errors: AccessDeniedException, BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
+    def complete_table_migration(self, CompleteTableMigrationRequest input) -> str:
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        dict[str, str] query = {}
+        query["tableARN"] = input.tableARN
+        auto b = binding.HttpBinding(method="POST", path_template="/complete-table-migration", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
 
     # CreateNamespace  PUT /namespaces/{tableBucketARN}
     # errors: BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
@@ -1291,6 +1920,15 @@ struct S3TablesClient:
         labels["tableBucketARN"] = input.tableBucketARN
         labels["namespace"] = input.namespace
         auto b = binding.HttpBinding(method="DELETE", path_template="/namespaces/{tableBucketARN}/{namespace}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
+
+    # DeleteStorageLensConfiguration  DELETE /storagelens/{storageLensId}
+    # errors: AccessDeniedException, BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
+    def delete_storage_lens_configuration(self, DeleteStorageLensConfigurationRequest input) -> str:
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        dict[str, str] labels = {}
+        labels["storageLensId"] = input.storageLensId
+        auto b = binding.HttpBinding(method="DELETE", path_template="/storagelens/{storageLensId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
 
     # DeleteTable  DELETE /tables/{tableBucketARN}/{namespace}/{name}
@@ -1375,6 +2013,26 @@ struct S3TablesClient:
         auto b = binding.HttpBinding(method="DELETE", path_template="/table-replication", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
 
+    # DisassociateTableReplication  PUT /table-replication/disassociate
+    # errors: AccessDeniedException, BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
+    def disassociate_table_replication(self, DisassociateTableReplicationRequest input) -> str:
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        dict[str, str] query = {}
+        query["tableArn"] = input.tableArn
+        auto b = binding.HttpBinding(method="PUT", path_template="/table-replication/disassociate", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
+
+    # GetChannel  GET /tables/channel
+    # errors: AccessDeniedException, BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
+    def get_channel(self, GetChannelRequest input) -> str:
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        dict[str, str] query = {}
+        query["tableArn"] = input.tableARN
+        if input.channelId.is_some():
+            query["channelId"] = input.channelId.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/tables/channel", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
+
     # GetNamespace  GET /namespaces/{tableBucketARN}/{namespace}
     # errors: AccessDeniedException, BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
     def get_namespace(self, GetNamespaceRequest input) -> str:
@@ -1383,6 +2041,15 @@ struct S3TablesClient:
         labels["tableBucketARN"] = input.tableBucketARN
         labels["namespace"] = input.namespace
         auto b = binding.HttpBinding(method="GET", path_template="/namespaces/{tableBucketARN}/{namespace}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
+
+    # GetStorageLensConfiguration  GET /storagelens/{storageLensId}
+    # errors: AccessDeniedException, BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
+    def get_storage_lens_configuration(self, GetStorageLensConfigurationRequest input) -> str:
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        dict[str, str] labels = {}
+        labels["storageLensId"] = input.storageLensId
+        auto b = binding.HttpBinding(method="GET", path_template="/storagelens/{storageLensId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
 
     # GetTable  GET /get-table
@@ -1417,6 +2084,15 @@ struct S3TablesClient:
         dict[str, str] labels = {}
         labels["tableBucketARN"] = input.tableBucketARN
         auto b = binding.HttpBinding(method="GET", path_template="/buckets/{tableBucketARN}/encryption", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
+
+    # GetTableBucketLogging  GET /buckets/{tableBucketARN}/logging
+    # errors: BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
+    def get_table_bucket_logging(self, GetTableBucketLoggingRequest input) -> str:
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        dict[str, str] labels = {}
+        labels["tableBucketARN"] = input.tableBucketARN
+        auto b = binding.HttpBinding(method="GET", path_template="/buckets/{tableBucketARN}/logging", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
 
     # GetTableBucketMaintenanceConfiguration  GET /buckets/{tableBucketARN}/maintenance
@@ -1508,6 +2184,18 @@ struct S3TablesClient:
         auto b = binding.HttpBinding(method="GET", path_template="/tables/{tableBucketARN}/{namespace}/{name}/metadata-location", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
 
+    # GetTableMigration  GET /get-table-migration
+    # errors: AccessDeniedException, BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
+    def get_table_migration(self, GetTableMigrationRequest input) -> str:
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        dict[str, str] query = {}
+        if input.migrationId.is_some():
+            query["migrationId"] = input.migrationId.unwrap_or("")
+        if input.tableARN.is_some():
+            query["tableARN"] = input.tableARN.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/get-table-migration", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
+
     # GetTablePolicy  GET /tables/{tableBucketARN}/{namespace}/{name}/policy
     # errors: BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
     def get_table_policy(self, GetTablePolicyRequest input) -> str:
@@ -1582,6 +2270,16 @@ struct S3TablesClient:
         auto b = binding.HttpBinding(method="GET", path_template="/namespaces/{tableBucketARN}", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
 
+    # ListStorageLensConfigurations  GET /storagelens
+    # errors: AccessDeniedException, BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
+    def list_storage_lens_configurations(self, ListStorageLensConfigurationsRequest input) -> str:
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        dict[str, str] query = {}
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/storagelens", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
+
     # ListTableBuckets  GET /buckets
     # errors: AccessDeniedException, BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
     def list_table_buckets(self, ListTableBucketsRequest input) -> str:
@@ -1596,6 +2294,31 @@ struct S3TablesClient:
         if input.type.is_some():
             query["type"] = input.type.unwrap_or("")
         auto b = binding.HttpBinding(method="GET", path_template="/buckets", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
+
+    # ListTableMigrations  GET /list-table-migrations
+    # errors: AccessDeniedException, BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
+    def list_table_migrations(self, ListTableMigrationsRequest input) -> str:
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        dict[str, str] query = {}
+        if input.tableBucketARN.is_some():
+            query["tableBucketARN"] = input.tableBucketARN.unwrap_or("")
+        if input.namespace.is_some():
+            query["namespace"] = input.namespace.unwrap_or("")
+        if input.name.is_some():
+            query["name"] = input.name.unwrap_or("")
+        if input.tableARN.is_some():
+            query["tableARN"] = input.tableARN.unwrap_or("")
+        if input.state.is_some():
+            query["state"] = input.state.unwrap_or("")
+        if input.hasValidPlan.is_some():
+            auto qt0 = s3tables_bind_bool(input.hasValidPlan.unwrap_or(False))
+            query["hasValidPlan"] = qt0
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/list-table-migrations", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
 
     # ListTables  GET /tables/{tableBucketARN}
@@ -1625,6 +2348,41 @@ struct S3TablesClient:
         auto b = binding.HttpBinding(method="GET", path_template="/tag/{resourceArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, s3tables_service(), self.region, host)
 
+    # PutRows  POST /tables/rows
+    # errors: AccessDeniedException, BadRequestException, InternalServerErrorException, NotFoundException, ServiceUnavailableException, TooManyRequestsException
+    def put_rows(self, PutRowsRequest input) -> str:
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        dict[str, str] query = {}
+        query["tableArn"] = input.tableARN
+        if input.channelId.is_some():
+            query["channelId"] = input.channelId.unwrap_or("")
+        dict[str, str] headers = {}
+        headers["x-amz-payload-format"] = input.payloadFormat
+        if input.checksumAlgorithm.is_some():
+            auto qt0 = input.checksumAlgorithm.unwrap_or("")
+            headers["x-amz-sdk-checksum-algorithm"] = qt0
+        auto b = binding.HttpBinding(method="POST", path_template="/tables/rows", labels={}, greedy_labels={}, query=query, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto bp = restjson.rest_json_raw_payload(b, str(input.payload), "application/octet-stream")
+        return restjson.rest_json_request(self.creds, bp, s3tables_service(), self.region, host)
+
+    # PutStorageLensConfiguration  PUT /storagelens/{storageLensId}
+    # errors: AccessDeniedException, BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, TooManyRequestsException
+    def put_storage_lens_configuration(self, PutStorageLensConfigurationRequest input) -> str:
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        dict[str, str] labels = {}
+        labels["storageLensId"] = input.storageLensId
+        auto b = binding.HttpBinding(method="PUT", path_template="/storagelens/{storageLensId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"storageLensConfiguration\":" + storage_lens_configuration_to_json(input.storageLensConfiguration))
+        if input.tags.is_some():
+            auto u0 = input.tags.unwrap()
+            list[str] m1 = []
+            for k1 in sorted(u0.keys()):
+                m1.append(s3tables_json_str(k1) + ":" + s3tables_json_str(u0[k1]))
+            parts.append("\"tags\":" + s3tables_json_obj(m1))
+        auto bp = restjson.rest_json_document(b, s3tables_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, s3tables_service(), self.region, host)
+
     # PutTableBucketEncryption  PUT /buckets/{tableBucketARN}/encryption
     # errors: BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
     def put_table_bucket_encryption(self, PutTableBucketEncryptionRequest input) -> str:
@@ -1633,6 +2391,17 @@ struct S3TablesClient:
         labels["tableBucketARN"] = input.tableBucketARN
         auto b = binding.HttpBinding(method="PUT", path_template="/buckets/{tableBucketARN}/encryption", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = PutTableBucketEncryptionDocument(encryptionConfiguration=input.encryptionConfiguration)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, s3tables_service(), self.region, host)
+
+    # PutTableBucketLogging  PUT /buckets/{tableBucketARN}/logging
+    # errors: BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
+    def put_table_bucket_logging(self, PutTableBucketLoggingRequest input) -> str:
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        dict[str, str] labels = {}
+        labels["tableBucketARN"] = input.tableBucketARN
+        auto b = binding.HttpBinding(method="PUT", path_template="/buckets/{tableBucketARN}/logging", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = PutTableBucketLoggingDocument(tableBucketLoggingStatus=input.tableBucketLoggingStatus)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, s3tables_service(), self.region, host)
 
@@ -1758,6 +2527,35 @@ struct S3TablesClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, s3tables_service(), self.region, host)
 
+    # StartTableMigration  POST /start-table-migration
+    # errors: AccessDeniedException, BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
+    def start_table_migration(self, StartTableMigrationRequest input) -> str:
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/start-table-migration", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"roleARN\":" + s3tables_json_str(input.roleARN))
+        parts.append("\"destinationTable\":" + destination_table_to_json(input.destinationTable))
+        parts.append("\"sourceType\":" + s3tables_json_str(input.sourceType))
+        parts.append("\"source\":" + input.source.to_json())
+        if input.dataMigration.is_some():
+            auto u0 = input.dataMigration.unwrap()
+            parts.append("\"dataMigration\":" + u0.to_json())
+        if input.reviewMigrationPlan.is_some():
+            auto u1 = input.reviewMigrationPlan.unwrap()
+            parts.append("\"reviewMigrationPlan\":" + json.dumps(JsonValue.Bool(u1)))
+        parts.append("\"migrationOutput\":" + input.migrationOutput.to_json())
+        auto bp = restjson.rest_json_document(b, s3tables_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, s3tables_service(), self.region, host)
+
+    # SyncTableMigration  POST /sync-table-migration
+    # errors: AccessDeniedException, BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
+    def sync_table_migration(self, SyncTableMigrationRequest input) -> str:
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/sync-table-migration", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = SyncTableMigrationDocument(roleARN=input.roleARN, tableARN=input.tableARN, reviewMigrationPlan=input.reviewMigrationPlan, migrationOutput=input.migrationOutput)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, s3tables_service(), self.region, host)
+
     # TagResource  POST /tag/{resourceArn}
     # errors: BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
     def tag_resource(self, TagResourceRequest input) -> str:
@@ -1797,6 +2595,20 @@ struct S3TablesClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, s3tables_service(), self.region, host)
 
+    # UpdateTableMigration  POST /update-table-migration
+    # errors: AccessDeniedException, BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, TooManyRequestsException
+    def update_table_migration(self, UpdateTableMigrationRequest input) -> str:
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        dict[str, str] query = {}
+        if input.tableARN.is_some():
+            query["tableARN"] = input.tableARN.unwrap_or("")
+        if input.migrationId.is_some():
+            query["migrationId"] = input.migrationId.unwrap_or("")
+        auto b = binding.HttpBinding(method="POST", path_template="/update-table-migration", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = UpdateTableMigrationDocument(requestedState=input.requestedState, updateDescription=input.updateDescription)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, s3tables_service(), self.region, host)
+
     # Paginator for ListNamespaces — yields each Response page, threading the
     # continuationToken -> continuationToken continuation token until it is absent (result key: namespaces).
     def paginate_list_namespaces(self, ListNamespacesRequest input):
@@ -1810,6 +2622,19 @@ struct S3TablesClient:
                 break
             input.continuationToken = Optional.Some(np.token)
 
+    # Paginator for ListStorageLensConfigurations — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: storageLensConfigurations).
+    def paginate_list_storage_lens_configurations(self, ListStorageLensConfigurationsRequest input):
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        while True:
+            auto raw = self.list_storage_lens_configurations(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
     # Paginator for ListTableBuckets — yields each Response page, threading the
     # continuationToken -> continuationToken continuation token until it is absent (result key: tableBuckets).
     def paginate_list_table_buckets(self, ListTableBucketsRequest input):
@@ -1822,6 +2647,19 @@ struct S3TablesClient:
             if not np.has_more:
                 break
             input.continuationToken = Optional.Some(np.token)
+
+    # Paginator for ListTableMigrations — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: migrations).
+    def paginate_list_table_migrations(self, ListTableMigrationsRequest input):
+        auto host = endpoints.regional_host(s3tables_service(), self.region)
+        while True:
+            auto raw = self.list_table_migrations(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
 
     # Paginator for ListTables — yields each Response page, threading the
     # continuationToken -> continuationToken continuation token until it is absent (result key: tables).

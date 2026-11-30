@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (query): 90 operations — 90 with a generated method,
+# Coverage (query): 92 operations — 92 with a generated method,
 #   0 skipped (a member type is not yet serializable (nesting/map)).
-#   291 structs (plain carriers), 80 enums, 29 error variants.
+#   299 structs (plain carriers), 82 enums, 29 error variants.
 #   0 paginators generated (21 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (10 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
@@ -120,6 +120,7 @@ enum Category:
     ACTIVATED
     THIRD_PARTY
     AWS_TYPES
+    AWS_MANAGED
     Unknown(str value)
 
 @derive(Json)
@@ -311,6 +312,13 @@ enum HandlerErrorCode:
     Unknown
     UnsupportedTarget
     Unknown_(str value)
+
+@derive(Json)
+@json(open)
+enum HookCategory:
+    MANAGED
+    CUSTOM
+    Unknown(str value)
 
 @derive(Json)
 @json(open)
@@ -726,6 +734,18 @@ enum StackStatus:
 
 @derive(Json)
 @json(open)
+enum StageStatus:
+    PENDING
+    NOT_APPLICABLE
+    NOT_STARTED
+    IN_PROGRESS
+    SUCCEEDED
+    PARTIAL_SUCCESS
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum TemplateFormat:
     JSON
     YAML
@@ -1013,6 +1033,9 @@ struct CreateStackSetInput:
     Optional[str] CallAs
     Optional[str] ClientRequestToken
     Optional[ManagedExecution] ManagedExecution
+    Optional[str] ExecutionRoleTemplateBody
+    Optional[str] ExecutionRoleTemplateUrl
+    Optional[str] StackSetOutputBucket
 
 struct CreateStackSetOutput:
     Optional[str] StackSetId
@@ -1480,6 +1503,7 @@ struct HookResultSummary:
     Optional[str] TargetId
     Optional[str] TypeArn
     Optional[str] HookExecutionTarget
+    Optional[str] HookCategory
 
 struct HookTarget:
     str TargetType
@@ -1548,6 +1572,7 @@ struct ListHookResultsInput:
     Optional[str] TypeArn
     Optional[str] Status
     Optional[str] NextToken
+    Optional[str] HookCategory
 
 struct ListHookResultsOutput:
     Optional[str] TargetType
@@ -1864,6 +1889,23 @@ struct RecordHandlerProgressOutput:
     # empty shape in the model; reserved field keeps it valid
     Optional[str] reserved
 
+struct RegionalStackInstancesDeployment:
+    Optional[str] Status
+    Optional[int64] SucceededStackInstancesCount
+    Optional[int64] FailedStackInstancesCount
+    Optional[int64] CompletedStackInstancesCount
+    Optional[int64] PendingStackInstancesCount
+    Optional[int64] CancelledStackInstancesCount
+    Optional[int64] SkippedStackInstancesCount
+    Optional[int64] TotalStackInstancesCount
+    Optional[float64] PercentageCompleted
+
+struct RegionalStages:
+    Optional[RegionalStackInstancesDeployment] RegionalStackInstancesDeployment
+
+struct RegionalStatusDetail:
+    Optional[RegionalStages] Stages
+
 struct RegisterPublisherInput:
     Optional[bool] AcceptTermsAndConditions
     Optional[str] ConnectionArn
@@ -1881,6 +1923,9 @@ struct RegisterTypeInput:
 
 struct RegisterTypeOutput:
     Optional[str] RegistrationToken
+
+struct RemoveAliasInput:
+    str AliasName
 
 struct RequiredActivatedType:
     Optional[str] TypeNameAlias
@@ -1979,6 +2024,14 @@ struct ResourceToImport:
     str LogicalResourceId
     dict[str, str] ResourceIdentifier
 
+struct RoleProvisioning:
+    Optional[str] Status
+    Optional[int64] SucceededAccountsCount
+    Optional[int64] FailedAccountsCount
+    Optional[int64] CompletedAccountsCount
+    Optional[int64] PendingAccountsCount
+    Optional[float64] PercentageCompleted
+
 struct RollbackConfiguration:
     Optional[list[RollbackTrigger]] RollbackTriggers
     Optional[int64] MonitoringTimeInMinutes
@@ -2009,6 +2062,10 @@ struct ScannedResource:
 struct ScannedResourceIdentifier:
     str ResourceType
     dict[str, str] ResourceIdentifier
+
+struct SetAliasInput:
+    str StackName
+    str AliasName
 
 struct SetStackPolicyInput:
     str StackName
@@ -2069,6 +2126,7 @@ struct Stack:
     Optional[str] DeletionMode
     Optional[str] DetailedStatus
     Optional[list[OperationEntry]] LastOperations
+    Optional[str] AliasName
 
 struct StackDefinition:
     Optional[str] StackName
@@ -2151,6 +2209,16 @@ struct StackInstanceSummary:
     Optional[str] DriftStatus
     Optional[DateTime] LastDriftCheckTimestamp
     Optional[str] LastOperationId
+
+struct StackInstancesDeployment:
+    Optional[str] Status
+    Optional[int64] SucceededStackInstancesCount
+    Optional[int64] FailedStackInstancesCount
+    Optional[int64] CompletedStackInstancesCount
+    Optional[int64] PendingStackInstancesCount
+    Optional[int64] CancelledStackInstancesCount
+    Optional[int64] SkippedStackInstancesCount
+    Optional[float64] PercentageCompleted
 
 struct StackNotFoundException:
     # empty shape in the model; reserved field keeps it valid
@@ -2257,6 +2325,7 @@ struct StackSet:
     Optional[list[str]] OrganizationalUnitIds
     Optional[ManagedExecution] ManagedExecution
     Optional[list[str]] Regions
+    Optional[str] StackSetOutputBucketPath
 
 struct StackSetAutoDeploymentTargetSummary:
     Optional[str] OrganizationalUnitId
@@ -2295,6 +2364,7 @@ struct StackSetOperation:
     Optional[StackSetDriftDetectionDetails] StackSetDriftDetectionDetails
     Optional[str] StatusReason
     Optional[StackSetOperationStatusDetails] StatusDetails
+    Optional[dict[str, RegionalStatusDetail]] RegionalStatusDetails
 
 struct StackSetOperationPreferences:
     Optional[str] RegionConcurrencyType
@@ -2314,6 +2384,9 @@ struct StackSetOperationResultSummary:
     Optional[str] OrganizationalUnitId
 
 struct StackSetOperationStatusDetails:
+    Optional[Stages] Stages
+    Optional[int64] TotalAccountsCount
+    Optional[int64] TotalStackInstancesCount
     Optional[int64] FailedStackInstancesCount
 
 struct StackSetOperationSummary:
@@ -2350,6 +2423,10 @@ struct StackSummary:
     Optional[str] RootId
     Optional[StackDriftInformationSummary] DriftInformation
     Optional[list[OperationEntry]] LastOperations
+
+struct Stages:
+    Optional[RoleProvisioning] RoleProvisioning
+    Optional[StackInstancesDeployment] StackInstancesDeployment
 
 struct StaleRequestException:
     # empty shape in the model; reserved field keeps it valid
@@ -2541,6 +2618,10 @@ struct UpdateStackSetInput:
     Optional[list[str]] Regions
     Optional[str] CallAs
     Optional[ManagedExecution] ManagedExecution
+    Optional[str] ExecutionRoleTemplateBody
+    Optional[str] ExecutionRoleTemplateUrl
+    Optional[bool] UseAdminExecutionRole
+    Optional[str] StackSetOutputBucket
 
 struct UpdateStackSetOutput:
     Optional[str] OperationId
@@ -3346,6 +3427,15 @@ struct CloudFormationClient:
         if input.ManagedExecution.is_some():
             auto t9 = input.ManagedExecution.unwrap()
             p = managed_execution_to_query(p, "ManagedExecution", t9)
+        if input.ExecutionRoleTemplateBody.is_some():
+            auto t10 = input.ExecutionRoleTemplateBody.unwrap()
+            p = query.query_scalar(p, "ExecutionRoleTemplateBody", t10)
+        if input.ExecutionRoleTemplateUrl.is_some():
+            auto t11 = input.ExecutionRoleTemplateUrl.unwrap()
+            p = query.query_scalar(p, "ExecutionRoleTemplateUrl", t11)
+        if input.StackSetOutputBucket.is_some():
+            auto t12 = input.StackSetOutputBucket.unwrap()
+            p = query.query_scalar(p, "StackSetOutputBucket", t12)
         return query.query_request(self.creds, cloudformation_service(), self.region, p)
 
     # DeactivateOrganizationsAccess
@@ -3819,6 +3909,8 @@ struct CloudFormationClient:
             p = query.query_scalar(p, "Status", input.Status.unwrap())
         if input.NextToken.is_some():
             p = query.query_scalar(p, "NextToken", input.NextToken.unwrap())
+        if input.HookCategory.is_some():
+            p = query.query_scalar(p, "HookCategory", input.HookCategory.unwrap())
         return query.query_request(self.creds, cloudformation_service(), self.region, p)
 
     # ListImports
@@ -4140,6 +4232,12 @@ struct CloudFormationClient:
             p = query.query_scalar(p, "ClientRequestToken", t2)
         return query.query_request(self.creds, cloudformation_service(), self.region, p)
 
+    # RemoveAlias
+    def remove_alias(self, RemoveAliasInput input) -> str:
+        auto p = query.query_params("RemoveAlias", "2010-05-15")
+        p = query.query_scalar(p, "AliasName", input.AliasName)
+        return query.query_request(self.creds, cloudformation_service(), self.region, p)
+
     # RollbackStack
     # errors: TokenAlreadyExistsException
     def rollback_stack(self, RollbackStackInput input) -> str:
@@ -4156,6 +4254,14 @@ struct CloudFormationClient:
         if input.DeploymentConfig.is_some():
             auto t2 = input.DeploymentConfig.unwrap()
             p = deployment_config_to_query(p, "DeploymentConfig", t2)
+        return query.query_request(self.creds, cloudformation_service(), self.region, p)
+
+    # SetAlias
+    # errors: AlreadyExistsException, LimitExceededException
+    def set_alias(self, SetAliasInput input) -> str:
+        auto p = query.query_params("SetAlias", "2010-05-15")
+        p = query.query_scalar(p, "StackName", input.StackName)
+        p = query.query_scalar(p, "AliasName", input.AliasName)
         return query.query_request(self.creds, cloudformation_service(), self.region, p)
 
     # SetStackPolicy
@@ -4400,6 +4506,18 @@ struct CloudFormationClient:
         if input.ManagedExecution.is_some():
             auto t11 = input.ManagedExecution.unwrap()
             p = managed_execution_to_query(p, "ManagedExecution", t11)
+        if input.ExecutionRoleTemplateBody.is_some():
+            auto t12 = input.ExecutionRoleTemplateBody.unwrap()
+            p = query.query_scalar(p, "ExecutionRoleTemplateBody", t12)
+        if input.ExecutionRoleTemplateUrl.is_some():
+            auto t13 = input.ExecutionRoleTemplateUrl.unwrap()
+            p = query.query_scalar(p, "ExecutionRoleTemplateUrl", t13)
+        if input.UseAdminExecutionRole.is_some():
+            auto t14 = query.query_bool(input.UseAdminExecutionRole.unwrap())
+            p = query.query_scalar(p, "UseAdminExecutionRole", t14)
+        if input.StackSetOutputBucket.is_some():
+            auto t15 = input.StackSetOutputBucket.unwrap()
+            p = query.query_scalar(p, "StackSetOutputBucket", t15)
         return query.query_request(self.creds, cloudformation_service(), self.region, p)
 
     # UpdateTerminationProtection

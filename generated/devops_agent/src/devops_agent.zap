@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 63 operations — 61 with a generated method,
+# Coverage (rest-json): 65 operations — 63 with a generated method,
 #   2 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   290 structs (201 @derive(Json)), 34 enums, 10 error variants.
+#   299 structs (206 @derive(Json)), 37 enums, 10 error variants.
 #   12 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -70,9 +70,25 @@ enum AuthFlow:
 
 @derive(Json)
 @json(open)
+enum AwsSourceMode:
+    standalone
+    organization
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum CapabilityType:
     RELEASE_READINESS_REVIEW
     RELEASE_READINESS_REVIEW_AUTOMATED_TESTING
+    CODE_CHANGE_RISK_ANALYSIS
+    CODE_CHANGE_RISK_ANALYSIS_AUTOMATED_TESTING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ChatArchiveStatus:
+    ACTIVE
+    ARCHIVED
     Unknown(str value)
 
 @derive(Json)
@@ -165,6 +181,18 @@ enum NewRelicRegion:
 enum OrderType:
     ASC
     DESC
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum OrgSourceAccountReasonCode:
+    accountSuspended
+    accountNotInScope
+    managementAccountNotSupported
+    stackInstanceInoperable
+    accessDenied
+    deploymentFailed
+    secondaryAccountLimitExceeded
     Unknown(str value)
 
 @derive(Json)
@@ -315,6 +343,7 @@ enum TaskType:
     EVALUATION
     RELEASE_READINESS_REVIEW
     RELEASE_TESTING
+    CODE_CHANGE_RISK_ANALYSIS
     Unknown(str value)
 
 @derive(Json)
@@ -366,6 +395,7 @@ struct AWSConfiguration:
     str accountType
     Optional[str] agentElevatedRoleArn
     Optional[ValidationStatus] agentElevatedRoleArnStatus
+    Optional[str] serviceManagementRoleArn
 
 @derive(Json)
 struct AccessDeniedException:
@@ -407,6 +437,7 @@ struct AgentSpace:
     Optional[str] kmsKeyArn
     str agentSpaceId
     Optional[dict[str, bool]] preferences
+    Optional[AwsSourceMode] awsSourceMode
 
 @derive(Json)
 struct ApprovalAction:
@@ -542,10 +573,12 @@ struct ChatExecution:
     DateTime createdAt
     Optional[DateTime] updatedAt
     Optional[str] summary
+    Optional[ChatArchiveStatus] archiveStatus
 
 @derive(Json)
 struct ConflictException:
     str message
+    Optional[str] reason
 
 @derive(Json)
 struct ContentSizeExceededException:
@@ -561,6 +594,7 @@ struct CreateAgentSpaceInput:
     Optional[str] clientToken
     Optional[dict[str, str]] tags
     Optional[dict[str, bool]] preferences
+    Optional[AwsSourceMode] awsSourceMode
 
 # no @derive(Json): member(s) agentSpace: AgentSpace, tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -956,6 +990,20 @@ struct GetBacklogTaskRequest:
 struct GetBacklogTaskResponse:
     Task task
 
+# rest-json request for GetChatRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetChatRequest:
+    str agentSpaceId
+    str executionId
+
+@derive(Json)
+struct GetChatResponse:
+    str executionId
+    Optional[str] summary
+    DateTime createdAt
+    DateTime updatedAt
+    ChatArchiveStatus archiveStatus
+
 # rest-json request for GetOperatorAppInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetOperatorAppInput:
@@ -1235,6 +1283,8 @@ struct ListChatsRequest:
     Optional[str] userId
     Optional[int64] maxResults
     Optional[str] nextToken
+    # wire string of the ChatArchiveStatus enum (querystring binding)
+    Optional[str] archiveStatus
 
 # no @derive(Json): member(s) executions: list[ChatExecution] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1520,6 +1570,11 @@ struct MCPToolDetail:
     Optional[ToolClassification] toolClassification
 
 @derive(Json)
+struct MSTeamsBidirectionalConfiguration:
+    str roleArn
+    Optional[bool] enabled
+
+@derive(Json)
 struct MSTeamsChannel:
     str channelName
     str channelId
@@ -1529,6 +1584,7 @@ struct MSTeamsConfiguration:
     str teamId
     str teamName
     MSTeamsTransmissionTarget transmissionTarget
+    Optional[MSTeamsBidirectionalConfiguration] bidirectional
 
 @derive(Json)
 struct MSTeamsTransmissionTarget:
@@ -1576,6 +1632,23 @@ struct NewRelicServiceDetails:
 @derive(Json)
 struct OAuthAdditionalStepDetails:
     str authorizationUrl
+
+# no @derive(Json): member(s) issues: list[OrgSourceIssue] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct OrgSourceDeploymentState:
+    Optional[int64] deployedAccountCount
+    Optional[list[OrgSourceIssue]] issues
+    Optional[DateTime] lastEvaluatedAt
+
+# no @derive(Json): member(s) accountIds: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct OrgSourceIssue:
+    OrgSourceAccountReasonCode reasonCode
+    int64 accountCount
+    list[str] accountIds
+    Optional[str] message
 
 # no @derive(Json): member(s) oAuthClientCredentials: PagerDutyOAuthClientCredentialsConfig not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2016,11 +2089,12 @@ struct SendMessageUsageInfo:
     Optional[int64] outputTokens
     Optional[int64] totalTokens
 
-# no @derive(Json): member(s) dynatrace: DynatraceConfiguration, servicenow: ServiceNowConfiguration, mcpserverdatadog: MCPServerDatadogConfiguration, mcpserver: MCPServerConfiguration, mcpservergrafana: MCPServerGrafanaConfiguration, pagerduty: PagerDutyConfiguration, mcpserversigv4: MCPServerSigV4Configuration not derivable (list/map collections);
+# no @derive(Json): member(s) sourceAwsOrg: SourceAwsOrgConfiguration, dynatrace: DynatraceConfiguration, servicenow: ServiceNowConfiguration, mcpserverdatadog: MCPServerDatadogConfiguration, mcpserver: MCPServerConfiguration, mcpservergrafana: MCPServerGrafanaConfiguration, pagerduty: PagerDutyConfiguration, mcpserversigv4: MCPServerSigV4Configuration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ServiceConfiguration:
     Optional[SourceAwsConfiguration] sourceAws
+    Optional[SourceAwsOrgConfiguration] sourceAwsOrg
     Optional[AWSConfiguration] aws
     Optional[GitHubConfiguration] github
     Optional[SlackConfiguration] slack
@@ -2139,6 +2213,21 @@ struct SourceAwsConfiguration:
     Optional[str] agentElevatedRoleArn
     Optional[ValidationStatus] agentElevatedRoleArnStatus
 
+# no @derive(Json): member(s) organizationalUnit: SourceAwsOrgUnit, deploymentState: OrgSourceDeploymentState not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SourceAwsOrgConfiguration:
+    str accountType
+    SourceAwsOrgUnit organizationalUnit
+    Optional[OrgSourceDeploymentState] deploymentState
+
+# no @derive(Json): member(s) accountIds: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SourceAwsOrgUnit:
+    str organizationalUnitId
+    Optional[list[str]] accountIds
+
 # rest-json request for TagResourceRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct TagResourceRequest:
@@ -2239,6 +2328,7 @@ struct UpdateAgentSpaceInput:
     Optional[str] description
     Optional[str] locale
     Optional[dict[str, bool]] preferences
+    Optional[AwsSourceMode] awsSourceMode
 
 # no @derive(Json): member(s) agentSpace: AgentSpace not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2316,6 +2406,22 @@ struct UpdateBacklogTaskRequest:
 @derive(Json)
 struct UpdateBacklogTaskResponse:
     Task task
+
+# rest-json request for UpdateChatRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateChatRequest:
+    str agentSpaceId
+    str executionId
+    Optional[str] summary
+    Optional[ChatArchiveStatus] archiveStatus
+    Optional[str] clientToken
+
+@derive(Json)
+struct UpdateChatResponse:
+    str executionId
+    Optional[str] summary
+    DateTime updatedAt
+    ChatArchiveStatus archiveStatus
 
 # rest-json request for UpdateGoalRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -2627,6 +2733,13 @@ struct UpdateAssetFileDocument:
 struct UpdateBacklogTaskDocument:
     # document members of UpdateBacklogTask
     Optional[TaskStatus] taskStatus
+    Optional[str] clientToken
+
+@derive(Json)
+struct UpdateChatDocument:
+    # document members of UpdateChat
+    Optional[str] summary
+    Optional[ChatArchiveStatus] archiveStatus
     Optional[str] clientToken
 
 @derive(Json)
@@ -3200,6 +3313,9 @@ struct DevOps_AgentClient:
             for k7 in sorted(u6.keys()):
                 m7.append(aidevops_json_str(k7) + ":" + json.dumps(JsonValue.Bool(u6[k7])))
             parts.append("\"preferences\":" + aidevops_json_obj(m7))
+        if input.awsSourceMode.is_some():
+            auto u8 = input.awsSourceMode.unwrap()
+            parts.append("\"awsSourceMode\":" + u8.to_json())
         auto bp = restjson.rest_json_document(b, aidevops_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, aidevops_service(), self.region, host)
 
@@ -3462,6 +3578,16 @@ struct DevOps_AgentClient:
         auto b = binding.HttpBinding(method="GET", path_template="/backlog/agent-space/{agentSpaceId}/tasks/{taskId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, aidevops_service(), self.region, host)
 
+    # GetChat  GET /agents/agent-space/{agentSpaceId}/chat/get/{executionId}
+    # errors: AccessDeniedException, ConflictException, ContentSizeExceededException, InternalServerException, InvalidParameterException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def get_chat(self, GetChatRequest input) -> str:
+        auto host = endpoints.regional_host(aidevops_service(), self.region)
+        dict[str, str] labels = {}
+        labels["agentSpaceId"] = input.agentSpaceId
+        labels["executionId"] = input.executionId
+        auto b = binding.HttpBinding(method="GET", path_template="/agents/agent-space/{agentSpaceId}/chat/get/{executionId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, aidevops_service(), self.region, host)
+
     # GetOperatorApp  GET /v2/agentspaces/{agentSpaceId}/operator
     # errors: AccessDeniedException, ConflictException, ContentSizeExceededException, InternalServerException, InvalidParameterException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def get_operator_app(self, GetOperatorAppInput input) -> str:
@@ -3639,6 +3765,8 @@ struct DevOps_AgentClient:
             query["maxResults"] = str(input.maxResults.unwrap_or(0))
         if input.nextToken.is_some():
             query["nextToken"] = input.nextToken.unwrap_or("")
+        if input.archiveStatus.is_some():
+            query["archiveStatus"] = input.archiveStatus.unwrap_or("")
         auto b = binding.HttpBinding(method="GET", path_template="/agents/agent-space/{agentSpaceId}/chat/list", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, aidevops_service(), self.region, host)
 
@@ -3863,6 +3991,9 @@ struct DevOps_AgentClient:
             for k4 in sorted(u3.keys()):
                 m4.append(aidevops_json_str(k4) + ":" + json.dumps(JsonValue.Bool(u3[k4])))
             parts.append("\"preferences\":" + aidevops_json_obj(m4))
+        if input.awsSourceMode.is_some():
+            auto u5 = input.awsSourceMode.unwrap()
+            parts.append("\"awsSourceMode\":" + u5.to_json())
         auto bp = restjson.rest_json_document(b, aidevops_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, aidevops_service(), self.region, host)
 
@@ -3926,6 +4057,18 @@ struct DevOps_AgentClient:
         labels["taskId"] = input.taskId
         auto b = binding.HttpBinding(method="PATCH", path_template="/backlog/agent-space/{agentSpaceId}/tasks/{taskId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = UpdateBacklogTaskDocument(taskStatus=input.taskStatus, clientToken=input.clientToken)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, aidevops_service(), self.region, host)
+
+    # UpdateChat  PATCH /agents/agent-space/{agentSpaceId}/chat/{executionId}
+    # errors: AccessDeniedException, ConflictException, ContentSizeExceededException, InternalServerException, InvalidParameterException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def update_chat(self, UpdateChatRequest input) -> str:
+        auto host = endpoints.regional_host(aidevops_service(), self.region)
+        dict[str, str] labels = {}
+        labels["agentSpaceId"] = input.agentSpaceId
+        labels["executionId"] = input.executionId
+        auto b = binding.HttpBinding(method="PATCH", path_template="/agents/agent-space/{agentSpaceId}/chat/{executionId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = UpdateChatDocument(summary=input.summary, archiveStatus=input.archiveStatus, clientToken=input.clientToken)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, aidevops_service(), self.region, host)
 

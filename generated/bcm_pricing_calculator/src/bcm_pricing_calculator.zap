@@ -14,9 +14,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (v0, awsJson only): 36 operations — 36 with a generated method,
+# Coverage (v0, awsJson only): 37 operations — 37 with a generated method,
 #   0 skipped (input has a non-string-keyed map or free-form document member).
-#   131 structs (65 @derive(Json)), 23 enums, 8 error variants.
+#   137 structs (69 @derive(Json)), 24 enums, 8 error variants.
 #   10 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -113,6 +113,15 @@ enum BillScenarioStatus:
     LOCKED
     FAILED
     STALE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum GetUsageLinesEstimatedCostErrorCode:
+    BAD_REQUEST
+    NOT_FOUND
+    CONFLICT
+    INTERNAL_SERVER_ERROR
     Unknown(str value)
 
 @derive(Json)
@@ -839,6 +848,55 @@ struct GetPreferencesResponse:
     Optional[list[RateType]] managementAccountRateTypeSelections
     Optional[list[RateType]] memberAccountRateTypeSelections
     Optional[list[RateType]] standaloneAccountRateTypeSelections
+
+@derive(Json)
+struct GetUsageLinesEstimatedCostError:
+    str key
+    str serviceCode
+    str usageType
+    str operation
+    GetUsageLinesEstimatedCostErrorCode errorCode
+    str errorMessage
+
+@derive(Json)
+struct GetUsageLinesEstimatedCostEstimatedCost:
+    Optional[float64] usageAmount
+    Optional[str] usageUnit
+    Optional[float64] cost
+    Optional[str] currency
+
+@derive(Json)
+struct GetUsageLinesEstimatedCostInput:
+    str serviceCode
+    str usageType
+    str operation
+    str key
+    float64 amount
+
+@derive(Json)
+struct GetUsageLinesEstimatedCostLineItem:
+    str key
+    Optional[str] serviceCode
+    Optional[str] usageType
+    Optional[str] operation
+    Optional[GetUsageLinesEstimatedCostEstimatedCost] estimatedCost
+
+# no @derive(Json): member(s) usage: list[GetUsageLinesEstimatedCostInput] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetUsageLinesEstimatedCostRequest:
+    list[GetUsageLinesEstimatedCostInput] usage
+    RateType rateType
+
+# no @derive(Json): member(s) lineItems: list[GetUsageLinesEstimatedCostLineItem], errors: list[GetUsageLinesEstimatedCostError] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetUsageLinesEstimatedCostResponse:
+    Optional[RateType] rateType
+    Optional[float64] totalCost
+    Optional[str] currency
+    Optional[list[GetUsageLinesEstimatedCostLineItem]] lineItems
+    Optional[list[GetUsageLinesEstimatedCostError]] errors
 
 @derive(Json)
 struct GetWorkloadEstimateRequest:
@@ -1636,6 +1694,16 @@ def expression_filter_to_json(ExpressionFilter v) -> str:
         parts.append("\"values\":" + bcm_pricing_calculator_json_arr(e4))
     return bcm_pricing_calculator_json_obj(parts)
 
+# Serialize GetUsageLinesEstimatedCostRequest to a compact JSON object (declaration order).
+def get_usage_lines_estimated_cost_request_to_json(GetUsageLinesEstimatedCostRequest v) -> str:
+    list[str] parts = []
+    list[str] e0 = []
+    for x0 in v.usage:
+        e0.append(x0.to_json())
+    parts.append("\"usage\":" + bcm_pricing_calculator_json_arr(e0))
+    parts.append("\"rateType\":" + v.rateType.to_json())
+    return bcm_pricing_calculator_json_obj(parts)
+
 # Serialize HistoricalUsageEntity to a compact JSON object (declaration order).
 def historical_usage_entity_to_json(HistoricalUsageEntity v) -> str:
     list[str] parts = []
@@ -2011,6 +2079,12 @@ struct BCM_Pricing_CalculatorClient:
     def get_preferences(self) -> str:
         auto body = "{}"
         return awsjson.awsjson_request_now(bcm_pricing_calculator_protocol(), self.creds, self.region, "GetPreferences", body)
+
+    # GetUsageLinesEstimatedCost
+    # errors: AccessDeniedException, DataUnavailableException, InternalServerException, ThrottlingException, ValidationException
+    def get_usage_lines_estimated_cost(self, GetUsageLinesEstimatedCostRequest input) -> str:
+        auto body = get_usage_lines_estimated_cost_request_to_json(input)
+        return awsjson.awsjson_request_now(bcm_pricing_calculator_protocol(), self.creds, self.region, "GetUsageLinesEstimatedCost", body)
 
     # GetWorkloadEstimate
     # errors: AccessDeniedException, DataUnavailableException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException

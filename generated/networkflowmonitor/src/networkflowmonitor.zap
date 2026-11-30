@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 25 operations — 25 with a generated method,
+# Coverage (rest-json): 35 operations — 35 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   69 structs (49 @derive(Json)), 9 enums, 7 error variants.
-#   5 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   97 structs (66 @derive(Json)), 12 enums, 7 error variants.
+#   8 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -33,6 +33,7 @@ import aws_core.errors
 import aws_core.endpoints
 import aws_core.binding
 import aws_core.restjson
+import datetime
 
 # The NetworkFlowMonitor rest-json protocol: SigV4 service "networkflowmonitor" (also the endpoint
 # prefix for host resolution). Each operation binds its input members to the
@@ -52,6 +53,19 @@ enum DestinationCategory:
     AMAZON_S3
     AMAZON_DYNAMODB
     INTER_REGION
+    INTERNET
+    AWS_SERVICE
+    LOCAL_ZONE
+    TRANSIT_GATEWAY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FilterOperator:
+    EQUALS
+    NOT_EQUALS
+    IN
+    CONTAINS
     Unknown(str value)
 
 @derive(Json)
@@ -127,12 +141,29 @@ enum MonitorStatus:
 
 @derive(Json)
 @json(open)
+enum OrgMembershipStatus:
+    IN_ORG
+    NOT_IN_ORG
+    UNKNOWN
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum QueryStatus:
     QUEUED
     RUNNING
     SUCCEEDED
     FAILED
     CANCELED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ScopeCoverageStatus:
+    COMPLETE
+    INCOMPLETE
+    PENDING
+    STALE
     Unknown(str value)
 
 @derive(Json)
@@ -160,6 +191,23 @@ struct AccessDeniedException:
     Optional[str] message
 
 @derive(Json)
+struct AccountToAdd:
+    str accountId
+    str region
+    OrgMembershipStatus membership
+
+@derive(Json)
+struct AdditionalFlowInfo:
+    Optional[Network] network
+    Optional[ClientLocation] clientLocation
+
+@derive(Json)
+struct ClientLocation:
+    Optional[str] city
+    Optional[str] subdivision
+    Optional[str] country
+
+@derive(Json)
 struct ConflictException:
     Optional[str] message
 
@@ -182,6 +230,28 @@ struct CreateMonitorOutput:
     MonitorStatus monitorStatus
     list[MonitorLocalResource] localResources
     list[MonitorRemoteResource] remoteResources
+    DateTime createdAt
+    DateTime modifiedAt
+    Optional[dict[str, str]] tags
+
+# rest-json request for CreatePerformanceMonitorInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreatePerformanceMonitorInput:
+    str monitorName
+    Optional[str] scopeArn
+    list[PerformanceMonitorTarget] targets
+    Optional[str] clientToken
+    Optional[dict[str, str]] tags
+
+# no @derive(Json): member(s) targets: list[PerformanceMonitorTarget], tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreatePerformanceMonitorOutput:
+    str monitorArn
+    str monitorName
+    MonitorStatus monitorStatus
+    str monitorType
+    list[PerformanceMonitorTarget] targets
     DateTime createdAt
     DateTime modifiedAt
     Optional[dict[str, str]] tags
@@ -212,6 +282,16 @@ struct DeleteMonitorOutput:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
+# rest-json request for DeletePerformanceMonitorInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeletePerformanceMonitorInput:
+    str monitorName
+
+@derive(Json)
+struct DeletePerformanceMonitorOutput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
 # rest-json request for DeleteScopeInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct DeleteScopeInput:
@@ -221,6 +301,14 @@ struct DeleteScopeInput:
 struct DeleteScopeOutput:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
+
+# no @derive(Json): member(s) values: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct FilterParameter:
+    str field
+    FilterOperator operator
+    list[str] values
 
 # rest-json request for GetMonitorInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -240,6 +328,40 @@ struct GetMonitorOutput:
     DateTime modifiedAt
     Optional[dict[str, str]] tags
 
+# rest-json request for GetMonitorScopeSuggestionsInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetMonitorScopeSuggestionsInput:
+    str monitorArn
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) accountsToAdd: list[AccountToAdd] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetMonitorScopeSuggestionsOutput:
+    ScopeCoverageStatus status
+    list[AccountToAdd] accountsToAdd
+    Optional[str] nextToken
+    Optional[DateTime] updatedAt
+
+# rest-json request for GetPerformanceMonitorInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetPerformanceMonitorInput:
+    str monitorName
+
+# no @derive(Json): member(s) targets: list[PerformanceMonitorTarget], tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetPerformanceMonitorOutput:
+    str monitorArn
+    str monitorName
+    MonitorStatus monitorStatus
+    str monitorType
+    list[PerformanceMonitorTarget] targets
+    DateTime createdAt
+    DateTime modifiedAt
+    Optional[dict[str, str]] tags
+
 # rest-json request for GetQueryResultsMonitorTopContributorsInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetQueryResultsMonitorTopContributorsInput:
@@ -254,6 +376,22 @@ struct GetQueryResultsMonitorTopContributorsInput:
 struct GetQueryResultsMonitorTopContributorsOutput:
     Optional[MetricUnit] unit
     Optional[list[MonitorTopContributorsRow]] topContributors
+    Optional[str] nextToken
+
+# rest-json request for GetQueryResultsPerformanceMonitorInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetQueryResultsPerformanceMonitorInput:
+    str monitorName
+    str queryId
+    Optional[str] nextToken
+    Optional[int64] maxResults
+
+# no @derive(Json): member(s) fields: list[QueryField], data: list[list[str]] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetQueryResultsPerformanceMonitorOutput:
+    list[QueryField] fields
+    list[list[str]] data
     Optional[str] nextToken
 
 # rest-json request for GetQueryResultsWorkloadInsightsTopContributorsDataInput: members bind to the URI/query/headers or the
@@ -295,6 +433,16 @@ struct GetQueryStatusMonitorTopContributorsInput:
 
 @derive(Json)
 struct GetQueryStatusMonitorTopContributorsOutput:
+    QueryStatus status
+
+# rest-json request for GetQueryStatusPerformanceMonitorInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetQueryStatusPerformanceMonitorInput:
+    str monitorName
+    str queryId
+
+@derive(Json)
+struct GetQueryStatusPerformanceMonitorOutput:
     QueryStatus status
 
 # rest-json request for GetQueryStatusWorkloadInsightsTopContributorsDataInput: members bind to the URI/query/headers or the
@@ -358,6 +506,22 @@ struct ListMonitorsInput:
 # (zaplang-io/zap#424).
 struct ListMonitorsOutput:
     list[MonitorSummary] monitors
+    Optional[str] nextToken
+
+# rest-json request for ListPerformanceMonitorsInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListPerformanceMonitorsInput:
+    Optional[str] nextToken
+    Optional[int64] maxResults
+    # wire string of the MonitorStatus enum (querystring binding)
+    Optional[str] monitorStatus
+    Optional[str] monitorType
+
+# no @derive(Json): member(s) monitors: list[PerformanceMonitorSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListPerformanceMonitorsOutput:
+    list[PerformanceMonitorSummary] monitors
     Optional[str] nextToken
 
 # rest-json request for ListScopesInput: members bind to the URI/query/headers or the
@@ -429,6 +593,32 @@ struct MonitorTopContributorsRow:
     Optional[str] remoteInstanceArn
     Optional[str] remoteSubnetArn
     Optional[str] remoteVpcArn
+    Optional[AdditionalFlowInfo] additionalFlowInfo
+
+@derive(Json)
+struct Network:
+    Optional[str] asName
+    Optional[int64] asNumber
+
+# no @derive(Json): member(s) targets: list[PerformanceMonitorTarget] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PerformanceMonitorSummary:
+    str monitorArn
+    str monitorName
+    MonitorStatus monitorStatus
+    str monitorType
+    Optional[list[PerformanceMonitorTarget]] targets
+
+@derive(Json)
+struct PerformanceMonitorTarget:
+    str type
+    str identifier
+
+@derive(Json)
+struct QueryField:
+    str name
+    str type
 
 @derive(Json)
 struct ResourceNotFoundException:
@@ -456,6 +646,20 @@ struct StartQueryMonitorTopContributorsInput:
 
 @derive(Json)
 struct StartQueryMonitorTopContributorsOutput:
+    str queryId
+
+# rest-json request for StartQueryPerformanceMonitorInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StartQueryPerformanceMonitorInput:
+    str monitorName
+    DateTime startTime
+    DateTime endTime
+    str queryType
+    Optional[list[FilterParameter]] filterParameters
+    Optional[int64] limit
+
+@derive(Json)
+struct StartQueryPerformanceMonitorOutput:
     str queryId
 
 # rest-json request for StartQueryWorkloadInsightsTopContributorsDataInput: members bind to the URI/query/headers or the
@@ -493,6 +697,17 @@ struct StopQueryMonitorTopContributorsInput:
 
 @derive(Json)
 struct StopQueryMonitorTopContributorsOutput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+# rest-json request for StopQueryPerformanceMonitorInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StopQueryPerformanceMonitorInput:
+    str monitorName
+    str queryId
+
+@derive(Json)
+struct StopQueryPerformanceMonitorOutput:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
@@ -584,6 +799,27 @@ struct UpdateMonitorOutput:
     MonitorStatus monitorStatus
     list[MonitorLocalResource] localResources
     list[MonitorRemoteResource] remoteResources
+    DateTime createdAt
+    DateTime modifiedAt
+    Optional[dict[str, str]] tags
+
+# rest-json request for UpdatePerformanceMonitorInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdatePerformanceMonitorInput:
+    str monitorName
+    Optional[list[PerformanceMonitorTarget]] targetsToAdd
+    Optional[list[PerformanceMonitorTarget]] targetsToRemove
+    Optional[str] clientToken
+
+# no @derive(Json): member(s) targets: list[PerformanceMonitorTarget], tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdatePerformanceMonitorOutput:
+    str monitorArn
+    str monitorName
+    MonitorStatus monitorStatus
+    str monitorType
+    list[PerformanceMonitorTarget] targets
     DateTime createdAt
     DateTime modifiedAt
     Optional[dict[str, str]] tags
@@ -726,6 +962,51 @@ struct StartQueryWorkloadInsightsTopContributorsDataDocument:
     WorkloadInsightsMetric metricName
     DestinationCategory destinationCategory
 
+# JSON body helpers (compact, declaration-order objects): the collection
+# serialization @derive(Json) does not emit yet (zaplang-io/zap#424). `_json_str`
+# escapes+quotes via the prelude JSON writer; `_json_obj`/`_json_arr` comma-join
+# pre-serialized members.
+def networkflowmonitor_json_str(str s) -> str:
+    return json.dumps(JsonValue.Str(s))
+
+def networkflowmonitor_json_obj(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "{" + body + "}"
+
+def networkflowmonitor_json_arr(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "[" + body + "]"
+
+# A timestamp as an ISO-8601 JSON string (`@json(timestamp="iso8601")`).
+def networkflowmonitor_json_ts_iso(DateTime dt) -> str:
+    return "\"" + datetime.strftime(dt, "%Y-%m-%dT%H:%M:%SZ") + "\""
+
+# Explicit JSON serializers for document bodies with collection/nested
+# members (the @derive(Json) collection follow-up, zaplang-io/zap#424).
+
+# Serialize FilterParameter to a compact JSON object (declaration order).
+def filter_parameter_to_json(FilterParameter v) -> str:
+    list[str] parts = []
+    parts.append("\"field\":" + networkflowmonitor_json_str(v.field))
+    parts.append("\"operator\":" + v.operator.to_json())
+    list[str] e0 = []
+    for x0 in v.values:
+        e0.append(networkflowmonitor_json_str(x0))
+    parts.append("\"values\":" + networkflowmonitor_json_arr(e0))
+    return networkflowmonitor_json_obj(parts)
+
 # A bound NetworkFlowMonitor client: credentials + region, threaded into every operation.
 struct NetworkFlowMonitorClient:
     core.Credentials creds
@@ -761,6 +1042,32 @@ struct NetworkFlowMonitorClient:
         auto bp = restjson.rest_json_document(b, networkflowmonitor_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, networkflowmonitor_service(), self.region, host)
 
+    # CreatePerformanceMonitor  POST /performance-monitors
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_performance_monitor(self, CreatePerformanceMonitorInput input) -> str:
+        auto host = endpoints.regional_host(networkflowmonitor_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/performance-monitors", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"monitorName\":" + networkflowmonitor_json_str(input.monitorName))
+        if input.scopeArn.is_some():
+            auto u0 = input.scopeArn.unwrap()
+            parts.append("\"scopeArn\":" + networkflowmonitor_json_str(u0))
+        list[str] e1 = []
+        for x1 in input.targets:
+            e1.append(x1.to_json())
+        parts.append("\"targets\":" + networkflowmonitor_json_arr(e1))
+        if input.clientToken.is_some():
+            auto u2 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + networkflowmonitor_json_str(u2))
+        if input.tags.is_some():
+            auto u3 = input.tags.unwrap()
+            list[str] m4 = []
+            for k4 in sorted(u3.keys()):
+                m4.append(networkflowmonitor_json_str(k4) + ":" + networkflowmonitor_json_str(u3[k4]))
+            parts.append("\"tags\":" + networkflowmonitor_json_obj(m4))
+        auto bp = restjson.rest_json_document(b, networkflowmonitor_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, networkflowmonitor_service(), self.region, host)
+
     # CreateScope  POST /scopes
     # errors: AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def create_scope(self, CreateScopeInput input) -> str:
@@ -792,6 +1099,15 @@ struct NetworkFlowMonitorClient:
         auto b = binding.HttpBinding(method="DELETE", path_template="/monitors/{monitorName}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, networkflowmonitor_service(), self.region, host)
 
+    # DeletePerformanceMonitor  DELETE /performance-monitors/{monitorName}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_performance_monitor(self, DeletePerformanceMonitorInput input) -> str:
+        auto host = endpoints.regional_host(networkflowmonitor_service(), self.region)
+        dict[str, str] labels = {}
+        labels["monitorName"] = input.monitorName
+        auto b = binding.HttpBinding(method="DELETE", path_template="/performance-monitors/{monitorName}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkflowmonitor_service(), self.region, host)
+
     # DeleteScope  DELETE /scopes/{scopeId}
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def delete_scope(self, DeleteScopeInput input) -> str:
@@ -810,6 +1126,28 @@ struct NetworkFlowMonitorClient:
         auto b = binding.HttpBinding(method="GET", path_template="/monitors/{monitorName}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, networkflowmonitor_service(), self.region, host)
 
+    # GetMonitorScopeSuggestions  GET /monitor-scope-suggestions
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_monitor_scope_suggestions(self, GetMonitorScopeSuggestionsInput input) -> str:
+        auto host = endpoints.regional_host(networkflowmonitor_service(), self.region)
+        dict[str, str] query = {}
+        query["monitorArn"] = input.monitorArn
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/monitor-scope-suggestions", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkflowmonitor_service(), self.region, host)
+
+    # GetPerformanceMonitor  GET /performance-monitors/{monitorName}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_performance_monitor(self, GetPerformanceMonitorInput input) -> str:
+        auto host = endpoints.regional_host(networkflowmonitor_service(), self.region)
+        dict[str, str] labels = {}
+        labels["monitorName"] = input.monitorName
+        auto b = binding.HttpBinding(method="GET", path_template="/performance-monitors/{monitorName}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkflowmonitor_service(), self.region, host)
+
     # GetQueryResultsMonitorTopContributors  GET /monitors/{monitorName}/topContributorsQueries/{queryId}/results
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def get_query_results_monitor_top_contributors(self, GetQueryResultsMonitorTopContributorsInput input) -> str:
@@ -823,6 +1161,21 @@ struct NetworkFlowMonitorClient:
         if input.maxResults.is_some():
             query["maxResults"] = str(input.maxResults.unwrap_or(0))
         auto b = binding.HttpBinding(method="GET", path_template="/monitors/{monitorName}/topContributorsQueries/{queryId}/results", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkflowmonitor_service(), self.region, host)
+
+    # GetQueryResultsPerformanceMonitor  GET /performance-monitors/{monitorName}/queries/{queryId}/results
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def get_query_results_performance_monitor(self, GetQueryResultsPerformanceMonitorInput input) -> str:
+        auto host = endpoints.regional_host(networkflowmonitor_service(), self.region)
+        dict[str, str] labels = {}
+        labels["monitorName"] = input.monitorName
+        labels["queryId"] = input.queryId
+        dict[str, str] query = {}
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        auto b = binding.HttpBinding(method="GET", path_template="/performance-monitors/{monitorName}/queries/{queryId}/results", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, networkflowmonitor_service(), self.region, host)
 
     # GetQueryResultsWorkloadInsightsTopContributors  GET /workloadInsights/{scopeId}/topContributorsQueries/{queryId}/results
@@ -863,6 +1216,16 @@ struct NetworkFlowMonitorClient:
         labels["monitorName"] = input.monitorName
         labels["queryId"] = input.queryId
         auto b = binding.HttpBinding(method="GET", path_template="/monitors/{monitorName}/topContributorsQueries/{queryId}/status", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkflowmonitor_service(), self.region, host)
+
+    # GetQueryStatusPerformanceMonitor  GET /performance-monitors/{monitorName}/queries/{queryId}/status
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def get_query_status_performance_monitor(self, GetQueryStatusPerformanceMonitorInput input) -> str:
+        auto host = endpoints.regional_host(networkflowmonitor_service(), self.region)
+        dict[str, str] labels = {}
+        labels["monitorName"] = input.monitorName
+        labels["queryId"] = input.queryId
+        auto b = binding.HttpBinding(method="GET", path_template="/performance-monitors/{monitorName}/queries/{queryId}/status", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, networkflowmonitor_service(), self.region, host)
 
     # GetQueryStatusWorkloadInsightsTopContributors  GET /workloadInsights/{scopeId}/topContributorsQueries/{queryId}/status
@@ -908,6 +1271,22 @@ struct NetworkFlowMonitorClient:
         auto b = binding.HttpBinding(method="GET", path_template="/monitors", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, networkflowmonitor_service(), self.region, host)
 
+    # ListPerformanceMonitors  GET /performance-monitors
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_performance_monitors(self, ListPerformanceMonitorsInput input) -> str:
+        auto host = endpoints.regional_host(networkflowmonitor_service(), self.region)
+        dict[str, str] query = {}
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.monitorStatus.is_some():
+            query["monitorStatus"] = input.monitorStatus.unwrap_or("")
+        if input.monitorType.is_some():
+            query["monitorType"] = input.monitorType.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/performance-monitors", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkflowmonitor_service(), self.region, host)
+
     # ListScopes  GET /scopes
     # errors: AccessDeniedException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def list_scopes(self, ListScopesInput input) -> str:
@@ -940,6 +1319,29 @@ struct NetworkFlowMonitorClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, networkflowmonitor_service(), self.region, host)
 
+    # StartQueryPerformanceMonitor  POST /performance-monitors/{monitorName}/queries
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def start_query_performance_monitor(self, StartQueryPerformanceMonitorInput input) -> str:
+        auto host = endpoints.regional_host(networkflowmonitor_service(), self.region)
+        dict[str, str] labels = {}
+        labels["monitorName"] = input.monitorName
+        auto b = binding.HttpBinding(method="POST", path_template="/performance-monitors/{monitorName}/queries", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"startTime\":" + networkflowmonitor_json_ts_iso(input.startTime))
+        parts.append("\"endTime\":" + networkflowmonitor_json_ts_iso(input.endTime))
+        parts.append("\"queryType\":" + networkflowmonitor_json_str(input.queryType))
+        if input.filterParameters.is_some():
+            auto u0 = input.filterParameters.unwrap()
+            list[str] e1 = []
+            for x1 in u0:
+                e1.append(filter_parameter_to_json(x1))
+            parts.append("\"filterParameters\":" + networkflowmonitor_json_arr(e1))
+        if input.limit.is_some():
+            auto u2 = input.limit.unwrap()
+            parts.append("\"limit\":" + str(u2))
+        auto bp = restjson.rest_json_document(b, networkflowmonitor_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, networkflowmonitor_service(), self.region, host)
+
     # StartQueryWorkloadInsightsTopContributors  POST /workloadInsights/{scopeId}/topContributorsQueries
     # errors: AccessDeniedException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def start_query_workload_insights_top_contributors(self, StartQueryWorkloadInsightsTopContributorsInput input) -> str:
@@ -970,6 +1372,16 @@ struct NetworkFlowMonitorClient:
         labels["monitorName"] = input.monitorName
         labels["queryId"] = input.queryId
         auto b = binding.HttpBinding(method="DELETE", path_template="/monitors/{monitorName}/topContributorsQueries/{queryId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, networkflowmonitor_service(), self.region, host)
+
+    # StopQueryPerformanceMonitor  DELETE /performance-monitors/{monitorName}/queries/{queryId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def stop_query_performance_monitor(self, StopQueryPerformanceMonitorInput input) -> str:
+        auto host = endpoints.regional_host(networkflowmonitor_service(), self.region)
+        dict[str, str] labels = {}
+        labels["monitorName"] = input.monitorName
+        labels["queryId"] = input.queryId
+        auto b = binding.HttpBinding(method="DELETE", path_template="/performance-monitors/{monitorName}/queries/{queryId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, networkflowmonitor_service(), self.region, host)
 
     # StopQueryWorkloadInsightsTopContributors  DELETE /workloadInsights/{scopeId}/topContributorsQueries/{queryId}
@@ -1056,6 +1468,32 @@ struct NetworkFlowMonitorClient:
         auto bp = restjson.rest_json_document(b, networkflowmonitor_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, networkflowmonitor_service(), self.region, host)
 
+    # UpdatePerformanceMonitor  PATCH /performance-monitors/{monitorName}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def update_performance_monitor(self, UpdatePerformanceMonitorInput input) -> str:
+        auto host = endpoints.regional_host(networkflowmonitor_service(), self.region)
+        dict[str, str] labels = {}
+        labels["monitorName"] = input.monitorName
+        auto b = binding.HttpBinding(method="PATCH", path_template="/performance-monitors/{monitorName}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.targetsToAdd.is_some():
+            auto u0 = input.targetsToAdd.unwrap()
+            list[str] e1 = []
+            for x1 in u0:
+                e1.append(x1.to_json())
+            parts.append("\"targetsToAdd\":" + networkflowmonitor_json_arr(e1))
+        if input.targetsToRemove.is_some():
+            auto u2 = input.targetsToRemove.unwrap()
+            list[str] e3 = []
+            for x3 in u2:
+                e3.append(x3.to_json())
+            parts.append("\"targetsToRemove\":" + networkflowmonitor_json_arr(e3))
+        if input.clientToken.is_some():
+            auto u4 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + networkflowmonitor_json_str(u4))
+        auto bp = restjson.rest_json_document(b, networkflowmonitor_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, networkflowmonitor_service(), self.region, host)
+
     # UpdateScope  PATCH /scopes/{scopeId}
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def update_scope(self, UpdateScopeInput input) -> str:
@@ -1079,12 +1517,38 @@ struct NetworkFlowMonitorClient:
         auto bp = restjson.rest_json_document(b, networkflowmonitor_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, networkflowmonitor_service(), self.region, host)
 
+    # Paginator for GetMonitorScopeSuggestions — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: accountsToAdd).
+    def paginate_get_monitor_scope_suggestions(self, GetMonitorScopeSuggestionsInput input):
+        auto host = endpoints.regional_host(networkflowmonitor_service(), self.region)
+        while True:
+            auto raw = self.get_monitor_scope_suggestions(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
     # Paginator for GetQueryResultsMonitorTopContributors — yields each Response page, threading the
     # nextToken -> nextToken continuation token until it is absent (result key: topContributors).
     def paginate_get_query_results_monitor_top_contributors(self, GetQueryResultsMonitorTopContributorsInput input):
         auto host = endpoints.regional_host(networkflowmonitor_service(), self.region)
         while True:
             auto raw = self.get_query_results_monitor_top_contributors(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for GetQueryResultsPerformanceMonitor — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: data).
+    def paginate_get_query_results_performance_monitor(self, GetQueryResultsPerformanceMonitorInput input):
+        auto host = endpoints.regional_host(networkflowmonitor_service(), self.region)
+        while True:
+            auto raw = self.get_query_results_performance_monitor(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "nextToken")
@@ -1124,6 +1588,19 @@ struct NetworkFlowMonitorClient:
         auto host = endpoints.regional_host(networkflowmonitor_service(), self.region)
         while True:
             auto raw = self.list_monitors(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListPerformanceMonitors — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: monitors).
+    def paginate_list_performance_monitors(self, ListPerformanceMonitorsInput input):
+        auto host = endpoints.regional_host(networkflowmonitor_service(), self.region)
+        while True:
+            auto raw = self.list_performance_monitors(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "nextToken")

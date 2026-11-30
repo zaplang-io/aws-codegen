@@ -16,10 +16,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (smithy-rpc-v2-cbor): 61 operations — 61 with a generated method,
+# Coverage (smithy-rpc-v2-cbor): 90 operations — 90 with a generated method,
 #   0 skipped (input has a non-text-keyed map member).
-#   194 structs (plain carriers), 31 enums, 7 error variants.
-#   0 paginators generated (15 paginated ops skipped) from paginators-1.json.
+#   353 structs (plain carriers), 68 enums, 8 error variants.
+#   0 paginators generated (21 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
 # method); enum-typed members are carried as their plain wire string.
@@ -63,6 +63,7 @@ enum AccessGrantPrincipalType:
     ACCESS_PROFILE
     ALERT
     AGENT
+    SLO
     Unknown(str value)
 
 @derive(Json)
@@ -104,6 +105,14 @@ enum AlertState:
 
 @derive(Json)
 @json(open)
+enum AnomalySignalType:
+    logs
+    metrics
+    traces
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum AssumeStatus:
     ALLOWED
     DENIED
@@ -119,11 +128,60 @@ enum AuthType:
 
 @derive(Json)
 @json(open)
+enum CaseExecutionStatus:
+    COMPLETED
+    TARGET_ERROR
+    TIMED_OUT
+    NOT_RUN
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CaseStatus:
+    PASSED
+    FAILED
+    COMPLETED
+    TARGET_ERROR
+    TIMED_OUT
+    NOT_SCORED
+    NOT_RUN
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CaseStatusReason:
+    TARGET_INVOKE_ERROR
+    TARGET_RESPONSE_INVALID
+    TURN_TIME_LIMIT
+    RUN_STOPPED
+    SCORING_THROTTLED
+    SCORING_ERROR
+    EVALUATOR_ERROR
+    SPANS_MISSING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum Comparator:
     GT
     LT
     GTE
     LTE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DatasetSourceType:
+    AGENTCORE
+    FILE
+    OTHER
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DeltaMode:
+    ABSOLUTE
+    RATIO
     Unknown(str value)
 
 @derive(Json)
@@ -139,6 +197,32 @@ enum EdgeType:
 enum EncryptionStrategy:
     AWS_OWNED
     CUSTOMER_MANAGED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ExperimentRunSource:
+    REPORTED
+    HOSTED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ExperimentRunStatus:
+    RUNNING
+    STOPPING
+    COMPLETED
+    DID_NOT_FINISH
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ExperimentRunStatusReason:
+    STOPPED
+    RUNNER_FAILED
+    RESULTS_WRITE_DENIED
+    INTERNAL_ERROR
+    RESULTS_WRITE_FAILED
     Unknown(str value)
 
 @derive(Json)
@@ -163,9 +247,35 @@ enum IntegrationStatus:
 @json(open)
 enum IntegrationType:
     AWS_CONFIG_SLREC
+    AWS_CONFIG_AZURE_SLREC
+    GITHUB
     SLACK
     EXTERNAL_AGENT
     AWS_INTEGRATION
+    PAGERDUTY
+    GITHUB_ENTERPRISE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum IntelligenceNotificationTargetType:
+    sns
+    slack
+    pagerduty
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum MetricAggregationTemporality:
+    delta
+    cumulative
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum MetricMonotonicity:
+    monotonic
+    non_monotonic
     Unknown(str value)
 
 @derive(Json)
@@ -201,6 +311,29 @@ enum NotificationTargetType:
     sns
     slack
     pagerduty
+    investigation
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ObservationSeverity:
+    LOW
+    MEDIUM
+    HIGH
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ObservationStatus:
+    ACTIVE
+    INACTIVE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum OrganizationCredentialType:
+    SPACE_OPERATION
+    PROVISIONING
     Unknown(str value)
 
 @derive(Json)
@@ -222,6 +355,13 @@ enum PrincipalType:
 
 @derive(Json)
 @json(open)
+enum ProducerKind:
+    SDK
+    CUSTOM
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum QueryLanguage:
     SQL
     PROMQL
@@ -238,9 +378,63 @@ enum QueryStatus:
 
 @derive(Json)
 @json(open)
+enum RatingScale:
+    NUMERIC
+    CATEGORICAL
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RelatedChangeType:
+    DEPLOY
+    CONFIG_CHANGE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RuleSource:
+    FILE
+    INLINE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RunRole:
+    TARGET
+    CONTROL
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum Scope:
     ACCOUNT
     ORGANIZATION
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ScoreDirection:
+    HIGHER_IS_BETTER
+    LOWER_IS_BETTER
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ScoringErrorCode:
+    SCORING_THROTTLED
+    SCORING_ERROR
+    EVALUATOR_ERROR
+    SPANS_MISSING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum Severity:
+    info
+    low
+    medium
+    high
+    critical
     Unknown(str value)
 
 @derive(Json)
@@ -251,6 +445,7 @@ enum Signal:
     TRACES
     CONFIG
     UNKNOWN
+    PROFILES
     Unknown(str value)
 
 @derive(Json)
@@ -258,6 +453,55 @@ enum Signal:
 enum SignalType:
     LOGS
     TRACES
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SloBudgetUnit:
+    EVENTS
+    PERIODS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SloCalendarUnit:
+    WEEK
+    MONTH
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SloSortField:
+    NAME
+    STATE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SloSortOrder:
+    ASC
+    DESC
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SloState:
+    OK
+    WARNING
+    CRITICAL
+    NODATA
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SloWeekDay:
+    MONDAY
+    TUESDAY
+    WEDNESDAY
+    THURSDAY
+    FRIDAY
+    SATURDAY
+    SUNDAY
     Unknown(str value)
 
 @derive(Json)
@@ -275,6 +519,14 @@ enum Source:
     WAF_ACCESS_LOG
     AWS_INTEGRATION
     CONFIG
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SpaceDataAccessRoleManagedPolicy:
+    MODEL_INFERENCE
+    DEVOPS_AGENT
+    AWS_INTEGRATION
     Unknown(str value)
 
 @derive(Json)
@@ -301,6 +553,80 @@ enum ThresholdMode:
 
 @derive(Json)
 @json(open)
+enum TraceAttributeName:
+    MODEL
+    TOOL_NAME
+    SYSTEM_INSTRUCTIONS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TraceMetricName:
+    MODEL_CALLS
+    TOOL_CALLS
+    INPUT_TOKENS
+    OUTPUT_TOKENS
+    TURN_LATENCY_MS
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TraceStatsStatus:
+    PENDING
+    AVAILABLE
+    UNAVAILABLE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TraceStatsStatusReason:
+    NO_TRACES
+    SPANS_NOT_FOUND
+    ACCESS_DENIED
+    SCAN_LIMIT
+    QUERY_FAILED
+    INTERNAL_ERROR
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TruncatedField:
+    input
+    output
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum Verdict:
+    PASSED
+    FAILED
+    DID_NOT_FINISH
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VerdictReasonCode:
+    PASSED
+    NOT_SCORED_RATE_ABOVE_MAX
+    PASS_RATE_BELOW_MIN
+    AVERAGE_BELOW_MIN
+    AVERAGE_ABOVE_MAX
+    STOPPED
+    RUNNER_FAILED
+    RESULTS_WRITE_DENIED
+    INTERNAL_ERROR
+    BELOW_CONTROL
+    REGRESSED_CASES_ABOVE_MAX
+    FIXED_CASES_BELOW_MIN
+    UNPAIRED_CASE_RATE_ABOVE_MAX
+    SCORE_REGRESSED
+    CONTROL_DID_NOT_FINISH
+    RESULTS_WRITE_FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ViewType:
     USER
     MANAGED
@@ -310,6 +636,7 @@ enum ViewType:
 
 struct AccessDeniedException:
     str message
+    Optional[str] errorCode
 
 struct AccessGrant:
     str grantId
@@ -363,6 +690,21 @@ struct AccessProfileSummary:
     Optional[str] description
     Optional[str] profileType
 
+struct AgentCoreEvaluationRole:
+    str arn
+
+struct AgentCoreEvaluationRoleConfiguration:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
+
+struct AgentCoreRuntimeDefinition:
+    str runtimeArn
+
+struct AgentCoreRuntimeTarget:
+    str endpointArn
+    Optional[str] requestTemplate
+    Optional[str] version
+
 struct Alert:
     str name
     Optional[str] alertId
@@ -396,6 +738,7 @@ struct AlertFilterCriteria:
     Optional[list[str]] ids
     Optional[list[str]] stateValue
     Optional[bool] notificationsEnabled
+    Optional[list[str]] sloIds
 
 struct AlertRuleQuery:
     str language
@@ -414,6 +757,7 @@ struct AlertSummary:
     str name
     Optional[str] alertId
     Optional[str] spaceId
+    Optional[str] sloId
     Optional[str] profileId
     Optional[str] notificationStatus
     AlertStateInfo state
@@ -421,14 +765,83 @@ struct AlertSummary:
     DateTime updatedAt
     str alertArn
 
+struct Anomaly:
+    str anomalyId
+    str service
+    str signalType
+    Optional[str] anomalyType
+    Optional[str] severity
+    Optional[str] description
+    Optional[DateTime] lastSeenAt
+    Optional[DateTime] firstSeenAt
+    Optional[dict[str, str]] details
+    Optional[str] title
+    Optional[int64] occurrenceCount
+    Optional[str] sourceAccountId
+    Optional[str] sourceRegion
+    Optional[str] nodeId
+    Optional[str] nodeType
+    Optional[str] cloudProvider
+    Optional[list[Evidence]] evidenceSamples
+
 struct ApiKeyCredential:
     str apiKeyValue
+
+struct AutoInvestigationEntry:
+    str integrationArn
+    Optional[str] minimumSeverity
 
 struct AwsCredentials:
     str accessKeyId
     str secretAccessKey
     str sessionToken
     DateTime expiration
+
+struct BatchEvaluationProgress:
+    Optional[str] batchEvaluationArn
+    Optional[int64] totalSessions
+    Optional[int64] sessionsCompleted
+    Optional[int64] sessionsInProgress
+    Optional[int64] sessionsFailed
+    Optional[int64] sessionsIgnored
+
+struct BatchGetOmniSloReportInput:
+    str spaceId
+    list[str] sloIds
+    Optional[SloReportBurnRateInput] burnRate
+
+struct BatchGetOmniSloReportOutput:
+    list[SloReport] reports
+    list[SloReportError] errors
+
+struct CaseCriterion:
+    Optional[EvaluatorCriterion] evaluator
+
+struct CaseEvaluatorResult:
+    str evaluatorId
+    Optional[float64] score
+    Optional[str] label
+    Optional[str] explanation
+    Optional[bool] explanationTruncated
+    Optional[ScoringError] error
+
+struct CaseTurn:
+    Optional[str] traceId
+    Optional[str] input
+    Optional[str] output
+    Optional[list[str]] truncated
+
+struct CaseWriteResult:
+    str caseId
+    str status
+    Optional[str] statusReason
+
+struct CompleteExperimentRunInput:
+    str experimentId
+    str runId
+
+struct CompleteExperimentRunOutput:
+    ExperimentRunDetails run
 
 struct ConflictException:
     str message
@@ -440,6 +853,15 @@ struct ConflictException:
 struct ContributorSummary:
     Optional[int64] warningCount
     Optional[int64] criticalCount
+
+struct ControlBound:
+    float64 minDelta
+    str mode
+
+struct ControlSource:
+    Optional[TargetConfig] target
+    Optional[str] runId
+    Optional[LatestPassedFilter] latestPassed
 
 struct CreateAccessGrantInput:
     str domainId
@@ -511,6 +933,18 @@ struct CreateDomainInput:
 struct CreateDomainOutput:
     Domain domain
 
+struct CreateExperimentInput:
+    Optional[str] clientToken
+    Optional[str] name
+    Optional[str] description
+    ExperimentTarget target
+    str experimentType
+    ExperimentConfig experimentConfig
+    Optional[dict[str, str]] tags
+
+struct CreateExperimentOutput:
+    ExperimentDetails experiment
+
 struct CreateIntegrationInput:
     str integrationType
     str name
@@ -523,6 +957,19 @@ struct CreateIntegrationInput:
 struct CreateIntegrationOutput:
     Integration integration
 
+struct CreateLookupRequest:
+    str name
+    Optional[str] description
+    Optional[str] body
+    Optional[str] queryId
+    Optional[str] kmsKeyArn
+    Optional[dict[str, str]] tags
+    Optional[str] clientToken
+
+struct CreateLookupResponse:
+    str arn
+    DateTime createdAt
+
 struct CreateOmniDashboardInput:
     str spaceId
     str name
@@ -534,6 +981,19 @@ struct CreateOmniDashboardInput:
 struct CreateOmniDashboardOutput:
     OmniDashboard omniDashboard
 
+struct CreateOmniSloInput:
+    str spaceId
+    str name
+    Optional[str] description
+    SloServiceAttributes serviceAttributes
+    Sli sli
+    SloObjective objective
+    Optional[dict[str, str]] tags
+    Optional[str] clientToken
+
+struct CreateOmniSloOutput:
+    OmniSlo slo
+
 struct CreateOneTimeDeepLinkCodeInput:
     str domainId
     Optional[int64] ttlSeconds
@@ -544,9 +1004,23 @@ struct CreateOneTimeDeepLinkCodeOutput:
     str deepLinkUrl
     DateTime expiresAt
 
+struct CreateProvisioningRolesForOrganizationInput:
+    str domainId
+    str targetAccountId
+    Optional[SpaceDataAccessRoleConfiguration] spaceDataAccessRoleConfiguration
+    Optional[AgentCoreEvaluationRoleConfiguration] agentCoreEvaluationRoleConfiguration
+    Optional[str] clientToken
+
+struct CreateProvisioningRolesForOrganizationOutput:
+    ProvisioningRole provisioningRole
+    SpaceDataAccessRole spaceDataAccessRole
+    DatasetIntegrationRole datasetIntegrationRole
+    Optional[AgentCoreEvaluationRole] agentCoreEvaluationRole
+
 struct CreateSpaceInput:
     str name
     str domainId
+    Optional[SpaceIdentityCenterConfiguration] identityCenterConfiguration
     str dataAccessRoleArn
     Optional[str] agentCoreEvaluationRoleArn
     Optional[EncryptionConfiguration] encryptionConfiguration
@@ -570,6 +1044,22 @@ struct CreateViewResponse:
     str definition
     DateTime createdAt
     DateTime updatedAt
+    str arn
+
+struct CustomTarget:
+    Optional[str] version
+    Optional[str] endpoint
+
+struct DataAccessTarget:
+    list[str] actions
+
+struct DatasetExperimentConfig:
+    str executionRoleArn
+    str resultsLogGroup
+    Optional[list[str]] traceLogGroups
+    Optional[bool] collectTraceStats
+
+struct DatasetIntegrationRole:
     str arn
 
 struct DeleteAccessGrantInput:
@@ -616,10 +1106,32 @@ struct DeleteDomainOutput:
     # empty shape in the model; reserved field keeps it valid
     Optional[str] reserved
 
+struct DeleteExperimentInput:
+    str experimentId
+
+struct DeleteExperimentOutput:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
+
+struct DeleteExperimentRunInput:
+    str experimentId
+    str runId
+
+struct DeleteExperimentRunOutput:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
+
 struct DeleteIntegrationInput:
     IntegrationIdentifier identifier
 
 struct DeleteIntegrationOutput:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
+
+struct DeleteLookupRequest:
+    str identifier
+
+struct DeleteLookupResponse:
     # empty shape in the model; reserved field keeps it valid
     Optional[str] reserved
 
@@ -628,6 +1140,15 @@ struct DeleteOmniDashboardInput:
     str dashboardId
 
 struct DeleteOmniDashboardOutput:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
+
+struct DeleteOmniSloInput:
+    str spaceId
+    str sloId
+    Optional[bool] force
+
+struct DeleteOmniSloOutput:
     # empty shape in the model; reserved field keeps it valid
     Optional[str] reserved
 
@@ -715,9 +1236,211 @@ struct EncryptionConfiguration:
     str encryptionStrategy
     Optional[str] kmsKeyArn
 
+struct EvaluatorCount:
+    str evaluatorId
+    int64 count
+
+struct EvaluatorCriterion:
+    str evaluatorId
+    RuleThreshold threshold
+
+struct EvaluatorMetric:
+    str evaluatorId
+    Optional[float64] average
+    Optional[float64] min
+    Optional[float64] max
+    Optional[dict[str, int64]] labelCounts
+    Optional[int64] scoredCount
+    Optional[int64] passedCount
+
+struct EvaluatorRef:
+    str evaluatorId
+
+struct Evidence:
+    Optional[DateTime] startedAt
+    Optional[DateTime] endedAt
+    Optional[EvidenceMeasurement] measurement
+    Optional[str] detector
+    Optional[str] source
+    Optional[float64] sampledFraction
+    Optional[list[TopContributor]] topContributors
+    Optional[int64] omittedContributors
+    Optional[list[TelemetrySample]] telemetrySamples
+    Optional[EvidenceDetails] signalDetails
+
+struct EvidenceDetails:
+    Optional[LogEvidenceDetails] log
+    Optional[MetricEvidenceDetails] metric
+    Optional[TraceEvidenceDetails] trace
+
+struct EvidenceMeasurement:
+    Optional[str] quantity
+    Optional[str] statistic
+    Optional[str] unit
+    Optional[str] transform
+    Optional[float64] currentValue
+    Optional[float64] expectedValue
+    Optional[float64] expectedLower
+    Optional[float64] expectedUpper
+    Optional[float64] threshold
+    Optional[int64] sampleCount
+    Optional[int64] periodMinutes
+    Optional[bool] baselineIsNew
+
+struct ExperimentCaseResult:
+    str caseId
+    Optional[str] sessionId
+    str executionStatus
+    Optional[str] statusReason
+    Optional[list[CaseTurn]] turns
+    Optional[list[CaseEvaluatorResult]] evaluators
+
+struct ExperimentCaseSummary:
+    Optional[int64] casesTotal
+    Optional[int64] casesReported
+    Optional[int64] casesDone
+    Optional[int64] passed
+    Optional[int64] failed
+    Optional[int64] completed
+    Optional[int64] targetError
+    Optional[int64] timedOut
+    Optional[int64] notScored
+    Optional[int64] notRun
+    Optional[float64] passRate
+    Optional[float64] notScoredRate
+
+struct ExperimentConfig:
+    Optional[DatasetExperimentConfig] dataset
+
+struct ExperimentDetails:
+    str experimentId
+    str experimentArn
+    Optional[str] name
+    Optional[str] description
+    ExperimentTarget target
+    str experimentType
+    ExperimentConfig experimentConfig
+    int64 runCount
+    int64 targetRunCount
+    Optional[ExperimentRunSummary] latestRun
+    Optional[str] baselineRunId
+    DateTime createdAt
+    DateTime updatedAt
+
+struct ExperimentEvaluator:
+    str evaluatorId
+    Optional[str] ratingScale
+    Optional[str] scoreDirection
+
+struct ExperimentProducer:
+    str kind
+    str name
+    Optional[str] version
+    Optional[str] externalId
+
+struct ExperimentRule:
+    str source
+    Optional[str] name
+    Optional[list[CaseCriterion]] caseCriteria
+    list[RunGate] gates
+    Optional[str] contentHash
+
+struct ExperimentRunDataset:
+    str source
+    Optional[str] id
+    Optional[str] name
+    Optional[str] version
+    Optional[int64] caseCount
+    Optional[str] contentHash
+
+struct ExperimentRunDetails:
+    str experimentId
+    str runId
+    str source
+    str status
+    Optional[str] statusReason
+    Optional[str] statusDetail
+    Optional[ExperimentProducer] producer
+    str producerPrincipal
+    TargetConfig target
+    Optional[ControlSource] control
+    Optional[str] controlRunId
+    str role
+    Optional[str] targetRunId
+    Optional[ExperimentRunDataset] dataset
+    Optional[list[ExperimentEvaluator]] evaluators
+    Optional[ExperimentRule] rule
+    Optional[dict[str, str]] metadata
+    Optional[str] description
+    Optional[RunTraceStats] traceStats
+    Optional[BatchEvaluationProgress] batchEvaluation
+    Optional[ExperimentCaseSummary] summary
+    Optional[list[EvaluatorMetric]] metrics
+    Optional[int64] caseRecordsWritten
+    Optional[str] verdict
+    Optional[str] verdictReasonCode
+    Optional[str] verdictReason
+    Optional[list[VerdictCheck]] checks
+    DateTime createdAt
+    Optional[DateTime] startedAt
+    Optional[DateTime] completedAt
+    DateTime updatedAt
+
+struct ExperimentRunSummary:
+    str runId
+    str source
+    str status
+    Optional[str] statusReason
+    Optional[str] producerKind
+    Optional[str] targetVersion
+    Optional[str] datasetSource
+    Optional[str] datasetId
+    Optional[str] datasetName
+    Optional[str] datasetVersion
+    Optional[str] ruleName
+    Optional[str] ruleContentHash
+    Optional[dict[str, str]] metadata
+    Optional[str] description
+    Optional[RunTraceStats] traceStats
+    Optional[str] verdict
+    Optional[str] verdictReasonCode
+    Optional[str] verdictReason
+    Optional[float64] passRate
+    Optional[float64] controlPassRate
+    str role
+    Optional[str] controlRunId
+    Optional[int64] casesTotal
+    Optional[int64] passed
+    DateTime createdAt
+    Optional[DateTime] completedAt
+
+struct ExperimentSummary:
+    str experimentId
+    str experimentArn
+    Optional[str] name
+    ExperimentTarget target
+    str experimentType
+    ExperimentConfig experimentConfig
+    int64 runCount
+    int64 targetRunCount
+    Optional[ExperimentRunSummary] latestRun
+    Optional[str] baselineRunId
+    DateTime createdAt
+
+struct ExperimentTarget:
+    Optional[str] name
+    str serviceName
+    str environment
+    TargetDefinition definition
+
 struct Field:
     str name
     Optional[list[Field]] children
+
+struct GateBound:
+    Optional[float64] min
+    Optional[float64] max
+    Optional[ControlBound] vsControl
 
 struct GetAccessGrantInput:
     str grantId
@@ -772,6 +1495,19 @@ struct GetDomainInput:
 struct GetDomainOutput:
     Domain domain
 
+struct GetExperimentInput:
+    str experimentId
+
+struct GetExperimentOutput:
+    ExperimentDetails experiment
+
+struct GetExperimentRunInput:
+    str experimentId
+    str runId
+
+struct GetExperimentRunOutput:
+    ExperimentRunDetails run
+
 struct GetIntegrationInput:
     IntegrationIdentifier identifier
 
@@ -784,9 +1520,32 @@ struct GetIntelligenceConfigurationInput:
 
 struct GetIntelligenceConfigurationOutput:
     str accountId
+    Optional[bool] intelligenceEnabled
     Optional[str] kmsKeyArn
     DateTime updatedAt
     DateTime createdAt
+    Optional[list[IntelligenceNotificationTargetEntry]] notificationTargets
+    Optional[list[AutoInvestigationEntry]] autoInvestigations
+
+struct GetLookupDataRequest:
+    str identifier
+
+struct GetLookupDataResponse:
+    str rows
+
+struct GetLookupRequest:
+    str identifier
+
+struct GetLookupResponse:
+    str name
+    str arn
+    Optional[str] description
+    list[str] columns
+    int64 rowCount
+    int64 sizeBytes
+    Optional[str] kmsKeyArn
+    DateTime createdAt
+    DateTime updatedAt
 
 struct GetOmniDashboardInput:
     str spaceId
@@ -795,11 +1554,27 @@ struct GetOmniDashboardInput:
 struct GetOmniDashboardOutput:
     OmniDashboard omniDashboard
 
+struct GetOmniSloInput:
+    str spaceId
+    str sloId
+
+struct GetOmniSloOutput:
+    OmniSlo slo
+
 struct GetSpaceCredentialsForOrganizationInput:
     SpaceCredentialRequestContext context
     str credentialType
 
 struct GetSpaceCredentialsForOrganizationOutput:
+    AwsCredentials credentials
+
+struct GetSpaceDataAccessInput:
+    str spaceId
+    list[DataAccessTarget] targetScopes
+    Optional[int64] durationSeconds
+    Optional[dict[str, str]] auditContext
+
+struct GetSpaceDataAccessOutput:
     AwsCredentials credentials
 
 struct GetSpaceInput:
@@ -831,8 +1606,19 @@ struct GetViewResponse:
     DateTime updatedAt
     str arn
 
+struct HttpsEndpointDefinition:
+    str baseUrl
+
+struct HttpsEndpointTarget:
+    Optional[str] url
+    Optional[str] version
+
 struct IdentityCenterConfiguration:
     Optional[str] identityCenterInstanceArn
+    Optional[IdentityCenterCrossRegionConfiguration] crossRegionConfiguration
+
+struct IdentityCenterCrossRegionConfiguration:
+    bool enabled
 
 struct IdentityProviderConfiguration:
     Optional[IdentityCenterConfiguration] identityCenterConfiguration
@@ -864,6 +1650,24 @@ struct IntegrationIdentifier:
     Optional[str] integrationArn
     Optional[str] integrationName
 
+struct IntelligenceNotificationFilter:
+    Optional[list[str]] services
+    Optional[str] minimumSeverity
+
+struct IntelligenceNotificationTarget:
+    str type
+    str arn
+    Optional[dict[str, str]] metadata
+
+struct IntelligenceNotificationTargetEntry:
+    Optional[str] targetId
+    IntelligenceNotificationTarget target
+    Optional[IntelligenceNotificationFilter] filter
+
+struct IntelligenceTimeRange:
+    Optional[DateTime] start
+    Optional[DateTime] end
+
 struct InternalServerException:
     str message
     Optional[str] errorCode
@@ -871,6 +1675,9 @@ struct InternalServerException:
 struct KeyFilter:
     str key
     Optional[list[str]] values
+
+struct LatestPassedFilter:
+    Optional[str] endpointArn
 
 struct ListAccessGrantsInput:
     Optional[str] domainId
@@ -906,6 +1713,20 @@ struct ListAlertsOutput:
     list[AlertSummary] items
     Optional[str] nextToken
 
+struct ListAnomaliesInput:
+    Optional[IntelligenceTimeRange] timeRange
+    Optional[list[str]] services
+    Optional[list[str]] signalTypes
+    Optional[int64] maxResults
+    Optional[str] nextToken
+    Optional[str] severity
+    Optional[list[str]] sourceAccountId
+    Optional[list[str]] anomalyIds
+
+struct ListAnomaliesOutput:
+    list[Anomaly] items
+    Optional[str] nextToken
+
 struct ListDomainAccessGrantsForOrganizationInput:
     Optional[str] domainId
     Optional[str] principalId
@@ -926,6 +1747,27 @@ struct ListDomainsOutput:
     list[DomainSummary] items
     Optional[str] nextToken
 
+struct ListExperimentRunsInput:
+    str experimentId
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+struct ListExperimentRunsOutput:
+    list[ExperimentRunSummary] items
+    Optional[str] nextToken
+
+struct ListExperimentsInput:
+    Optional[int64] maxResults
+    Optional[str] nextToken
+    Optional[str] experimentType
+    Optional[str] targetServiceName
+    Optional[DateTime] createdAfter
+    Optional[DateTime] createdBefore
+
+struct ListExperimentsOutput:
+    list[ExperimentSummary] items
+    Optional[str] nextToken
+
 struct ListIntegrationsInput:
     Optional[str] integrationType
     Optional[str] status
@@ -937,6 +1779,24 @@ struct ListIntegrationsOutput:
     list[Integration] items
     Optional[str] nextToken
 
+struct ListLookupsRequest:
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+struct ListLookupsResponse:
+    list[LookupSummary] items
+    Optional[str] nextToken
+
+struct ListObservationsInput:
+    Optional[ObservationFilters] filters
+    Optional[int64] maxResults
+    Optional[str] nextToken
+    Optional[list[str]] observationIds
+
+struct ListObservationsOutput:
+    list[Observation] items
+    Optional[str] nextToken
+
 struct ListOmniDashboardsInput:
     str spaceId
     Optional[str] namePrefix
@@ -945,6 +1805,18 @@ struct ListOmniDashboardsInput:
 
 struct ListOmniDashboardsOutput:
     list[OmniDashboardSummary] items
+    Optional[str] nextToken
+
+struct ListOmniSlosInput:
+    str spaceId
+    Optional[SloFilterCriteria] filterCriteria
+    Optional[str] sortBy
+    Optional[str] sortOrder
+    Optional[str] nextToken
+    Optional[int64] maxResults
+
+struct ListOmniSlosOutput:
+    list[OmniSloSummary] items
     Optional[str] nextToken
 
 struct ListSpacesForOrganizationInput:
@@ -992,14 +1864,38 @@ struct ListViewsResponse:
     list[ViewSummary] items
     Optional[str] nextToken
 
+struct LogEvidenceDetails:
+    Optional[str] statusClass
+    Optional[str] statusCodeField
+
 struct LogMetadata:
     Optional[dict[str, str]] attributes
+
+struct LookupSummary:
+    str name
+    str arn
+    Optional[str] description
+    list[str] columns
+    int64 rowCount
+    int64 sizeBytes
+    DateTime createdAt
+    DateTime updatedAt
 
 struct Metadata:
     Optional[list[MetricMetadata]] metrics
     Optional[NodeSemantics] semantics
     Optional[list[LogMetadata]] logs
     Optional[list[TraceMetadata]] traces
+    Optional[list[ProfileMetadata]] profiles
+
+struct MetricCountDrop:
+    Optional[int64] zeroCount
+    Optional[float64] tailProbability
+
+struct MetricEvidenceDetails:
+    Optional[MetricSignalLoss] signalLoss
+    Optional[MetricSignalOnset] signalOnset
+    Optional[MetricCountDrop] countDrop
 
 struct MetricMetadata:
     Optional[str] name
@@ -1007,10 +1903,22 @@ struct MetricMetadata:
     Optional[str] metricType
     Optional[dict[str, str]] attributes
     Optional[MetricSemantics] semantics
+    Optional[str] aggregationTemporality
+    Optional[str] monotonicity
+    Optional[list[str]] operations
 
 struct MetricSemantics:
     Optional[str] description
     Optional[str] unit
+
+struct MetricSignalLoss:
+    Optional[DateTime] lastReportedAt
+    Optional[int64] missingMinutes
+    Optional[float64] lastValue
+
+struct MetricSignalOnset:
+    Optional[float64] firstValue
+    Optional[int64] absentMinutes
 
 struct NoData:
     str treatAs
@@ -1080,6 +1988,35 @@ struct OAuthClientCredential:
 struct OAuthCodeCredential:
     str authCode
 
+struct Observation:
+    str observationId
+    str accountId
+    str title
+    str summary
+    str severity
+    str status
+    str reasoning
+    list[str] anomalies
+    Optional[list[ObservationNode]] affectedNodes
+    Optional[list[RelatedChange]] relatedChanges
+    DateTime createdAt
+    DateTime updatedAt
+
+struct ObservationFilters:
+    Optional[list[str]] status
+    Optional[list[str]] severity
+    Optional[list[str]] services
+    Optional[IntelligenceTimeRange] timeRange
+
+struct ObservationNode:
+    str name
+    str nodeType
+    str accountId
+    Optional[str] sourceAccountId
+    str region
+    str cloudProvider
+    Optional[str] nodeId
+
 struct OmniDashboard:
     str dashboardId
     str arn
@@ -1100,6 +2037,30 @@ struct OmniDashboardSummary:
     Optional[dict[str, str]] tags
     DateTime createdAt
     DateTime updatedAt
+
+struct OmniSlo:
+    str name
+    str sloId
+    Optional[str] description
+    str accountId
+    str spaceId
+    Optional[SloServiceAttributes] serviceAttributes
+    Sli sli
+    SloObjective objective
+    int64 revision
+    Optional[SloStateInfo] state
+    DateTime updatedAt
+    str sloArn
+
+struct OmniSloSummary:
+    str name
+    str sloId
+    str spaceId
+    Optional[SloServiceAttributes] serviceAttributes
+    Optional[SloObjective] objective
+    Optional[SloStateInfo] state
+    DateTime updatedAt
+    str sloArn
 
 struct OrganizationAccessGrant:
     str grantId
@@ -1149,6 +2110,9 @@ struct OrganizationDomain:
 struct PartialResults:
     Optional[bool] partialResultsDetected
 
+struct PolicyTooLargeException:
+    str message
+
 struct PrincipalSearchResult:
     str principalId
     str principalType
@@ -1156,16 +2120,41 @@ struct PrincipalSearchResult:
     Optional[str] userName
     Optional[str] description
 
+struct ProfileMetadata:
+    Optional[dict[str, str]] attributes
+
+struct ProvisioningRole:
+    str arn
+
+struct PutExperimentRunResultsInput:
+    str experimentId
+    str runId
+    Optional[str] clientToken
+    Optional[ReportedRunInfo] run
+    list[ExperimentCaseResult] results
+
+struct PutExperimentRunResultsOutput:
+    str experimentId
+    str runId
+    list[CaseWriteResult] caseWrites
+    bool runCreated
+
 struct PutIntelligenceConfigurationInput:
+    Optional[bool] intelligenceEnabled
     Optional[str] kmsKeyArn
     Optional[bool] removeKmsKey
     Optional[str] clientToken
+    Optional[list[IntelligenceNotificationTargetEntry]] notificationTargets
+    Optional[list[AutoInvestigationEntry]] autoInvestigations
 
 struct PutIntelligenceConfigurationOutput:
     str accountId
+    Optional[bool] intelligenceEnabled
     Optional[str] kmsKeyArn
     DateTime updatedAt
     DateTime createdAt
+    Optional[list[IntelligenceNotificationTargetEntry]] notificationTargets
+    Optional[list[AutoInvestigationEntry]] autoInvestigations
 
 struct QueryStatistics:
     Optional[float64] bytesScanned
@@ -1173,6 +2162,25 @@ struct QueryStatistics:
     Optional[int64] recordsScanned
     Optional[int64] recordsMatched
     Optional[PartialResults] partialResults
+
+struct RelatedChange:
+    str changeId
+    DateTime changedAt
+    str type
+    str source
+    str summary
+    ObservationNode node
+
+struct ReportedRunInfo:
+    ExperimentProducer producer
+    Optional[ExperimentRule] rule
+    Optional[ControlSource] control
+    Optional[list[ExperimentEvaluator]] evaluators
+    Optional[TargetConfig] target
+    ExperimentRunDataset dataset
+    Optional[dict[str, str]] metadata
+    Optional[str] description
+    Optional[DateTime] startedAt
 
 struct ResourceNotFoundException:
     str message
@@ -1194,11 +2202,43 @@ struct RowScope:
 
 struct Rule:
     Optional[TelemetryRule] telemetryRule
+    Optional[SloRule] sloRule
+
+struct RuleThreshold:
+    Optional[float64] minScore
+    Optional[float64] maxScore
+    Optional[list[str]] passLabels
+
+struct RunGate:
+    RunMetric metric
+    Optional[GateBound] bound
+
+struct RunMetric:
+    Optional[Unit] passRate
+    Optional[Unit] notScoredRate
+    Optional[EvaluatorRef] evaluatorAverage
+    Optional[Unit] regressedCases
+    Optional[Unit] fixedCases
+    Optional[Unit] regressedScores
+    Optional[Unit] unpairedCaseRate
+
+struct RunTraceStats:
+    str status
+    Optional[str] statusReason
+    Optional[int64] casesRead
+    Optional[bool] sampled
+    Optional[int64] casesWithSpans
+    Optional[list[TraceAttributeStats]] attributes
+    Optional[list[TraceMetricStats]] metrics
+    Optional[DateTime] computedAt
 
 struct ScopedActions:
     list[str] actions
     Optional[list[ResourceScope]] resources
     Optional[dict[str, list[str]]] contextConditions
+
+struct ScoringError:
+    str code
 
 struct SearchPrincipalsInput:
     str domainId
@@ -1219,12 +2259,125 @@ struct SessionSummary:
     Optional[DateTime] lastActivityAt
     Optional[str] sessionName
 
+struct Sli:
+    Optional[SliEvents] events
+    Optional[SliPeriods] periods
+
+struct SliEvents:
+    Optional[AlertRuleQuery] bad
+    Optional[AlertRuleQuery] good
+    AlertRuleQuery total
+
+struct SliPeriodCondition:
+    str comparator
+    float64 threshold
+
+struct SliPeriods:
+    Optional[int64] periodMinutes
+    AlertRuleQuery query
+    Optional[SliPeriodCondition] good
+    Optional[SliPeriodCondition] bad
+
+struct SloAlertCondition:
+    Optional[SloBurnRateCondition] burnRate
+    Optional[SloErrorBudgetCondition] errorBudget
+
+struct SloBurnRateCondition:
+    int64 windowMinutes
+    Optional[int64] shortWindowMinutes
+    Optional[float64] warningThreshold
+    Optional[float64] criticalThreshold
+
+struct SloCalendarWindow:
+    str unit
+    Optional[str] weekStartDay
+    Optional[str] timeZone
+
+struct SloErrorBudget:
+    str unit
+    Optional[float64] total
+    Optional[float64] consumed
+
+struct SloErrorBudgetCondition:
+    Optional[float64] warningThreshold
+    Optional[float64] criticalThreshold
+
+struct SloFilterCriteria:
+    Optional[str] namePrefix
+    Optional[list[str]] names
+    Optional[list[str]] ids
+    Optional[list[str]] stateValue
+
+struct SloObjective:
+    float64 target
+    Optional[float64] warningBudgetConsumedRatio
+    SloTimeWindow timeWindow
+
+struct SloReport:
+    str sloId
+    SloReportState state
+    DateTime measuredAt
+    Optional[float64] attainment
+    Optional[float64] errorBudgetConsumedRatio
+    Optional[SloReportBurnRate] burnRate
+
+struct SloReportBurnRate:
+    int64 windowMinutes
+    Optional[float64] value
+    Optional[DateTime] estimatedExhaustionTime
+
+struct SloReportBurnRateInput:
+    Optional[int64] windowMinutes
+
+struct SloReportError:
+    str sloId
+    str errorCode
+    str message
+
+struct SloReportState:
+    str value
+    Optional[str] noDataReason
+    Optional[DateTime] transitionedAt
+
+struct SloRollingWindow:
+    int64 days
+
+struct SloRule:
+    Optional[str] sloId
+    Optional[SloAlertCondition] condition
+    Optional[AlertEvaluation] evaluation
+    Optional[NoData] noData
+
+struct SloServiceAttributes:
+    str serviceName
+    Optional[str] serviceNamespace
+    Optional[str] cloudProvider
+    Optional[str] cloudAccountId
+    Optional[str] cloudRegion
+    Optional[str] deploymentEnvironmentName
+
+struct SloStateInfo:
+    str value
+    Optional[str] noDataReason
+    Optional[DateTime] transitionedAt
+    Optional[SloStateTransitionMeasurement] stateTransitionMeasurement
+
+struct SloStateTransitionMeasurement:
+    Optional[float64] attainment
+    Optional[float64] errorBudgetConsumedRatio
+    Optional[SloErrorBudget] errorBudget
+
+struct SloTimeWindow:
+    Optional[SloRollingWindow] rolling
+    Optional[SloCalendarWindow] calendar
+
 struct Space:
     str spaceId
     str name
     str spaceArn
     Optional[str] domainArn
     str region
+    Optional[SpaceIdentityCenterConfiguration] identityCenterConfiguration
     str ownerAccountId
     str dataAccessRoleArn
     DateTime createdAt
@@ -1239,6 +2392,15 @@ struct SpaceCredentialRequestContext:
     Optional[str] domainId
     Optional[str] targetAccountId
 
+struct SpaceDataAccessRole:
+    str arn
+
+struct SpaceDataAccessRoleConfiguration:
+    Optional[list[str]] includePolicies
+
+struct SpaceIdentityCenterConfiguration:
+    str region
+
 struct SpaceSummary:
     str spaceId
     str name
@@ -1250,6 +2412,20 @@ struct SpaceSummary:
     Optional[str] statusReason
     DateTime createdAt
     DateTime updatedAt
+
+struct StartExperimentRunInput:
+    str experimentId
+    Optional[str] clientToken
+    Optional[ExperimentRule] rule
+    list[ExperimentEvaluator] evaluators
+    TargetConfig target
+    ExperimentRunDataset dataset
+    Optional[ControlSource] control
+    Optional[dict[str, str]] metadata
+    Optional[str] description
+
+struct StartExperimentRunOutput:
+    ExperimentRunDetails run
 
 struct StartTelemetryQueryRequest:
     str queryString
@@ -1265,6 +2441,14 @@ struct StartTelemetryQuerySessionRequest:
 struct StartTelemetryQuerySessionResponse:
     str sessionId
 
+struct StopExperimentRunInput:
+    str experimentId
+    str runId
+    Optional[str] detail
+
+struct StopExperimentRunOutput:
+    ExperimentRunDetails run
+
 struct StopTelemetryQueryRequest:
     str queryId
 
@@ -1279,18 +2463,72 @@ struct StopTelemetryQuerySessionResponse:
     # empty shape in the model; reserved field keeps it valid
     Optional[str] reserved
 
+struct SubmitFeedbackInput:
+    str text
+
+struct SubmitFeedbackOutput:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
+
+struct TargetConfig:
+    Optional[AgentCoreRuntimeTarget] agentCoreRuntime
+    Optional[HttpsEndpointTarget] httpsEndpoint
+    Optional[CustomTarget] custom
+
+struct TargetDefinition:
+    Optional[AgentCoreRuntimeDefinition] agentCoreRuntime
+    Optional[HttpsEndpointDefinition] httpsEndpoint
+    Optional[Unit] custom
+
 struct TelemetryRule:
     Optional[AlertRuleQuery] query
     Optional[AlertCondition] condition
     Optional[AlertEvaluation] evaluation
     Optional[NoData] noData
 
+struct TelemetrySample:
+    Optional[DateTime] recordedAt
+    str message
+
 struct ThrottlingException:
     str message
     Optional[int64] retryAfterSeconds
 
+struct TopContributor:
+    Optional[str] dimension
+    Optional[str] name
+    Optional[float64] share
+
+struct TraceAttributeStats:
+    str name
+    int64 version
+    int64 distinct
+    str valuesHash
+    list[TraceAttributeValue] values
+
+struct TraceAttributeValue:
+    str value
+    int64 cases
+
+struct TraceEvidenceDetails:
+    Optional[int64] errorCount
+    Optional[list[str]] alarmedTools
+    Optional[int64] alarmedToolsOmitted
+
 struct TraceMetadata:
     Optional[dict[str, str]] attributes
+
+struct TraceMetricStats:
+    str name
+    int64 version
+    int64 count
+    Optional[float64] mean
+    Optional[float64] p50
+    Optional[float64] p90
+
+struct Unit:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
 
 struct UpdateAccessProfileInput:
     str spaceId
@@ -1333,6 +2571,16 @@ struct UpdateDomainInput:
 struct UpdateDomainOutput:
     Domain domain
 
+struct UpdateExperimentInput:
+    str experimentId
+    Optional[str] name
+    Optional[str] description
+    Optional[ExperimentConfig] experimentConfig
+    Optional[str] baselineRunId
+
+struct UpdateExperimentOutput:
+    ExperimentDetails experiment
+
 struct UpdateIntegrationInput:
     IntegrationIdentifier identifier
     Optional[IntegrationCredential] credential
@@ -1341,6 +2589,17 @@ struct UpdateIntegrationInput:
 
 struct UpdateIntegrationOutput:
     Optional[Integration] integration
+
+struct UpdateLookupRequest:
+    str identifier
+    Optional[str] description
+    Optional[str] body
+    Optional[str] queryId
+    Optional[str] kmsKeyArn
+
+struct UpdateLookupResponse:
+    str arn
+    DateTime updatedAt
 
 struct UpdateOmniDashboardInput:
     str spaceId
@@ -1352,8 +2611,22 @@ struct UpdateOmniDashboardInput:
 struct UpdateOmniDashboardOutput:
     OmniDashboard omniDashboard
 
+struct UpdateOmniSloInput:
+    str spaceId
+    str sloId
+    Optional[str] name
+    Optional[str] description
+    Optional[SloServiceAttributes] serviceAttributes
+    Optional[Sli] sli
+    Optional[SloObjective] objective
+
+struct UpdateOmniSloOutput:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
+
 struct UpdateSpaceInput:
     str spaceId
+    Optional[SpaceIdentityCenterConfiguration] identityCenterConfiguration
     Optional[str] name
     Optional[str] agentCoreEvaluationRoleArn
     Optional[EncryptionConfiguration] encryptionConfiguration
@@ -1379,6 +2652,16 @@ struct ValidationException:
     str message
     Optional[str] errorCode
 
+struct VerdictCheck:
+    RunMetric metric
+    Optional[GateBound] bound
+    Optional[float64] observed
+    Optional[float64] controlObserved
+    Optional[float64] delta
+    bool passed
+    bool decisive
+    Optional[list[EvaluatorCount]] observedByEvaluator
+
 struct ViewSummary:
     str name
     str type
@@ -1401,6 +2684,7 @@ enum CloudWatchOmniErrorKind:
     AccessDeniedException
     ConflictException
     InternalServerException
+    PolicyTooLargeException
     ResourceNotFoundException
     ServiceQuotaExceededException
     ThrottlingException
@@ -1418,6 +2702,8 @@ def cloudwatch_omni_error_kind(str code) -> CloudWatchOmniErrorKind:
         return CloudWatchOmniErrorKind.ConflictException
     if name == "InternalServerException":
         return CloudWatchOmniErrorKind.InternalServerException
+    if name == "PolicyTooLargeException":
+        return CloudWatchOmniErrorKind.PolicyTooLargeException
     if name == "ResourceNotFoundException":
         return CloudWatchOmniErrorKind.ResourceNotFoundException
     if name == "ServiceQuotaExceededException":
@@ -1442,6 +2728,8 @@ def cloudwatch_omni_error_name(CloudWatchOmniErrorKind k) -> str:
             return "ConflictException"
         case CloudWatchOmniErrorKind.InternalServerException:
             return "InternalServerException"
+        case CloudWatchOmniErrorKind.PolicyTooLargeException:
+            return "PolicyTooLargeException"
         case CloudWatchOmniErrorKind.ResourceNotFoundException:
             return "ResourceNotFoundException"
         case CloudWatchOmniErrorKind.ServiceQuotaExceededException:
@@ -1462,10 +2750,16 @@ def cloudwatch_omni_error_name(CloudWatchOmniErrorKind k) -> str:
 #   ListAccessGrants
 #   ListAccessProfiles
 #   ListAlerts
+#   ListAnomalies
 #   ListDomainAccessGrantsForOrganization
 #   ListDomains
+#   ListExperimentRuns
+#   ListExperiments
 #   ListIntegrations
+#   ListLookups
+#   ListObservations
 #   ListOmniDashboards
+#   ListOmniSlos
 #   ListSpaces
 #   ListSpacesForOrganization
 #   ListTelemetryFields
@@ -1504,6 +2798,36 @@ def access_grant_principal_attribute_to_cbor(AccessGrantPrincipalAttribute v) ->
     vals.append(cbor.cbor_text(v.key))
     keys.append("value")
     vals.append(cbor.cbor_text(v.value))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize AgentCoreEvaluationRoleConfiguration to a CBOR map (member wire name -> value, model order).
+def agent_core_evaluation_role_configuration_to_cbor(AgentCoreEvaluationRoleConfiguration v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    return cbor.cbor_map(keys, vals)
+
+# Serialize AgentCoreRuntimeDefinition to a CBOR map (member wire name -> value, model order).
+def agent_core_runtime_definition_to_cbor(AgentCoreRuntimeDefinition v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("runtimeArn")
+    vals.append(cbor.cbor_text(v.runtimeArn))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize AgentCoreRuntimeTarget to a CBOR map (member wire name -> value, model order).
+def agent_core_runtime_target_to_cbor(AgentCoreRuntimeTarget v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("endpointArn")
+    vals.append(cbor.cbor_text(v.endpointArn))
+    if v.requestTemplate.is_some():
+        auto u0 = v.requestTemplate.unwrap()
+        keys.append("requestTemplate")
+        vals.append(cbor.cbor_text(u0))
+    if v.version.is_some():
+        auto u1 = v.version.unwrap()
+        keys.append("version")
+        vals.append(cbor.cbor_text(u1))
     return cbor.cbor_map(keys, vals)
 
 # Serialize AlertCondition to a CBOR map (member wire name -> value, model order).
@@ -1581,6 +2905,13 @@ def alert_filter_criteria_to_cbor(AlertFilterCriteria v) -> cbor.CborValue:
         auto u7 = v.notificationsEnabled.unwrap()
         keys.append("notificationsEnabled")
         vals.append(cbor.cbor_bool(u7))
+    if v.sloIds.is_some():
+        auto u8 = v.sloIds.unwrap()
+        list[cbor.CborValue] e9 = []
+        for x9 in u8:
+            e9.append(cbor.cbor_text(x9))
+        keys.append("sloIds")
+        vals.append(cbor.cbor_list(e9))
     return cbor.cbor_map(keys, vals)
 
 # Serialize AlertRuleQuery to a CBOR map (member wire name -> value, model order).
@@ -1599,6 +2930,136 @@ def api_key_credential_to_cbor(ApiKeyCredential v) -> cbor.CborValue:
     list[cbor.CborValue] vals = []
     keys.append("apiKeyValue")
     vals.append(cbor.cbor_text(v.apiKeyValue))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize AutoInvestigationEntry to a CBOR map (member wire name -> value, model order).
+def auto_investigation_entry_to_cbor(AutoInvestigationEntry v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("integrationArn")
+    vals.append(cbor.cbor_text(v.integrationArn))
+    if v.minimumSeverity.is_some():
+        auto u0 = v.minimumSeverity.unwrap()
+        keys.append("minimumSeverity")
+        vals.append(cbor.cbor_text(u0))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize BatchGetOmniSloReportInput to a CBOR map (member wire name -> value, model order).
+def batch_get_omni_slo_report_input_to_cbor(BatchGetOmniSloReportInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("spaceId")
+    vals.append(cbor.cbor_text(v.spaceId))
+    list[cbor.CborValue] e0 = []
+    for x0 in v.sloIds:
+        e0.append(cbor.cbor_text(x0))
+    keys.append("sloIds")
+    vals.append(cbor.cbor_list(e0))
+    if v.burnRate.is_some():
+        auto u1 = v.burnRate.unwrap()
+        keys.append("burnRate")
+        vals.append(slo_report_burn_rate_input_to_cbor(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize CaseCriterion to a CBOR map (member wire name -> value, model order).
+def case_criterion_to_cbor(CaseCriterion v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.evaluator.is_some():
+        auto u0 = v.evaluator.unwrap()
+        keys.append("evaluator")
+        vals.append(evaluator_criterion_to_cbor(u0))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize CaseEvaluatorResult to a CBOR map (member wire name -> value, model order).
+def case_evaluator_result_to_cbor(CaseEvaluatorResult v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("evaluatorId")
+    vals.append(cbor.cbor_text(v.evaluatorId))
+    if v.score.is_some():
+        auto u0 = v.score.unwrap()
+        keys.append("score")
+        vals.append(cbor.cbor_double(u0))
+    if v.label.is_some():
+        auto u1 = v.label.unwrap()
+        keys.append("label")
+        vals.append(cbor.cbor_text(u1))
+    if v.explanation.is_some():
+        auto u2 = v.explanation.unwrap()
+        keys.append("explanation")
+        vals.append(cbor.cbor_text(u2))
+    if v.explanationTruncated.is_some():
+        auto u3 = v.explanationTruncated.unwrap()
+        keys.append("explanationTruncated")
+        vals.append(cbor.cbor_bool(u3))
+    if v.error.is_some():
+        auto u4 = v.error.unwrap()
+        keys.append("error")
+        vals.append(scoring_error_to_cbor(u4))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize CaseTurn to a CBOR map (member wire name -> value, model order).
+def case_turn_to_cbor(CaseTurn v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.traceId.is_some():
+        auto u0 = v.traceId.unwrap()
+        keys.append("traceId")
+        vals.append(cbor.cbor_text(u0))
+    if v.input.is_some():
+        auto u1 = v.input.unwrap()
+        keys.append("input")
+        vals.append(cbor.cbor_text(u1))
+    if v.output.is_some():
+        auto u2 = v.output.unwrap()
+        keys.append("output")
+        vals.append(cbor.cbor_text(u2))
+    if v.truncated.is_some():
+        auto u3 = v.truncated.unwrap()
+        list[cbor.CborValue] e4 = []
+        for x4 in u3:
+            e4.append(cbor.cbor_text(x4))
+        keys.append("truncated")
+        vals.append(cbor.cbor_list(e4))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize CompleteExperimentRunInput to a CBOR map (member wire name -> value, model order).
+def complete_experiment_run_input_to_cbor(CompleteExperimentRunInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("experimentId")
+    vals.append(cbor.cbor_text(v.experimentId))
+    keys.append("runId")
+    vals.append(cbor.cbor_text(v.runId))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ControlBound to a CBOR map (member wire name -> value, model order).
+def control_bound_to_cbor(ControlBound v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("minDelta")
+    vals.append(cbor.cbor_double(v.minDelta))
+    keys.append("mode")
+    vals.append(cbor.cbor_text(v.mode))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ControlSource to a CBOR map (member wire name -> value, model order).
+def control_source_to_cbor(ControlSource v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.target.is_some():
+        auto u0 = v.target.unwrap()
+        keys.append("target")
+        vals.append(target_config_to_cbor(u0))
+    if v.runId.is_some():
+        auto u1 = v.runId.unwrap()
+        keys.append("runId")
+        vals.append(cbor.cbor_text(u1))
+    if v.latestPassed.is_some():
+        auto u2 = v.latestPassed.unwrap()
+        keys.append("latestPassed")
+        vals.append(latest_passed_filter_to_cbor(u2))
     return cbor.cbor_map(keys, vals)
 
 # Serialize CreateAccessGrantInput to a CBOR map (member wire name -> value, model order).
@@ -1795,6 +3256,39 @@ def create_domain_input_to_cbor(CreateDomainInput v) -> cbor.CborValue:
         vals.append(cbor.cbor_text(u4))
     return cbor.cbor_map(keys, vals)
 
+# Serialize CreateExperimentInput to a CBOR map (member wire name -> value, model order).
+def create_experiment_input_to_cbor(CreateExperimentInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.clientToken.is_some():
+        auto u0 = v.clientToken.unwrap()
+        keys.append("clientToken")
+        vals.append(cbor.cbor_text(u0))
+    if v.name.is_some():
+        auto u1 = v.name.unwrap()
+        keys.append("name")
+        vals.append(cbor.cbor_text(u1))
+    if v.description.is_some():
+        auto u2 = v.description.unwrap()
+        keys.append("description")
+        vals.append(cbor.cbor_text(u2))
+    keys.append("target")
+    vals.append(experiment_target_to_cbor(v.target))
+    keys.append("experimentType")
+    vals.append(cbor.cbor_text(v.experimentType))
+    keys.append("experimentConfig")
+    vals.append(experiment_config_to_cbor(v.experimentConfig))
+    if v.tags.is_some():
+        auto u3 = v.tags.unwrap()
+        list[str] mk4 = []
+        list[cbor.CborValue] mv4 = []
+        for k4 in sorted(u3.keys()):
+            mk4.append(k4)
+            mv4.append(cbor.cbor_text(u3[k4]))
+        keys.append("tags")
+        vals.append(cbor.cbor_map(mk4, mv4))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize CreateIntegrationInput to a CBOR map (member wire name -> value, model order).
 def create_integration_input_to_cbor(CreateIntegrationInput v) -> cbor.CborValue:
     list[str] keys = []
@@ -1819,6 +3313,43 @@ def create_integration_input_to_cbor(CreateIntegrationInput v) -> cbor.CborValue
     if v.roleArn.is_some():
         auto u3 = v.roleArn.unwrap()
         keys.append("roleArn")
+        vals.append(cbor.cbor_text(u3))
+    if v.tags.is_some():
+        auto u4 = v.tags.unwrap()
+        list[str] mk5 = []
+        list[cbor.CborValue] mv5 = []
+        for k5 in sorted(u4.keys()):
+            mk5.append(k5)
+            mv5.append(cbor.cbor_text(u4[k5]))
+        keys.append("tags")
+        vals.append(cbor.cbor_map(mk5, mv5))
+    if v.clientToken.is_some():
+        auto u6 = v.clientToken.unwrap()
+        keys.append("clientToken")
+        vals.append(cbor.cbor_text(u6))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize CreateLookupRequest to a CBOR map (member wire name -> value, model order).
+def create_lookup_request_to_cbor(CreateLookupRequest v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("name")
+    vals.append(cbor.cbor_text(v.name))
+    if v.description.is_some():
+        auto u0 = v.description.unwrap()
+        keys.append("description")
+        vals.append(cbor.cbor_text(u0))
+    if v.body.is_some():
+        auto u1 = v.body.unwrap()
+        keys.append("body")
+        vals.append(cbor.cbor_text(u1))
+    if v.queryId.is_some():
+        auto u2 = v.queryId.unwrap()
+        keys.append("queryId")
+        vals.append(cbor.cbor_text(u2))
+    if v.kmsKeyArn.is_some():
+        auto u3 = v.kmsKeyArn.unwrap()
+        keys.append("kmsKeyArn")
         vals.append(cbor.cbor_text(u3))
     if v.tags.is_some():
         auto u4 = v.tags.unwrap()
@@ -1864,6 +3395,39 @@ def create_omni_dashboard_input_to_cbor(CreateOmniDashboardInput v) -> cbor.Cbor
         vals.append(cbor.cbor_text(u3))
     return cbor.cbor_map(keys, vals)
 
+# Serialize CreateOmniSloInput to a CBOR map (member wire name -> value, model order).
+def create_omni_slo_input_to_cbor(CreateOmniSloInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("spaceId")
+    vals.append(cbor.cbor_text(v.spaceId))
+    keys.append("name")
+    vals.append(cbor.cbor_text(v.name))
+    if v.description.is_some():
+        auto u0 = v.description.unwrap()
+        keys.append("description")
+        vals.append(cbor.cbor_text(u0))
+    keys.append("serviceAttributes")
+    vals.append(slo_service_attributes_to_cbor(v.serviceAttributes))
+    keys.append("sli")
+    vals.append(sli_to_cbor(v.sli))
+    keys.append("objective")
+    vals.append(slo_objective_to_cbor(v.objective))
+    if v.tags.is_some():
+        auto u1 = v.tags.unwrap()
+        list[str] mk2 = []
+        list[cbor.CborValue] mv2 = []
+        for k2 in sorted(u1.keys()):
+            mk2.append(k2)
+            mv2.append(cbor.cbor_text(u1[k2]))
+        keys.append("tags")
+        vals.append(cbor.cbor_map(mk2, mv2))
+    if v.clientToken.is_some():
+        auto u3 = v.clientToken.unwrap()
+        keys.append("clientToken")
+        vals.append(cbor.cbor_text(u3))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize CreateOneTimeDeepLinkCodeInput to a CBOR map (member wire name -> value, model order).
 def create_one_time_deep_link_code_input_to_cbor(CreateOneTimeDeepLinkCodeInput v) -> cbor.CborValue:
     list[str] keys = []
@@ -1880,6 +3444,28 @@ def create_one_time_deep_link_code_input_to_cbor(CreateOneTimeDeepLinkCodeInput 
         vals.append(cbor.cbor_text(u1))
     return cbor.cbor_map(keys, vals)
 
+# Serialize CreateProvisioningRolesForOrganizationInput to a CBOR map (member wire name -> value, model order).
+def create_provisioning_roles_for_organization_input_to_cbor(CreateProvisioningRolesForOrganizationInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("domainId")
+    vals.append(cbor.cbor_text(v.domainId))
+    keys.append("targetAccountId")
+    vals.append(cbor.cbor_text(v.targetAccountId))
+    if v.spaceDataAccessRoleConfiguration.is_some():
+        auto u0 = v.spaceDataAccessRoleConfiguration.unwrap()
+        keys.append("spaceDataAccessRoleConfiguration")
+        vals.append(space_data_access_role_configuration_to_cbor(u0))
+    if v.agentCoreEvaluationRoleConfiguration.is_some():
+        auto u1 = v.agentCoreEvaluationRoleConfiguration.unwrap()
+        keys.append("agentCoreEvaluationRoleConfiguration")
+        vals.append(agent_core_evaluation_role_configuration_to_cbor(u1))
+    if v.clientToken.is_some():
+        auto u2 = v.clientToken.unwrap()
+        keys.append("clientToken")
+        vals.append(cbor.cbor_text(u2))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize CreateSpaceInput to a CBOR map (member wire name -> value, model order).
 def create_space_input_to_cbor(CreateSpaceInput v) -> cbor.CborValue:
     list[str] keys = []
@@ -1888,29 +3474,33 @@ def create_space_input_to_cbor(CreateSpaceInput v) -> cbor.CborValue:
     vals.append(cbor.cbor_text(v.name))
     keys.append("domainId")
     vals.append(cbor.cbor_text(v.domainId))
+    if v.identityCenterConfiguration.is_some():
+        auto u0 = v.identityCenterConfiguration.unwrap()
+        keys.append("identityCenterConfiguration")
+        vals.append(space_identity_center_configuration_to_cbor(u0))
     keys.append("dataAccessRoleArn")
     vals.append(cbor.cbor_text(v.dataAccessRoleArn))
     if v.agentCoreEvaluationRoleArn.is_some():
-        auto u0 = v.agentCoreEvaluationRoleArn.unwrap()
+        auto u1 = v.agentCoreEvaluationRoleArn.unwrap()
         keys.append("agentCoreEvaluationRoleArn")
-        vals.append(cbor.cbor_text(u0))
+        vals.append(cbor.cbor_text(u1))
     if v.encryptionConfiguration.is_some():
-        auto u1 = v.encryptionConfiguration.unwrap()
+        auto u2 = v.encryptionConfiguration.unwrap()
         keys.append("encryptionConfiguration")
-        vals.append(encryption_configuration_to_cbor(u1))
+        vals.append(encryption_configuration_to_cbor(u2))
     if v.tags.is_some():
-        auto u2 = v.tags.unwrap()
-        list[str] mk3 = []
-        list[cbor.CborValue] mv3 = []
-        for k3 in sorted(u2.keys()):
-            mk3.append(k3)
-            mv3.append(cbor.cbor_text(u2[k3]))
+        auto u3 = v.tags.unwrap()
+        list[str] mk4 = []
+        list[cbor.CborValue] mv4 = []
+        for k4 in sorted(u3.keys()):
+            mk4.append(k4)
+            mv4.append(cbor.cbor_text(u3[k4]))
         keys.append("tags")
-        vals.append(cbor.cbor_map(mk3, mv3))
+        vals.append(cbor.cbor_map(mk4, mv4))
     if v.clientToken.is_some():
-        auto u4 = v.clientToken.unwrap()
+        auto u5 = v.clientToken.unwrap()
         keys.append("clientToken")
-        vals.append(cbor.cbor_text(u4))
+        vals.append(cbor.cbor_text(u5))
     return cbor.cbor_map(keys, vals)
 
 # Serialize CreateViewRequest to a CBOR map (member wire name -> value, model order).
@@ -1938,6 +3528,52 @@ def create_view_request_to_cbor(CreateViewRequest v) -> cbor.CborValue:
         auto u3 = v.clientToken.unwrap()
         keys.append("clientToken")
         vals.append(cbor.cbor_text(u3))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize CustomTarget to a CBOR map (member wire name -> value, model order).
+def custom_target_to_cbor(CustomTarget v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.version.is_some():
+        auto u0 = v.version.unwrap()
+        keys.append("version")
+        vals.append(cbor.cbor_text(u0))
+    if v.endpoint.is_some():
+        auto u1 = v.endpoint.unwrap()
+        keys.append("endpoint")
+        vals.append(cbor.cbor_text(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize DataAccessTarget to a CBOR map (member wire name -> value, model order).
+def data_access_target_to_cbor(DataAccessTarget v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    list[cbor.CborValue] e0 = []
+    for x0 in v.actions:
+        e0.append(cbor.cbor_text(x0))
+    keys.append("actions")
+    vals.append(cbor.cbor_list(e0))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize DatasetExperimentConfig to a CBOR map (member wire name -> value, model order).
+def dataset_experiment_config_to_cbor(DatasetExperimentConfig v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("executionRoleArn")
+    vals.append(cbor.cbor_text(v.executionRoleArn))
+    keys.append("resultsLogGroup")
+    vals.append(cbor.cbor_text(v.resultsLogGroup))
+    if v.traceLogGroups.is_some():
+        auto u0 = v.traceLogGroups.unwrap()
+        list[cbor.CborValue] e1 = []
+        for x1 in u0:
+            e1.append(cbor.cbor_text(x1))
+        keys.append("traceLogGroups")
+        vals.append(cbor.cbor_list(e1))
+    if v.collectTraceStats.is_some():
+        auto u2 = v.collectTraceStats.unwrap()
+        keys.append("collectTraceStats")
+        vals.append(cbor.cbor_bool(u2))
     return cbor.cbor_map(keys, vals)
 
 # Serialize DeleteAccessGrantInput to a CBOR map (member wire name -> value, model order).
@@ -1992,12 +3628,38 @@ def delete_domain_input_to_cbor(DeleteDomainInput v) -> cbor.CborValue:
     vals.append(cbor.cbor_text(v.domainId))
     return cbor.cbor_map(keys, vals)
 
+# Serialize DeleteExperimentInput to a CBOR map (member wire name -> value, model order).
+def delete_experiment_input_to_cbor(DeleteExperimentInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("experimentId")
+    vals.append(cbor.cbor_text(v.experimentId))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize DeleteExperimentRunInput to a CBOR map (member wire name -> value, model order).
+def delete_experiment_run_input_to_cbor(DeleteExperimentRunInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("experimentId")
+    vals.append(cbor.cbor_text(v.experimentId))
+    keys.append("runId")
+    vals.append(cbor.cbor_text(v.runId))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize DeleteIntegrationInput to a CBOR map (member wire name -> value, model order).
 def delete_integration_input_to_cbor(DeleteIntegrationInput v) -> cbor.CborValue:
     list[str] keys = []
     list[cbor.CborValue] vals = []
     keys.append("identifier")
     vals.append(integration_identifier_to_cbor(v.identifier))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize DeleteLookupRequest to a CBOR map (member wire name -> value, model order).
+def delete_lookup_request_to_cbor(DeleteLookupRequest v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("identifier")
+    vals.append(cbor.cbor_text(v.identifier))
     return cbor.cbor_map(keys, vals)
 
 # Serialize DeleteOmniDashboardInput to a CBOR map (member wire name -> value, model order).
@@ -2008,6 +3670,20 @@ def delete_omni_dashboard_input_to_cbor(DeleteOmniDashboardInput v) -> cbor.Cbor
     vals.append(cbor.cbor_text(v.spaceId))
     keys.append("dashboardId")
     vals.append(cbor.cbor_text(v.dashboardId))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize DeleteOmniSloInput to a CBOR map (member wire name -> value, model order).
+def delete_omni_slo_input_to_cbor(DeleteOmniSloInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("spaceId")
+    vals.append(cbor.cbor_text(v.spaceId))
+    keys.append("sloId")
+    vals.append(cbor.cbor_text(v.sloId))
+    if v.force.is_some():
+        auto u0 = v.force.unwrap()
+        keys.append("force")
+        vals.append(cbor.cbor_bool(u0))
     return cbor.cbor_map(keys, vals)
 
 # Serialize DeleteSpaceInput to a CBOR map (member wire name -> value, model order).
@@ -2079,6 +3755,190 @@ def encryption_configuration_to_cbor(EncryptionConfiguration v) -> cbor.CborValu
         auto u0 = v.kmsKeyArn.unwrap()
         keys.append("kmsKeyArn")
         vals.append(cbor.cbor_text(u0))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize EvaluatorCriterion to a CBOR map (member wire name -> value, model order).
+def evaluator_criterion_to_cbor(EvaluatorCriterion v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("evaluatorId")
+    vals.append(cbor.cbor_text(v.evaluatorId))
+    keys.append("threshold")
+    vals.append(rule_threshold_to_cbor(v.threshold))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize EvaluatorRef to a CBOR map (member wire name -> value, model order).
+def evaluator_ref_to_cbor(EvaluatorRef v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("evaluatorId")
+    vals.append(cbor.cbor_text(v.evaluatorId))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ExperimentCaseResult to a CBOR map (member wire name -> value, model order).
+def experiment_case_result_to_cbor(ExperimentCaseResult v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("caseId")
+    vals.append(cbor.cbor_text(v.caseId))
+    if v.sessionId.is_some():
+        auto u0 = v.sessionId.unwrap()
+        keys.append("sessionId")
+        vals.append(cbor.cbor_text(u0))
+    keys.append("executionStatus")
+    vals.append(cbor.cbor_text(v.executionStatus))
+    if v.statusReason.is_some():
+        auto u1 = v.statusReason.unwrap()
+        keys.append("statusReason")
+        vals.append(cbor.cbor_text(u1))
+    if v.turns.is_some():
+        auto u2 = v.turns.unwrap()
+        list[cbor.CborValue] e3 = []
+        for x3 in u2:
+            e3.append(case_turn_to_cbor(x3))
+        keys.append("turns")
+        vals.append(cbor.cbor_list(e3))
+    if v.evaluators.is_some():
+        auto u4 = v.evaluators.unwrap()
+        list[cbor.CborValue] e5 = []
+        for x5 in u4:
+            e5.append(case_evaluator_result_to_cbor(x5))
+        keys.append("evaluators")
+        vals.append(cbor.cbor_list(e5))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ExperimentConfig to a CBOR map (member wire name -> value, model order).
+def experiment_config_to_cbor(ExperimentConfig v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.dataset.is_some():
+        auto u0 = v.dataset.unwrap()
+        keys.append("dataset")
+        vals.append(dataset_experiment_config_to_cbor(u0))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ExperimentEvaluator to a CBOR map (member wire name -> value, model order).
+def experiment_evaluator_to_cbor(ExperimentEvaluator v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("evaluatorId")
+    vals.append(cbor.cbor_text(v.evaluatorId))
+    if v.ratingScale.is_some():
+        auto u0 = v.ratingScale.unwrap()
+        keys.append("ratingScale")
+        vals.append(cbor.cbor_text(u0))
+    if v.scoreDirection.is_some():
+        auto u1 = v.scoreDirection.unwrap()
+        keys.append("scoreDirection")
+        vals.append(cbor.cbor_text(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ExperimentProducer to a CBOR map (member wire name -> value, model order).
+def experiment_producer_to_cbor(ExperimentProducer v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("kind")
+    vals.append(cbor.cbor_text(v.kind))
+    keys.append("name")
+    vals.append(cbor.cbor_text(v.name))
+    if v.version.is_some():
+        auto u0 = v.version.unwrap()
+        keys.append("version")
+        vals.append(cbor.cbor_text(u0))
+    if v.externalId.is_some():
+        auto u1 = v.externalId.unwrap()
+        keys.append("externalId")
+        vals.append(cbor.cbor_text(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ExperimentRule to a CBOR map (member wire name -> value, model order).
+def experiment_rule_to_cbor(ExperimentRule v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("source")
+    vals.append(cbor.cbor_text(v.source))
+    if v.name.is_some():
+        auto u0 = v.name.unwrap()
+        keys.append("name")
+        vals.append(cbor.cbor_text(u0))
+    if v.caseCriteria.is_some():
+        auto u1 = v.caseCriteria.unwrap()
+        list[cbor.CborValue] e2 = []
+        for x2 in u1:
+            e2.append(case_criterion_to_cbor(x2))
+        keys.append("caseCriteria")
+        vals.append(cbor.cbor_list(e2))
+    list[cbor.CborValue] e3 = []
+    for x3 in v.gates:
+        e3.append(run_gate_to_cbor(x3))
+    keys.append("gates")
+    vals.append(cbor.cbor_list(e3))
+    if v.contentHash.is_some():
+        auto u4 = v.contentHash.unwrap()
+        keys.append("contentHash")
+        vals.append(cbor.cbor_text(u4))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ExperimentRunDataset to a CBOR map (member wire name -> value, model order).
+def experiment_run_dataset_to_cbor(ExperimentRunDataset v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("source")
+    vals.append(cbor.cbor_text(v.source))
+    if v.id.is_some():
+        auto u0 = v.id.unwrap()
+        keys.append("id")
+        vals.append(cbor.cbor_text(u0))
+    if v.name.is_some():
+        auto u1 = v.name.unwrap()
+        keys.append("name")
+        vals.append(cbor.cbor_text(u1))
+    if v.version.is_some():
+        auto u2 = v.version.unwrap()
+        keys.append("version")
+        vals.append(cbor.cbor_text(u2))
+    if v.caseCount.is_some():
+        auto u3 = v.caseCount.unwrap()
+        keys.append("caseCount")
+        vals.append(cbor.cbor_int(u3))
+    if v.contentHash.is_some():
+        auto u4 = v.contentHash.unwrap()
+        keys.append("contentHash")
+        vals.append(cbor.cbor_text(u4))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ExperimentTarget to a CBOR map (member wire name -> value, model order).
+def experiment_target_to_cbor(ExperimentTarget v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.name.is_some():
+        auto u0 = v.name.unwrap()
+        keys.append("name")
+        vals.append(cbor.cbor_text(u0))
+    keys.append("serviceName")
+    vals.append(cbor.cbor_text(v.serviceName))
+    keys.append("environment")
+    vals.append(cbor.cbor_text(v.environment))
+    keys.append("definition")
+    vals.append(target_definition_to_cbor(v.definition))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize GateBound to a CBOR map (member wire name -> value, model order).
+def gate_bound_to_cbor(GateBound v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.min.is_some():
+        auto u0 = v.min.unwrap()
+        keys.append("min")
+        vals.append(cbor.cbor_double(u0))
+    if v.max.is_some():
+        auto u1 = v.max.unwrap()
+        keys.append("max")
+        vals.append(cbor.cbor_double(u1))
+    if v.vsControl.is_some():
+        auto u2 = v.vsControl.unwrap()
+        keys.append("vsControl")
+        vals.append(control_bound_to_cbor(u2))
     return cbor.cbor_map(keys, vals)
 
 # Serialize GetAccessGrantInput to a CBOR map (member wire name -> value, model order).
@@ -2171,6 +4031,24 @@ def get_domain_input_to_cbor(GetDomainInput v) -> cbor.CborValue:
     vals.append(cbor.cbor_text(v.domainId))
     return cbor.cbor_map(keys, vals)
 
+# Serialize GetExperimentInput to a CBOR map (member wire name -> value, model order).
+def get_experiment_input_to_cbor(GetExperimentInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("experimentId")
+    vals.append(cbor.cbor_text(v.experimentId))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize GetExperimentRunInput to a CBOR map (member wire name -> value, model order).
+def get_experiment_run_input_to_cbor(GetExperimentRunInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("experimentId")
+    vals.append(cbor.cbor_text(v.experimentId))
+    keys.append("runId")
+    vals.append(cbor.cbor_text(v.runId))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize GetIntegrationInput to a CBOR map (member wire name -> value, model order).
 def get_integration_input_to_cbor(GetIntegrationInput v) -> cbor.CborValue:
     list[str] keys = []
@@ -2185,6 +4063,22 @@ def get_intelligence_configuration_input_to_cbor(GetIntelligenceConfigurationInp
     list[cbor.CborValue] vals = []
     return cbor.cbor_map(keys, vals)
 
+# Serialize GetLookupDataRequest to a CBOR map (member wire name -> value, model order).
+def get_lookup_data_request_to_cbor(GetLookupDataRequest v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("identifier")
+    vals.append(cbor.cbor_text(v.identifier))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize GetLookupRequest to a CBOR map (member wire name -> value, model order).
+def get_lookup_request_to_cbor(GetLookupRequest v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("identifier")
+    vals.append(cbor.cbor_text(v.identifier))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize GetOmniDashboardInput to a CBOR map (member wire name -> value, model order).
 def get_omni_dashboard_input_to_cbor(GetOmniDashboardInput v) -> cbor.CborValue:
     list[str] keys = []
@@ -2195,6 +4089,16 @@ def get_omni_dashboard_input_to_cbor(GetOmniDashboardInput v) -> cbor.CborValue:
     vals.append(cbor.cbor_text(v.dashboardId))
     return cbor.cbor_map(keys, vals)
 
+# Serialize GetOmniSloInput to a CBOR map (member wire name -> value, model order).
+def get_omni_slo_input_to_cbor(GetOmniSloInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("spaceId")
+    vals.append(cbor.cbor_text(v.spaceId))
+    keys.append("sloId")
+    vals.append(cbor.cbor_text(v.sloId))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize GetSpaceCredentialsForOrganizationInput to a CBOR map (member wire name -> value, model order).
 def get_space_credentials_for_organization_input_to_cbor(GetSpaceCredentialsForOrganizationInput v) -> cbor.CborValue:
     list[str] keys = []
@@ -2203,6 +4107,32 @@ def get_space_credentials_for_organization_input_to_cbor(GetSpaceCredentialsForO
     vals.append(space_credential_request_context_to_cbor(v.context))
     keys.append("credentialType")
     vals.append(cbor.cbor_text(v.credentialType))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize GetSpaceDataAccessInput to a CBOR map (member wire name -> value, model order).
+def get_space_data_access_input_to_cbor(GetSpaceDataAccessInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("spaceId")
+    vals.append(cbor.cbor_text(v.spaceId))
+    list[cbor.CborValue] e0 = []
+    for x0 in v.targetScopes:
+        e0.append(data_access_target_to_cbor(x0))
+    keys.append("targetScopes")
+    vals.append(cbor.cbor_list(e0))
+    if v.durationSeconds.is_some():
+        auto u1 = v.durationSeconds.unwrap()
+        keys.append("durationSeconds")
+        vals.append(cbor.cbor_int(u1))
+    if v.auditContext.is_some():
+        auto u2 = v.auditContext.unwrap()
+        list[str] mk3 = []
+        list[cbor.CborValue] mv3 = []
+        for k3 in sorted(u2.keys()):
+            mk3.append(k3)
+            mv3.append(cbor.cbor_text(u2[k3]))
+        keys.append("auditContext")
+        vals.append(cbor.cbor_map(mk3, mv3))
     return cbor.cbor_map(keys, vals)
 
 # Serialize GetSpaceInput to a CBOR map (member wire name -> value, model order).
@@ -2237,6 +4167,28 @@ def get_view_request_to_cbor(GetViewRequest v) -> cbor.CborValue:
     vals.append(cbor.cbor_text(v.name))
     return cbor.cbor_map(keys, vals)
 
+# Serialize HttpsEndpointDefinition to a CBOR map (member wire name -> value, model order).
+def https_endpoint_definition_to_cbor(HttpsEndpointDefinition v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("baseUrl")
+    vals.append(cbor.cbor_text(v.baseUrl))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize HttpsEndpointTarget to a CBOR map (member wire name -> value, model order).
+def https_endpoint_target_to_cbor(HttpsEndpointTarget v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.url.is_some():
+        auto u0 = v.url.unwrap()
+        keys.append("url")
+        vals.append(cbor.cbor_text(u0))
+    if v.version.is_some():
+        auto u1 = v.version.unwrap()
+        keys.append("version")
+        vals.append(cbor.cbor_text(u1))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize IdentityCenterConfiguration to a CBOR map (member wire name -> value, model order).
 def identity_center_configuration_to_cbor(IdentityCenterConfiguration v) -> cbor.CborValue:
     list[str] keys = []
@@ -2245,6 +4197,18 @@ def identity_center_configuration_to_cbor(IdentityCenterConfiguration v) -> cbor
         auto u0 = v.identityCenterInstanceArn.unwrap()
         keys.append("identityCenterInstanceArn")
         vals.append(cbor.cbor_text(u0))
+    if v.crossRegionConfiguration.is_some():
+        auto u1 = v.crossRegionConfiguration.unwrap()
+        keys.append("crossRegionConfiguration")
+        vals.append(identity_center_cross_region_configuration_to_cbor(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize IdentityCenterCrossRegionConfiguration to a CBOR map (member wire name -> value, model order).
+def identity_center_cross_region_configuration_to_cbor(IdentityCenterCrossRegionConfiguration v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("enabled")
+    vals.append(cbor.cbor_bool(v.enabled))
     return cbor.cbor_map(keys, vals)
 
 # Serialize IdentityProviderConfiguration to a CBOR map (member wire name -> value, model order).
@@ -2293,6 +4257,72 @@ def integration_identifier_to_cbor(IntegrationIdentifier v) -> cbor.CborValue:
         vals.append(cbor.cbor_text(u2))
     return cbor.cbor_map(keys, vals)
 
+# Serialize IntelligenceNotificationFilter to a CBOR map (member wire name -> value, model order).
+def intelligence_notification_filter_to_cbor(IntelligenceNotificationFilter v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.services.is_some():
+        auto u0 = v.services.unwrap()
+        list[cbor.CborValue] e1 = []
+        for x1 in u0:
+            e1.append(cbor.cbor_text(x1))
+        keys.append("services")
+        vals.append(cbor.cbor_list(e1))
+    if v.minimumSeverity.is_some():
+        auto u2 = v.minimumSeverity.unwrap()
+        keys.append("minimumSeverity")
+        vals.append(cbor.cbor_text(u2))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize IntelligenceNotificationTarget to a CBOR map (member wire name -> value, model order).
+def intelligence_notification_target_to_cbor(IntelligenceNotificationTarget v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("type")
+    vals.append(cbor.cbor_text(v.type))
+    keys.append("arn")
+    vals.append(cbor.cbor_text(v.arn))
+    if v.metadata.is_some():
+        auto u0 = v.metadata.unwrap()
+        list[str] mk1 = []
+        list[cbor.CborValue] mv1 = []
+        for k1 in sorted(u0.keys()):
+            mk1.append(k1)
+            mv1.append(cbor.cbor_text(u0[k1]))
+        keys.append("metadata")
+        vals.append(cbor.cbor_map(mk1, mv1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize IntelligenceNotificationTargetEntry to a CBOR map (member wire name -> value, model order).
+def intelligence_notification_target_entry_to_cbor(IntelligenceNotificationTargetEntry v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.targetId.is_some():
+        auto u0 = v.targetId.unwrap()
+        keys.append("targetId")
+        vals.append(cbor.cbor_text(u0))
+    keys.append("target")
+    vals.append(intelligence_notification_target_to_cbor(v.target))
+    if v.filter.is_some():
+        auto u1 = v.filter.unwrap()
+        keys.append("filter")
+        vals.append(intelligence_notification_filter_to_cbor(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize IntelligenceTimeRange to a CBOR map (member wire name -> value, model order).
+def intelligence_time_range_to_cbor(IntelligenceTimeRange v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.start.is_some():
+        auto u0 = v.start.unwrap()
+        keys.append("start")
+        vals.append(cbor.cbor_timestamp(datetime.to_timestamp(u0)))
+    if v.end.is_some():
+        auto u1 = v.end.unwrap()
+        keys.append("end")
+        vals.append(cbor.cbor_timestamp(datetime.to_timestamp(u1)))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize KeyFilter to a CBOR map (member wire name -> value, model order).
 def key_filter_to_cbor(KeyFilter v) -> cbor.CborValue:
     list[str] keys = []
@@ -2306,6 +4336,16 @@ def key_filter_to_cbor(KeyFilter v) -> cbor.CborValue:
             e1.append(cbor.cbor_text(x1))
         keys.append("values")
         vals.append(cbor.cbor_list(e1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize LatestPassedFilter to a CBOR map (member wire name -> value, model order).
+def latest_passed_filter_to_cbor(LatestPassedFilter v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.endpointArn.is_some():
+        auto u0 = v.endpointArn.unwrap()
+        keys.append("endpointArn")
+        vals.append(cbor.cbor_text(u0))
     return cbor.cbor_map(keys, vals)
 
 # Serialize ListAccessGrantsInput to a CBOR map (member wire name -> value, model order).
@@ -2386,6 +4426,56 @@ def list_alerts_input_to_cbor(ListAlertsInput v) -> cbor.CborValue:
         vals.append(cbor.cbor_int(u4))
     return cbor.cbor_map(keys, vals)
 
+# Serialize ListAnomaliesInput to a CBOR map (member wire name -> value, model order).
+def list_anomalies_input_to_cbor(ListAnomaliesInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.timeRange.is_some():
+        auto u0 = v.timeRange.unwrap()
+        keys.append("timeRange")
+        vals.append(intelligence_time_range_to_cbor(u0))
+    if v.services.is_some():
+        auto u1 = v.services.unwrap()
+        list[cbor.CborValue] e2 = []
+        for x2 in u1:
+            e2.append(cbor.cbor_text(x2))
+        keys.append("services")
+        vals.append(cbor.cbor_list(e2))
+    if v.signalTypes.is_some():
+        auto u3 = v.signalTypes.unwrap()
+        list[cbor.CborValue] e4 = []
+        for x4 in u3:
+            e4.append(cbor.cbor_text(x4))
+        keys.append("signalTypes")
+        vals.append(cbor.cbor_list(e4))
+    if v.maxResults.is_some():
+        auto u5 = v.maxResults.unwrap()
+        keys.append("maxResults")
+        vals.append(cbor.cbor_int(u5))
+    if v.nextToken.is_some():
+        auto u6 = v.nextToken.unwrap()
+        keys.append("nextToken")
+        vals.append(cbor.cbor_text(u6))
+    if v.severity.is_some():
+        auto u7 = v.severity.unwrap()
+        keys.append("severity")
+        vals.append(cbor.cbor_text(u7))
+    if v.sourceAccountId.is_some():
+        auto u8 = v.sourceAccountId.unwrap()
+        list[cbor.CborValue] e9 = []
+        for x9 in u8:
+            e9.append(cbor.cbor_text(x9))
+        keys.append("sourceAccountId")
+        vals.append(cbor.cbor_list(e9))
+    if v.anomalyIds.is_some():
+        auto u10 = v.anomalyIds.unwrap()
+        list[cbor.CborValue] e11 = []
+        for x11 in u10:
+            e11.append(cbor.cbor_text(x11))
+        keys.append("anomalyIds")
+        vals.append(cbor.cbor_list(e11))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize ListDomainAccessGrantsForOrganizationInput to a CBOR map (member wire name -> value, model order).
 def list_domain_access_grants_for_organization_input_to_cbor(ListDomainAccessGrantsForOrganizationInput v) -> cbor.CborValue:
     list[str] keys = []
@@ -2430,6 +4520,52 @@ def list_domains_input_to_cbor(ListDomainsInput v) -> cbor.CborValue:
         vals.append(cbor.cbor_int(u1))
     return cbor.cbor_map(keys, vals)
 
+# Serialize ListExperimentRunsInput to a CBOR map (member wire name -> value, model order).
+def list_experiment_runs_input_to_cbor(ListExperimentRunsInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("experimentId")
+    vals.append(cbor.cbor_text(v.experimentId))
+    if v.maxResults.is_some():
+        auto u0 = v.maxResults.unwrap()
+        keys.append("maxResults")
+        vals.append(cbor.cbor_int(u0))
+    if v.nextToken.is_some():
+        auto u1 = v.nextToken.unwrap()
+        keys.append("nextToken")
+        vals.append(cbor.cbor_text(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ListExperimentsInput to a CBOR map (member wire name -> value, model order).
+def list_experiments_input_to_cbor(ListExperimentsInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.maxResults.is_some():
+        auto u0 = v.maxResults.unwrap()
+        keys.append("maxResults")
+        vals.append(cbor.cbor_int(u0))
+    if v.nextToken.is_some():
+        auto u1 = v.nextToken.unwrap()
+        keys.append("nextToken")
+        vals.append(cbor.cbor_text(u1))
+    if v.experimentType.is_some():
+        auto u2 = v.experimentType.unwrap()
+        keys.append("experimentType")
+        vals.append(cbor.cbor_text(u2))
+    if v.targetServiceName.is_some():
+        auto u3 = v.targetServiceName.unwrap()
+        keys.append("targetServiceName")
+        vals.append(cbor.cbor_text(u3))
+    if v.createdAfter.is_some():
+        auto u4 = v.createdAfter.unwrap()
+        keys.append("createdAfter")
+        vals.append(cbor.cbor_timestamp(datetime.to_timestamp(u4)))
+    if v.createdBefore.is_some():
+        auto u5 = v.createdBefore.unwrap()
+        keys.append("createdBefore")
+        vals.append(cbor.cbor_timestamp(datetime.to_timestamp(u5)))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize ListIntegrationsInput to a CBOR map (member wire name -> value, model order).
 def list_integrations_input_to_cbor(ListIntegrationsInput v) -> cbor.CborValue:
     list[str] keys = []
@@ -2456,6 +4592,45 @@ def list_integrations_input_to_cbor(ListIntegrationsInput v) -> cbor.CborValue:
         vals.append(cbor.cbor_int(u4))
     return cbor.cbor_map(keys, vals)
 
+# Serialize ListLookupsRequest to a CBOR map (member wire name -> value, model order).
+def list_lookups_request_to_cbor(ListLookupsRequest v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.maxResults.is_some():
+        auto u0 = v.maxResults.unwrap()
+        keys.append("maxResults")
+        vals.append(cbor.cbor_int(u0))
+    if v.nextToken.is_some():
+        auto u1 = v.nextToken.unwrap()
+        keys.append("nextToken")
+        vals.append(cbor.cbor_text(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ListObservationsInput to a CBOR map (member wire name -> value, model order).
+def list_observations_input_to_cbor(ListObservationsInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.filters.is_some():
+        auto u0 = v.filters.unwrap()
+        keys.append("filters")
+        vals.append(observation_filters_to_cbor(u0))
+    if v.maxResults.is_some():
+        auto u1 = v.maxResults.unwrap()
+        keys.append("maxResults")
+        vals.append(cbor.cbor_int(u1))
+    if v.nextToken.is_some():
+        auto u2 = v.nextToken.unwrap()
+        keys.append("nextToken")
+        vals.append(cbor.cbor_text(u2))
+    if v.observationIds.is_some():
+        auto u3 = v.observationIds.unwrap()
+        list[cbor.CborValue] e4 = []
+        for x4 in u3:
+            e4.append(cbor.cbor_text(x4))
+        keys.append("observationIds")
+        vals.append(cbor.cbor_list(e4))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize ListOmniDashboardsInput to a CBOR map (member wire name -> value, model order).
 def list_omni_dashboards_input_to_cbor(ListOmniDashboardsInput v) -> cbor.CborValue:
     list[str] keys = []
@@ -2474,6 +4649,34 @@ def list_omni_dashboards_input_to_cbor(ListOmniDashboardsInput v) -> cbor.CborVa
         auto u2 = v.maxResults.unwrap()
         keys.append("maxResults")
         vals.append(cbor.cbor_int(u2))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ListOmniSlosInput to a CBOR map (member wire name -> value, model order).
+def list_omni_slos_input_to_cbor(ListOmniSlosInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("spaceId")
+    vals.append(cbor.cbor_text(v.spaceId))
+    if v.filterCriteria.is_some():
+        auto u0 = v.filterCriteria.unwrap()
+        keys.append("filterCriteria")
+        vals.append(slo_filter_criteria_to_cbor(u0))
+    if v.sortBy.is_some():
+        auto u1 = v.sortBy.unwrap()
+        keys.append("sortBy")
+        vals.append(cbor.cbor_text(u1))
+    if v.sortOrder.is_some():
+        auto u2 = v.sortOrder.unwrap()
+        keys.append("sortOrder")
+        vals.append(cbor.cbor_text(u2))
+    if v.nextToken.is_some():
+        auto u3 = v.nextToken.unwrap()
+        keys.append("nextToken")
+        vals.append(cbor.cbor_text(u3))
+    if v.maxResults.is_some():
+        auto u4 = v.maxResults.unwrap()
+        keys.append("maxResults")
+        vals.append(cbor.cbor_int(u4))
     return cbor.cbor_map(keys, vals)
 
 # Serialize ListSpacesForOrganizationInput to a CBOR map (member wire name -> value, model order).
@@ -2717,6 +4920,37 @@ def o_auth_code_credential_to_cbor(OAuthCodeCredential v) -> cbor.CborValue:
     vals.append(cbor.cbor_text(v.authCode))
     return cbor.cbor_map(keys, vals)
 
+# Serialize ObservationFilters to a CBOR map (member wire name -> value, model order).
+def observation_filters_to_cbor(ObservationFilters v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.status.is_some():
+        auto u0 = v.status.unwrap()
+        list[cbor.CborValue] e1 = []
+        for x1 in u0:
+            e1.append(cbor.cbor_text(x1))
+        keys.append("status")
+        vals.append(cbor.cbor_list(e1))
+    if v.severity.is_some():
+        auto u2 = v.severity.unwrap()
+        list[cbor.CborValue] e3 = []
+        for x3 in u2:
+            e3.append(cbor.cbor_text(x3))
+        keys.append("severity")
+        vals.append(cbor.cbor_list(e3))
+    if v.services.is_some():
+        auto u4 = v.services.unwrap()
+        list[cbor.CborValue] e5 = []
+        for x5 in u4:
+            e5.append(cbor.cbor_text(x5))
+        keys.append("services")
+        vals.append(cbor.cbor_list(e5))
+    if v.timeRange.is_some():
+        auto u6 = v.timeRange.unwrap()
+        keys.append("timeRange")
+        vals.append(intelligence_time_range_to_cbor(u6))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize OrganizationAccessGrantPrincipal to a CBOR map (member wire name -> value, model order).
 def organization_access_grant_principal_to_cbor(OrganizationAccessGrantPrincipal v) -> cbor.CborValue:
     list[str] keys = []
@@ -2736,22 +4970,109 @@ def organization_access_grant_principal_to_cbor(OrganizationAccessGrantPrincipal
         vals.append(cbor.cbor_list(e2))
     return cbor.cbor_map(keys, vals)
 
+# Serialize PutExperimentRunResultsInput to a CBOR map (member wire name -> value, model order).
+def put_experiment_run_results_input_to_cbor(PutExperimentRunResultsInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("experimentId")
+    vals.append(cbor.cbor_text(v.experimentId))
+    keys.append("runId")
+    vals.append(cbor.cbor_text(v.runId))
+    if v.clientToken.is_some():
+        auto u0 = v.clientToken.unwrap()
+        keys.append("clientToken")
+        vals.append(cbor.cbor_text(u0))
+    if v.run.is_some():
+        auto u1 = v.run.unwrap()
+        keys.append("run")
+        vals.append(reported_run_info_to_cbor(u1))
+    list[cbor.CborValue] e2 = []
+    for x2 in v.results:
+        e2.append(experiment_case_result_to_cbor(x2))
+    keys.append("results")
+    vals.append(cbor.cbor_list(e2))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize PutIntelligenceConfigurationInput to a CBOR map (member wire name -> value, model order).
 def put_intelligence_configuration_input_to_cbor(PutIntelligenceConfigurationInput v) -> cbor.CborValue:
     list[str] keys = []
     list[cbor.CborValue] vals = []
+    if v.intelligenceEnabled.is_some():
+        auto u0 = v.intelligenceEnabled.unwrap()
+        keys.append("intelligenceEnabled")
+        vals.append(cbor.cbor_bool(u0))
     if v.kmsKeyArn.is_some():
-        auto u0 = v.kmsKeyArn.unwrap()
+        auto u1 = v.kmsKeyArn.unwrap()
         keys.append("kmsKeyArn")
-        vals.append(cbor.cbor_text(u0))
+        vals.append(cbor.cbor_text(u1))
     if v.removeKmsKey.is_some():
-        auto u1 = v.removeKmsKey.unwrap()
+        auto u2 = v.removeKmsKey.unwrap()
         keys.append("removeKmsKey")
-        vals.append(cbor.cbor_bool(u1))
+        vals.append(cbor.cbor_bool(u2))
     if v.clientToken.is_some():
-        auto u2 = v.clientToken.unwrap()
+        auto u3 = v.clientToken.unwrap()
         keys.append("clientToken")
-        vals.append(cbor.cbor_text(u2))
+        vals.append(cbor.cbor_text(u3))
+    if v.notificationTargets.is_some():
+        auto u4 = v.notificationTargets.unwrap()
+        list[cbor.CborValue] e5 = []
+        for x5 in u4:
+            e5.append(intelligence_notification_target_entry_to_cbor(x5))
+        keys.append("notificationTargets")
+        vals.append(cbor.cbor_list(e5))
+    if v.autoInvestigations.is_some():
+        auto u6 = v.autoInvestigations.unwrap()
+        list[cbor.CborValue] e7 = []
+        for x7 in u6:
+            e7.append(auto_investigation_entry_to_cbor(x7))
+        keys.append("autoInvestigations")
+        vals.append(cbor.cbor_list(e7))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ReportedRunInfo to a CBOR map (member wire name -> value, model order).
+def reported_run_info_to_cbor(ReportedRunInfo v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("producer")
+    vals.append(experiment_producer_to_cbor(v.producer))
+    if v.rule.is_some():
+        auto u0 = v.rule.unwrap()
+        keys.append("rule")
+        vals.append(experiment_rule_to_cbor(u0))
+    if v.control.is_some():
+        auto u1 = v.control.unwrap()
+        keys.append("control")
+        vals.append(control_source_to_cbor(u1))
+    if v.evaluators.is_some():
+        auto u2 = v.evaluators.unwrap()
+        list[cbor.CborValue] e3 = []
+        for x3 in u2:
+            e3.append(experiment_evaluator_to_cbor(x3))
+        keys.append("evaluators")
+        vals.append(cbor.cbor_list(e3))
+    if v.target.is_some():
+        auto u4 = v.target.unwrap()
+        keys.append("target")
+        vals.append(target_config_to_cbor(u4))
+    keys.append("dataset")
+    vals.append(experiment_run_dataset_to_cbor(v.dataset))
+    if v.metadata.is_some():
+        auto u5 = v.metadata.unwrap()
+        list[str] mk6 = []
+        list[cbor.CborValue] mv6 = []
+        for k6 in sorted(u5.keys()):
+            mk6.append(k6)
+            mv6.append(cbor.cbor_text(u5[k6]))
+        keys.append("metadata")
+        vals.append(cbor.cbor_map(mk6, mv6))
+    if v.description.is_some():
+        auto u7 = v.description.unwrap()
+        keys.append("description")
+        vals.append(cbor.cbor_text(u7))
+    if v.startedAt.is_some():
+        auto u8 = v.startedAt.unwrap()
+        keys.append("startedAt")
+        vals.append(cbor.cbor_timestamp(datetime.to_timestamp(u8)))
     return cbor.cbor_map(keys, vals)
 
 # Serialize ResourceScope to a CBOR map (member wire name -> value, model order).
@@ -2818,6 +5139,77 @@ def rule_to_cbor(Rule v) -> cbor.CborValue:
         auto u0 = v.telemetryRule.unwrap()
         keys.append("telemetryRule")
         vals.append(telemetry_rule_to_cbor(u0))
+    if v.sloRule.is_some():
+        auto u1 = v.sloRule.unwrap()
+        keys.append("sloRule")
+        vals.append(slo_rule_to_cbor(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize RuleThreshold to a CBOR map (member wire name -> value, model order).
+def rule_threshold_to_cbor(RuleThreshold v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.minScore.is_some():
+        auto u0 = v.minScore.unwrap()
+        keys.append("minScore")
+        vals.append(cbor.cbor_double(u0))
+    if v.maxScore.is_some():
+        auto u1 = v.maxScore.unwrap()
+        keys.append("maxScore")
+        vals.append(cbor.cbor_double(u1))
+    if v.passLabels.is_some():
+        auto u2 = v.passLabels.unwrap()
+        list[cbor.CborValue] e3 = []
+        for x3 in u2:
+            e3.append(cbor.cbor_text(x3))
+        keys.append("passLabels")
+        vals.append(cbor.cbor_list(e3))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize RunGate to a CBOR map (member wire name -> value, model order).
+def run_gate_to_cbor(RunGate v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("metric")
+    vals.append(run_metric_to_cbor(v.metric))
+    if v.bound.is_some():
+        auto u0 = v.bound.unwrap()
+        keys.append("bound")
+        vals.append(gate_bound_to_cbor(u0))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize RunMetric to a CBOR map (member wire name -> value, model order).
+def run_metric_to_cbor(RunMetric v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.passRate.is_some():
+        auto u0 = v.passRate.unwrap()
+        keys.append("passRate")
+        vals.append(unit_to_cbor(u0))
+    if v.notScoredRate.is_some():
+        auto u1 = v.notScoredRate.unwrap()
+        keys.append("notScoredRate")
+        vals.append(unit_to_cbor(u1))
+    if v.evaluatorAverage.is_some():
+        auto u2 = v.evaluatorAverage.unwrap()
+        keys.append("evaluatorAverage")
+        vals.append(evaluator_ref_to_cbor(u2))
+    if v.regressedCases.is_some():
+        auto u3 = v.regressedCases.unwrap()
+        keys.append("regressedCases")
+        vals.append(unit_to_cbor(u3))
+    if v.fixedCases.is_some():
+        auto u4 = v.fixedCases.unwrap()
+        keys.append("fixedCases")
+        vals.append(unit_to_cbor(u4))
+    if v.regressedScores.is_some():
+        auto u5 = v.regressedScores.unwrap()
+        keys.append("regressedScores")
+        vals.append(unit_to_cbor(u5))
+    if v.unpairedCaseRate.is_some():
+        auto u6 = v.unpairedCaseRate.unwrap()
+        keys.append("unpairedCaseRate")
+        vals.append(unit_to_cbor(u6))
     return cbor.cbor_map(keys, vals)
 
 # Serialize ScopedActions to a CBOR map (member wire name -> value, model order).
@@ -2850,6 +5242,14 @@ def scoped_actions_to_cbor(ScopedActions v) -> cbor.CborValue:
         vals.append(cbor.cbor_map(mk4, mv4))
     return cbor.cbor_map(keys, vals)
 
+# Serialize ScoringError to a CBOR map (member wire name -> value, model order).
+def scoring_error_to_cbor(ScoringError v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("code")
+    vals.append(cbor.cbor_text(v.code))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize SearchPrincipalsInput to a CBOR map (member wire name -> value, model order).
 def search_principals_input_to_cbor(SearchPrincipalsInput v) -> cbor.CborValue:
     list[str] keys = []
@@ -2868,6 +5268,257 @@ def search_principals_input_to_cbor(SearchPrincipalsInput v) -> cbor.CborValue:
         vals.append(cbor.cbor_text(u1))
     return cbor.cbor_map(keys, vals)
 
+# Serialize Sli to a CBOR map (member wire name -> value, model order).
+def sli_to_cbor(Sli v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.events.is_some():
+        auto u0 = v.events.unwrap()
+        keys.append("events")
+        vals.append(sli_events_to_cbor(u0))
+    if v.periods.is_some():
+        auto u1 = v.periods.unwrap()
+        keys.append("periods")
+        vals.append(sli_periods_to_cbor(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SliEvents to a CBOR map (member wire name -> value, model order).
+def sli_events_to_cbor(SliEvents v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.bad.is_some():
+        auto u0 = v.bad.unwrap()
+        keys.append("bad")
+        vals.append(alert_rule_query_to_cbor(u0))
+    if v.good.is_some():
+        auto u1 = v.good.unwrap()
+        keys.append("good")
+        vals.append(alert_rule_query_to_cbor(u1))
+    keys.append("total")
+    vals.append(alert_rule_query_to_cbor(v.total))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SliPeriodCondition to a CBOR map (member wire name -> value, model order).
+def sli_period_condition_to_cbor(SliPeriodCondition v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("comparator")
+    vals.append(cbor.cbor_text(v.comparator))
+    keys.append("threshold")
+    vals.append(cbor.cbor_double(v.threshold))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SliPeriods to a CBOR map (member wire name -> value, model order).
+def sli_periods_to_cbor(SliPeriods v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.periodMinutes.is_some():
+        auto u0 = v.periodMinutes.unwrap()
+        keys.append("periodMinutes")
+        vals.append(cbor.cbor_int(u0))
+    keys.append("query")
+    vals.append(alert_rule_query_to_cbor(v.query))
+    if v.good.is_some():
+        auto u1 = v.good.unwrap()
+        keys.append("good")
+        vals.append(sli_period_condition_to_cbor(u1))
+    if v.bad.is_some():
+        auto u2 = v.bad.unwrap()
+        keys.append("bad")
+        vals.append(sli_period_condition_to_cbor(u2))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SloAlertCondition to a CBOR map (member wire name -> value, model order).
+def slo_alert_condition_to_cbor(SloAlertCondition v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.burnRate.is_some():
+        auto u0 = v.burnRate.unwrap()
+        keys.append("burnRate")
+        vals.append(slo_burn_rate_condition_to_cbor(u0))
+    if v.errorBudget.is_some():
+        auto u1 = v.errorBudget.unwrap()
+        keys.append("errorBudget")
+        vals.append(slo_error_budget_condition_to_cbor(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SloBurnRateCondition to a CBOR map (member wire name -> value, model order).
+def slo_burn_rate_condition_to_cbor(SloBurnRateCondition v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("windowMinutes")
+    vals.append(cbor.cbor_int(v.windowMinutes))
+    if v.shortWindowMinutes.is_some():
+        auto u0 = v.shortWindowMinutes.unwrap()
+        keys.append("shortWindowMinutes")
+        vals.append(cbor.cbor_int(u0))
+    if v.warningThreshold.is_some():
+        auto u1 = v.warningThreshold.unwrap()
+        keys.append("warningThreshold")
+        vals.append(cbor.cbor_double(u1))
+    if v.criticalThreshold.is_some():
+        auto u2 = v.criticalThreshold.unwrap()
+        keys.append("criticalThreshold")
+        vals.append(cbor.cbor_double(u2))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SloCalendarWindow to a CBOR map (member wire name -> value, model order).
+def slo_calendar_window_to_cbor(SloCalendarWindow v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("unit")
+    vals.append(cbor.cbor_text(v.unit))
+    if v.weekStartDay.is_some():
+        auto u0 = v.weekStartDay.unwrap()
+        keys.append("weekStartDay")
+        vals.append(cbor.cbor_text(u0))
+    if v.timeZone.is_some():
+        auto u1 = v.timeZone.unwrap()
+        keys.append("timeZone")
+        vals.append(cbor.cbor_text(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SloErrorBudgetCondition to a CBOR map (member wire name -> value, model order).
+def slo_error_budget_condition_to_cbor(SloErrorBudgetCondition v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.warningThreshold.is_some():
+        auto u0 = v.warningThreshold.unwrap()
+        keys.append("warningThreshold")
+        vals.append(cbor.cbor_double(u0))
+    if v.criticalThreshold.is_some():
+        auto u1 = v.criticalThreshold.unwrap()
+        keys.append("criticalThreshold")
+        vals.append(cbor.cbor_double(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SloFilterCriteria to a CBOR map (member wire name -> value, model order).
+def slo_filter_criteria_to_cbor(SloFilterCriteria v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.namePrefix.is_some():
+        auto u0 = v.namePrefix.unwrap()
+        keys.append("namePrefix")
+        vals.append(cbor.cbor_text(u0))
+    if v.names.is_some():
+        auto u1 = v.names.unwrap()
+        list[cbor.CborValue] e2 = []
+        for x2 in u1:
+            e2.append(cbor.cbor_text(x2))
+        keys.append("names")
+        vals.append(cbor.cbor_list(e2))
+    if v.ids.is_some():
+        auto u3 = v.ids.unwrap()
+        list[cbor.CborValue] e4 = []
+        for x4 in u3:
+            e4.append(cbor.cbor_text(x4))
+        keys.append("ids")
+        vals.append(cbor.cbor_list(e4))
+    if v.stateValue.is_some():
+        auto u5 = v.stateValue.unwrap()
+        list[cbor.CborValue] e6 = []
+        for x6 in u5:
+            e6.append(cbor.cbor_text(x6))
+        keys.append("stateValue")
+        vals.append(cbor.cbor_list(e6))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SloObjective to a CBOR map (member wire name -> value, model order).
+def slo_objective_to_cbor(SloObjective v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("target")
+    vals.append(cbor.cbor_double(v.target))
+    if v.warningBudgetConsumedRatio.is_some():
+        auto u0 = v.warningBudgetConsumedRatio.unwrap()
+        keys.append("warningBudgetConsumedRatio")
+        vals.append(cbor.cbor_double(u0))
+    keys.append("timeWindow")
+    vals.append(slo_time_window_to_cbor(v.timeWindow))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SloReportBurnRateInput to a CBOR map (member wire name -> value, model order).
+def slo_report_burn_rate_input_to_cbor(SloReportBurnRateInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.windowMinutes.is_some():
+        auto u0 = v.windowMinutes.unwrap()
+        keys.append("windowMinutes")
+        vals.append(cbor.cbor_int(u0))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SloRollingWindow to a CBOR map (member wire name -> value, model order).
+def slo_rolling_window_to_cbor(SloRollingWindow v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("days")
+    vals.append(cbor.cbor_int(v.days))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SloRule to a CBOR map (member wire name -> value, model order).
+def slo_rule_to_cbor(SloRule v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.sloId.is_some():
+        auto u0 = v.sloId.unwrap()
+        keys.append("sloId")
+        vals.append(cbor.cbor_text(u0))
+    if v.condition.is_some():
+        auto u1 = v.condition.unwrap()
+        keys.append("condition")
+        vals.append(slo_alert_condition_to_cbor(u1))
+    if v.evaluation.is_some():
+        auto u2 = v.evaluation.unwrap()
+        keys.append("evaluation")
+        vals.append(alert_evaluation_to_cbor(u2))
+    if v.noData.is_some():
+        auto u3 = v.noData.unwrap()
+        keys.append("noData")
+        vals.append(no_data_to_cbor(u3))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SloServiceAttributes to a CBOR map (member wire name -> value, model order).
+def slo_service_attributes_to_cbor(SloServiceAttributes v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("serviceName")
+    vals.append(cbor.cbor_text(v.serviceName))
+    if v.serviceNamespace.is_some():
+        auto u0 = v.serviceNamespace.unwrap()
+        keys.append("serviceNamespace")
+        vals.append(cbor.cbor_text(u0))
+    if v.cloudProvider.is_some():
+        auto u1 = v.cloudProvider.unwrap()
+        keys.append("cloudProvider")
+        vals.append(cbor.cbor_text(u1))
+    if v.cloudAccountId.is_some():
+        auto u2 = v.cloudAccountId.unwrap()
+        keys.append("cloudAccountId")
+        vals.append(cbor.cbor_text(u2))
+    if v.cloudRegion.is_some():
+        auto u3 = v.cloudRegion.unwrap()
+        keys.append("cloudRegion")
+        vals.append(cbor.cbor_text(u3))
+    if v.deploymentEnvironmentName.is_some():
+        auto u4 = v.deploymentEnvironmentName.unwrap()
+        keys.append("deploymentEnvironmentName")
+        vals.append(cbor.cbor_text(u4))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SloTimeWindow to a CBOR map (member wire name -> value, model order).
+def slo_time_window_to_cbor(SloTimeWindow v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.rolling.is_some():
+        auto u0 = v.rolling.unwrap()
+        keys.append("rolling")
+        vals.append(slo_rolling_window_to_cbor(u0))
+    if v.calendar.is_some():
+        auto u1 = v.calendar.unwrap()
+        keys.append("calendar")
+        vals.append(slo_calendar_window_to_cbor(u1))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize SpaceCredentialRequestContext to a CBOR map (member wire name -> value, model order).
 def space_credential_request_context_to_cbor(SpaceCredentialRequestContext v) -> cbor.CborValue:
     list[str] keys = []
@@ -2884,6 +5535,69 @@ def space_credential_request_context_to_cbor(SpaceCredentialRequestContext v) ->
         auto u2 = v.targetAccountId.unwrap()
         keys.append("targetAccountId")
         vals.append(cbor.cbor_text(u2))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SpaceDataAccessRoleConfiguration to a CBOR map (member wire name -> value, model order).
+def space_data_access_role_configuration_to_cbor(SpaceDataAccessRoleConfiguration v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.includePolicies.is_some():
+        auto u0 = v.includePolicies.unwrap()
+        list[cbor.CborValue] e1 = []
+        for x1 in u0:
+            e1.append(cbor.cbor_text(x1))
+        keys.append("includePolicies")
+        vals.append(cbor.cbor_list(e1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SpaceIdentityCenterConfiguration to a CBOR map (member wire name -> value, model order).
+def space_identity_center_configuration_to_cbor(SpaceIdentityCenterConfiguration v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("region")
+    vals.append(cbor.cbor_text(v.region))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize StartExperimentRunInput to a CBOR map (member wire name -> value, model order).
+def start_experiment_run_input_to_cbor(StartExperimentRunInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("experimentId")
+    vals.append(cbor.cbor_text(v.experimentId))
+    if v.clientToken.is_some():
+        auto u0 = v.clientToken.unwrap()
+        keys.append("clientToken")
+        vals.append(cbor.cbor_text(u0))
+    if v.rule.is_some():
+        auto u1 = v.rule.unwrap()
+        keys.append("rule")
+        vals.append(experiment_rule_to_cbor(u1))
+    list[cbor.CborValue] e2 = []
+    for x2 in v.evaluators:
+        e2.append(experiment_evaluator_to_cbor(x2))
+    keys.append("evaluators")
+    vals.append(cbor.cbor_list(e2))
+    keys.append("target")
+    vals.append(target_config_to_cbor(v.target))
+    keys.append("dataset")
+    vals.append(experiment_run_dataset_to_cbor(v.dataset))
+    if v.control.is_some():
+        auto u3 = v.control.unwrap()
+        keys.append("control")
+        vals.append(control_source_to_cbor(u3))
+    if v.metadata.is_some():
+        auto u4 = v.metadata.unwrap()
+        list[str] mk5 = []
+        list[cbor.CborValue] mv5 = []
+        for k5 in sorted(u4.keys()):
+            mk5.append(k5)
+            mv5.append(cbor.cbor_text(u4[k5]))
+        keys.append("metadata")
+        vals.append(cbor.cbor_map(mk5, mv5))
+    if v.description.is_some():
+        auto u6 = v.description.unwrap()
+        keys.append("description")
+        vals.append(cbor.cbor_text(u6))
     return cbor.cbor_map(keys, vals)
 
 # Serialize StartTelemetryQueryRequest to a CBOR map (member wire name -> value, model order).
@@ -2906,6 +5620,20 @@ def start_telemetry_query_session_request_to_cbor(StartTelemetryQuerySessionRequ
         vals.append(cbor.cbor_text(u0))
     return cbor.cbor_map(keys, vals)
 
+# Serialize StopExperimentRunInput to a CBOR map (member wire name -> value, model order).
+def stop_experiment_run_input_to_cbor(StopExperimentRunInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("experimentId")
+    vals.append(cbor.cbor_text(v.experimentId))
+    keys.append("runId")
+    vals.append(cbor.cbor_text(v.runId))
+    if v.detail.is_some():
+        auto u0 = v.detail.unwrap()
+        keys.append("detail")
+        vals.append(cbor.cbor_text(u0))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize StopTelemetryQueryRequest to a CBOR map (member wire name -> value, model order).
 def stop_telemetry_query_request_to_cbor(StopTelemetryQueryRequest v) -> cbor.CborValue:
     list[str] keys = []
@@ -2920,6 +5648,50 @@ def stop_telemetry_query_session_request_to_cbor(StopTelemetryQuerySessionReques
     list[cbor.CborValue] vals = []
     keys.append("sessionId")
     vals.append(cbor.cbor_text(v.sessionId))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize SubmitFeedbackInput to a CBOR map (member wire name -> value, model order).
+def submit_feedback_input_to_cbor(SubmitFeedbackInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("text")
+    vals.append(cbor.cbor_text(v.text))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize TargetConfig to a CBOR map (member wire name -> value, model order).
+def target_config_to_cbor(TargetConfig v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.agentCoreRuntime.is_some():
+        auto u0 = v.agentCoreRuntime.unwrap()
+        keys.append("agentCoreRuntime")
+        vals.append(agent_core_runtime_target_to_cbor(u0))
+    if v.httpsEndpoint.is_some():
+        auto u1 = v.httpsEndpoint.unwrap()
+        keys.append("httpsEndpoint")
+        vals.append(https_endpoint_target_to_cbor(u1))
+    if v.custom.is_some():
+        auto u2 = v.custom.unwrap()
+        keys.append("custom")
+        vals.append(custom_target_to_cbor(u2))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize TargetDefinition to a CBOR map (member wire name -> value, model order).
+def target_definition_to_cbor(TargetDefinition v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.agentCoreRuntime.is_some():
+        auto u0 = v.agentCoreRuntime.unwrap()
+        keys.append("agentCoreRuntime")
+        vals.append(agent_core_runtime_definition_to_cbor(u0))
+    if v.httpsEndpoint.is_some():
+        auto u1 = v.httpsEndpoint.unwrap()
+        keys.append("httpsEndpoint")
+        vals.append(https_endpoint_definition_to_cbor(u1))
+    if v.custom.is_some():
+        auto u2 = v.custom.unwrap()
+        keys.append("custom")
+        vals.append(unit_to_cbor(u2))
     return cbor.cbor_map(keys, vals)
 
 # Serialize TelemetryRule to a CBOR map (member wire name -> value, model order).
@@ -2942,6 +5714,12 @@ def telemetry_rule_to_cbor(TelemetryRule v) -> cbor.CborValue:
         auto u3 = v.noData.unwrap()
         keys.append("noData")
         vals.append(no_data_to_cbor(u3))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize Unit to a CBOR map (member wire name -> value, model order).
+def unit_to_cbor(Unit v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
     return cbor.cbor_map(keys, vals)
 
 # Serialize UpdateAccessProfileInput to a CBOR map (member wire name -> value, model order).
@@ -3045,6 +5823,30 @@ def update_domain_input_to_cbor(UpdateDomainInput v) -> cbor.CborValue:
         vals.append(identity_provider_configuration_to_cbor(u3))
     return cbor.cbor_map(keys, vals)
 
+# Serialize UpdateExperimentInput to a CBOR map (member wire name -> value, model order).
+def update_experiment_input_to_cbor(UpdateExperimentInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("experimentId")
+    vals.append(cbor.cbor_text(v.experimentId))
+    if v.name.is_some():
+        auto u0 = v.name.unwrap()
+        keys.append("name")
+        vals.append(cbor.cbor_text(u0))
+    if v.description.is_some():
+        auto u1 = v.description.unwrap()
+        keys.append("description")
+        vals.append(cbor.cbor_text(u1))
+    if v.experimentConfig.is_some():
+        auto u2 = v.experimentConfig.unwrap()
+        keys.append("experimentConfig")
+        vals.append(experiment_config_to_cbor(u2))
+    if v.baselineRunId.is_some():
+        auto u3 = v.baselineRunId.unwrap()
+        keys.append("baselineRunId")
+        vals.append(cbor.cbor_text(u3))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize UpdateIntegrationInput to a CBOR map (member wire name -> value, model order).
 def update_integration_input_to_cbor(UpdateIntegrationInput v) -> cbor.CborValue:
     list[str] keys = []
@@ -3070,6 +5872,30 @@ def update_integration_input_to_cbor(UpdateIntegrationInput v) -> cbor.CborValue
         vals.append(cbor.cbor_text(u3))
     return cbor.cbor_map(keys, vals)
 
+# Serialize UpdateLookupRequest to a CBOR map (member wire name -> value, model order).
+def update_lookup_request_to_cbor(UpdateLookupRequest v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("identifier")
+    vals.append(cbor.cbor_text(v.identifier))
+    if v.description.is_some():
+        auto u0 = v.description.unwrap()
+        keys.append("description")
+        vals.append(cbor.cbor_text(u0))
+    if v.body.is_some():
+        auto u1 = v.body.unwrap()
+        keys.append("body")
+        vals.append(cbor.cbor_text(u1))
+    if v.queryId.is_some():
+        auto u2 = v.queryId.unwrap()
+        keys.append("queryId")
+        vals.append(cbor.cbor_text(u2))
+    if v.kmsKeyArn.is_some():
+        auto u3 = v.kmsKeyArn.unwrap()
+        keys.append("kmsKeyArn")
+        vals.append(cbor.cbor_text(u3))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize UpdateOmniDashboardInput to a CBOR map (member wire name -> value, model order).
 def update_omni_dashboard_input_to_cbor(UpdateOmniDashboardInput v) -> cbor.CborValue:
     list[str] keys = []
@@ -3092,24 +5918,58 @@ def update_omni_dashboard_input_to_cbor(UpdateOmniDashboardInput v) -> cbor.Cbor
         vals.append(cbor.cbor_text(u2))
     return cbor.cbor_map(keys, vals)
 
+# Serialize UpdateOmniSloInput to a CBOR map (member wire name -> value, model order).
+def update_omni_slo_input_to_cbor(UpdateOmniSloInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("spaceId")
+    vals.append(cbor.cbor_text(v.spaceId))
+    keys.append("sloId")
+    vals.append(cbor.cbor_text(v.sloId))
+    if v.name.is_some():
+        auto u0 = v.name.unwrap()
+        keys.append("name")
+        vals.append(cbor.cbor_text(u0))
+    if v.description.is_some():
+        auto u1 = v.description.unwrap()
+        keys.append("description")
+        vals.append(cbor.cbor_text(u1))
+    if v.serviceAttributes.is_some():
+        auto u2 = v.serviceAttributes.unwrap()
+        keys.append("serviceAttributes")
+        vals.append(slo_service_attributes_to_cbor(u2))
+    if v.sli.is_some():
+        auto u3 = v.sli.unwrap()
+        keys.append("sli")
+        vals.append(sli_to_cbor(u3))
+    if v.objective.is_some():
+        auto u4 = v.objective.unwrap()
+        keys.append("objective")
+        vals.append(slo_objective_to_cbor(u4))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize UpdateSpaceInput to a CBOR map (member wire name -> value, model order).
 def update_space_input_to_cbor(UpdateSpaceInput v) -> cbor.CborValue:
     list[str] keys = []
     list[cbor.CborValue] vals = []
     keys.append("spaceId")
     vals.append(cbor.cbor_text(v.spaceId))
+    if v.identityCenterConfiguration.is_some():
+        auto u0 = v.identityCenterConfiguration.unwrap()
+        keys.append("identityCenterConfiguration")
+        vals.append(space_identity_center_configuration_to_cbor(u0))
     if v.name.is_some():
-        auto u0 = v.name.unwrap()
+        auto u1 = v.name.unwrap()
         keys.append("name")
-        vals.append(cbor.cbor_text(u0))
-    if v.agentCoreEvaluationRoleArn.is_some():
-        auto u1 = v.agentCoreEvaluationRoleArn.unwrap()
-        keys.append("agentCoreEvaluationRoleArn")
         vals.append(cbor.cbor_text(u1))
+    if v.agentCoreEvaluationRoleArn.is_some():
+        auto u2 = v.agentCoreEvaluationRoleArn.unwrap()
+        keys.append("agentCoreEvaluationRoleArn")
+        vals.append(cbor.cbor_text(u2))
     if v.encryptionConfiguration.is_some():
-        auto u2 = v.encryptionConfiguration.unwrap()
+        auto u3 = v.encryptionConfiguration.unwrap()
         keys.append("encryptionConfiguration")
-        vals.append(encryption_configuration_to_cbor(u2))
+        vals.append(encryption_configuration_to_cbor(u3))
     return cbor.cbor_map(keys, vals)
 
 # Serialize UpdateViewRequest to a CBOR map (member wire name -> value, model order).
@@ -3132,6 +5992,24 @@ def update_view_request_to_cbor(UpdateViewRequest v) -> cbor.CborValue:
 struct CloudWatchOmniClient:
     core.Credentials creds
     str region
+
+    # BatchGetOmniSloReport
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def batch_get_omni_slo_report(self, BatchGetOmniSloReportInput input) -> bytes:
+        auto body = cbor.cbor_encode(batch_get_omni_slo_report_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "BatchGetOmniSloReport", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # CompleteExperimentRun
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def complete_experiment_run(self, CompleteExperimentRunInput input) -> bytes:
+        auto body = cbor.cbor_encode(complete_experiment_run_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "CompleteExperimentRun", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # CreateAccessGrant
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
@@ -3187,6 +6065,15 @@ struct CloudWatchOmniClient:
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "CreateDomainForOrganization", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # CreateExperiment
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_experiment(self, CreateExperimentInput input) -> bytes:
+        auto body = cbor.cbor_encode(create_experiment_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "CreateExperiment", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # CreateIntegration
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def create_integration(self, CreateIntegrationInput input) -> bytes:
@@ -3194,6 +6081,15 @@ struct CloudWatchOmniClient:
         auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "CreateIntegration", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # CreateLookup
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_lookup(self, CreateLookupRequest input) -> bytes:
+        auto body = cbor.cbor_encode(create_lookup_request_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "CreateLookup", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # CreateOmniDashboard
@@ -3205,6 +6101,15 @@ struct CloudWatchOmniClient:
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "CreateOmniDashboard", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # CreateOmniSlo
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_omni_slo(self, CreateOmniSloInput input) -> bytes:
+        auto body = cbor.cbor_encode(create_omni_slo_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "CreateOmniSlo", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # CreateOneTimeDeepLinkCode
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def create_one_time_deep_link_code(self, CreateOneTimeDeepLinkCodeInput input) -> bytes:
@@ -3212,6 +6117,15 @@ struct CloudWatchOmniClient:
         auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "CreateOneTimeDeepLinkCode", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # CreateProvisioningRolesForOrganization
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_provisioning_roles_for_organization(self, CreateProvisioningRolesForOrganizationInput input) -> bytes:
+        auto body = cbor.cbor_encode(create_provisioning_roles_for_organization_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "CreateProvisioningRolesForOrganization", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # CreateSpace
@@ -3286,6 +6200,24 @@ struct CloudWatchOmniClient:
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "DeleteDomainForOrganization", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # DeleteExperiment
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ThrottlingException, ValidationException
+    def delete_experiment(self, DeleteExperimentInput input) -> bytes:
+        auto body = cbor.cbor_encode(delete_experiment_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "DeleteExperiment", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # DeleteExperimentRun
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_experiment_run(self, DeleteExperimentRunInput input) -> bytes:
+        auto body = cbor.cbor_encode(delete_experiment_run_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "DeleteExperimentRun", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # DeleteIntegration
     # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
     def delete_integration(self, DeleteIntegrationInput input) -> bytes:
@@ -3295,6 +6227,15 @@ struct CloudWatchOmniClient:
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "DeleteIntegration", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # DeleteLookup
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_lookup(self, DeleteLookupRequest input) -> bytes:
+        auto body = cbor.cbor_encode(delete_lookup_request_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "DeleteLookup", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # DeleteOmniDashboard
     # errors: AccessDeniedException, ConflictException, InternalServerException, ThrottlingException, ValidationException
     def delete_omni_dashboard(self, DeleteOmniDashboardInput input) -> bytes:
@@ -3302,6 +6243,15 @@ struct CloudWatchOmniClient:
         auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "DeleteOmniDashboard", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # DeleteOmniSlo
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ThrottlingException, ValidationException
+    def delete_omni_slo(self, DeleteOmniSloInput input) -> bytes:
+        auto body = cbor.cbor_encode(delete_omni_slo_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "DeleteOmniSlo", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # DeleteSpace
@@ -3385,6 +6335,24 @@ struct CloudWatchOmniClient:
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "GetDomainForOrganization", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # GetExperiment
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_experiment(self, GetExperimentInput input) -> bytes:
+        auto body = cbor.cbor_encode(get_experiment_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "GetExperiment", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # GetExperimentRun
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_experiment_run(self, GetExperimentRunInput input) -> bytes:
+        auto body = cbor.cbor_encode(get_experiment_run_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "GetExperimentRun", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # GetIntegration
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def get_integration(self, GetIntegrationInput input) -> bytes:
@@ -3403,6 +6371,24 @@ struct CloudWatchOmniClient:
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "GetIntelligenceConfiguration", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # GetLookup
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_lookup(self, GetLookupRequest input) -> bytes:
+        auto body = cbor.cbor_encode(get_lookup_request_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "GetLookup", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # GetLookupData
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_lookup_data(self, GetLookupDataRequest input) -> bytes:
+        auto body = cbor.cbor_encode(get_lookup_data_request_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "GetLookupData", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # GetOmniDashboard
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def get_omni_dashboard(self, GetOmniDashboardInput input) -> bytes:
@@ -3410,6 +6396,15 @@ struct CloudWatchOmniClient:
         auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "GetOmniDashboard", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # GetOmniSlo
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_omni_slo(self, GetOmniSloInput input) -> bytes:
+        auto body = cbor.cbor_encode(get_omni_slo_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "GetOmniSlo", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # GetSpace
@@ -3428,6 +6423,15 @@ struct CloudWatchOmniClient:
         auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "GetSpaceCredentialsForOrganization", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # GetSpaceDataAccess
+    # errors: AccessDeniedException, InternalServerException, PolicyTooLargeException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_space_data_access(self, GetSpaceDataAccessInput input) -> bytes:
+        auto body = cbor.cbor_encode(get_space_data_access_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "GetSpaceDataAccess", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # GetTelemetryQueryResults
@@ -3475,6 +6479,15 @@ struct CloudWatchOmniClient:
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "ListAlerts", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # ListAnomalies
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_anomalies(self, ListAnomaliesInput input) -> bytes:
+        auto body = cbor.cbor_encode(list_anomalies_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "ListAnomalies", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # ListDomainAccessGrantsForOrganization
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def list_domain_access_grants_for_organization(self, ListDomainAccessGrantsForOrganizationInput input) -> bytes:
@@ -3493,6 +6506,24 @@ struct CloudWatchOmniClient:
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "ListDomains", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # ListExperimentRuns
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_experiment_runs(self, ListExperimentRunsInput input) -> bytes:
+        auto body = cbor.cbor_encode(list_experiment_runs_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "ListExperimentRuns", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # ListExperiments
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_experiments(self, ListExperimentsInput input) -> bytes:
+        auto body = cbor.cbor_encode(list_experiments_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "ListExperiments", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # ListIntegrations
     # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
     def list_integrations(self, ListIntegrationsInput input) -> bytes:
@@ -3502,6 +6533,24 @@ struct CloudWatchOmniClient:
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "ListIntegrations", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # ListLookups
+    # errors: InternalServerException, ThrottlingException, ValidationException
+    def list_lookups(self, ListLookupsRequest input) -> bytes:
+        auto body = cbor.cbor_encode(list_lookups_request_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "ListLookups", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # ListObservations
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_observations(self, ListObservationsInput input) -> bytes:
+        auto body = cbor.cbor_encode(list_observations_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "ListObservations", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # ListOmniDashboards
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def list_omni_dashboards(self, ListOmniDashboardsInput input) -> bytes:
@@ -3509,6 +6558,15 @@ struct CloudWatchOmniClient:
         auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "ListOmniDashboards", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # ListOmniSlos
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_omni_slos(self, ListOmniSlosInput input) -> bytes:
+        auto body = cbor.cbor_encode(list_omni_slos_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "ListOmniSlos", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # ListSpaces
@@ -3556,8 +6614,17 @@ struct CloudWatchOmniClient:
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "ListViews", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # PutExperimentRunResults
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def put_experiment_run_results(self, PutExperimentRunResultsInput input) -> bytes:
+        auto body = cbor.cbor_encode(put_experiment_run_results_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "PutExperimentRunResults", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # PutIntelligenceConfiguration
-    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ThrottlingException, ValidationException
     def put_intelligence_configuration(self, PutIntelligenceConfigurationInput input) -> bytes:
         auto body = cbor.cbor_encode(put_intelligence_configuration_input_to_cbor(input))
         auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
@@ -3572,6 +6639,15 @@ struct CloudWatchOmniClient:
         auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "SearchPrincipals", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # StartExperimentRun
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def start_experiment_run(self, StartExperimentRunInput input) -> bytes:
+        auto body = cbor.cbor_encode(start_experiment_run_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "StartExperimentRun", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # StartTelemetryQuery
@@ -3592,6 +6668,15 @@ struct CloudWatchOmniClient:
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "StartTelemetryQuerySession", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # StopExperimentRun
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def stop_experiment_run(self, StopExperimentRunInput input) -> bytes:
+        auto body = cbor.cbor_encode(stop_experiment_run_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "StopExperimentRun", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # StopTelemetryQuery
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def stop_telemetry_query(self, StopTelemetryQueryRequest input) -> bytes:
@@ -3608,6 +6693,15 @@ struct CloudWatchOmniClient:
         auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "StopTelemetryQuerySession", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # SubmitFeedback
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def submit_feedback(self, SubmitFeedbackInput input) -> bytes:
+        auto body = cbor.cbor_encode(submit_feedback_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "SubmitFeedback", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # UpdateAccessProfile
@@ -3646,6 +6740,15 @@ struct CloudWatchOmniClient:
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "UpdateDomainForOrganization", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # UpdateExperiment
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def update_experiment(self, UpdateExperimentInput input) -> bytes:
+        auto body = cbor.cbor_encode(update_experiment_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "UpdateExperiment", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # UpdateIntegration
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def update_integration(self, UpdateIntegrationInput input) -> bytes:
@@ -3655,6 +6758,15 @@ struct CloudWatchOmniClient:
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "UpdateIntegration", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # UpdateLookup
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def update_lookup(self, UpdateLookupRequest input) -> bytes:
+        auto body = cbor.cbor_encode(update_lookup_request_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "UpdateLookup", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # UpdateOmniDashboard
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def update_omni_dashboard(self, UpdateOmniDashboardInput input) -> bytes:
@@ -3662,6 +6774,15 @@ struct CloudWatchOmniClient:
         auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "UpdateOmniDashboard", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # UpdateOmniSlo
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def update_omni_slo(self, UpdateOmniSloInput input) -> bytes:
+        auto body = cbor.cbor_encode(update_omni_slo_input_to_cbor(input))
+        auto host = endpoints.regional_host(cloudwatch_omni_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(cloudwatch_omni_service(), self.region, host, "CloudWatchOmniFrontend", "UpdateOmniSlo", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # UpdateSpace

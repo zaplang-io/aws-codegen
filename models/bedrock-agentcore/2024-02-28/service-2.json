@@ -17,6 +17,41 @@
   "uid": "bedrock-agentcore-2024-02-28"
  },
  "operations": {
+  "AuthorizePaymentIntent": {
+   "name": "AuthorizePaymentIntent",
+   "http": {
+    "method": "POST",
+    "requestUri": "/payments/authorizePaymentIntent",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "AuthorizePaymentIntentRequest"
+   },
+   "output": {
+    "shape": "AuthorizePaymentIntentResponse"
+   },
+   "errors": [
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "InternalServerException"
+    }
+   ],
+   "idempotent": true
+  },
   "BatchCreateMemoryRecords": {
    "name": "BatchCreateMemoryRecords",
    "http": {
@@ -120,6 +155,76 @@
     }
    ]
   },
+  "CancelPaymentIntent": {
+   "name": "CancelPaymentIntent",
+   "http": {
+    "method": "POST",
+    "requestUri": "/payments/cancelPaymentIntent",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "CancelPaymentIntentRequest"
+   },
+   "output": {
+    "shape": "CancelPaymentIntentResponse"
+   },
+   "errors": [
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "InternalServerException"
+    }
+   ],
+   "idempotent": true
+  },
+  "CapturePaymentIntent": {
+   "name": "CapturePaymentIntent",
+   "http": {
+    "method": "POST",
+    "requestUri": "/payments/capturePaymentIntent",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "CapturePaymentIntentRequest"
+   },
+   "output": {
+    "shape": "CapturePaymentIntentResponse"
+   },
+   "errors": [
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "InternalServerException"
+    }
+   ],
+   "idempotent": true
+  },
   "CompleteResourceTokenAuth": {
    "name": "CompleteResourceTokenAuth",
    "http": {
@@ -190,6 +295,41 @@
      "shape": "InternalServerException"
     }
    ]
+  },
+  "CreateBuyerApprovalUrl": {
+   "name": "CreateBuyerApprovalUrl",
+   "http": {
+    "method": "POST",
+    "requestUri": "/payments/createBuyerApprovalUrl",
+    "responseCode": 201
+   },
+   "input": {
+    "shape": "CreateBuyerApprovalUrlRequest"
+   },
+   "output": {
+    "shape": "CreateBuyerApprovalUrlResponse"
+   },
+   "errors": [
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "InternalServerException"
+    }
+   ],
+   "idempotent": true
   },
   "CreateEvent": {
    "name": "CreateEvent",
@@ -269,6 +409,44 @@
     },
     {
      "shape": "SubscriptionRequiredException"
+    }
+   ],
+   "idempotent": true
+  },
+  "CreatePaymentIntent": {
+   "name": "CreatePaymentIntent",
+   "http": {
+    "method": "POST",
+    "requestUri": "/payments/createPaymentIntent",
+    "responseCode": 201
+   },
+   "input": {
+    "shape": "CreatePaymentIntentRequest"
+   },
+   "output": {
+    "shape": "CreatePaymentIntentResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServiceQuotaExceededException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "InternalServerException"
     }
    ],
    "idempotent": true
@@ -412,6 +590,44 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "InternalServerException"
+    }
+   ],
+   "idempotent": true
+  },
+  "DeleteDatasetGeneration": {
+   "name": "DeleteDatasetGeneration",
+   "http": {
+    "method": "DELETE",
+    "requestUri": "/datasets/{datasetId}/generations/{generationId}",
+    "responseCode": 202
+   },
+   "input": {
+    "shape": "DeleteDatasetGenerationRequest"
+   },
+   "output": {
+    "shape": "DeleteDatasetGenerationResponse"
+   },
+   "errors": [
+    {
+     "shape": "UnauthorizedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
     },
     {
      "shape": "InternalServerException"
@@ -710,6 +926,38 @@
     }
    ]
   },
+  "GetAgentInsight": {
+   "name": "GetAgentInsight",
+   "http": {
+    "method": "GET",
+    "requestUri": "/agentinsights/{agentInsightId}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetAgentInsightRequest"
+   },
+   "output": {
+    "shape": "GetAgentInsightResponse"
+   },
+   "errors": [
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "InternalServerException"
+    }
+   ],
+   "readonly": true
+  },
   "GetBatchEvaluation": {
    "name": "GetBatchEvaluation",
    "http": {
@@ -802,6 +1050,41 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "InternalServerException"
+    }
+   ],
+   "readonly": true
+  },
+  "GetDatasetGeneration": {
+   "name": "GetDatasetGeneration",
+   "http": {
+    "method": "GET",
+    "requestUri": "/datasets/{datasetId}/generations/{generationId}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetDatasetGenerationRequest"
+   },
+   "output": {
+    "shape": "GetDatasetGenerationResponse"
+   },
+   "errors": [
+    {
+     "shape": "UnauthorizedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
     },
     {
      "shape": "InternalServerException"
@@ -929,6 +1212,38 @@
    },
    "output": {
     "shape": "GetPaymentInstrumentBalanceResponse"
+   },
+   "errors": [
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "InternalServerException"
+    }
+   ],
+   "readonly": true
+  },
+  "GetPaymentIntent": {
+   "name": "GetPaymentIntent",
+   "http": {
+    "method": "POST",
+    "requestUri": "/payments/getPaymentIntent",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetPaymentIntentRequest"
+   },
+   "output": {
+    "shape": "GetPaymentIntentResponse"
    },
    "errors": [
     {
@@ -1255,6 +1570,41 @@
    ],
    "idempotent": true
   },
+  "InitiatePaymentIntent": {
+   "name": "InitiatePaymentIntent",
+   "http": {
+    "method": "POST",
+    "requestUri": "/payments/initiatePaymentIntent",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "InitiatePaymentIntentRequest"
+   },
+   "output": {
+    "shape": "InitiatePaymentIntentResponse"
+   },
+   "errors": [
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "InternalServerException"
+    }
+   ],
+   "idempotent": true
+  },
   "InvokeAgentRuntime": {
    "name": "InvokeAgentRuntime",
    "http": {
@@ -1443,6 +1793,40 @@
     }
    ]
   },
+  "InvokeWebSearch": {
+   "name": "InvokeWebSearch",
+   "http": {
+    "method": "POST",
+    "requestUri": "/web-search/{webSearchId}/invoke",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "InvokeWebSearchInput"
+   },
+   "output": {
+    "shape": "InvokeWebSearchOutput"
+   },
+   "errors": [
+    {
+     "shape": "ServiceUnavailableException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "InternalServerException"
+    }
+   ]
+  },
   "ListABTests": {
    "name": "ListABTests",
    "http": {
@@ -1509,6 +1893,35 @@
     },
     {
      "shape": "ResourceNotFoundException"
+    }
+   ],
+   "readonly": true
+  },
+  "ListAgentInsights": {
+   "name": "ListAgentInsights",
+   "http": {
+    "method": "GET",
+    "requestUri": "/agentinsights",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "ListAgentInsightsRequest"
+   },
+   "output": {
+    "shape": "ListAgentInsightsResponse"
+   },
+   "errors": [
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "InternalServerException"
     }
    ],
    "readonly": true
@@ -1602,6 +2015,41 @@
     },
     {
      "shape": "ThrottlingException"
+    },
+    {
+     "shape": "InternalServerException"
+    }
+   ],
+   "readonly": true
+  },
+  "ListDatasetGenerations": {
+   "name": "ListDatasetGenerations",
+   "http": {
+    "method": "GET",
+    "requestUri": "/datasets/{datasetId}/generations",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "ListDatasetGenerationsRequest"
+   },
+   "output": {
+    "shape": "ListDatasetGenerationsResponse"
+   },
+   "errors": [
+    {
+     "shape": "UnauthorizedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
     },
     {
      "shape": "InternalServerException"
@@ -2105,6 +2553,47 @@
    ],
    "idempotent": true
   },
+  "StartDatasetGeneration": {
+   "name": "StartDatasetGeneration",
+   "http": {
+    "method": "POST",
+    "requestUri": "/datasets/{datasetId}/generations",
+    "responseCode": 202
+   },
+   "input": {
+    "shape": "StartDatasetGenerationRequest"
+   },
+   "output": {
+    "shape": "StartDatasetGenerationResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServiceQuotaExceededException"
+    },
+    {
+     "shape": "UnauthorizedException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "InternalServerException"
+    }
+   ],
+   "idempotent": true
+  },
   "StartMemoryExtractionJob": {
    "name": "StartMemoryExtractionJob",
    "http": {
@@ -2375,6 +2864,41 @@
    ],
    "idempotent": true
   },
+  "UpdateAgentInsight": {
+   "name": "UpdateAgentInsight",
+   "http": {
+    "method": "PUT",
+    "requestUri": "/agentinsights/{agentInsightId}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "UpdateAgentInsightRequest"
+   },
+   "output": {
+    "shape": "UpdateAgentInsightResponse"
+   },
+   "errors": [
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "InternalServerException"
+    }
+   ],
+   "idempotent": true
+  },
   "UpdateBrowserStream": {
    "name": "UpdateBrowserStream",
    "http": {
@@ -2614,6 +3138,11 @@
    },
    "min": 0
   },
+  "AgentApplicationName": {
+   "type": "string",
+   "max": 256,
+   "min": 1
+  },
   "AgentCard": {
    "type": "structure",
    "members": {},
@@ -2629,6 +3158,152 @@
      "shape": "InlineContent"
     }
    }
+  },
+  "AgentCoreRuntimeInvocation": {
+   "type": "structure",
+   "required": [
+    "agentRuntimeEndpointArn"
+   ],
+   "members": {
+    "agentRuntimeEndpointArn": {
+     "shape": "AgentRuntimeEndpointArn"
+    },
+    "requestTemplate": {
+     "shape": "RequestTemplate"
+    }
+   }
+  },
+  "AgentCoreRuntimeInvocationDetails": {
+   "type": "structure",
+   "required": [
+    "agentRuntimeEndpointArn",
+    "agentRuntimeVersion"
+   ],
+   "members": {
+    "agentRuntimeEndpointArn": {
+     "shape": "AgentRuntimeEndpointArn"
+    },
+    "agentRuntimeVersion": {
+     "shape": "AgentRuntimeVersion"
+    },
+    "requestTemplate": {
+     "shape": "RequestTemplate"
+    }
+   }
+  },
+  "AgentInsightArchiveStatus": {
+   "type": "string",
+   "enum": [
+    "ACTIVE",
+    "ARCHIVED"
+   ]
+  },
+  "AgentInsightCustomerMetadataStatus": {
+   "type": "string",
+   "enum": [
+    "AVAILABLE",
+    "CUSTOMER_KEY_UNAVAILABLE",
+    "UNAVAILABLE"
+   ]
+  },
+  "AgentInsightId": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[a-z0-9]+"
+  },
+  "AgentInsightSummary": {
+   "type": "structure",
+   "required": [
+    "type",
+    "name",
+    "description",
+    "createdAt",
+    "agentInsightId",
+    "applicationName",
+    "customerMetadataStatus",
+    "updatedAt",
+    "archiveStatus"
+   ],
+   "members": {
+    "type": {
+     "shape": "InsightType"
+    },
+    "name": {
+     "shape": "InsightName"
+    },
+    "description": {
+     "shape": "InsightDescription"
+    },
+    "createdAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "affectedSessionCount": {
+     "shape": "AgentInsightSummaryAffectedSessionCountInteger"
+    },
+    "agentInsightId": {
+     "shape": "AgentInsightId"
+    },
+    "applicationName": {
+     "shape": "AgentApplicationName"
+    },
+    "batchEvaluationId": {
+     "shape": "BatchEvaluationId"
+    },
+    "customerMetadataStatus": {
+     "shape": "AgentInsightCustomerMetadataStatus"
+    },
+    "updatedAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "archiveStatus": {
+     "shape": "AgentInsightArchiveStatus"
+    },
+    "lastSeenAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    }
+   }
+  },
+  "AgentInsightSummaryAffectedSessionCountInteger": {
+   "type": "integer",
+   "box": true,
+   "min": 0
+  },
+  "AgentInsightSummaryList": {
+   "type": "list",
+   "member": {
+    "shape": "AgentInsightSummary"
+   },
+   "max": 50,
+   "min": 0
+  },
+  "AgentInvocationConfig": {
+   "type": "structure",
+   "members": {
+    "agentCoreRuntime": {
+     "shape": "AgentCoreRuntimeInvocation"
+    }
+   },
+   "union": true
+  },
+  "AgentInvocationDetails": {
+   "type": "structure",
+   "members": {
+    "agentCoreRuntime": {
+     "shape": "AgentCoreRuntimeInvocationDetails"
+    }
+   },
+   "union": true
+  },
+  "AgentRuntimeEndpointArn": {
+   "type": "string",
+   "pattern": "arn:aws(-[^:]+)?:bedrock-agentcore:[a-z0-9-]+:[0-9]{12}:runtime/[a-zA-Z][a-zA-Z0-9_]{0,47}-[a-zA-Z0-9]{10}/runtime-endpoint/[a-zA-Z][a-zA-Z0-9_]{0,47}"
+  },
+  "AgentRuntimeVersion": {
+   "type": "string",
+   "max": 5,
+   "min": 1,
+   "pattern": "([1-9][0-9]{0,4})"
   },
   "AgentSkillsDescriptor": {
    "type": "structure",
@@ -2670,12 +3345,25 @@
    ],
    "members": {
     "value": {
-     "shape": "String"
+     "shape": "AmountValue"
     },
     "currency": {
      "shape": "Currency"
     }
    }
+  },
+  "AmountMode": {
+   "type": "string",
+   "enum": [
+    "EXACT",
+    "UPTO"
+   ]
+  },
+  "AmountValue": {
+   "type": "string",
+   "max": 40,
+   "min": 1,
+   "pattern": "-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,18})?"
   },
   "ApiKeyArn": {
    "type": "string",
@@ -2702,6 +3390,52 @@
    "type": "string",
    "min": 1,
    "sensitive": true
+  },
+  "AuthorizePaymentIntentRequest": {
+   "type": "structure",
+   "required": [
+    "paymentManagerArn",
+    "paymentIntentId"
+   ],
+   "members": {
+    "userId": {
+     "shape": "UserId",
+     "location": "header",
+     "locationName": "X-Amzn-Bedrock-AgentCore-Payments-User-Id"
+    },
+    "agentName": {
+     "shape": "PaymentAgentName",
+     "location": "header",
+     "locationName": "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name"
+    },
+    "paymentManagerArn": {
+     "shape": "PaymentManagerArn"
+    },
+    "paymentIntentId": {
+     "shape": "PaymentIntentId"
+    },
+    "partnerCallbackResult": {
+     "shape": "PartnerCallbackResult"
+    },
+    "clientToken": {
+     "shape": "ClientToken",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "AuthorizePaymentIntentResponse": {
+   "type": "structure",
+   "required": [
+    "paymentIntent"
+   ],
+   "members": {
+    "paymentIntent": {
+     "shape": "PaymentIntent"
+    },
+    "capture": {
+     "shape": "Capture"
+    }
+   }
   },
   "AutomationStream": {
    "type": "structure",
@@ -2741,6 +3475,53 @@
     },
     "updatedAt": {
      "shape": "DateTimestamp"
+    }
+   }
+  },
+  "AwsBillingPaymentOptions": {
+   "type": "structure",
+   "members": {
+    "dpopJwk": {
+     "shape": "DpopJwk"
+    }
+   }
+  },
+  "AwsBillingPaymentToken": {
+   "type": "string",
+   "max": 65536,
+   "min": 1,
+   "sensitive": true
+  },
+  "AwsBillingX402PaymentInput": {
+   "type": "structure",
+   "required": [
+    "version",
+    "payload"
+   ],
+   "members": {
+    "version": {
+     "shape": "Version"
+    },
+    "payload": {
+     "shape": "PaymentDocument"
+    },
+    "options": {
+     "shape": "AwsBillingPaymentOptions"
+    }
+   }
+  },
+  "AwsBillingX402PaymentOutput": {
+   "type": "structure",
+   "required": [
+    "version",
+    "paymentToken"
+   ],
+   "members": {
+    "version": {
+     "shape": "Version"
+    },
+    "paymentToken": {
+     "shape": "AwsBillingPaymentToken"
     }
    }
   },
@@ -2841,6 +3622,17 @@
   "BatchEvaluationName": {
    "type": "string",
    "pattern": "[a-zA-Z][a-zA-Z0-9_]{0,47}"
+  },
+  "BatchEvaluationSourceConfig": {
+   "type": "structure",
+   "required": [
+    "batchEvaluationArn"
+   ],
+   "members": {
+    "batchEvaluationArn": {
+     "shape": "BatchEvaluationArn"
+    }
+   }
   },
   "BatchEvaluationStatus": {
    "type": "string",
@@ -3213,6 +4005,67 @@
    "max": 512,
    "min": 10
   },
+  "BuyerApprovalParentOrigin": {
+   "type": "string",
+   "max": 2048,
+   "min": 1
+  },
+  "BuyerApprovalStatus": {
+   "type": "string",
+   "enum": [
+    "BUYER_APPROVAL_REQUIRED",
+    "BUYER_APPROVAL_IN_PROGRESS",
+    "BUYER_APPROVAL_CONFIRMED",
+    "BUYER_APPROVAL_REJECTED",
+    "BUYER_APPROVAL_EXPIRED"
+   ]
+  },
+  "BuyerApprovalUrl": {
+   "type": "string",
+   "max": 4096,
+   "min": 1,
+   "sensitive": true
+  },
+  "CancelPaymentIntentRequest": {
+   "type": "structure",
+   "required": [
+    "paymentManagerArn",
+    "paymentIntentId"
+   ],
+   "members": {
+    "userId": {
+     "shape": "UserId",
+     "location": "header",
+     "locationName": "X-Amzn-Bedrock-AgentCore-Payments-User-Id"
+    },
+    "agentName": {
+     "shape": "PaymentAgentName",
+     "location": "header",
+     "locationName": "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name"
+    },
+    "paymentManagerArn": {
+     "shape": "PaymentManagerArn"
+    },
+    "paymentIntentId": {
+     "shape": "PaymentIntentId"
+    },
+    "clientToken": {
+     "shape": "ClientToken",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "CancelPaymentIntentResponse": {
+   "type": "structure",
+   "required": [
+    "paymentIntent"
+   ],
+   "members": {
+    "paymentIntent": {
+     "shape": "PaymentIntent"
+    }
+   }
+  },
   "CapacityProviderArn": {
    "type": "string",
    "pattern": "arn:aws(-[^:]+)?:bedrock-agentcore:[a-z0-9-]+:[0-9]{12}:capacity-provider/[a-zA-Z][a-zA-Z0-9_]{0,47}-[a-zA-Z0-9]{10}"
@@ -3232,6 +4085,113 @@
     "Deleting",
     "Deleted",
     "Stopped"
+   ]
+  },
+  "Capture": {
+   "type": "structure",
+   "required": [
+    "captureId",
+    "captureAmount",
+    "status",
+    "createdAt",
+    "updatedAt"
+   ],
+   "members": {
+    "captureId": {
+     "shape": "CaptureId"
+    },
+    "captureAmount": {
+     "shape": "PaymentIntentAmount"
+    },
+    "status": {
+     "shape": "CaptureStatus"
+    },
+    "partnerCaptureReference": {
+     "shape": "PartnerCaptureReference"
+    },
+    "createdAt": {
+     "shape": "DateTimestamp"
+    },
+    "updatedAt": {
+     "shape": "DateTimestamp"
+    }
+   }
+  },
+  "CaptureId": {
+   "type": "string",
+   "max": 23,
+   "min": 23,
+   "pattern": "capture-[0-9a-zA-Z-]{15}"
+  },
+  "CaptureList": {
+   "type": "list",
+   "member": {
+    "shape": "Capture"
+   },
+   "max": 100,
+   "min": 0
+  },
+  "CapturePaymentIntentRequest": {
+   "type": "structure",
+   "required": [
+    "paymentManagerArn",
+    "paymentIntentId"
+   ],
+   "members": {
+    "userId": {
+     "shape": "UserId",
+     "location": "header",
+     "locationName": "X-Amzn-Bedrock-AgentCore-Payments-User-Id"
+    },
+    "agentName": {
+     "shape": "PaymentAgentName",
+     "location": "header",
+     "locationName": "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name"
+    },
+    "paymentManagerArn": {
+     "shape": "PaymentManagerArn"
+    },
+    "paymentIntentId": {
+     "shape": "PaymentIntentId"
+    },
+    "captureAmount": {
+     "shape": "PaymentIntentAmount"
+    },
+    "clientToken": {
+     "shape": "ClientToken",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "CapturePaymentIntentResponse": {
+   "type": "structure",
+   "required": [
+    "paymentIntent",
+    "capture"
+   ],
+   "members": {
+    "paymentIntent": {
+     "shape": "PaymentIntent"
+    },
+    "capture": {
+     "shape": "Capture"
+    }
+   }
+  },
+  "CaptureStatus": {
+   "type": "string",
+   "enum": [
+    "CAPTURE_PENDING",
+    "CAPTURED",
+    "FAILED"
+   ]
+  },
+  "CaptureStrategy": {
+   "type": "string",
+   "enum": [
+    "INSTANT",
+    "FUTURE",
+    "SETUP"
    ]
   },
   "Certificate": {
@@ -3361,6 +4321,45 @@
      "shape": "CloudWatchFilterConfig"
     }
    }
+  },
+  "CloudWatchLogsSourceConfig": {
+   "type": "structure",
+   "required": [
+    "serviceNames"
+   ],
+   "members": {
+    "logGroupNames": {
+     "shape": "CloudWatchLogsSourceConfigLogGroupNamesList"
+    },
+    "logGroupNamePrefixes": {
+     "shape": "CloudWatchLogsSourceConfigLogGroupNamePrefixesList"
+    },
+    "serviceNames": {
+     "shape": "ServiceNameList"
+    },
+    "startTime": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "endTime": {
+     "shape": "SyntheticTimestamp_date_time"
+    }
+   }
+  },
+  "CloudWatchLogsSourceConfigLogGroupNamePrefixesList": {
+   "type": "list",
+   "member": {
+    "shape": "LogGroupNamePrefix"
+   },
+   "max": 5,
+   "min": 1
+  },
+  "CloudWatchLogsSourceConfigLogGroupNamesList": {
+   "type": "list",
+   "member": {
+    "shape": "LogGroupName"
+   },
+   "max": 5,
+   "min": 1
   },
   "CloudWatchLogsSourceLogGroupNamePrefixesList": {
    "type": "list",
@@ -3904,6 +4903,62 @@
     }
    }
   },
+  "CreateBuyerApprovalUrlRequest": {
+   "type": "structure",
+   "required": [
+    "paymentManagerArn",
+    "paymentIntentId",
+    "parentOrigin"
+   ],
+   "members": {
+    "userId": {
+     "shape": "UserId",
+     "location": "header",
+     "locationName": "X-Amzn-Bedrock-AgentCore-Payments-User-Id"
+    },
+    "agentName": {
+     "shape": "PaymentAgentName",
+     "location": "header",
+     "locationName": "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name"
+    },
+    "paymentManagerArn": {
+     "shape": "PaymentManagerArn"
+    },
+    "paymentIntentId": {
+     "shape": "PaymentIntentId"
+    },
+    "parentOrigin": {
+     "shape": "BuyerApprovalParentOrigin"
+    },
+    "clientToken": {
+     "shape": "ClientToken",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "CreateBuyerApprovalUrlResponse": {
+   "type": "structure",
+   "required": [
+    "paymentIntentId",
+    "paymentIntentVersion",
+    "buyerApprovalUrl",
+    "expiresAt"
+   ],
+   "members": {
+    "paymentIntentId": {
+     "shape": "PaymentIntentId"
+    },
+    "paymentIntentVersion": {
+     "shape": "PaymentIntentVersion"
+    },
+    "buyerApprovalUrl": {
+     "shape": "BuyerApprovalUrl"
+    },
+    "expiresAt": {
+     "shape": "DateTimestamp"
+    }
+   }
+  },
   "CreateEventInput": {
    "type": "structure",
    "required": [
@@ -4004,6 +5059,54 @@
    "members": {
     "paymentInstrument": {
      "shape": "PaymentInstrument"
+    }
+   }
+  },
+  "CreatePaymentIntentRequest": {
+   "type": "structure",
+   "required": [
+    "paymentManagerArn",
+    "paymentConnectorId",
+    "checkoutDetails",
+    "captureStrategy"
+   ],
+   "members": {
+    "userId": {
+     "shape": "UserId",
+     "location": "header",
+     "locationName": "X-Amzn-Bedrock-AgentCore-Payments-User-Id"
+    },
+    "agentName": {
+     "shape": "PaymentAgentName",
+     "location": "header",
+     "locationName": "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name"
+    },
+    "paymentManagerArn": {
+     "shape": "PaymentManagerArn"
+    },
+    "paymentConnectorId": {
+     "shape": "PaymentConnectorId"
+    },
+    "checkoutDetails": {
+     "shape": "PaymentIntentCheckoutDetails"
+    },
+    "captureStrategy": {
+     "shape": "CaptureStrategy"
+    },
+    "clientToken": {
+     "shape": "ClientToken",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "CreatePaymentIntentResponse": {
+   "type": "structure",
+   "required": [
+    "paymentIntent"
+   ],
+   "members": {
+    "paymentIntent": {
+     "shape": "PaymentIntent"
     }
    }
   },
@@ -4108,6 +5211,32 @@
     "USD"
    ]
   },
+  "CustomDataIdentifier": {
+   "type": "structure",
+   "required": [
+    "name",
+    "regex"
+   ],
+   "members": {
+    "name": {
+     "shape": "CustomDataIdentifierNameString"
+    },
+    "regex": {
+     "shape": "CustomDataIdentifierRegexString"
+    }
+   }
+  },
+  "CustomDataIdentifierNameString": {
+   "type": "string",
+   "max": 128,
+   "min": 1,
+   "pattern": "[A-Za-z0-9_-]+"
+  },
+  "CustomDataIdentifierRegexString": {
+   "type": "string",
+   "max": 200,
+   "min": 1
+  },
   "CustomDescriptor": {
    "type": "structure",
    "members": {
@@ -4148,6 +5277,141 @@
     }
    },
    "union": true
+  },
+  "DatasetDetails": {
+   "type": "structure",
+   "required": [
+    "datasetId",
+    "datasetVersion"
+   ],
+   "members": {
+    "datasetId": {
+     "shape": "DatasetId"
+    },
+    "datasetVersion": {
+     "shape": "DatasetVersion"
+    }
+   }
+  },
+  "DatasetExecutionConfig": {
+   "type": "structure",
+   "required": [
+    "dataset",
+    "agentInvocation"
+   ],
+   "members": {
+    "dataset": {
+     "shape": "DatasetSource"
+    },
+    "agentInvocation": {
+     "shape": "AgentInvocationConfig"
+    }
+   }
+  },
+  "DatasetExecutionDetails": {
+   "type": "structure",
+   "required": [
+    "dataset",
+    "agentInvocation"
+   ],
+   "members": {
+    "dataset": {
+     "shape": "DatasetDetails"
+    },
+    "agentInvocation": {
+     "shape": "AgentInvocationDetails"
+    }
+   }
+  },
+  "DatasetGenerationDescription": {
+   "type": "string",
+   "max": 200,
+   "min": 0
+  },
+  "DatasetGenerationId": {
+   "type": "string",
+   "pattern": "[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9]{10}"
+  },
+  "DatasetGenerationName": {
+   "type": "string",
+   "pattern": "[a-zA-Z][a-zA-Z0-9_-]{0,47}"
+  },
+  "DatasetGenerationStatus": {
+   "type": "string",
+   "enum": [
+    "IN_PROGRESS",
+    "COMPLETED",
+    "COMPLETED_WITH_ERRORS",
+    "FAILED",
+    "DELETING"
+   ]
+  },
+  "DatasetGenerationSummary": {
+   "type": "structure",
+   "required": [
+    "generationId",
+    "datasetId",
+    "name",
+    "scenarioType",
+    "status",
+    "createdAt"
+   ],
+   "members": {
+    "generationId": {
+     "shape": "DatasetGenerationId"
+    },
+    "datasetId": {
+     "shape": "DatasetId"
+    },
+    "name": {
+     "shape": "DatasetGenerationName"
+    },
+    "description": {
+     "shape": "DatasetGenerationDescription"
+    },
+    "scenarioType": {
+     "shape": "ScenarioType"
+    },
+    "status": {
+     "shape": "DatasetGenerationStatus"
+    },
+    "createdAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "completedAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    }
+   }
+  },
+  "DatasetGenerationSummaryList": {
+   "type": "list",
+   "member": {
+    "shape": "DatasetGenerationSummary"
+   }
+  },
+  "DatasetId": {
+   "type": "string",
+   "pattern": "[a-zA-Z0-9_-]{1,110}"
+  },
+  "DatasetSource": {
+   "type": "structure",
+   "required": [
+    "datasetId"
+   ],
+   "members": {
+    "datasetId": {
+     "shape": "DatasetId"
+    },
+    "datasetVersion": {
+     "shape": "DatasetVersion"
+    }
+   }
+  },
+  "DatasetVersion": {
+   "type": "string",
+   "max": 19,
+   "min": 1,
+   "pattern": "(DRAFT|[0-9]{1,19})"
   },
   "DateTimestamp": {
    "type": "timestamp",
@@ -4252,6 +5516,40 @@
     },
     "status": {
      "shape": "CapacityProviderSessionStatus"
+    }
+   }
+  },
+  "DeleteDatasetGenerationRequest": {
+   "type": "structure",
+   "required": [
+    "datasetId",
+    "generationId"
+   ],
+   "members": {
+    "datasetId": {
+     "shape": "DatasetId",
+     "location": "uri",
+     "locationName": "datasetId"
+    },
+    "generationId": {
+     "shape": "DatasetGenerationId",
+     "location": "uri",
+     "locationName": "generationId"
+    }
+   }
+  },
+  "DeleteDatasetGenerationResponse": {
+   "type": "structure",
+   "required": [
+    "generationId",
+    "status"
+   ],
+   "members": {
+    "generationId": {
+     "shape": "DatasetGenerationId"
+    },
+    "status": {
+     "shape": "DatasetGenerationStatus"
     }
    }
   },
@@ -4463,6 +5761,31 @@
    "members": {},
    "document": true
   },
+  "DomainFilter": {
+   "type": "structure",
+   "members": {
+    "include": {
+     "shape": "DomainList"
+    },
+    "exclude": {
+     "shape": "DomainList"
+    }
+   }
+  },
+  "DomainList": {
+   "type": "list",
+   "member": {
+    "shape": "DomainName"
+   },
+   "max": 100,
+   "min": 1
+  },
+  "DomainName": {
+   "type": "string",
+   "max": 253,
+   "min": 1,
+   "pattern": "[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*"
+  },
   "DomainPattern": {
    "type": "string",
    "max": 253,
@@ -4480,6 +5803,39 @@
   "Double": {
    "type": "double",
    "box": true
+  },
+  "DpopJwk": {
+   "type": "structure",
+   "required": [
+    "kty",
+    "crv",
+    "x",
+    "y"
+   ],
+   "members": {
+    "kty": {
+     "shape": "JwkKeyType"
+    },
+    "crv": {
+     "shape": "JwkEllipticCurve"
+    },
+    "x": {
+     "shape": "DpopJwkXString"
+    },
+    "y": {
+     "shape": "DpopJwkYString"
+    }
+   }
+  },
+  "DpopJwkXString": {
+   "type": "string",
+   "max": 128,
+   "min": 43
+  },
+  "DpopJwkYString": {
+   "type": "string",
+   "max": 128,
+   "min": 43
   },
   "DuplicateIdException": {
    "type": "structure",
@@ -4817,6 +6173,39 @@
   "EvaluatorArn": {
    "type": "string",
    "pattern": "arn:aws[a-zA-Z-]*:bedrock-agentcore:[a-z0-9-]+:[0-9]{12}:evaluator\\/[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9]{10}$|^arn:aws[a-zA-Z-]*:bedrock-agentcore:::evaluator/(Builtin|ThirdParty)\\.[a-zA-Z0-9._-]+"
+  },
+  "EvaluatorFilter": {
+   "type": "structure",
+   "required": [
+    "evaluatorId",
+    "operator",
+    "value"
+   ],
+   "members": {
+    "evaluatorId": {
+     "shape": "EvaluatorId"
+    },
+    "evaluationDimensionName": {
+     "shape": "EvaluationDimensionName"
+    },
+    "operator": {
+     "shape": "GenerationFilterOperator"
+    },
+    "value": {
+     "shape": "GenerationFilterValue"
+    },
+    "aggregation": {
+     "shape": "ResultAggregation"
+    }
+   }
+  },
+  "EvaluatorFilterList": {
+   "type": "list",
+   "member": {
+    "shape": "EvaluatorFilter"
+   },
+   "max": 10,
+   "min": 0
   },
   "EvaluatorId": {
    "type": "string",
@@ -5301,11 +6690,26 @@
    },
    "union": true
   },
+  "FindingCountMap": {
+   "type": "map",
+   "key": {
+    "shape": "FindingIdentifierKey"
+   },
+   "value": {
+    "shape": "Integer"
+   }
+  },
   "FindingDescription": {
    "type": "string",
    "max": 500,
    "min": 1,
    "sensitive": true
+  },
+  "FindingIdentifierKey": {
+   "type": "string",
+   "max": 128,
+   "min": 1,
+   "pattern": "[A-Za-z0-9_-]{1,128}"
   },
   "FindingTargetId": {
    "type": "string",
@@ -5331,6 +6735,258 @@
      "shape": "TargetPathList"
     }
    }
+  },
+  "GenerationAttributeFilter": {
+   "type": "structure",
+   "required": [
+    "key",
+    "operator",
+    "value"
+   ],
+   "members": {
+    "key": {
+     "shape": "GenerationAttributeFilterKeyString"
+    },
+    "operator": {
+     "shape": "GenerationFilterOperator"
+    },
+    "value": {
+     "shape": "GenerationFilterValue"
+    }
+   }
+  },
+  "GenerationAttributeFilterKeyString": {
+   "type": "string",
+   "max": 256,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9._-]+"
+  },
+  "GenerationAttributeFilterList": {
+   "type": "list",
+   "member": {
+    "shape": "GenerationAttributeFilter"
+   },
+   "max": 5,
+   "min": 0
+  },
+  "GenerationErrorCode": {
+   "type": "string",
+   "max": 128,
+   "min": 1,
+   "pattern": "[A-Z][A-Z0-9_]*"
+  },
+  "GenerationErrorDetail": {
+   "type": "structure",
+   "members": {
+    "errorCode": {
+     "shape": "GenerationErrorCode"
+    },
+    "errorMessage": {
+     "shape": "GenerationErrorMessage"
+    },
+    "count": {
+     "shape": "GenerationErrorDetailCountInteger"
+    },
+    "sessionIds": {
+     "shape": "GenerationErrorSessionIdList"
+    }
+   }
+  },
+  "GenerationErrorDetailCountInteger": {
+   "type": "integer",
+   "box": true,
+   "min": 1
+  },
+  "GenerationErrorDetailsList": {
+   "type": "list",
+   "member": {
+    "shape": "GenerationErrorDetail"
+   },
+   "max": 10,
+   "min": 0
+  },
+  "GenerationErrorMessage": {
+   "type": "string",
+   "max": 1024,
+   "min": 1
+  },
+  "GenerationErrorSessionIdList": {
+   "type": "list",
+   "member": {
+    "shape": "SessionId"
+   },
+   "max": 10,
+   "min": 0
+  },
+  "GenerationFilterOperator": {
+   "type": "string",
+   "enum": [
+    "Equals",
+    "NotEquals",
+    "GreaterThan",
+    "LessThan",
+    "GreaterThanOrEqual",
+    "LessThanOrEqual",
+    "Contains",
+    "NotContains"
+   ]
+  },
+  "GenerationFilterStringValue": {
+   "type": "string",
+   "max": 1024,
+   "min": 0
+  },
+  "GenerationFilterValue": {
+   "type": "structure",
+   "members": {
+    "stringValue": {
+     "shape": "GenerationFilterStringValue"
+    },
+    "doubleValue": {
+     "shape": "Double"
+    },
+    "booleanValue": {
+     "shape": "Boolean"
+    }
+   },
+   "union": true
+  },
+  "GenerationFilters": {
+   "type": "structure",
+   "members": {
+    "attributeFilters": {
+     "shape": "GenerationAttributeFilterList"
+    },
+    "turnCount": {
+     "shape": "TurnCountRange"
+    },
+    "evaluatorFilters": {
+     "shape": "EvaluatorFilterList"
+    }
+   }
+  },
+  "GenerationIdentifierCounts": {
+   "type": "structure",
+   "members": {
+    "sessionIdCount": {
+     "shape": "Integer"
+    },
+    "traceIdCount": {
+     "shape": "Integer"
+    }
+   }
+  },
+  "GenerationIdentifiers": {
+   "type": "structure",
+   "members": {
+    "sessionIds": {
+     "shape": "GenerationSessionIdList"
+    },
+    "traceIds": {
+     "shape": "GenerationTraceIdList"
+    }
+   }
+  },
+  "GenerationResults": {
+   "type": "structure",
+   "members": {
+    "sessionsMatched": {
+     "shape": "Integer"
+    },
+    "sessionsSelected": {
+     "shape": "Integer"
+    },
+    "sessionsUnscored": {
+     "shape": "Integer"
+    },
+    "sessionsFailed": {
+     "shape": "Integer"
+    },
+    "scenariosGenerated": {
+     "shape": "Integer"
+    },
+    "scenariosDeduplicated": {
+     "shape": "Integer"
+    },
+    "examplesWritten": {
+     "shape": "Integer"
+    },
+    "examplesWithGroundTruth": {
+     "shape": "Integer"
+    }
+   }
+  },
+  "GenerationSamplingConfig": {
+   "type": "structure",
+   "members": {
+    "maxScenarios": {
+     "shape": "GenerationSamplingConfigMaxScenariosInteger"
+    }
+   }
+  },
+  "GenerationSamplingConfigMaxScenariosInteger": {
+   "type": "integer",
+   "box": true,
+   "max": 1000,
+   "min": 1
+  },
+  "GenerationSelection": {
+   "type": "structure",
+   "members": {
+    "filters": {
+     "shape": "GenerationFilters"
+    },
+    "identifiers": {
+     "shape": "GenerationIdentifiers"
+    }
+   },
+   "union": true
+  },
+  "GenerationSelectionRecord": {
+   "type": "structure",
+   "members": {
+    "filters": {
+     "shape": "GenerationFilters"
+    },
+    "identifiers": {
+     "shape": "GenerationIdentifierCounts"
+    }
+   },
+   "union": true
+  },
+  "GenerationSessionIdList": {
+   "type": "list",
+   "member": {
+    "shape": "SessionId"
+   },
+   "max": 25,
+   "min": 0
+  },
+  "GenerationSource": {
+   "type": "structure",
+   "members": {
+    "traceGeneration": {
+     "shape": "TraceGenerationSource"
+    }
+   },
+   "union": true
+  },
+  "GenerationSourceRecord": {
+   "type": "structure",
+   "members": {
+    "traceGeneration": {
+     "shape": "TraceGenerationRecord"
+    }
+   },
+   "union": true
+  },
+  "GenerationTraceIdList": {
+   "type": "list",
+   "member": {
+    "shape": "TraceId"
+   },
+   "max": 25,
+   "min": 0
   },
   "GetABTestRequest": {
    "type": "structure",
@@ -5464,6 +7120,88 @@
    },
    "payload": "agentCard"
   },
+  "GetAgentInsightRequest": {
+   "type": "structure",
+   "required": [
+    "applicationName",
+    "agentInsightId"
+   ],
+   "members": {
+    "applicationName": {
+     "shape": "AgentApplicationName",
+     "location": "querystring",
+     "locationName": "applicationName"
+    },
+    "agentInsightId": {
+     "shape": "AgentInsightId",
+     "location": "uri",
+     "locationName": "agentInsightId"
+    }
+   }
+  },
+  "GetAgentInsightResponse": {
+   "type": "structure",
+   "required": [
+    "type",
+    "name",
+    "description",
+    "createdAt",
+    "agentInsightId",
+    "applicationName",
+    "customerMetadataStatus",
+    "updatedAt",
+    "archiveStatus"
+   ],
+   "members": {
+    "type": {
+     "shape": "InsightType"
+    },
+    "name": {
+     "shape": "InsightName"
+    },
+    "description": {
+     "shape": "InsightDescription"
+    },
+    "createdAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "affectedSessionCount": {
+     "shape": "GetAgentInsightResponseAffectedSessionCountInteger"
+    },
+    "sampleSessions": {
+     "shape": "InsightSampleSessionList"
+    },
+    "rootCauses": {
+     "shape": "InsightRootCauseList"
+    },
+    "agentInsightId": {
+     "shape": "AgentInsightId"
+    },
+    "applicationName": {
+     "shape": "AgentApplicationName"
+    },
+    "batchEvaluationId": {
+     "shape": "BatchEvaluationId"
+    },
+    "customerMetadataStatus": {
+     "shape": "AgentInsightCustomerMetadataStatus"
+    },
+    "updatedAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "archiveStatus": {
+     "shape": "AgentInsightArchiveStatus"
+    },
+    "lastSeenAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    }
+   }
+  },
+  "GetAgentInsightResponseAffectedSessionCountInteger": {
+   "type": "integer",
+   "box": true,
+   "min": 0
+  },
   "GetBatchEvaluationRequest": {
    "type": "structure",
    "required": [
@@ -5540,6 +7278,9 @@
     },
     "kmsKeyArn": {
      "shape": "KmsKeyArn"
+    },
+    "datasetExecutionDetails": {
+     "shape": "DatasetExecutionDetails"
     }
    }
   },
@@ -5670,6 +7411,80 @@
     },
     "filesystemConfigurations": {
      "shape": "ToolsFileSystemConfigurations"
+    }
+   }
+  },
+  "GetDatasetGenerationRequest": {
+   "type": "structure",
+   "required": [
+    "datasetId",
+    "generationId"
+   ],
+   "members": {
+    "datasetId": {
+     "shape": "DatasetId",
+     "location": "uri",
+     "locationName": "datasetId"
+    },
+    "generationId": {
+     "shape": "DatasetGenerationId",
+     "location": "uri",
+     "locationName": "generationId"
+    }
+   }
+  },
+  "GetDatasetGenerationResponse": {
+   "type": "structure",
+   "required": [
+    "generationId",
+    "name",
+    "datasetId",
+    "scenarioType",
+    "status",
+    "createdAt"
+   ],
+   "members": {
+    "generationId": {
+     "shape": "DatasetGenerationId"
+    },
+    "name": {
+     "shape": "DatasetGenerationName"
+    },
+    "description": {
+     "shape": "DatasetGenerationDescription"
+    },
+    "datasetId": {
+     "shape": "DatasetId"
+    },
+    "scenarioType": {
+     "shape": "ScenarioType"
+    },
+    "status": {
+     "shape": "DatasetGenerationStatus"
+    },
+    "failureReason": {
+     "shape": "String"
+    },
+    "createdAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "updatedAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "completedAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "source": {
+     "shape": "GenerationSourceRecord"
+    },
+    "generationResults": {
+     "shape": "GenerationResults"
+    },
+    "redactionSummary": {
+     "shape": "RedactionSummary"
+    },
+    "errorDetails": {
+     "shape": "GenerationErrorDetailsList"
     }
    }
   },
@@ -5838,6 +7653,42 @@
    "members": {
     "paymentInstrument": {
      "shape": "PaymentInstrument"
+    }
+   }
+  },
+  "GetPaymentIntentRequest": {
+   "type": "structure",
+   "required": [
+    "paymentManagerArn",
+    "paymentIntentId"
+   ],
+   "members": {
+    "userId": {
+     "shape": "UserId",
+     "location": "header",
+     "locationName": "X-Amzn-Bedrock-AgentCore-Payments-User-Id"
+    },
+    "agentName": {
+     "shape": "PaymentAgentName",
+     "location": "header",
+     "locationName": "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name"
+    },
+    "paymentManagerArn": {
+     "shape": "PaymentManagerArn"
+    },
+    "paymentIntentId": {
+     "shape": "PaymentIntentId"
+    }
+   }
+  },
+  "GetPaymentIntentResponse": {
+   "type": "structure",
+   "required": [
+    "paymentIntent"
+   ],
+   "members": {
+    "paymentIntent": {
+     "shape": "PaymentIntent"
     }
    }
   },
@@ -6128,6 +7979,35 @@
      "shape": "WorkloadIdentityTokenType"
     }
    }
+  },
+  "GroundTruthConfig": {
+   "type": "structure",
+   "required": [
+    "fields"
+   ],
+   "members": {
+    "fields": {
+     "shape": "GroundTruthFieldList"
+    },
+    "qualityFilters": {
+     "shape": "EvaluatorFilterList"
+    }
+   }
+  },
+  "GroundTruthField": {
+   "type": "string",
+   "enum": [
+    "expected_response",
+    "expected_trajectory"
+   ]
+  },
+  "GroundTruthFieldList": {
+   "type": "list",
+   "member": {
+    "shape": "GroundTruthField"
+   },
+   "max": 2,
+   "min": 1
   },
   "GroundTruthSource": {
    "type": "structure",
@@ -6713,8 +8593,23 @@
     },
     "headers": {
      "shape": "HttpHeadersMap"
+    },
+    "outboundAuth": {
+     "shape": "HarnessRemoteMcpOutboundAuth"
     }
    }
+  },
+  "HarnessRemoteMcpOutboundAuth": {
+   "type": "structure",
+   "members": {
+    "awsIam": {
+     "shape": "IamCredentialProvider"
+    },
+    "none": {
+     "shape": "Unit"
+    }
+   },
+   "union": true
   },
   "HarnessRemoteMcpUrl": {
    "type": "string",
@@ -7159,6 +9054,32 @@
    "type": "integer",
    "box": true
   },
+  "IamCredentialProvider": {
+   "type": "structure",
+   "required": [
+    "service"
+   ],
+   "members": {
+    "service": {
+     "shape": "IamCredentialProviderServiceString"
+    },
+    "region": {
+     "shape": "IamCredentialProviderRegionString"
+    }
+   }
+  },
+  "IamCredentialProviderRegionString": {
+   "type": "string",
+   "max": 32,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9-]+"
+  },
+  "IamCredentialProviderServiceString": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9._-]+"
+  },
   "IgnoredReferenceInputField": {
    "type": "string",
    "max": 1000,
@@ -7240,6 +9161,62 @@
     }
    },
    "union": true
+  },
+  "InitiatePaymentIntentRequest": {
+   "type": "structure",
+   "required": [
+    "paymentManagerArn",
+    "paymentIntentId"
+   ],
+   "members": {
+    "userId": {
+     "shape": "UserId",
+     "location": "header",
+     "locationName": "X-Amzn-Bedrock-AgentCore-Payments-User-Id"
+    },
+    "agentName": {
+     "shape": "PaymentAgentName",
+     "location": "header",
+     "locationName": "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name"
+    },
+    "paymentManagerArn": {
+     "shape": "PaymentManagerArn"
+    },
+    "paymentIntentId": {
+     "shape": "PaymentIntentId"
+    },
+    "clientToken": {
+     "shape": "ClientToken",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "InitiatePaymentIntentResponse": {
+   "type": "structure",
+   "required": [
+    "paymentManagerArn",
+    "paymentConnectorId",
+    "paymentIntentId",
+    "partnerIntentReference",
+    "partnerIntentData"
+   ],
+   "members": {
+    "paymentManagerArn": {
+     "shape": "PaymentManagerArn"
+    },
+    "paymentConnectorId": {
+     "shape": "PaymentConnectorId"
+    },
+    "paymentIntentId": {
+     "shape": "PaymentIntentId"
+    },
+    "partnerIntentReference": {
+     "shape": "PartnerIntentReference"
+    },
+    "partnerIntentData": {
+     "shape": "PartnerIntentData"
+    }
+   }
   },
   "InlineContent": {
    "type": "string",
@@ -7833,6 +9810,11 @@
      "location": "header",
      "locationName": "X-Amzn-Bedrock-AgentCore-Runtime-Session-Id"
     },
+    "sessionEndpointUrl": {
+     "shape": "InvokeAgentRuntimeResponseSessionEndpointUrlString",
+     "location": "header",
+     "locationName": "X-Amzn-Bedrock-AgentCore-Runtime-Session-Endpoint-Url"
+    },
     "mcpSessionId": {
      "shape": "SessionId",
      "location": "header",
@@ -7877,6 +9859,11 @@
     }
    },
    "payload": "response"
+  },
+  "InvokeAgentRuntimeResponseSessionEndpointUrlString": {
+   "type": "string",
+   "max": 128,
+   "min": 1
   },
   "InvokeBrowserRequest": {
    "type": "structure",
@@ -8133,6 +10120,68 @@
     }
    },
    "eventstream": true
+  },
+  "InvokeWebSearchInput": {
+   "type": "structure",
+   "required": [
+    "webSearchId",
+    "searchQuery"
+   ],
+   "members": {
+    "webSearchId": {
+     "shape": "WebSearchId",
+     "location": "uri",
+     "locationName": "webSearchId"
+    },
+    "searchQuery": {
+     "shape": "InvokeWebSearchInputSearchQueryString"
+    },
+    "maxResults": {
+     "shape": "InvokeWebSearchInputMaxResultsInteger"
+    },
+    "filters": {
+     "shape": "WebSearchFilters"
+    },
+    "userLocation": {
+     "shape": "WebSearchUserLocation"
+    }
+   }
+  },
+  "InvokeWebSearchInputMaxResultsInteger": {
+   "type": "integer",
+   "box": true,
+   "max": 25,
+   "min": 1
+  },
+  "InvokeWebSearchInputSearchQueryString": {
+   "type": "string",
+   "max": 200,
+   "min": 1
+  },
+  "InvokeWebSearchOutput": {
+   "type": "structure",
+   "required": [
+    "results"
+   ],
+   "members": {
+    "results": {
+     "shape": "WebSearchResultList"
+    }
+   }
+  },
+  "JwkEllipticCurve": {
+   "type": "string",
+   "enum": [
+    "P-256",
+    "P-384",
+    "P-521"
+   ]
+  },
+  "JwkKeyType": {
+   "type": "string",
+   "enum": [
+    "EC"
+   ]
   },
   "JwtKeyId": {
    "type": "string",
@@ -8420,6 +10469,56 @@
     }
    }
   },
+  "ListAgentInsightsRequest": {
+   "type": "structure",
+   "members": {
+    "applicationName": {
+     "shape": "AgentApplicationName",
+     "location": "querystring",
+     "locationName": "applicationName"
+    },
+    "batchEvaluationId": {
+     "shape": "BatchEvaluationId",
+     "location": "querystring",
+     "locationName": "batchEvaluationId"
+    },
+    "archiveStatus": {
+     "shape": "AgentInsightArchiveStatus",
+     "location": "querystring",
+     "locationName": "archiveStatus"
+    },
+    "maxResults": {
+     "shape": "ListAgentInsightsRequestMaxResultsInteger",
+     "location": "querystring",
+     "locationName": "maxResults"
+    },
+    "nextToken": {
+     "shape": "NextToken",
+     "location": "querystring",
+     "locationName": "nextToken"
+    }
+   }
+  },
+  "ListAgentInsightsRequestMaxResultsInteger": {
+   "type": "integer",
+   "box": true,
+   "max": 50,
+   "min": 1
+  },
+  "ListAgentInsightsResponse": {
+   "type": "structure",
+   "required": [
+    "agentInsights"
+   ],
+   "members": {
+    "agentInsights": {
+     "shape": "AgentInsightSummaryList"
+    },
+    "nextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
   "ListBatchEvaluationsRequest": {
    "type": "structure",
    "members": {
@@ -8524,6 +10623,49 @@
     },
     "nextToken": {
      "shape": "NextToken"
+    }
+   }
+  },
+  "ListDatasetGenerationsRequest": {
+   "type": "structure",
+   "required": [
+    "datasetId"
+   ],
+   "members": {
+    "datasetId": {
+     "shape": "DatasetId",
+     "location": "uri",
+     "locationName": "datasetId"
+    },
+    "maxResults": {
+     "shape": "ListDatasetGenerationsRequestMaxResultsInteger",
+     "location": "querystring",
+     "locationName": "maxResults"
+    },
+    "nextToken": {
+     "shape": "String",
+     "location": "querystring",
+     "locationName": "nextToken"
+    }
+   }
+  },
+  "ListDatasetGenerationsRequestMaxResultsInteger": {
+   "type": "integer",
+   "box": true,
+   "max": 100,
+   "min": 1
+  },
+  "ListDatasetGenerationsResponse": {
+   "type": "structure",
+   "required": [
+    "datasetGenerations"
+   ],
+   "members": {
+    "datasetGenerations": {
+     "shape": "DatasetGenerationSummaryList"
+    },
+    "nextToken": {
+     "shape": "String"
     }
    }
   },
@@ -9245,6 +11387,30 @@
    "min": 1,
    "pattern": "[a-zA-Z0-9][a-zA-Z0-9-_]*"
   },
+  "Merchant": {
+   "type": "structure",
+   "required": [
+    "name"
+   ],
+   "members": {
+    "name": {
+     "shape": "MerchantName"
+    },
+    "website": {
+     "shape": "MerchantWebsite"
+    }
+   }
+  },
+  "MerchantName": {
+   "type": "string",
+   "max": 256,
+   "min": 1
+  },
+  "MerchantWebsite": {
+   "type": "string",
+   "max": 2048,
+   "min": 1
+  },
   "MessageMetadata": {
    "type": "structure",
    "required": [
@@ -9727,6 +11893,23 @@
     }
    }
   },
+  "OnlineEvaluationSourceConfig": {
+   "type": "structure",
+   "required": [
+    "onlineEvaluationConfigArn"
+   ],
+   "members": {
+    "onlineEvaluationConfigArn": {
+     "shape": "OnlineEvaluationConfigArn"
+    },
+    "startTime": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "endTime": {
+     "shape": "SyntheticTimestamp_date_time"
+    }
+   }
+  },
   "OnlineEvaluationTraceConfig": {
    "type": "structure",
    "required": [
@@ -9770,10 +11953,79 @@
   "PaginationToken": {
    "type": "string"
   },
+  "PartnerAuthorizationReference": {
+   "type": "string",
+   "max": 512,
+   "min": 1
+  },
+  "PartnerCallbackResult": {
+   "type": "string",
+   "max": 4096,
+   "min": 1,
+   "sensitive": true
+  },
+  "PartnerCaptureReference": {
+   "type": "string",
+   "max": 512,
+   "min": 1
+  },
+  "PartnerIntentData": {
+   "type": "structure",
+   "members": {},
+   "document": true,
+   "sensitive": true
+  },
+  "PartnerIntentReference": {
+   "type": "string",
+   "max": 512,
+   "min": 1
+  },
   "PathPattern": {
    "type": "string",
    "max": 500,
    "min": 1
+  },
+  "PayPalBearerTokenType": {
+   "type": "string",
+   "max": 8192,
+   "min": 1,
+   "sensitive": true
+  },
+  "PayPalEnvironmentType": {
+   "type": "string",
+   "enum": [
+    "LIVE",
+    "SANDBOX"
+   ]
+  },
+  "PayPalScopeType": {
+   "type": "string",
+   "max": 2048,
+   "min": 0
+  },
+  "PayPalTokenRequestInput": {
+   "type": "structure",
+   "members": {}
+  },
+  "PayPalTokenResponseOutput": {
+   "type": "structure",
+   "required": [
+    "bearerToken"
+   ],
+   "members": {
+    "bearerToken": {
+     "shape": "PayPalBearerTokenType"
+    },
+    "tokenExpiry": {
+     "shape": "Long"
+    },
+    "scope": {
+     "shape": "PayPalScopeType"
+    },
+    "environment": {
+     "shape": "PayPalEnvironmentType"
+    }
+   }
   },
   "PayloadType": {
    "type": "structure",
@@ -9807,7 +12059,7 @@
    "type": "string",
    "max": 211,
    "min": 12,
-   "pattern": "([0-9a-z][-]?){1,100}-[0-9a-z]{10}"
+   "pattern": "([0-9a-z_][-]?){1,100}-[0-9a-z]{10}"
   },
   "PaymentDocument": {
    "type": "structure",
@@ -9833,6 +12085,9 @@
     },
     "mpp": {
      "shape": "MppPaymentInput"
+    },
+    "awsBillingX402": {
+     "shape": "AwsBillingX402PaymentInput"
     }
    },
    "union": true
@@ -9891,9 +12146,9 @@
   },
   "PaymentInstrumentId": {
    "type": "string",
-   "max": 34,
+   "max": 35,
    "min": 34,
-   "pattern": "payment-instrument-[0-9a-zA-Z-]{15}"
+   "pattern": "(payment-instrument-[0-9a-zA-Z-]{15}|aws\\.agentcorepayments\\.awsbilling\\.v1)"
   },
   "PaymentInstrumentStatus": {
    "type": "string",
@@ -9956,6 +12211,193 @@
     "EMBEDDED_CRYPTO_WALLET"
    ]
   },
+  "PaymentIntent": {
+   "type": "structure",
+   "required": [
+    "paymentIntentId",
+    "paymentManagerArn",
+    "version",
+    "buyerApprovalStatus",
+    "paymentConnectorId",
+    "checkoutDetails",
+    "status",
+    "createdAt",
+    "updatedAt"
+   ],
+   "members": {
+    "paymentIntentId": {
+     "shape": "PaymentIntentId"
+    },
+    "paymentManagerArn": {
+     "shape": "PaymentManagerArn"
+    },
+    "version": {
+     "shape": "PaymentIntentVersion"
+    },
+    "buyerApprovalStatus": {
+     "shape": "BuyerApprovalStatus"
+    },
+    "paymentConnectorId": {
+     "shape": "PaymentConnectorId"
+    },
+    "checkoutDetails": {
+     "shape": "PaymentIntentCheckoutDetails"
+    },
+    "status": {
+     "shape": "PaymentIntentStatus"
+    },
+    "captureStrategy": {
+     "shape": "CaptureStrategy"
+    },
+    "authorizedAmount": {
+     "shape": "PaymentIntentAmount"
+    },
+    "capturedAmount": {
+     "shape": "PaymentIntentAmount"
+    },
+    "partnerIntentReference": {
+     "shape": "PartnerIntentReference"
+    },
+    "partnerAuthorizationReference": {
+     "shape": "PartnerAuthorizationReference"
+    },
+    "captures": {
+     "shape": "CaptureList"
+    },
+    "createdAt": {
+     "shape": "DateTimestamp"
+    },
+    "updatedAt": {
+     "shape": "DateTimestamp"
+    }
+   }
+  },
+  "PaymentIntentAmount": {
+   "type": "structure",
+   "required": [
+    "value",
+    "currency"
+   ],
+   "members": {
+    "value": {
+     "shape": "AmountValue"
+    },
+    "currency": {
+     "shape": "PaymentIntentCurrency"
+    }
+   }
+  },
+  "PaymentIntentAmountBreakdown": {
+   "type": "structure",
+   "members": {
+    "shipping": {
+     "shape": "PaymentIntentAmount"
+    },
+    "tax": {
+     "shape": "PaymentIntentAmount"
+    },
+    "discount": {
+     "shape": "PaymentIntentAmount"
+    }
+   }
+  },
+  "PaymentIntentCheckoutDetails": {
+   "type": "structure",
+   "required": [
+    "totalAmount",
+    "merchant"
+   ],
+   "members": {
+    "lineItems": {
+     "shape": "PaymentLineItems"
+    },
+    "totalAmount": {
+     "shape": "PaymentIntentAmount"
+    },
+    "amountBreakdown": {
+     "shape": "PaymentIntentAmountBreakdown"
+    },
+    "amountMode": {
+     "shape": "AmountMode"
+    },
+    "returnUrl": {
+     "shape": "ReturnUrl"
+    },
+    "referenceId": {
+     "shape": "ReferenceId"
+    },
+    "merchant": {
+     "shape": "Merchant"
+    }
+   }
+  },
+  "PaymentIntentCurrency": {
+   "type": "string",
+   "enum": [
+    "USD",
+    "EUR"
+   ]
+  },
+  "PaymentIntentId": {
+   "type": "string",
+   "max": 30,
+   "min": 30,
+   "pattern": "payment-intent-[0-9a-zA-Z-]{15}"
+  },
+  "PaymentIntentStatus": {
+   "type": "string",
+   "enum": [
+    "CREATED",
+    "INITIATED",
+    "AUTHORIZED",
+    "PARTIALLY_CAPTURED",
+    "CAPTURED",
+    "FAILED",
+    "CANCELLED",
+    "SAVE_PENDING",
+    "SAVED",
+    "SAVE_FAILED",
+    "REAUTH_REQUIRED",
+    "PAYMENT_DECLINED"
+   ]
+  },
+  "PaymentIntentVersion": {
+   "type": "integer",
+   "box": true,
+   "min": 1
+  },
+  "PaymentLineItem": {
+   "type": "structure",
+   "required": [
+    "sku",
+    "quantity",
+    "amount"
+   ],
+   "members": {
+    "sku": {
+     "shape": "Sku"
+    },
+    "quantity": {
+     "shape": "PaymentLineItemQuantityInteger"
+    },
+    "amount": {
+     "shape": "PaymentIntentAmount"
+    }
+   }
+  },
+  "PaymentLineItemQuantityInteger": {
+   "type": "integer",
+   "box": true,
+   "min": 1
+  },
+  "PaymentLineItems": {
+   "type": "list",
+   "member": {
+    "shape": "PaymentLineItem"
+   },
+   "max": 100,
+   "min": 0
+  },
   "PaymentManagerArn": {
    "type": "string",
    "max": 2048,
@@ -9970,6 +12412,9 @@
     },
     "mpp": {
      "shape": "MppPaymentOutput"
+    },
+    "awsBillingX402": {
+     "shape": "AwsBillingX402PaymentOutput"
     }
    },
    "union": true
@@ -10088,6 +12533,12 @@
     },
     "stripePrivyTokenRequest": {
      "shape": "StripePrivyTokenRequestInput"
+    },
+    "stripeTokenRequest": {
+     "shape": "StripeTokenRequestInput"
+    },
+    "payPalTokenRequest": {
+     "shape": "PayPalTokenRequestInput"
     }
    },
    "union": true
@@ -10100,6 +12551,12 @@
     },
     "stripePrivyTokenResponse": {
      "shape": "StripePrivyTokenResponseOutput"
+    },
+    "stripeTokenResponse": {
+     "shape": "StripeTokenResponseOutput"
+    },
+    "payPalTokenResponse": {
+     "shape": "PayPalTokenResponseOutput"
     }
    },
    "union": true
@@ -10108,7 +12565,8 @@
    "type": "string",
    "enum": [
     "CRYPTO_X402",
-    "MPP"
+    "MPP",
+    "AWS_BILLING_X402"
    ]
   },
   "PerVariantOnlineEvaluationConfig": {
@@ -10292,6 +12750,17 @@
     }
    },
    "union": true
+  },
+  "PublishedDateFilter": {
+   "type": "structure",
+   "members": {
+    "publishedAfter": {
+     "shape": "DateTimestamp"
+    },
+    "publishedBefore": {
+     "shape": "DateTimestamp"
+    }
+   }
   },
   "RecommendationArn": {
    "type": "string",
@@ -10486,6 +12955,154 @@
    },
    "union": true
   },
+  "RedactionConfiguration": {
+   "type": "structure",
+   "members": {
+    "identifiers": {
+     "shape": "RedactionIdentifierList"
+    },
+    "customDataIdentifiers": {
+     "shape": "RedactionConfigurationCustomDataIdentifiersList"
+    }
+   }
+  },
+  "RedactionConfigurationCustomDataIdentifiersList": {
+   "type": "list",
+   "member": {
+    "shape": "CustomDataIdentifier"
+   },
+   "max": 10,
+   "min": 0
+  },
+  "RedactionIdentifier": {
+   "type": "string",
+   "enum": [
+    "ADDRESS",
+    "AWS_SECRET_KEY",
+    "BANK_ACCOUNT_NUMBER_DE",
+    "BANK_ACCOUNT_NUMBER_ES",
+    "BANK_ACCOUNT_NUMBER_FR",
+    "BANK_ACCOUNT_NUMBER_GB",
+    "BANK_ACCOUNT_NUMBER_IT",
+    "BANK_ACCOUNT_NUMBER_US",
+    "CEP_CODE_BR",
+    "CNPJ_BR",
+    "CPF_CODE_BR",
+    "CREDIT_CARD_EXPIRATION",
+    "CREDIT_CARD_MAGNETIC_STRIPE",
+    "CREDIT_CARD_NUMBER",
+    "CREDIT_CARD_SECURITY_CODE",
+    "DATE_OF_BIRTH",
+    "DRIVERS_LICENSE_AT",
+    "DRIVERS_LICENSE_AU",
+    "DRIVERS_LICENSE_BE",
+    "DRIVERS_LICENSE_BG",
+    "DRIVERS_LICENSE_CA",
+    "DRIVERS_LICENSE_CY",
+    "DRIVERS_LICENSE_CZ",
+    "DRIVERS_LICENSE_DE",
+    "DRIVERS_LICENSE_DK",
+    "DRIVERS_LICENSE_EE",
+    "DRIVERS_LICENSE_ES",
+    "DRIVERS_LICENSE_FI",
+    "DRIVERS_LICENSE_FR",
+    "DRIVERS_LICENSE_GB",
+    "DRIVERS_LICENSE_GR",
+    "DRIVERS_LICENSE_HR",
+    "DRIVERS_LICENSE_HU",
+    "DRIVERS_LICENSE_IE",
+    "DRIVERS_LICENSE_IT",
+    "DRIVERS_LICENSE_LT",
+    "DRIVERS_LICENSE_LU",
+    "DRIVERS_LICENSE_LV",
+    "DRIVERS_LICENSE_MT",
+    "DRIVERS_LICENSE_NL",
+    "DRIVERS_LICENSE_PL",
+    "DRIVERS_LICENSE_PT",
+    "DRIVERS_LICENSE_RO",
+    "DRIVERS_LICENSE_SE",
+    "DRIVERS_LICENSE_SI",
+    "DRIVERS_LICENSE_SK",
+    "DRIVERS_LICENSE_US",
+    "DRUG_ENFORCEMENT_AGENCY_NUMBER_US",
+    "ELECTORAL_ROLL_NUMBER_GB",
+    "EMAIL_ADDRESS",
+    "HEALTH_INSURANCE_CARD_NUMBER_EU",
+    "HEALTH_INSURANCE_CLAIM_NUMBER_US",
+    "HEALTH_INSURANCE_NUMBER_FR",
+    "HEALTHCARE_PROCEDURE_CODE_US",
+    "INDIVIDUAL_TAX_IDENTIFICATION_NUMBER_US",
+    "INSEE_CODE_FR",
+    "IP_ADDRESS",
+    "LAT_LONG",
+    "MEDICARE_BENEFICIARY_NUMBER_US",
+    "NAME",
+    "NATIONAL_DRUG_CODE_US",
+    "NATIONAL_IDENTIFICATION_NUMBER_DE",
+    "NATIONAL_IDENTIFICATION_NUMBER_ES",
+    "NATIONAL_IDENTIFICATION_NUMBER_IT",
+    "NATIONAL_INSURANCE_NUMBER_GB",
+    "NATIONAL_PROVIDER_ID_US",
+    "NHS_NUMBER_GB",
+    "NIE_NUMBER_ES",
+    "NIF_NUMBER_ES",
+    "OPEN_SSH_PRIVATE_KEY",
+    "PASSPORT_NUMBER_CA",
+    "PASSPORT_NUMBER_DE",
+    "PASSPORT_NUMBER_ES",
+    "PASSPORT_NUMBER_FR",
+    "PASSPORT_NUMBER_GB",
+    "PASSPORT_NUMBER_IT",
+    "PASSPORT_NUMBER_US",
+    "PERMANENT_RESIDENCE_NUMBER_CA",
+    "PERSONAL_HEALTH_NUMBER_CA",
+    "PGP_PRIVATE_KEY",
+    "PHONE_NUMBER_BR",
+    "PHONE_NUMBER_DE",
+    "PHONE_NUMBER_ES",
+    "PHONE_NUMBER_FR",
+    "PHONE_NUMBER_GB",
+    "PHONE_NUMBER_IT",
+    "PHONE_NUMBER_US",
+    "PKCS_PRIVATE_KEY",
+    "POSTAL_CODE_CA",
+    "PUTTY_PRIVATE_KEY",
+    "RG_NUMBER_BR",
+    "SOCIAL_INSURANCE_NUMBER_CA",
+    "SSN_ES",
+    "SSN_US",
+    "TAX_ID_DE",
+    "TAX_ID_ES",
+    "TAX_ID_FR",
+    "TAX_ID_GB",
+    "VEHICLE_IDENTIFICATION_NUMBER",
+    "ZIP_CODE_US"
+   ]
+  },
+  "RedactionIdentifierList": {
+   "type": "list",
+   "member": {
+    "shape": "RedactionIdentifier"
+   },
+   "max": 100,
+   "min": 0
+  },
+  "RedactionSummary": {
+   "type": "structure",
+   "members": {
+    "scenariosScanned": {
+     "shape": "Integer"
+    },
+    "findingCounts": {
+     "shape": "FindingCountMap"
+    }
+   }
+  },
+  "ReferenceId": {
+   "type": "string",
+   "max": 127,
+   "min": 1
+  },
   "RegistryArn": {
    "type": "string",
    "max": 2048,
@@ -10594,6 +13211,11 @@
    "min": 1,
    "pattern": "[a-zA-Z0-9_-]+"
   },
+  "RequestTemplate": {
+   "type": "string",
+   "max": 10240,
+   "min": 0
+  },
   "RequestUri": {
    "type": "string",
    "max": 1024,
@@ -10689,6 +13311,16 @@
    "sensitive": true,
    "streaming": true
   },
+  "ResultAggregation": {
+   "type": "string",
+   "enum": [
+    "Min",
+    "Max",
+    "Mean",
+    "AllMatch",
+    "AnyMatch"
+   ]
+  },
   "ResultDestination": {
    "type": "string",
    "enum": [
@@ -10757,6 +13389,11 @@
    "retryable": {
     "throttling": false
    }
+  },
+  "ReturnUrl": {
+   "type": "string",
+   "max": 2048,
+   "min": 1
   },
   "RightExpression": {
    "type": "structure",
@@ -10995,6 +13632,13 @@
     }
    }
   },
+  "ScenarioType": {
+   "type": "string",
+   "enum": [
+    "FIXED",
+    "DYNAMIC"
+   ]
+  },
   "SchemaVersion": {
    "type": "string",
    "max": 255,
@@ -11205,6 +13849,28 @@
    },
    "exception": true
   },
+  "ServiceUnavailableException": {
+   "type": "structure",
+   "required": [
+    "message"
+   ],
+   "members": {
+    "message": {
+     "shape": "String"
+    },
+    "retryAfterSeconds": {
+     "shape": "Integer"
+    }
+   },
+   "error": {
+    "httpStatusCode": 503
+   },
+   "exception": true,
+   "fault": true,
+   "retryable": {
+    "throttling": false
+   }
+  },
   "SessionFilter": {
    "type": "structure",
    "members": {
@@ -11390,6 +14056,11 @@
     }
    }
   },
+  "Sku": {
+   "type": "string",
+   "max": 256,
+   "min": 1
+  },
   "Span": {
    "type": "structure",
    "members": {},
@@ -11471,6 +14142,9 @@
     },
     "outputConfig": {
      "shape": "OutputConfig"
+    },
+    "datasetExecutionConfig": {
+     "shape": "DatasetExecutionConfig"
     }
    }
   },
@@ -11686,6 +14360,64 @@
     },
     "createdAt": {
      "shape": "DateTimestamp"
+    }
+   }
+  },
+  "StartDatasetGenerationRequest": {
+   "type": "structure",
+   "required": [
+    "datasetId",
+    "name",
+    "source"
+   ],
+   "members": {
+    "datasetId": {
+     "shape": "DatasetId",
+     "location": "uri",
+     "locationName": "datasetId"
+    },
+    "name": {
+     "shape": "DatasetGenerationName"
+    },
+    "description": {
+     "shape": "DatasetGenerationDescription"
+    },
+    "scenarioType": {
+     "shape": "ScenarioType"
+    },
+    "source": {
+     "shape": "GenerationSource"
+    },
+    "clientToken": {
+     "shape": "ClientToken",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "StartDatasetGenerationResponse": {
+   "type": "structure",
+   "required": [
+    "generationId",
+    "name",
+    "datasetId",
+    "status",
+    "createdAt"
+   ],
+   "members": {
+    "generationId": {
+     "shape": "DatasetGenerationId"
+    },
+    "name": {
+     "shape": "DatasetGenerationName"
+    },
+    "datasetId": {
+     "shape": "DatasetId"
+    },
+    "status": {
+     "shape": "DatasetGenerationStatus"
+    },
+    "createdAt": {
+     "shape": "SyntheticTimestamp_date_time"
     }
    }
   },
@@ -12054,6 +14786,12 @@
    "max": 5,
    "min": 1
   },
+  "StripeBearerTokenType": {
+   "type": "string",
+   "max": 8192,
+   "min": 1,
+   "sensitive": true
+  },
   "StripePrivyAppIdType": {
    "type": "string",
    "max": 512,
@@ -12130,6 +14868,30 @@
     },
     "basicAuthToken": {
      "shape": "StripePrivyBasicAuthTokenType"
+    }
+   }
+  },
+  "StripePublishableKeyType": {
+   "type": "string",
+   "max": 512,
+   "min": 1,
+   "pattern": "pk_(live|test)_[A-Za-z0-9]+"
+  },
+  "StripeTokenRequestInput": {
+   "type": "structure",
+   "members": {}
+  },
+  "StripeTokenResponseOutput": {
+   "type": "structure",
+   "required": [
+    "bearerToken"
+   ],
+   "members": {
+    "bearerToken": {
+     "shape": "StripeBearerTokenType"
+    },
+    "publishableKey": {
+     "shape": "StripePublishableKeyType"
     }
    }
   },
@@ -12634,6 +15396,49 @@
    "max": 1.0,
    "min": 0.0
   },
+  "TraceGenerationRecord": {
+   "type": "structure",
+   "members": {
+    "sourceConfig": {
+     "shape": "TraceSourceConfig"
+    },
+    "selection": {
+     "shape": "GenerationSelectionRecord"
+    },
+    "sampling": {
+     "shape": "GenerationSamplingConfig"
+    },
+    "groundTruth": {
+     "shape": "GroundTruthConfig"
+    },
+    "redactionConfiguration": {
+     "shape": "RedactionConfiguration"
+    }
+   }
+  },
+  "TraceGenerationSource": {
+   "type": "structure",
+   "required": [
+    "sourceConfig"
+   ],
+   "members": {
+    "sourceConfig": {
+     "shape": "TraceSourceConfig"
+    },
+    "selection": {
+     "shape": "GenerationSelection"
+    },
+    "sampling": {
+     "shape": "GenerationSamplingConfig"
+    },
+    "groundTruth": {
+     "shape": "GroundTruthConfig"
+    },
+    "redactionConfiguration": {
+     "shape": "RedactionConfiguration"
+    }
+   }
+  },
   "TraceId": {
    "type": "string",
    "max": 32,
@@ -12653,6 +15458,44 @@
     "shape": "TraceId"
    },
    "max": 10,
+   "min": 1
+  },
+  "TraceSourceConfig": {
+   "type": "structure",
+   "members": {
+    "cloudWatchLogs": {
+     "shape": "CloudWatchLogsSourceConfig"
+    },
+    "onlineEvaluation": {
+     "shape": "OnlineEvaluationSourceConfig"
+    },
+    "batchEvaluation": {
+     "shape": "BatchEvaluationSourceConfig"
+    }
+   },
+   "union": true
+  },
+  "TurnCountRange": {
+   "type": "structure",
+   "members": {
+    "min": {
+     "shape": "TurnCountRangeMinInteger"
+    },
+    "max": {
+     "shape": "TurnCountRangeMaxInteger"
+    }
+   }
+  },
+  "TurnCountRangeMaxInteger": {
+   "type": "integer",
+   "box": true,
+   "max": 100,
+   "min": 1
+  },
+  "TurnCountRangeMinInteger": {
+   "type": "integer",
+   "box": true,
+   "max": 100,
    "min": 1
   },
   "UnauthorizedException": {
@@ -12734,6 +15577,48 @@
     },
     "updatedAt": {
      "shape": "Timestamp"
+    }
+   }
+  },
+  "UpdateAgentInsightRequest": {
+   "type": "structure",
+   "required": [
+    "applicationName",
+    "agentInsightId",
+    "archiveStatus"
+   ],
+   "members": {
+    "applicationName": {
+     "shape": "AgentApplicationName",
+     "location": "querystring",
+     "locationName": "applicationName"
+    },
+    "agentInsightId": {
+     "shape": "AgentInsightId",
+     "location": "uri",
+     "locationName": "agentInsightId"
+    },
+    "archiveStatus": {
+     "shape": "AgentInsightArchiveStatus"
+    }
+   }
+  },
+  "UpdateAgentInsightResponse": {
+   "type": "structure",
+   "required": [
+    "agentInsightId",
+    "archiveStatus",
+    "updatedAt"
+   ],
+   "members": {
+    "agentInsightId": {
+     "shape": "AgentInsightId"
+    },
+    "archiveStatus": {
+     "shape": "AgentInsightArchiveStatus"
+    },
+    "updatedAt": {
+     "shape": "SyntheticTimestamp_date_time"
     }
    }
   },
@@ -13066,6 +15951,63 @@
    "box": true,
    "max": 3840,
    "min": 320
+  },
+  "WebSearchCountryCode": {
+   "type": "string",
+   "max": 2,
+   "min": 2,
+   "pattern": "[A-Za-z]{2}"
+  },
+  "WebSearchFilters": {
+   "type": "structure",
+   "members": {
+    "domainFilter": {
+     "shape": "DomainFilter"
+    },
+    "publishedDateFilter": {
+     "shape": "PublishedDateFilter"
+    }
+   }
+  },
+  "WebSearchId": {
+   "type": "string",
+   "max": 100,
+   "min": 1,
+   "pattern": "[a-z0-9]+([.-][a-z0-9]+)*"
+  },
+  "WebSearchResult": {
+   "type": "structure",
+   "required": [
+    "text"
+   ],
+   "members": {
+    "title": {
+     "shape": "String"
+    },
+    "url": {
+     "shape": "String"
+    },
+    "text": {
+     "shape": "String"
+    },
+    "publishedAt": {
+     "shape": "DateTimestamp"
+    }
+   }
+  },
+  "WebSearchResultList": {
+   "type": "list",
+   "member": {
+    "shape": "WebSearchResult"
+   }
+  },
+  "WebSearchUserLocation": {
+   "type": "structure",
+   "members": {
+    "country": {
+     "shape": "WebSearchCountryCode"
+    }
+   }
   },
   "WorkloadIdentityNameType": {
    "type": "string",

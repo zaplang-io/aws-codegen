@@ -20,6 +20,39 @@
   ]
  },
  "operations": {
+  "AssociateRepositories": {
+   "name": "AssociateRepositories",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "AssociateRepositoriesRequest"
+   },
+   "output": {
+    "shape": "AssociateRepositoriesResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "RepositoryNotFoundException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    },
+    {
+     "shape": "AssociationAlreadyExistsException"
+    }
+   ]
+  },
   "BatchCheckLayerAvailability": {
    "name": "BatchCheckLayerAvailability",
    "http": {
@@ -74,6 +107,9 @@
     },
     {
      "shape": "UnsupportedCommandException"
+    },
+    {
+     "shape": "DeletionNotAllowedException"
     }
    ]
   },
@@ -122,6 +158,45 @@
     }
    ]
   },
+  "CreatePremiumRepository": {
+   "name": "CreatePremiumRepository",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "CreatePremiumRepositoryRequest"
+   },
+   "output": {
+    "shape": "CreatePremiumRepositoryResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "InvalidTagParameterException"
+    },
+    {
+     "shape": "TooManyTagsException"
+    },
+    {
+     "shape": "RepositoryAlreadyExistsException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    },
+    {
+     "shape": "ValidationException"
+    }
+   ]
+  },
   "CreateRepository": {
    "name": "CreateRepository",
    "http": {
@@ -152,6 +227,72 @@
     },
     {
      "shape": "LimitExceededException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    }
+   ]
+  },
+  "DeletePremiumRepository": {
+   "name": "DeletePremiumRepository",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DeletePremiumRepositoryRequest"
+   },
+   "output": {
+    "shape": "DeletePremiumRepositoryResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "RepositoryNotFoundException"
+    },
+    {
+     "shape": "RepositoryNotEmptyException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    }
+   ]
+  },
+  "DeletePremiumRepositoryPolicy": {
+   "name": "DeletePremiumRepositoryPolicy",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DeletePremiumRepositoryPolicyRequest"
+   },
+   "output": {
+    "shape": "DeletePremiumRepositoryPolicyResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "RepositoryNotFoundException"
+    },
+    {
+     "shape": "RepositoryPolicyNotFoundException"
     },
     {
      "shape": "UnsupportedCommandException"
@@ -218,6 +359,133 @@
     }
    ]
   },
+  "DescribeEntitledImageTags": {
+   "name": "DescribeEntitledImageTags",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DescribeEntitledImageTagsRequest"
+   },
+   "output": {
+    "shape": "DescribeEntitledImageTagsResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "EntitlementNotFoundException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    }
+   ],
+   "readonly": true
+  },
+  "DescribeEntitledImages": {
+   "name": "DescribeEntitledImages",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DescribeEntitledImagesRequest"
+   },
+   "output": {
+    "shape": "DescribeEntitledImagesResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "EntitlementNotFoundException"
+    },
+    {
+     "shape": "ImageNotFoundException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    }
+   ],
+   "readonly": true
+  },
+  "DescribeEntitledRepositories": {
+   "name": "DescribeEntitledRepositories",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DescribeEntitledRepositoriesRequest"
+   },
+   "output": {
+    "shape": "DescribeEntitledRepositoriesResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    }
+   ],
+   "readonly": true
+  },
+  "DescribeImageScanFindings": {
+   "name": "DescribeImageScanFindings",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DescribeImageScanFindingsRequest"
+   },
+   "output": {
+    "shape": "DescribeImageScanFindingsResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "RepositoryNotFoundException"
+    },
+    {
+     "shape": "ImageNotFoundException"
+    },
+    {
+     "shape": "ScanNotFoundException"
+    },
+    {
+     "shape": "ValidationException"
+    }
+   ],
+   "readonly": true
+  },
   "DescribeImageTags": {
    "name": "DescribeImageTags",
    "http": {
@@ -275,6 +543,37 @@
     }
    ]
   },
+  "DescribePremiumRepositories": {
+   "name": "DescribePremiumRepositories",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DescribePremiumRepositoriesRequest"
+   },
+   "output": {
+    "shape": "DescribePremiumRepositoriesResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "RepositoryNotFoundException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    }
+   ],
+   "readonly": true
+  },
   "DescribeRegistries": {
    "name": "DescribeRegistries",
    "http": {
@@ -326,6 +625,39 @@
     }
    ]
   },
+  "DisassociateRepositories": {
+   "name": "DisassociateRepositories",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DisassociateRepositoriesRequest"
+   },
+   "output": {
+    "shape": "DisassociateRepositoriesResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "RepositoryNotFoundException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    },
+    {
+     "shape": "AssociationNotFoundException"
+    }
+   ]
+  },
   "GetAuthorizationToken": {
    "name": "GetAuthorizationToken",
    "http": {
@@ -349,6 +681,105 @@
      "shape": "UnsupportedCommandException"
     }
    ]
+  },
+  "GetDownloadUrlForPublisherReport": {
+   "name": "GetDownloadUrlForPublisherReport",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "GetDownloadUrlForPublisherReportRequest"
+   },
+   "output": {
+    "shape": "GetDownloadUrlForPublisherReportResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "PublisherReportNotFoundException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    }
+   ],
+   "readonly": true
+  },
+  "GetPremiumRepositoryCatalogData": {
+   "name": "GetPremiumRepositoryCatalogData",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "GetPremiumRepositoryCatalogDataRequest"
+   },
+   "output": {
+    "shape": "GetPremiumRepositoryCatalogDataResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "RepositoryCatalogDataNotFoundException"
+    },
+    {
+     "shape": "RepositoryNotFoundException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    }
+   ],
+   "readonly": true
+  },
+  "GetPremiumRepositoryPolicy": {
+   "name": "GetPremiumRepositoryPolicy",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "GetPremiumRepositoryPolicyRequest"
+   },
+   "output": {
+    "shape": "GetPremiumRepositoryPolicyResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "RepositoryNotFoundException"
+    },
+    {
+     "shape": "RepositoryPolicyNotFoundException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    }
+   ],
+   "readonly": true
   },
   "GetRegistryCatalogData": {
    "name": "GetRegistryCatalogData",
@@ -461,6 +892,34 @@
     }
    ]
   },
+  "ListPublisherReports": {
+   "name": "ListPublisherReports",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListPublisherReportsRequest"
+   },
+   "output": {
+    "shape": "ListPublisherReportsResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    }
+   ],
+   "readonly": true
+  },
   "ListTagsForResource": {
    "name": "ListTagsForResource",
    "http": {
@@ -532,6 +991,72 @@
      "shape": "RegistryNotFoundException"
     },
     {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    }
+   ]
+  },
+  "PutPremiumRepositoryCatalogData": {
+   "name": "PutPremiumRepositoryCatalogData",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "PutPremiumRepositoryCatalogDataRequest"
+   },
+   "output": {
+    "shape": "PutPremiumRepositoryCatalogDataResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "RepositoryNotFoundException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    }
+   ]
+  },
+  "PutPremiumRepositoryProducts": {
+   "name": "PutPremiumRepositoryProducts",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "PutPremiumRepositoryProductsRequest"
+   },
+   "output": {
+    "shape": "PutPremiumRepositoryProductsResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "RepositoryNotFoundException"
+    },
+    {
      "shape": "UnsupportedCommandException"
     }
    ]
@@ -587,6 +1112,72 @@
     }
    ]
   },
+  "SetImageStatus": {
+   "name": "SetImageStatus",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "SetImageStatusRequest"
+   },
+   "output": {
+    "shape": "SetImageStatusResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "RepositoryNotFoundException"
+    },
+    {
+     "shape": "ImageNotFoundException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    }
+   ]
+  },
+  "SetPremiumRepositoryPolicy": {
+   "name": "SetPremiumRepositoryPolicy",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "SetPremiumRepositoryPolicyRequest"
+   },
+   "output": {
+    "shape": "SetPremiumRepositoryPolicyResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "RepositoryNotFoundException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    }
+   ]
+  },
   "SetRepositoryPolicy": {
    "name": "SetRepositoryPolicy",
    "http": {
@@ -605,6 +1196,36 @@
     },
     {
      "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "RepositoryNotFoundException"
+    },
+    {
+     "shape": "UnsupportedCommandException"
+    }
+   ]
+  },
+  "SetRepositoryState": {
+   "name": "SetRepositoryState",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "SetRepositoryStateRequest"
+   },
+   "output": {
+    "shape": "SetRepositoryStateResponse"
+   },
+   "errors": [
+    {
+     "shape": "ServerException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "LimitExceededException"
     },
     {
      "shape": "RepositoryNotFoundException"
@@ -725,6 +1346,9 @@
    "type": "string",
    "max": 25600
   },
+  "Arch": {
+   "type": "string"
+  },
   "Architecture": {
    "type": "string",
    "max": 50,
@@ -742,6 +1366,92 @@
    "max": 2048,
    "min": 1
   },
+  "AssociateRepositoriesRequest": {
+   "type": "structure",
+   "required": [
+    "repositoryName",
+    "repositoryType",
+    "associatedRepositoryName",
+    "associatedRepositoryType"
+   ],
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    },
+    "associatedRepositoryName": {
+     "shape": "RepositoryName"
+    },
+    "associatedRepositoryType": {
+     "shape": "RepositoryType"
+    }
+   }
+  },
+  "AssociateRepositoriesResponse": {
+   "type": "structure",
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    },
+    "associatedRepositoryName": {
+     "shape": "RepositoryName"
+    },
+    "associatedRepositoryType": {
+     "shape": "RepositoryType"
+    }
+   }
+  },
+  "AssociatedRepository": {
+   "type": "structure",
+   "members": {
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    }
+   }
+  },
+  "AssociatedRepositoryList": {
+   "type": "list",
+   "member": {
+    "shape": "AssociatedRepository"
+   },
+   "max": 1,
+   "min": 0
+  },
+  "AssociationAlreadyExistsException": {
+   "type": "structure",
+   "members": {
+    "message": {
+     "shape": "ExceptionMessage"
+    }
+   },
+   "exception": true
+  },
+  "AssociationNotFoundException": {
+   "type": "structure",
+   "members": {
+    "message": {
+     "shape": "ExceptionMessage"
+    }
+   },
+   "exception": true
+  },
+  "Author": {
+   "type": "string"
+  },
   "AuthorizationData": {
    "type": "structure",
    "members": {
@@ -753,9 +1463,19 @@
     }
    }
   },
+  "BadgeList": {
+   "type": "list",
+   "member": {
+    "shape": "RepositoryBadge"
+   },
+   "max": 5
+  },
   "Base64": {
    "type": "string",
    "pattern": "^\\S+$"
+  },
+  "BaseScore": {
+   "type": "double"
   },
   "BatchCheckLayerAvailabilityRequest": {
    "type": "structure",
@@ -769,6 +1489,9 @@
     },
     "repositoryName": {
      "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
     },
     "layerDigests": {
      "shape": "BatchedOperationLayerDigestList"
@@ -799,6 +1522,9 @@
     "repositoryName": {
      "shape": "RepositoryName"
     },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    },
     "imageIds": {
      "shape": "ImageIdentifierList"
     }
@@ -828,6 +1554,13 @@
    "max": 100,
    "min": 1
   },
+  "CategoryList": {
+   "type": "list",
+   "member": {
+    "shape": "RepositoryCategory"
+   },
+   "max": 3
+  },
   "CompleteLayerUploadRequest": {
    "type": "structure",
    "required": [
@@ -841,6 +1574,9 @@
     },
     "repositoryName": {
      "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
     },
     "uploadId": {
      "shape": "UploadId"
@@ -859,11 +1595,84 @@
     "repositoryName": {
      "shape": "RepositoryName"
     },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    },
     "uploadId": {
      "shape": "UploadId"
     },
     "layerDigest": {
      "shape": "LayerDigest"
+    }
+   }
+  },
+  "ConflictException": {
+   "type": "structure",
+   "members": {
+    "message": {
+     "shape": "ExceptionMessage"
+    }
+   },
+   "exception": true
+  },
+  "ContainerImageDetails": {
+   "type": "structure",
+   "members": {
+    "architecture": {
+     "shape": "Arch"
+    },
+    "author": {
+     "shape": "Author"
+    },
+    "imageHash": {
+     "shape": "ImageDigest"
+    },
+    "imageTags": {
+     "shape": "ImageTagsList"
+    },
+    "platform": {
+     "shape": "Platform"
+    },
+    "pushedAt": {
+     "shape": "Date"
+    },
+    "registry": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    }
+   }
+  },
+  "CreatePremiumRepositoryRequest": {
+   "type": "structure",
+   "required": [
+    "repositoryName",
+    "marketplaceProducts"
+   ],
+   "members": {
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "catalogData": {
+     "shape": "RepositoryCatalogDataInput"
+    },
+    "marketplaceProducts": {
+     "shape": "MarketplaceProductIdList"
+    },
+    "tags": {
+     "shape": "TagList"
+    }
+   }
+  },
+  "CreatePremiumRepositoryResponse": {
+   "type": "structure",
+   "members": {
+    "premiumRepository": {
+     "shape": "PremiumRepository"
+    },
+    "catalogData": {
+     "shape": "RepositoryCatalogData"
     }
    }
   },
@@ -898,8 +1707,121 @@
   "CreationTimestamp": {
    "type": "timestamp"
   },
+  "CvssScore": {
+   "type": "structure",
+   "members": {
+    "baseScore": {
+     "shape": "BaseScore"
+    },
+    "scoringVector": {
+     "shape": "ScoringVector"
+    },
+    "source": {
+     "shape": "Source"
+    },
+    "version": {
+     "shape": "Version"
+    }
+   }
+  },
+  "CvssScoreAdjustment": {
+   "type": "structure",
+   "members": {
+    "metric": {
+     "shape": "Metric"
+    },
+    "reason": {
+     "shape": "Reason"
+    }
+   }
+  },
+  "CvssScoreAdjustmentList": {
+   "type": "list",
+   "member": {
+    "shape": "CvssScoreAdjustment"
+   }
+  },
+  "CvssScoreDetails": {
+   "type": "structure",
+   "members": {
+    "adjustments": {
+     "shape": "CvssScoreAdjustmentList"
+    },
+    "score": {
+     "shape": "Score"
+    },
+    "scoreSource": {
+     "shape": "Source"
+    },
+    "scoringVector": {
+     "shape": "ScoringVector"
+    },
+    "version": {
+     "shape": "Version"
+    }
+   }
+  },
+  "CvssScoreList": {
+   "type": "list",
+   "member": {
+    "shape": "CvssScore"
+   }
+  },
+  "Date": {
+   "type": "timestamp"
+  },
   "DefaultRegistryAliasFlag": {
    "type": "boolean"
+  },
+  "DeletePremiumRepositoryPolicyRequest": {
+   "type": "structure",
+   "required": [
+    "repositoryName"
+   ],
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    }
+   }
+  },
+  "DeletePremiumRepositoryPolicyResponse": {
+   "type": "structure",
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "policyText": {
+     "shape": "RepositoryPolicyText"
+    }
+   }
+  },
+  "DeletePremiumRepositoryRequest": {
+   "type": "structure",
+   "required": [
+    "repositoryName"
+   ],
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    }
+   }
+  },
+  "DeletePremiumRepositoryResponse": {
+   "type": "structure",
+   "members": {
+    "premiumRepository": {
+     "shape": "PremiumRepository"
+    }
+   }
   },
   "DeleteRepositoryPolicyRequest": {
    "type": "structure",
@@ -954,6 +1876,183 @@
     }
    }
   },
+  "DeletionNotAllowedException": {
+   "type": "structure",
+   "members": {
+    "message": {
+     "shape": "ExceptionMessage"
+    }
+   },
+   "exception": true
+  },
+  "DeprecationPeriodDays": {
+   "type": "integer",
+   "max": 365,
+   "min": 90
+  },
+  "DescribeEntitledImageTagsRequest": {
+   "type": "structure",
+   "required": [
+    "repositoryName",
+    "registryAlias"
+   ],
+   "members": {
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "registryAlias": {
+     "shape": "RegistryAliasName"
+    },
+    "nextToken": {
+     "shape": "NextToken"
+    },
+    "maxResults": {
+     "shape": "MaxResults"
+    }
+   }
+  },
+  "DescribeEntitledImageTagsResponse": {
+   "type": "structure",
+   "required": [
+    "imageTagDetails"
+   ],
+   "members": {
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "registryAlias": {
+     "shape": "RegistryAliasName"
+    },
+    "imageTagDetails": {
+     "shape": "EntitledImageTagDetailList"
+    },
+    "nextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "DescribeEntitledImagesRequest": {
+   "type": "structure",
+   "required": [
+    "repositoryName",
+    "registryAlias"
+   ],
+   "members": {
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "registryAlias": {
+     "shape": "RegistryAliasName"
+    },
+    "imageIds": {
+     "shape": "ImageIdentifierList"
+    },
+    "nextToken": {
+     "shape": "NextToken"
+    },
+    "maxResults": {
+     "shape": "MaxResults"
+    }
+   }
+  },
+  "DescribeEntitledImagesResponse": {
+   "type": "structure",
+   "required": [
+    "imageDetails"
+   ],
+   "members": {
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "registryAlias": {
+     "shape": "RegistryAliasName"
+    },
+    "imageDetails": {
+     "shape": "EntitledImageDetailList"
+    },
+    "nextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "DescribeEntitledRepositoriesRequest": {
+   "type": "structure",
+   "members": {
+    "nextToken": {
+     "shape": "NextToken"
+    },
+    "maxResults": {
+     "shape": "MaxResults"
+    }
+   }
+  },
+  "DescribeEntitledRepositoriesResponse": {
+   "type": "structure",
+   "required": [
+    "repositories"
+   ],
+   "members": {
+    "repositories": {
+     "shape": "EntitledRepositoryList"
+    },
+    "nextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "DescribeImageScanFindingsRequest": {
+   "type": "structure",
+   "required": [
+    "repositoryName",
+    "imageId"
+   ],
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    },
+    "imageId": {
+     "shape": "ImageIdentifier"
+    },
+    "nextToken": {
+     "shape": "NextToken"
+    },
+    "maxResults": {
+     "shape": "HundredMaxResults"
+    }
+   }
+  },
+  "DescribeImageScanFindingsResponse": {
+   "type": "structure",
+   "required": [
+    "imageScanStatus"
+   ],
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "imageId": {
+     "shape": "ImageIdentifier"
+    },
+    "imageScanStatus": {
+     "shape": "ImageScanStatus"
+    },
+    "imageScanFindings": {
+     "shape": "ImageScanFindings"
+    },
+    "nextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
   "DescribeImageTagsRequest": {
    "type": "structure",
    "required": [
@@ -965,6 +2064,9 @@
     },
     "repositoryName": {
      "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
     },
     "nextToken": {
      "shape": "NextToken"
@@ -997,6 +2099,9 @@
     "repositoryName": {
      "shape": "RepositoryName"
     },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    },
     "imageIds": {
      "shape": "ImageIdentifierList"
     },
@@ -1013,6 +2118,37 @@
    "members": {
     "imageDetails": {
      "shape": "ImageDetailList"
+    },
+    "nextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "DescribePremiumRepositoriesRequest": {
+   "type": "structure",
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryNames": {
+     "shape": "RepositoryNameList"
+    },
+    "maxResults": {
+     "shape": "MaxResults"
+    },
+    "nextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "DescribePremiumRepositoriesResponse": {
+   "type": "structure",
+   "required": [
+    "repositories"
+   ],
+   "members": {
+    "repositories": {
+     "shape": "PremiumRepositoryList"
     },
     "nextToken": {
      "shape": "NextToken"
@@ -1072,6 +2208,52 @@
     }
    }
   },
+  "DisassociateRepositoriesRequest": {
+   "type": "structure",
+   "required": [
+    "repositoryName",
+    "repositoryType",
+    "associatedRepositoryName",
+    "associatedRepositoryType"
+   ],
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    },
+    "associatedRepositoryName": {
+     "shape": "RepositoryName"
+    },
+    "associatedRepositoryType": {
+     "shape": "RepositoryType"
+    }
+   }
+  },
+  "DisassociateRepositoriesResponse": {
+   "type": "structure",
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    },
+    "associatedRepositoryName": {
+     "shape": "RepositoryName"
+    },
+    "associatedRepositoryType": {
+     "shape": "RepositoryType"
+    }
+   }
+  },
   "EmptyUploadException": {
    "type": "structure",
    "members": {
@@ -1081,11 +2263,161 @@
    },
    "exception": true
   },
+  "EntitledImageDetail": {
+   "type": "structure",
+   "members": {
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "imageDigest": {
+     "shape": "ImageDigest"
+    },
+    "imageTags": {
+     "shape": "ImageTagList"
+    },
+    "imageSizeInBytes": {
+     "shape": "ImageSizeInBytes"
+    },
+    "imagePushedAt": {
+     "shape": "PushTimestamp"
+    },
+    "imageManifestMediaType": {
+     "shape": "MediaType"
+    },
+    "artifactMediaType": {
+     "shape": "MediaType"
+    },
+    "imageStatus": {
+     "shape": "ImageStatus"
+    },
+    "scheduledDeletionAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "EntitledImageDetailList": {
+   "type": "list",
+   "member": {
+    "shape": "EntitledImageDetail"
+   },
+   "max": 1000,
+   "min": 0
+  },
+  "EntitledImageTagDetail": {
+   "type": "structure",
+   "members": {
+    "imageTag": {
+     "shape": "ImageTag"
+    },
+    "createdAt": {
+     "shape": "CreationTimestamp"
+    },
+    "imageDetail": {
+     "shape": "ReferencedImageDetail"
+    }
+   }
+  },
+  "EntitledImageTagDetailList": {
+   "type": "list",
+   "member": {
+    "shape": "EntitledImageTagDetail"
+   },
+   "max": 1000,
+   "min": 0
+  },
+  "EntitledRepository": {
+   "type": "structure",
+   "members": {
+    "registryAlias": {
+     "shape": "RegistryAliasName"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "repositoryArn": {
+     "shape": "Arn"
+    },
+    "repositoryUri": {
+     "shape": "Url"
+    },
+    "state": {
+     "shape": "RepositoryState"
+    },
+    "entitledViaProductId": {
+     "shape": "MarketplaceProductId"
+    },
+    "registryDisplayName": {
+     "shape": "RegistryDisplayName"
+    }
+   }
+  },
+  "EntitledRepositoryList": {
+   "type": "list",
+   "member": {
+    "shape": "EntitledRepository"
+   },
+   "max": 1000,
+   "min": 0
+  },
+  "EntitlementNotFoundException": {
+   "type": "structure",
+   "members": {
+    "message": {
+     "shape": "ExceptionMessage"
+    }
+   },
+   "exception": true
+  },
+  "Epoch": {
+   "type": "integer"
+  },
   "ExceptionMessage": {
    "type": "string"
   },
   "ExpirationTimestamp": {
    "type": "timestamp"
+  },
+  "ExploitAvailable": {
+   "type": "string"
+  },
+  "FilePath": {
+   "type": "string",
+   "max": 1024
+  },
+  "FindingDescription": {
+   "type": "string",
+   "max": 1024
+  },
+  "FindingId": {
+   "type": "string",
+   "max": 100
+  },
+  "FindingSeverity": {
+   "type": "string",
+   "enum": [
+    "INFORMATIONAL",
+    "LOW",
+    "MEDIUM",
+    "HIGH",
+    "CRITICAL",
+    "UNDEFINED"
+   ]
+  },
+  "FindingSeverityCounts": {
+   "type": "map",
+   "key": {
+    "shape": "FindingSeverity"
+   },
+   "value": {
+    "shape": "SeverityCount"
+   }
+  },
+  "FixAvailable": {
+   "type": "string"
+  },
+  "FixedInVersion": {
+   "type": "string",
+   "max": 1024
   },
   "ForceFlag": {
    "type": "boolean"
@@ -1099,6 +2431,88 @@
    "members": {
     "authorizationData": {
      "shape": "AuthorizationData"
+    }
+   }
+  },
+  "GetDownloadUrlForPublisherReportRequest": {
+   "type": "structure",
+   "required": [
+    "reportId"
+   ],
+   "members": {
+    "reportId": {
+     "shape": "PublisherReportId"
+    }
+   }
+  },
+  "GetDownloadUrlForPublisherReportResponse": {
+   "type": "structure",
+   "required": [
+    "reportId",
+    "downloadUrl"
+   ],
+   "members": {
+    "reportId": {
+     "shape": "PublisherReportId"
+    },
+    "downloadUrl": {
+     "shape": "Url"
+    }
+   }
+  },
+  "GetPremiumRepositoryCatalogDataRequest": {
+   "type": "structure",
+   "required": [
+    "repositoryName"
+   ],
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    }
+   }
+  },
+  "GetPremiumRepositoryCatalogDataResponse": {
+   "type": "structure",
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "catalogData": {
+     "shape": "RepositoryCatalogData"
+    }
+   }
+  },
+  "GetPremiumRepositoryPolicyRequest": {
+   "type": "structure",
+   "required": [
+    "repositoryName"
+   ],
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    }
+   }
+  },
+  "GetPremiumRepositoryPolicyResponse": {
+   "type": "structure",
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "policyText": {
+     "shape": "RepositoryPolicyText"
     }
    }
   },
@@ -1167,6 +2581,11 @@
     }
    }
   },
+  "HundredMaxResults": {
+   "type": "integer",
+   "max": 100,
+   "min": 1
+  },
   "Image": {
    "type": "structure",
    "members": {
@@ -1176,6 +2595,9 @@
     "repositoryName": {
      "shape": "RepositoryName"
     },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    },
     "imageId": {
      "shape": "ImageIdentifier"
     },
@@ -1184,6 +2606,9 @@
     },
     "imageManifestMediaType": {
      "shape": "MediaType"
+    },
+    "subjectManifestDigest": {
+     "shape": "ImageDigest"
     }
    }
   },
@@ -1205,6 +2630,9 @@
     "repositoryName": {
      "shape": "RepositoryName"
     },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    },
     "imageDigest": {
      "shape": "ImageDigest"
     },
@@ -1222,6 +2650,15 @@
     },
     "artifactMediaType": {
      "shape": "MediaType"
+    },
+    "subjectManifestDigest": {
+     "shape": "ImageDigest"
+    },
+    "imageStatus": {
+     "shape": "ImageStatus"
+    },
+    "scheduledDeletionAt": {
+     "shape": "Timestamp"
     }
    }
   },
@@ -1266,7 +2703,8 @@
     "ImageNotFound",
     "MissingDigestAndTag",
     "ImageReferencedByManifestList",
-    "KmsError"
+    "KmsError",
+    "ImageNotEligibleForDeletion"
    ]
   },
   "ImageFailureList": {
@@ -1311,8 +2749,105 @@
    },
    "exception": true
   },
+  "ImageScanFinding": {
+   "type": "structure",
+   "members": {
+    "awsAccountId": {
+     "shape": "RegistryId"
+    },
+    "findingId": {
+     "shape": "FindingId"
+    },
+    "description": {
+     "shape": "FindingDescription"
+    },
+    "firstObservedAt": {
+     "shape": "Date"
+    },
+    "lastObservedAt": {
+     "shape": "Date"
+    },
+    "packageVulnerabilityDetails": {
+     "shape": "PackageVulnerabilityDetails"
+    },
+    "remediation": {
+     "shape": "Remediation"
+    },
+    "resources": {
+     "shape": "ResourceList"
+    },
+    "score": {
+     "shape": "Score"
+    },
+    "scoreDetails": {
+     "shape": "ScoreDetails"
+    },
+    "severity": {
+     "shape": "Severity"
+    },
+    "status": {
+     "shape": "Status"
+    },
+    "title": {
+     "shape": "Title"
+    },
+    "type": {
+     "shape": "Type"
+    },
+    "updatedAt": {
+     "shape": "Date"
+    },
+    "fixAvailable": {
+     "shape": "FixAvailable"
+    },
+    "exploitAvailable": {
+     "shape": "ExploitAvailable"
+    }
+   }
+  },
+  "ImageScanFindingList": {
+   "type": "list",
+   "member": {
+    "shape": "ImageScanFinding"
+   }
+  },
+  "ImageScanFindings": {
+   "type": "structure",
+   "members": {
+    "imageScanCompletedAt": {
+     "shape": "ScanTimestamp"
+    },
+    "vulnerabilitySourceUpdatedAt": {
+     "shape": "VulnerabilitySourceUpdateTimestamp"
+    },
+    "findingSeverityCounts": {
+     "shape": "FindingSeverityCounts"
+    },
+    "findings": {
+     "shape": "ImageScanFindingList"
+    }
+   }
+  },
+  "ImageScanStatus": {
+   "type": "structure",
+   "members": {
+    "status": {
+     "shape": "ScanStatus"
+    },
+    "description": {
+     "shape": "ScanStatusDescription"
+    }
+   }
+  },
   "ImageSizeInBytes": {
    "type": "long"
+  },
+  "ImageStatus": {
+   "type": "string",
+   "enum": [
+    "ACTIVE",
+    "DEPRECATED"
+   ]
   },
   "ImageTag": {
    "type": "string",
@@ -1354,6 +2889,12 @@
     "shape": "ImageTag"
    }
   },
+  "ImageTagsList": {
+   "type": "list",
+   "member": {
+    "shape": "ImageTag"
+   }
+  },
   "InitiateLayerUploadRequest": {
    "type": "structure",
    "required": [
@@ -1365,6 +2906,9 @@
     },
     "repositoryName": {
      "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
     }
    }
   },
@@ -1543,6 +3087,37 @@
    },
    "exception": true
   },
+  "ListPublisherReportsRequest": {
+   "type": "structure",
+   "members": {
+    "reportType": {
+     "shape": "PublisherReportType"
+    },
+    "granularity": {
+     "shape": "PublisherReportGranularity"
+    },
+    "maxResults": {
+     "shape": "MaxResults"
+    },
+    "nextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "ListPublisherReportsResponse": {
+   "type": "structure",
+   "required": [
+    "reports"
+   ],
+   "members": {
+    "reports": {
+     "shape": "PublisherReportList"
+    },
+    "nextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
   "ListTagsForResourceRequest": {
    "type": "structure",
    "required": [
@@ -1570,12 +3145,29 @@
   "MarketplaceCertified": {
    "type": "boolean"
   },
+  "MarketplaceProductId": {
+   "type": "string",
+   "max": 255,
+   "min": 1,
+   "pattern": "[A-Za-z0-9_-]+"
+  },
+  "MarketplaceProductIdList": {
+   "type": "list",
+   "member": {
+    "shape": "MarketplaceProductId"
+   },
+   "max": 5,
+   "min": 1
+  },
   "MaxResults": {
    "type": "integer",
    "max": 1000,
    "min": 1
   },
   "MediaType": {
+   "type": "string"
+  },
+  "Metric": {
    "type": "string"
   },
   "NextToken": {
@@ -1593,12 +3185,181 @@
    },
    "max": 50
   },
+  "PackageManager": {
+   "type": "string"
+  },
+  "PackageVulnerabilityDetails": {
+   "type": "structure",
+   "members": {
+    "cvss": {
+     "shape": "CvssScoreList"
+    },
+    "referenceUrls": {
+     "shape": "ReferenceUrlsList"
+    },
+    "relatedVulnerabilities": {
+     "shape": "RelatedVulnerabilitiesList"
+    },
+    "source": {
+     "shape": "Source"
+    },
+    "sourceUrl": {
+     "shape": "Url"
+    },
+    "vendorCreatedAt": {
+     "shape": "Date"
+    },
+    "vendorSeverity": {
+     "shape": "Severity"
+    },
+    "vendorUpdatedAt": {
+     "shape": "Date"
+    },
+    "vulnerabilityId": {
+     "shape": "VulnerabilityId"
+    },
+    "vulnerablePackages": {
+     "shape": "VulnerablePackagesList"
+    }
+   }
+  },
   "PartSize": {
    "type": "long",
    "min": 0
   },
+  "Platform": {
+   "type": "string",
+   "max": 1024
+  },
+  "PremiumRepository": {
+   "type": "structure",
+   "members": {
+    "repositoryArn": {
+     "shape": "Arn"
+    },
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "repositoryUri": {
+     "shape": "Url"
+    },
+    "createdAt": {
+     "shape": "CreationTimestamp"
+    },
+    "marketplaceProducts": {
+     "shape": "MarketplaceProductIdList"
+    },
+    "associatedRepositories": {
+     "shape": "AssociatedRepositoryList"
+    },
+    "state": {
+     "shape": "RepositoryState"
+    }
+   }
+  },
+  "PremiumRepositoryList": {
+   "type": "list",
+   "member": {
+    "shape": "PremiumRepository"
+   },
+   "max": 1000,
+   "min": 0
+  },
   "PrimaryRegistryAliasFlag": {
    "type": "boolean"
+  },
+  "PublisherReport": {
+   "type": "structure",
+   "required": [
+    "reportId",
+    "reportType",
+    "granularity",
+    "period",
+    "sizeInBytes",
+    "createdAt"
+   ],
+   "members": {
+    "reportId": {
+     "shape": "PublisherReportId"
+    },
+    "reportType": {
+     "shape": "PublisherReportType"
+    },
+    "granularity": {
+     "shape": "PublisherReportGranularity"
+    },
+    "period": {
+     "shape": "PublisherReportPeriod"
+    },
+    "sizeInBytes": {
+     "shape": "PublisherReportSizeInBytes"
+    },
+    "createdAt": {
+     "shape": "CreationTimestamp"
+    }
+   }
+  },
+  "PublisherReportDate": {
+   "type": "string",
+   "max": 10,
+   "min": 10,
+   "pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}"
+  },
+  "PublisherReportGranularity": {
+   "type": "string",
+   "enum": [
+    "WEEKLY",
+    "MONTHLY"
+   ]
+  },
+  "PublisherReportId": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[a-z0-9]+"
+  },
+  "PublisherReportList": {
+   "type": "list",
+   "member": {
+    "shape": "PublisherReport"
+   }
+  },
+  "PublisherReportNotFoundException": {
+   "type": "structure",
+   "members": {
+    "message": {
+     "shape": "ExceptionMessage"
+    }
+   },
+   "exception": true
+  },
+  "PublisherReportPeriod": {
+   "type": "structure",
+   "required": [
+    "startDate",
+    "endDate"
+   ],
+   "members": {
+    "startDate": {
+     "shape": "PublisherReportDate"
+    },
+    "endDate": {
+     "shape": "PublisherReportDate"
+    }
+   }
+  },
+  "PublisherReportSizeInBytes": {
+   "type": "long"
+  },
+  "PublisherReportType": {
+   "type": "string",
+   "enum": [
+    "SUMMARY",
+    "TRENDS"
+   ]
   },
   "PushTimestamp": {
    "type": "timestamp"
@@ -1615,6 +3376,9 @@
     },
     "repositoryName": {
      "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
     },
     "imageManifest": {
      "shape": "ImageManifest"
@@ -1638,11 +3402,81 @@
     }
    }
   },
+  "PutPremiumRepositoryCatalogDataRequest": {
+   "type": "structure",
+   "required": [
+    "repositoryName",
+    "catalogData"
+   ],
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "catalogData": {
+     "shape": "RepositoryCatalogDataInput"
+    }
+   }
+  },
+  "PutPremiumRepositoryCatalogDataResponse": {
+   "type": "structure",
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "catalogData": {
+     "shape": "RepositoryCatalogData"
+    }
+   }
+  },
+  "PutPremiumRepositoryProductsRequest": {
+   "type": "structure",
+   "required": [
+    "repositoryName",
+    "marketplaceProducts"
+   ],
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "marketplaceProducts": {
+     "shape": "MarketplaceProductIdList"
+    }
+   }
+  },
+  "PutPremiumRepositoryProductsResponse": {
+   "type": "structure",
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "marketplaceProducts": {
+     "shape": "MarketplaceProductIdList"
+    }
+   }
+  },
   "PutRegistryCatalogDataRequest": {
    "type": "structure",
    "members": {
     "displayName": {
      "shape": "RegistryDisplayName"
+    },
+    "description": {
+     "shape": "RegistryDescription"
+    },
+    "logoImageBlob": {
+     "shape": "LogoImageBlob"
     }
    }
   },
@@ -1683,6 +3517,29 @@
     }
    }
   },
+  "Reason": {
+   "type": "string"
+  },
+  "Recommendation": {
+   "type": "structure",
+   "members": {
+    "url": {
+     "shape": "Url"
+    },
+    "text": {
+     "shape": "RecommendationText"
+    }
+   }
+  },
+  "RecommendationText": {
+   "type": "string"
+  },
+  "ReferenceUrlsList": {
+   "type": "list",
+   "member": {
+    "shape": "Url"
+   }
+  },
   "ReferencedImageDetail": {
    "type": "structure",
    "members": {
@@ -1700,6 +3557,12 @@
     },
     "artifactMediaType": {
      "shape": "MediaType"
+    },
+    "imageStatus": {
+     "shape": "ImageStatus"
+    },
+    "scheduledDeletionAt": {
+     "shape": "Timestamp"
     }
    }
   },
@@ -1736,6 +3599,12 @@
     },
     "aliases": {
      "shape": "RegistryAliasList"
+    },
+    "premiumStatus": {
+     "shape": "RegistryPremiumStatus"
+    },
+    "premiumRegistryUri": {
+     "shape": "Url"
     }
    }
   },
@@ -1787,8 +3656,18 @@
    "members": {
     "displayName": {
      "shape": "RegistryDisplayName"
+    },
+    "description": {
+     "shape": "RegistryDescription"
+    },
+    "logoUrl": {
+     "shape": "ResourceUrl"
     }
    }
+  },
+  "RegistryDescription": {
+   "type": "string",
+   "max": 1024
   },
   "RegistryDisplayName": {
    "type": "string",
@@ -1819,8 +3698,37 @@
    },
    "exception": true
   },
+  "RegistryPremiumStatus": {
+   "type": "string",
+   "enum": [
+    "ENABLED",
+    "DISABLED"
+   ]
+  },
   "RegistryVerified": {
    "type": "boolean"
+  },
+  "RelatedVulnerabilitiesList": {
+   "type": "list",
+   "member": {
+    "shape": "RelatedVulnerability"
+   }
+  },
+  "RelatedVulnerability": {
+   "type": "string",
+   "max": 128
+  },
+  "Release": {
+   "type": "string",
+   "max": 1024
+  },
+  "Remediation": {
+   "type": "structure",
+   "members": {
+    "recommendation": {
+     "shape": "Recommendation"
+    }
+   }
   },
   "Repository": {
    "type": "structure",
@@ -1839,6 +3747,9 @@
     },
     "createdAt": {
      "shape": "CreationTimestamp"
+    },
+    "associatedRepositories": {
+     "shape": "AssociatedRepositoryList"
     }
    }
   },
@@ -1850,6 +3761,30 @@
     }
    },
    "exception": true
+  },
+  "RepositoryArtifactType": {
+   "type": "string",
+   "enum": [
+    "IMAGE",
+    "HELM"
+   ]
+  },
+  "RepositoryArtifactTypeList": {
+   "type": "list",
+   "member": {
+    "shape": "RepositoryArtifactType"
+   },
+   "max": 2
+  },
+  "RepositoryBadge": {
+   "type": "string",
+   "enum": [
+    "FIPS",
+    "STIG",
+    "SIGNED",
+    "SBOM",
+    "CIS"
+   ]
   },
   "RepositoryCatalogData": {
    "type": "structure",
@@ -1874,6 +3809,15 @@
     },
     "marketplaceCertified": {
      "shape": "MarketplaceCertified"
+    },
+    "categories": {
+     "shape": "CategoryList"
+    },
+    "badges": {
+     "shape": "BadgeList"
+    },
+    "artifactTypes": {
+     "shape": "RepositoryArtifactTypeList"
     }
    }
   },
@@ -1897,6 +3841,9 @@
     },
     "usageText": {
      "shape": "UsageText"
+    },
+    "categories": {
+     "shape": "CategoryList"
     }
    }
   },
@@ -1908,6 +3855,22 @@
     }
    },
    "exception": true
+  },
+  "RepositoryCategory": {
+   "type": "string",
+   "enum": [
+    "BASE_IMAGES",
+    "APPLICATION_RUNTIMES",
+    "DATABASES",
+    "AI_ML",
+    "NETWORKING",
+    "SECURITY",
+    "MONITORING",
+    "CI_CD_TOOLS",
+    "KUBERNETES_EXTENSIONS",
+    "WEB_SERVERS",
+    "STREAMING"
+   ]
   },
   "RepositoryDescription": {
    "type": "string",
@@ -1923,7 +3886,7 @@
    "type": "string",
    "max": 205,
    "min": 2,
-   "pattern": "(?:[a-z0-9]+(?:[._-][a-z0-9]+)*/)*[a-z0-9]+(?:[._-][a-z0-9]+)*"
+   "pattern": "[a-z0-9]+((\\.|_|__|-+)[a-z0-9]+)*(\\/[a-z0-9]+((\\.|_|__|-+)[a-z0-9]+)*)*"
   },
   "RepositoryNameList": {
    "type": "list",
@@ -1965,9 +3928,90 @@
    "max": 10240,
    "min": 0
   },
+  "RepositoryState": {
+   "type": "string",
+   "enum": [
+    "DRAFT",
+    "AVAILABLE",
+    "HIDDEN"
+   ]
+  },
+  "RepositoryType": {
+   "type": "string",
+   "enum": [
+    "FREE",
+    "PREMIUM"
+   ]
+  },
+  "Resource": {
+   "type": "structure",
+   "members": {
+    "details": {
+     "shape": "ResourceDetails"
+    },
+    "type": {
+     "shape": "Type"
+    }
+   }
+  },
+  "ResourceDetails": {
+   "type": "structure",
+   "members": {
+    "containerImage": {
+     "shape": "ContainerImageDetails"
+    }
+   }
+  },
+  "ResourceList": {
+   "type": "list",
+   "member": {
+    "shape": "Resource"
+   }
+  },
   "ResourceUrl": {
    "type": "string",
    "max": 2048
+  },
+  "ScanNotFoundException": {
+   "type": "structure",
+   "members": {
+    "message": {
+     "shape": "ExceptionMessage"
+    }
+   },
+   "exception": true
+  },
+  "ScanStatus": {
+   "type": "string",
+   "enum": [
+    "FAILED",
+    "UNSUPPORTED_IMAGE",
+    "ACTIVE",
+    "COMPLETE",
+    "PENDING",
+    "SCAN_ELIGIBILITY_EXPIRED",
+    "FINDINGS_UNAVAILABLE"
+   ]
+  },
+  "ScanStatusDescription": {
+   "type": "string"
+  },
+  "ScanTimestamp": {
+   "type": "timestamp"
+  },
+  "Score": {
+   "type": "double"
+  },
+  "ScoreDetails": {
+   "type": "structure",
+   "members": {
+    "cvss": {
+     "shape": "CvssScoreDetails"
+    }
+   }
+  },
+  "ScoringVector": {
+   "type": "string"
   },
   "ServerException": {
    "type": "structure",
@@ -1978,6 +4022,90 @@
    },
    "exception": true,
    "fault": true
+  },
+  "SetImageStatusRequest": {
+   "type": "structure",
+   "required": [
+    "repositoryName",
+    "repositoryType",
+    "imageId",
+    "status"
+   ],
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    },
+    "imageId": {
+     "shape": "ImageIdentifier"
+    },
+    "status": {
+     "shape": "ImageStatus"
+    },
+    "deprecationPeriodDays": {
+     "shape": "DeprecationPeriodDays"
+    }
+   }
+  },
+  "SetImageStatusResponse": {
+   "type": "structure",
+   "members": {
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    },
+    "imageId": {
+     "shape": "ImageIdentifier"
+    },
+    "status": {
+     "shape": "ImageStatus"
+    },
+    "scheduledDeletionAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "SetPremiumRepositoryPolicyRequest": {
+   "type": "structure",
+   "required": [
+    "repositoryName",
+    "policyText"
+   ],
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "policyText": {
+     "shape": "RepositoryPolicyText"
+    },
+    "force": {
+     "shape": "ForceFlag"
+    }
+   }
+  },
+  "SetPremiumRepositoryPolicyResponse": {
+   "type": "structure",
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "policyText": {
+     "shape": "RepositoryPolicyText"
+    }
+   }
   },
   "SetRepositoryPolicyRequest": {
    "type": "structure",
@@ -2013,6 +4141,62 @@
      "shape": "RepositoryPolicyText"
     }
    }
+  },
+  "SetRepositoryStateRequest": {
+   "type": "structure",
+   "required": [
+    "repositoryName",
+    "repositoryType",
+    "state"
+   ],
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    },
+    "state": {
+     "shape": "RepositoryState"
+    }
+   }
+  },
+  "SetRepositoryStateResponse": {
+   "type": "structure",
+   "members": {
+    "registryId": {
+     "shape": "RegistryId"
+    },
+    "repositoryName": {
+     "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    },
+    "state": {
+     "shape": "RepositoryState"
+    }
+   }
+  },
+  "Severity": {
+   "type": "string"
+  },
+  "SeverityCount": {
+   "type": "integer",
+   "min": 0
+  },
+  "Source": {
+   "type": "string"
+  },
+  "SourceLayerHash": {
+   "type": "string",
+   "max": 71
+  },
+  "Status": {
+   "type": "string"
   },
   "Tag": {
    "type": "structure",
@@ -2070,6 +4254,13 @@
    "max": 256,
    "min": 0
   },
+  "Timestamp": {
+   "type": "timestamp"
+  },
+  "Title": {
+   "type": "string",
+   "max": 1024
+  },
   "TooManyTagsException": {
    "type": "structure",
    "members": {
@@ -2078,6 +4269,9 @@
     }
    },
    "exception": true
+  },
+  "Type": {
+   "type": "string"
   },
   "UnsupportedCommandException": {
    "type": "structure",
@@ -2127,6 +4321,9 @@
     "repositoryName": {
      "shape": "RepositoryName"
     },
+    "repositoryType": {
+     "shape": "RepositoryType"
+    },
     "uploadId": {
      "shape": "UploadId"
     },
@@ -2149,6 +4346,9 @@
     },
     "repositoryName": {
      "shape": "RepositoryName"
+    },
+    "repositoryType": {
+     "shape": "RepositoryType"
     },
     "uploadId": {
      "shape": "UploadId"
@@ -2173,6 +4373,67 @@
   "UsageText": {
    "type": "string",
    "max": 25600
+  },
+  "ValidationException": {
+   "type": "structure",
+   "members": {
+    "message": {
+     "shape": "ExceptionMessage"
+    }
+   },
+   "exception": true
+  },
+  "Version": {
+   "type": "string"
+  },
+  "VulnerabilityId": {
+   "type": "string",
+   "max": 128
+  },
+  "VulnerabilitySourceUpdateTimestamp": {
+   "type": "timestamp"
+  },
+  "VulnerablePackage": {
+   "type": "structure",
+   "members": {
+    "arch": {
+     "shape": "Arch"
+    },
+    "epoch": {
+     "shape": "Epoch"
+    },
+    "filePath": {
+     "shape": "FilePath"
+    },
+    "name": {
+     "shape": "VulnerablePackageName"
+    },
+    "packageManager": {
+     "shape": "PackageManager"
+    },
+    "release": {
+     "shape": "Release"
+    },
+    "sourceLayerHash": {
+     "shape": "SourceLayerHash"
+    },
+    "version": {
+     "shape": "Version"
+    },
+    "fixedInVersion": {
+     "shape": "FixedInVersion"
+    }
+   }
+  },
+  "VulnerablePackageName": {
+   "type": "string",
+   "max": 1024
+  },
+  "VulnerablePackagesList": {
+   "type": "list",
+   "member": {
+    "shape": "VulnerablePackage"
+   }
   }
  }
 }

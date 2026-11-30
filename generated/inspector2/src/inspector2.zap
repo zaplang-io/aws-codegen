@@ -17,7 +17,7 @@
 #
 # Coverage (rest-json): 84 operations — 84 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   400 structs (221 @derive(Json)), 114 enums, 8 error variants.
+#   414 structs (225 @derive(Json)), 119 enums, 8 error variants.
 #   19 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   3 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -69,6 +69,9 @@ enum AggregationResourceType:
     Microsoft_Compute_virtualMachines
     Microsoft_ContainerRegistry_registry_containerImage
     Microsoft_Web_sites
+    cloudfunctions_googleapis_com_Function
+    compute_googleapis_com_Instance
+    artifactregistry_googleapis_com_DockerImage
     Unknown(str value)
 
 @derive(Json)
@@ -282,6 +285,7 @@ enum CisTargetStatusReason:
 enum CloudProvider:
     AWS
     AZURE
+    GCP
     NOT_APPLICABLE
     Unknown(str value)
 
@@ -323,6 +327,13 @@ enum CodeSnippetErrorCode:
 enum ConfigurationLevel:
     ORGANIZATION
     ACCOUNT
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ConnectorCloudProvider:
+    AZURE
+    GCP
     Unknown(str value)
 
 @derive(Json)
@@ -397,6 +408,10 @@ enum CoverageResourceType:
     Microsoft_Web_sites
     Microsoft_ContainerRegistry_registries
     MACHINE_IMAGE
+    cloudfunctions_googleapis_com_Function
+    compute_googleapis_com_Instance
+    artifactregistry_googleapis_com_Repository
+    artifactregistry_googleapis_com_DockerImage
     Unknown(str value)
 
 @derive(Json)
@@ -671,6 +686,12 @@ enum IntegrationStatus:
     ACTIVE
     INACTIVE
     DISABLING
+    ESTABLISHING_CONNECTION_IN_PROGRESS
+    ESTABLISHING_CONNECTION_COMPLETED
+    ESTABLISHING_CONNECTION_FAILED
+    PENDING_MANIFEST_CODE
+    DELETE_IN_PROGRESS
+    DELETE_FAILED
     Unknown(str value)
 
 @derive(Json)
@@ -678,6 +699,7 @@ enum IntegrationStatus:
 enum IntegrationType:
     GITLAB_SELF_MANAGED
     GITHUB
+    GITHUB_ENTERPRISE_SERVER
     Unknown(str value)
 
 @derive(Json)
@@ -806,6 +828,28 @@ enum PeriodicScanFrequency:
 enum Provider:
     AWS
     AZURE
+    GCP
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PurlQualifierKey:
+    arch
+    collector
+    dev_dependency
+    distro
+    epoch
+    go_toolchain
+    hardened
+    private
+    rust_toolchain
+    scope_
+    skip_chromium_download
+    source
+    stream
+    transitive_dependency
+    unresolved
+    vendor
     Unknown(str value)
 
 @derive(Json)
@@ -881,6 +925,9 @@ enum ResourceType:
     Microsoft_ContainerRegistry_registry_containerImage
     Microsoft_Web_sites
     MACHINE_IMAGE
+    cloudfunctions_googleapis_com_Function
+    compute_googleapis_com_Instance
+    artifactregistry_googleapis_com_DockerImage
     Unknown(str value)
 
 @derive(Json)
@@ -926,6 +973,30 @@ enum Runtime:
     RUBY_3_3
     DOTNET_8
     NODEJS_20_X
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RuntimeReachability:
+    REACHABLE
+    NOT_REACHABLE
+    UNKNOWN
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RuntimeReachabilityComparison:
+    EQUALS
+    NOT_EQUALS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RuntimeReachabilityReason:
+    PACKAGE_IN_DOCKERFILE_WORKLOAD_PATH
+    PACKAGE_NOT_IN_DOCKERFILE_WORKLOAD_PATH
+    PROCESS_OBSERVED_IN_EC2_RUNTIME
+    PROCESS_NOT_OBSERVED_IN_EC2_RUNTIME
     Unknown(str value)
 
 @derive(Json)
@@ -1024,6 +1095,8 @@ enum ScopeState:
 enum ScopeType:
     TENANT
     SUBSCRIPTION
+    ORGANIZATION
+    PROJECT
     Unknown(str value)
 
 @derive(Json)
@@ -1135,6 +1208,11 @@ enum UsageType:
     AZURE_VM_AGENT_BASED_INSTANCE_HOURS
     AZURE_SERVERLESS_FUNCTION_HOURS
     EC2_AMI_HOURS
+    EC2_AMI_ONE_SHOT_SCAN
+    GCP_VM_AGENT_BASED_INSTANCE_HOURS
+    GCP_CLOUD_RUN_HOURS
+    GCP_CONTAINER_IMAGE_INITIAL_SCAN
+    GCP_CONTAINER_IMAGE_RESCAN
     Unknown(str value)
 
 @derive(Json)
@@ -1833,6 +1911,17 @@ struct CodeSecurityIntegrationSummary:
     DateTime createdOn
     DateTime lastUpdateOn
 
+# no @derive(Json): member(s) subnetIds: list[str], securityGroups: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CodeSecurityIntegrationVpcConfiguration:
+    str vpcId
+    str vpcEndpointId
+    Optional[str] codeConnectionsHostArn
+    Optional[list[str]] subnetIds
+    Optional[list[str]] securityGroups
+    Optional[str] tlsCertificate
+
 @derive(Json)
 struct CodeSecurityResource:
     Optional[str] projectId
@@ -1903,14 +1992,14 @@ struct ConflictException:
     str resourceId
     str resourceType
 
-# no @derive(Json): member(s) azureRegions: list[str], scopeConfiguration: AzureScopeConfiguration, tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) azureRegions: list[str], scopeConfiguration: AzureScopeConfiguration, tags: dict[str, str], gcpRegions: list[str], gcpScopeConfiguration: GcpScopeConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct Connector:
     str connectorArn
     Optional[str] name
     Optional[str] description
-    str provider
+    ConnectorCloudProvider provider
     Optional[EnablementStatus] enablementStatus
     Optional[str] enablementStatusReason
     Optional[ConnectorHealth] health
@@ -1921,6 +2010,8 @@ struct Connector:
     Optional[AzureScopeConfiguration] scopeConfiguration
     Optional[dict[str, str]] tags
     Optional[bool] autoInstallVMScanner
+    Optional[list[str]] gcpRegions
+    Optional[GcpScopeConfiguration] gcpScopeConfiguration
 
 @derive(Json)
 struct ConnectorArnFilter:
@@ -2166,7 +2257,7 @@ struct CreateCodeSecurityScanConfigurationResponse:
 struct CreateConnectorRequest:
     Optional[str] clientToken
     str name
-    str provider
+    ConnectorCloudProvider provider
     Optional[str] description
     ProviderDetailCreate providerDetail
     Optional[dict[str, str]] tags
@@ -2200,14 +2291,27 @@ struct CreateFindingsReportRequest:
 struct CreateFindingsReportResponse:
     Optional[str] reportId
 
-@derive(Json)
+# no @derive(Json): member(s) vpcConfiguration: CodeSecurityIntegrationVpcConfiguration not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateGitHubEnterpriseIntegrationDetail:
+    str instanceUrl
+    Optional[CodeSecurityIntegrationVpcConfiguration] vpcConfiguration
+
+# no @derive(Json): member(s) vpcConfiguration: CodeSecurityIntegrationVpcConfiguration not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct CreateGitLabSelfManagedIntegrationDetail:
     str instanceUrl
     str accessToken
+    Optional[CodeSecurityIntegrationVpcConfiguration] vpcConfiguration
 
-@derive(Json)
+# no @derive(Json): member(s) gitlabSelfManaged: CreateGitLabSelfManagedIntegrationDetail, githubEnterprise: CreateGitHubEnterpriseIntegrationDetail not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct CreateIntegrationDetail:
     Optional[CreateGitLabSelfManagedIntegrationDetail] gitlabSelfManaged
+    Optional[CreateGitHubEnterpriseIntegrationDetail] githubEnterprise
 
 # rest-json request for CreateSbomExportRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -2699,6 +2803,55 @@ struct FreeTrialInfoError:
     FreeTrialInfoErrorCode code
     str message
 
+# no @derive(Json): member(s) scopeValues: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GcpCapabilityScope:
+    ScopeType scopeType
+    Optional[list[str]] scopeValues
+    Optional[ScopeState] state
+    Optional[str] stateReason
+
+# no @derive(Json): member(s) scopeValues: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GcpCapabilityScopeInput:
+    ScopeType scopeType
+    Optional[list[str]] scopeValues
+
+# no @derive(Json): member(s) scopeConfiguration: GcpScopeConfigurationInput, gcpRegions: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GcpProviderDetailCreate:
+    str awsConfigConnectorArn
+    GcpScopeConfigurationInput scopeConfiguration
+    list[str] gcpRegions
+    Optional[bool] autoInstallVMScanner
+
+# no @derive(Json): member(s) gcpRegions: list[str], scopeConfiguration: GcpScopeConfigurationInput not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GcpProviderDetailUpdate:
+    Optional[list[str]] gcpRegions
+    Optional[GcpScopeConfigurationInput] scopeConfiguration
+    Optional[bool] autoInstallVMScanner
+
+# no @derive(Json): member(s) vmScanning: GcpCapabilityScope, containerImageScanning: GcpCapabilityScope, serverlessScanning: GcpCapabilityScope not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GcpScopeConfiguration:
+    Optional[GcpCapabilityScope] vmScanning
+    Optional[GcpCapabilityScope] containerImageScanning
+    Optional[GcpCapabilityScope] serverlessScanning
+
+# no @derive(Json): member(s) vmScanning: GcpCapabilityScopeInput, containerImageScanning: GcpCapabilityScopeInput, serverlessScanning: GcpCapabilityScopeInput not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GcpScopeConfigurationInput:
+    Optional[GcpCapabilityScopeInput] vmScanning
+    Optional[GcpCapabilityScopeInput] containerImageScanning
+    Optional[GcpCapabilityScopeInput] serverlessScanning
+
 # rest-json request for GetCisScanReportRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetCisScanReportRequest:
@@ -2750,7 +2903,7 @@ struct GetCodeSecurityIntegrationRequest:
     str integrationArn
     Optional[dict[str, str]] tags
 
-# no @derive(Json): member(s) tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) vpcConfiguration: CodeSecurityIntegrationVpcConfiguration, tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetCodeSecurityIntegrationResponse:
@@ -2762,6 +2915,8 @@ struct GetCodeSecurityIntegrationResponse:
     DateTime createdOn
     DateTime lastUpdateOn
     Optional[str] authorizationUrl
+    Optional[CodeSecurityIntegrationVpcConfiguration] vpcConfiguration
+    Optional[str] instanceUrl
     Optional[dict[str, str]] tags
 
 # rest-json request for GetCodeSecurityScanConfigurationRequest: members bind to the URI/query/headers or the
@@ -2909,6 +3064,10 @@ struct GetSbomExportResponse:
     Optional[str] errorMessage
     Optional[Destination] s3Destination
     Optional[ResourceFilterCriteria] filterCriteria
+
+@derive(Json)
+struct GitHubEnterpriseServerAppRegistrationDetail:
+    str manifestCode
 
 # no @derive(Json): member(s) imageTags: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -3447,6 +3606,9 @@ struct PackageFilter:
     Optional[StringFilter] sourceLayerHash
     Optional[StringFilter] sourceLambdaLayerArn
     Optional[StringFilter] filePath
+    Optional[RuntimeReachabilityFilter] runtimeReachability
+    Optional[RuntimeReachabilityReasonFilter] runtimeReachabilityReason
+    Optional[PurlQualifierFilter] purlQualifier
 
 # no @derive(Json): member(s) vulnerablePackages: list[VulnerablePackage], cvss: list[CvssScore], relatedVulnerabilities: list[str], referenceUrls: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -3504,22 +3666,30 @@ struct ProjectPeriodicScanConfiguration:
     Optional[str] frequencyExpression
     Optional[list[RuleSetCategory]] ruleSetCategories
 
-# no @derive(Json): member(s) azure: AzureProviderDetailCreate not derivable (list/map collections);
+# no @derive(Json): member(s) azure: AzureProviderDetailCreate, gcp: GcpProviderDetailCreate not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ProviderDetailCreate:
     Optional[AzureProviderDetailCreate] azure
+    Optional[GcpProviderDetailCreate] gcp
 
-# no @derive(Json): member(s) azure: AzureProviderDetailUpdate not derivable (list/map collections);
+# no @derive(Json): member(s) azure: AzureProviderDetailUpdate, gcp: GcpProviderDetailUpdate not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ProviderDetailUpdate:
     Optional[AzureProviderDetailUpdate] azure
+    Optional[GcpProviderDetailUpdate] gcp
 
 @derive(Json)
 struct ProviderFilter:
     str comparison
-    str value
+    ConnectorCloudProvider value
+
+@derive(Json)
+struct PurlQualifierFilter:
+    str comparison
+    PurlQualifierKey key
+    Optional[str] value
 
 @derive(Json)
 struct Recommendation:
@@ -3662,6 +3832,16 @@ struct ResourceStatus:
 struct ResourceStringFilter:
     ResourceStringComparison comparison
     str value
+
+@derive(Json)
+struct RuntimeReachabilityFilter:
+    RuntimeReachabilityComparison comparison
+    RuntimeReachability value
+
+@derive(Json)
+struct RuntimeReachabilityReasonFilter:
+    RuntimeReachabilityComparison comparison
+    RuntimeReachabilityReason value
 
 @derive(Json)
 struct ScanStatus:
@@ -4102,18 +4282,32 @@ struct UpdateFilterResponse:
     str arn
 
 @derive(Json)
+struct UpdateGitHubEnterpriseServerAppInstallationDetail:
+    str code
+    str installationId
+    Optional[str] stateToken
+
+@derive(Json)
+struct UpdateGitHubEnterpriseServerIntegrationDetail:
+    Optional[UpdateGitHubEnterpriseServerAppInstallationDetail] appInstallation
+    Optional[GitHubEnterpriseServerAppRegistrationDetail] appRegistration
+
+@derive(Json)
 struct UpdateGitHubIntegrationDetail:
     str code
     str installationId
+    Optional[str] stateToken
 
 @derive(Json)
 struct UpdateGitLabSelfManagedIntegrationDetail:
     str authCode
+    Optional[str] stateToken
 
 @derive(Json)
 struct UpdateIntegrationDetails:
     Optional[UpdateGitLabSelfManagedIntegrationDetail] gitlabSelfManaged
     Optional[UpdateGitHubIntegrationDetail] github
+    Optional[UpdateGitHubEnterpriseServerIntegrationDetail] githubEnterpriseServer
 
 # rest-json request for UpdateOrgEc2DeepInspectionConfigurationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -4265,6 +4459,9 @@ struct VulnerablePackage:
     Optional[str] fixedInVersion
     Optional[str] remediation
     Optional[str] sourceLambdaLayerArn
+    Optional[RuntimeReachability] runtimeReachability
+    Optional[RuntimeReachabilityReason] runtimeReachabilityReason
+    Optional[str] purl
 
 # no @derive(Json): member(s) days: list[Day] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -4941,6 +5138,31 @@ def code_repository_aggregation_to_json(CodeRepositoryAggregation v) -> str:
         parts.append("\"resourceIds\":" + inspector2_json_arr(e7))
     return inspector2_json_obj(parts)
 
+# Serialize CodeSecurityIntegrationVpcConfiguration to a compact JSON object (declaration order).
+def code_security_integration_vpc_configuration_to_json(CodeSecurityIntegrationVpcConfiguration v) -> str:
+    list[str] parts = []
+    parts.append("\"vpcId\":" + inspector2_json_str(v.vpcId))
+    parts.append("\"vpcEndpointId\":" + inspector2_json_str(v.vpcEndpointId))
+    if v.codeConnectionsHostArn.is_some():
+        auto u0 = v.codeConnectionsHostArn.unwrap()
+        parts.append("\"codeConnectionsHostArn\":" + inspector2_json_str(u0))
+    if v.subnetIds.is_some():
+        auto u1 = v.subnetIds.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(inspector2_json_str(x2))
+        parts.append("\"subnetIds\":" + inspector2_json_arr(e2))
+    if v.securityGroups.is_some():
+        auto u3 = v.securityGroups.unwrap()
+        list[str] e4 = []
+        for x4 in u3:
+            e4.append(inspector2_json_str(x4))
+        parts.append("\"securityGroups\":" + inspector2_json_arr(e4))
+    if v.tlsCertificate.is_some():
+        auto u5 = v.tlsCertificate.unwrap()
+        parts.append("\"tlsCertificate\":" + inspector2_json_str(u5))
+    return inspector2_json_obj(parts)
+
 # Serialize CodeSecurityScanConfiguration to a compact JSON object (declaration order).
 def code_security_scan_configuration_to_json(CodeSecurityScanConfiguration v) -> str:
     list[str] parts = []
@@ -5306,6 +5528,36 @@ def create_cis_targets_to_json(CreateCisTargets v) -> str:
             e2.append(inspector2_json_str(x2))
         m1.append(inspector2_json_str(k1) + ":" + inspector2_json_arr(e2))
     parts.append("\"targetResourceTags\":" + inspector2_json_obj(m1))
+    return inspector2_json_obj(parts)
+
+# Serialize CreateGitHubEnterpriseIntegrationDetail to a compact JSON object (declaration order).
+def create_git_hub_enterprise_integration_detail_to_json(CreateGitHubEnterpriseIntegrationDetail v) -> str:
+    list[str] parts = []
+    parts.append("\"instanceUrl\":" + inspector2_json_str(v.instanceUrl))
+    if v.vpcConfiguration.is_some():
+        auto u0 = v.vpcConfiguration.unwrap()
+        parts.append("\"vpcConfiguration\":" + code_security_integration_vpc_configuration_to_json(u0))
+    return inspector2_json_obj(parts)
+
+# Serialize CreateGitLabSelfManagedIntegrationDetail to a compact JSON object (declaration order).
+def create_git_lab_self_managed_integration_detail_to_json(CreateGitLabSelfManagedIntegrationDetail v) -> str:
+    list[str] parts = []
+    parts.append("\"instanceUrl\":" + inspector2_json_str(v.instanceUrl))
+    parts.append("\"accessToken\":" + inspector2_json_str(v.accessToken))
+    if v.vpcConfiguration.is_some():
+        auto u0 = v.vpcConfiguration.unwrap()
+        parts.append("\"vpcConfiguration\":" + code_security_integration_vpc_configuration_to_json(u0))
+    return inspector2_json_obj(parts)
+
+# Serialize CreateIntegrationDetail to a compact JSON object (declaration order).
+def create_integration_detail_to_json(CreateIntegrationDetail v) -> str:
+    list[str] parts = []
+    if v.gitlabSelfManaged.is_some():
+        auto u0 = v.gitlabSelfManaged.unwrap()
+        parts.append("\"gitlabSelfManaged\":" + create_git_lab_self_managed_integration_detail_to_json(u0))
+    if v.githubEnterprise.is_some():
+        auto u1 = v.githubEnterprise.unwrap()
+        parts.append("\"githubEnterprise\":" + create_git_hub_enterprise_integration_detail_to_json(u1))
     return inspector2_json_obj(parts)
 
 # Serialize Ec2InstanceAggregation to a compact JSON object (declaration order).
@@ -5762,6 +6014,63 @@ def filter_criteria_to_json(FilterCriteria v) -> str:
         parts.append("\"cloudServerlessFunctionExecutionRole\":" + inspector2_json_arr(e137))
     return inspector2_json_obj(parts)
 
+# Serialize GcpCapabilityScopeInput to a compact JSON object (declaration order).
+def gcp_capability_scope_input_to_json(GcpCapabilityScopeInput v) -> str:
+    list[str] parts = []
+    parts.append("\"scopeType\":" + v.scopeType.to_json())
+    if v.scopeValues.is_some():
+        auto u0 = v.scopeValues.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(inspector2_json_str(x1))
+        parts.append("\"scopeValues\":" + inspector2_json_arr(e1))
+    return inspector2_json_obj(parts)
+
+# Serialize GcpProviderDetailCreate to a compact JSON object (declaration order).
+def gcp_provider_detail_create_to_json(GcpProviderDetailCreate v) -> str:
+    list[str] parts = []
+    parts.append("\"awsConfigConnectorArn\":" + inspector2_json_str(v.awsConfigConnectorArn))
+    parts.append("\"scopeConfiguration\":" + gcp_scope_configuration_input_to_json(v.scopeConfiguration))
+    list[str] e0 = []
+    for x0 in v.gcpRegions:
+        e0.append(inspector2_json_str(x0))
+    parts.append("\"gcpRegions\":" + inspector2_json_arr(e0))
+    if v.autoInstallVMScanner.is_some():
+        auto u1 = v.autoInstallVMScanner.unwrap()
+        parts.append("\"autoInstallVMScanner\":" + json.dumps(JsonValue.Bool(u1)))
+    return inspector2_json_obj(parts)
+
+# Serialize GcpProviderDetailUpdate to a compact JSON object (declaration order).
+def gcp_provider_detail_update_to_json(GcpProviderDetailUpdate v) -> str:
+    list[str] parts = []
+    if v.gcpRegions.is_some():
+        auto u0 = v.gcpRegions.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(inspector2_json_str(x1))
+        parts.append("\"gcpRegions\":" + inspector2_json_arr(e1))
+    if v.scopeConfiguration.is_some():
+        auto u2 = v.scopeConfiguration.unwrap()
+        parts.append("\"scopeConfiguration\":" + gcp_scope_configuration_input_to_json(u2))
+    if v.autoInstallVMScanner.is_some():
+        auto u3 = v.autoInstallVMScanner.unwrap()
+        parts.append("\"autoInstallVMScanner\":" + json.dumps(JsonValue.Bool(u3)))
+    return inspector2_json_obj(parts)
+
+# Serialize GcpScopeConfigurationInput to a compact JSON object (declaration order).
+def gcp_scope_configuration_input_to_json(GcpScopeConfigurationInput v) -> str:
+    list[str] parts = []
+    if v.vmScanning.is_some():
+        auto u0 = v.vmScanning.unwrap()
+        parts.append("\"vmScanning\":" + gcp_capability_scope_input_to_json(u0))
+    if v.containerImageScanning.is_some():
+        auto u1 = v.containerImageScanning.unwrap()
+        parts.append("\"containerImageScanning\":" + gcp_capability_scope_input_to_json(u1))
+    if v.serverlessScanning.is_some():
+        auto u2 = v.serverlessScanning.unwrap()
+        parts.append("\"serverlessScanning\":" + gcp_capability_scope_input_to_json(u2))
+    return inspector2_json_obj(parts)
+
 # Serialize ImageLayerAggregation to a compact JSON object (declaration order).
 def image_layer_aggregation_to_json(ImageLayerAggregation v) -> str:
     list[str] parts = []
@@ -5996,6 +6305,9 @@ def provider_detail_create_to_json(ProviderDetailCreate v) -> str:
     if v.azure.is_some():
         auto u0 = v.azure.unwrap()
         parts.append("\"azure\":" + azure_provider_detail_create_to_json(u0))
+    if v.gcp.is_some():
+        auto u1 = v.gcp.unwrap()
+        parts.append("\"gcp\":" + gcp_provider_detail_create_to_json(u1))
     return inspector2_json_obj(parts)
 
 # Serialize ProviderDetailUpdate to a compact JSON object (declaration order).
@@ -6004,6 +6316,9 @@ def provider_detail_update_to_json(ProviderDetailUpdate v) -> str:
     if v.azure.is_some():
         auto u0 = v.azure.unwrap()
         parts.append("\"azure\":" + azure_provider_detail_update_to_json(u0))
+    if v.gcp.is_some():
+        auto u1 = v.gcp.unwrap()
+        parts.append("\"gcp\":" + gcp_provider_detail_update_to_json(u1))
     return inspector2_json_obj(parts)
 
 # Serialize RepositoryAggregation to a compact JSON object (declaration order).
@@ -6538,7 +6853,7 @@ struct Inspector2Client:
         parts.append("\"type\":" + input.type.to_json())
         if input.details.is_some():
             auto u0 = input.details.unwrap()
-            parts.append("\"details\":" + u0.to_json())
+            parts.append("\"details\":" + create_integration_detail_to_json(u0))
         if input.tags.is_some():
             auto u1 = input.tags.unwrap()
             list[str] m2 = []
@@ -6579,7 +6894,7 @@ struct Inspector2Client:
             auto u0 = input.clientToken.unwrap()
             parts.append("\"clientToken\":" + inspector2_json_str(u0))
         parts.append("\"name\":" + inspector2_json_str(input.name))
-        parts.append("\"provider\":" + inspector2_json_str(input.provider))
+        parts.append("\"provider\":" + input.provider.to_json())
         if input.description.is_some():
             auto u1 = input.description.unwrap()
             parts.append("\"description\":" + inspector2_json_str(u1))

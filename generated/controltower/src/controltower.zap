@@ -17,7 +17,7 @@
 #
 # Coverage (rest-json): 28 operations — 28 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   96 structs (67 @derive(Json)), 11 enums, 7 error variants.
+#   97 structs (68 @derive(Json)), 11 enums, 7 error variants.
 #   6 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -296,8 +296,9 @@ struct EnabledBaselineDriftStatusSummary:
 @derive(Json)
 struct EnabledBaselineDriftTypes:
     Optional[EnabledBaselineInheritanceDrift] inheritance
+    Optional[EnabledBaselineSourceDrift] source
 
-# no @derive(Json): member(s) targetIdentifiers: list[str], baselineIdentifiers: list[str], parentIdentifiers: list[str], statuses: list[EnablementStatus], inheritanceDriftStatuses: list[EnabledBaselineDriftStatus] not derivable (list/map collections);
+# no @derive(Json): member(s) targetIdentifiers: list[str], baselineIdentifiers: list[str], parentIdentifiers: list[str], statuses: list[EnablementStatus], inheritanceDriftStatuses: list[EnabledBaselineDriftStatus], sourceDriftStatuses: list[EnabledBaselineDriftStatus] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct EnabledBaselineFilter:
@@ -306,6 +307,7 @@ struct EnabledBaselineFilter:
     Optional[list[str]] parentIdentifiers
     Optional[list[EnablementStatus]] statuses
     Optional[list[EnabledBaselineDriftStatus]] inheritanceDriftStatuses
+    Optional[list[EnabledBaselineDriftStatus]] sourceDriftStatuses
 
 @derive(Json)
 struct EnabledBaselineInheritanceDrift:
@@ -325,6 +327,10 @@ struct EnabledBaselineParameterDocument:
 struct EnabledBaselineParameterSummary:
     str key
     EnabledBaselineParameterDocument value
+
+@derive(Json)
+struct EnabledBaselineSourceDrift:
+    Optional[EnabledBaselineDriftStatus] status
 
 @derive(Json)
 struct EnabledBaselineSummary:
@@ -971,6 +977,12 @@ def enabled_baseline_filter_to_json(EnabledBaselineFilter v) -> str:
         for x9 in u8:
             e9.append(x9.to_json())
         parts.append("\"inheritanceDriftStatuses\":" + controltower_json_arr(e9))
+    if v.sourceDriftStatuses.is_some():
+        auto u10 = v.sourceDriftStatuses.unwrap()
+        list[str] e11 = []
+        for x11 in u10:
+            e11.append(x11.to_json())
+        parts.append("\"sourceDriftStatuses\":" + controltower_json_arr(e11))
     return controltower_json_obj(parts)
 
 # Serialize EnabledControlFilter to a compact JSON object (declaration order).

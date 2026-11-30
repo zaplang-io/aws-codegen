@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 48 operations — 45 with a generated method,
-#   3 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   122 structs (87 @derive(Json)), 15 enums, 7 error variants.
-#   7 paginators generated (3 paginated ops skipped) from paginators-1.json.
+# Coverage (rest-json): 53 operations — 49 with a generated method,
+#   4 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
+#   136 structs (89 @derive(Json)), 18 enums, 7 error variants.
+#   7 paginators generated (4 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -133,6 +133,7 @@ enum HostedZoneAssociationStatus:
 enum IpAddressType:
     IPV4
     IPV6
+    NONE
     Unknown(str value)
 
 @derive(Json)
@@ -149,10 +150,33 @@ enum ProfileResourceStatus:
 
 @derive(Json)
 @json(open)
+enum PublicIpStatus:
+    ENABLED_RESERVED
+    DISABLED_RESERVED
+    DISABLED_RELEASED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RegionScopeType:
+    ALL
+    REGIONAL
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum TokenStatus:
     CREATING
     OPERATIONAL
     DELETING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum UpdateIpAddressOperation:
+    ADD
+    REMOVE
+    UPDATE
     Unknown(str value)
 
 @derive(Json)
@@ -173,14 +197,16 @@ struct AccessDeniedException:
 @derive(Json)
 struct AccessSourcesItem:
     str arn
-    str cidr
+    Optional[str] cidr
+    Optional[str] coreNetworkEndpointId
     @json(timestamp="iso8601")
     DateTime createdAt
     str id
-    IpAddressType ipAddressType
+    Optional[IpAddressType] ipAddressType
     Optional[str] name
     str dnsViewId
     DnsProtocol protocol
+    Optional[str] segment
     CRResourceStatus status
     @json(timestamp="iso8601")
     DateTime updatedAt
@@ -369,13 +395,51 @@ struct ConflictException:
     Optional[str] resourceId
     str resourceType
 
+# no @derive(Json): member(s) regions: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CoreNetworkEndpointDnsIpInputItem:
+    Optional[str] ipv4Address
+    Optional[str] ipv6Address
+    str dnsLabel
+    RegionScopeType regionScope
+    Optional[list[str]] regions
+
+# no @derive(Json): member(s) regions: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CoreNetworkEndpointDnsIpItem:
+    Optional[str] ipv4Address
+    Optional[str] ipv6Address
+    str dnsLabel
+    Optional[str] dnsName
+    RegionScopeType regionScope
+    Optional[list[str]] regions
+
+# no @derive(Json): member(s) availableRegions: list[str], ipAddresses: list[CoreNetworkEndpointDnsIpItem] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CoreNetworkEndpointsItem:
+    str arn
+    list[str] availableRegions
+    str coreNetworkArn
+    DateTime createdAt
+    str globalResolverId
+    str id
+    list[CoreNetworkEndpointDnsIpItem] ipAddresses
+    Optional[str] name
+    CRResourceStatus status
+    DateTime updatedAt
+
 # rest-json request for CreateAccessSourceInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct CreateAccessSourceInput:
-    str cidr
+    Optional[str] cidr
     Optional[str] clientToken
     Optional[IpAddressType] ipAddressType
     Optional[str] name
+    Optional[str] coreNetworkEndpointId
+    Optional[str] segment
     str dnsViewId
     DnsProtocol protocol
     Optional[dict[str, str]] tags
@@ -383,11 +447,13 @@ struct CreateAccessSourceInput:
 @derive(Json)
 struct CreateAccessSourceOutput:
     str arn
-    str cidr
+    Optional[str] cidr
     @json(timestamp="iso8601")
     DateTime createdAt
     str id
-    IpAddressType ipAddressType
+    Optional[IpAddressType] ipAddressType
+    Optional[str] coreNetworkEndpointId
+    Optional[str] segment
     Optional[str] name
     str dnsViewId
     DnsProtocol protocol
@@ -417,6 +483,31 @@ struct CreateAccessTokenOutput:
     Optional[str] name
     TokenStatus status
     str value
+
+# rest-json request for CreateCoreNetworkEndpointInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateCoreNetworkEndpointInput:
+    Optional[str] clientToken
+    str coreNetworkArn
+    str globalResolverId
+    list[CoreNetworkEndpointDnsIpInputItem] ipAddresses
+    Optional[str] name
+    Optional[dict[str, str]] tags
+
+# no @derive(Json): member(s) availableRegions: list[str], ipAddresses: list[CoreNetworkEndpointDnsIpItem] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateCoreNetworkEndpointOutput:
+    str arn
+    list[str] availableRegions
+    str coreNetworkArn
+    DateTime createdAt
+    str globalResolverId
+    str id
+    list[CoreNetworkEndpointDnsIpItem] ipAddresses
+    Optional[str] name
+    CRResourceStatus status
+    DateTime updatedAt
 
 # rest-json request for CreateDNSViewInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -516,6 +607,7 @@ struct CreateGlobalResolverInput:
     Optional[str] clientToken
     Optional[str] description
     Optional[GlobalResolverIpAddressType] ipAddressType
+    Optional[PublicIpStatus] publicIpStatus
     str name
     Optional[str] observabilityRegion
     list[str] regions
@@ -532,6 +624,7 @@ struct CreateGlobalResolverOutput:
     Optional[str] description
     str dnsName
     Optional[GlobalResolverIpAddressType] ipAddressType
+    Optional[PublicIpStatus] publicIpStatus
     list[str] ipv4Addresses
     Optional[list[str]] ipv6Addresses
     str name
@@ -565,14 +658,16 @@ struct DeleteAccessSourceInput:
 @derive(Json)
 struct DeleteAccessSourceOutput:
     str arn
-    str cidr
+    Optional[str] cidr
+    Optional[str] coreNetworkEndpointId
     @json(timestamp="iso8601")
     DateTime createdAt
     str id
-    IpAddressType ipAddressType
+    Optional[IpAddressType] ipAddressType
     Optional[str] name
     str dnsViewId
     DnsProtocol protocol
+    Optional[str] segment
     CRResourceStatus status
     @json(timestamp="iso8601")
     DateTime updatedAt
@@ -588,6 +683,26 @@ struct DeleteAccessTokenOutput:
     TokenStatus status
     @json(timestamp="iso8601")
     DateTime deletedAt
+
+# rest-json request for DeleteCoreNetworkEndpointInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteCoreNetworkEndpointInput:
+    str coreNetworkEndpointId
+
+# no @derive(Json): member(s) availableRegions: list[str], ipAddresses: list[CoreNetworkEndpointDnsIpItem] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DeleteCoreNetworkEndpointOutput:
+    str arn
+    list[str] availableRegions
+    str coreNetworkArn
+    DateTime createdAt
+    str globalResolverId
+    str id
+    list[CoreNetworkEndpointDnsIpItem] ipAddresses
+    Optional[str] name
+    CRResourceStatus status
+    DateTime updatedAt
 
 # rest-json request for DeleteDNSViewInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -780,14 +895,16 @@ struct GetAccessSourceInput:
 @derive(Json)
 struct GetAccessSourceOutput:
     str arn
-    str cidr
+    Optional[str] cidr
+    Optional[str] coreNetworkEndpointId
     @json(timestamp="iso8601")
     DateTime createdAt
     str id
-    IpAddressType ipAddressType
+    Optional[IpAddressType] ipAddressType
     Optional[str] name
     str dnsViewId
     DnsProtocol protocol
+    Optional[str] segment
     CRResourceStatus status
     @json(timestamp="iso8601")
     DateTime updatedAt
@@ -813,6 +930,26 @@ struct GetAccessTokenOutput:
     @json(timestamp="iso8601")
     DateTime updatedAt
     str value
+
+# rest-json request for GetCoreNetworkEndpointInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetCoreNetworkEndpointInput:
+    str coreNetworkEndpointId
+
+# no @derive(Json): member(s) availableRegions: list[str], ipAddresses: list[CoreNetworkEndpointDnsIpItem] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetCoreNetworkEndpointOutput:
+    str arn
+    list[str] availableRegions
+    str coreNetworkArn
+    DateTime createdAt
+    str globalResolverId
+    str id
+    list[CoreNetworkEndpointDnsIpItem] ipAddresses
+    Optional[str] name
+    CRResourceStatus status
+    DateTime updatedAt
 
 # rest-json request for GetDNSViewInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -907,6 +1044,7 @@ struct GetGlobalResolverOutput:
     list[str] ipv4Addresses
     Optional[list[str]] ipv6Addresses
     Optional[GlobalResolverIpAddressType] ipAddressType
+    Optional[PublicIpStatus] publicIpStatus
 
 # rest-json request for GetHostedZoneAssociationInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -956,6 +1094,7 @@ struct GlobalResolversItem:
     list[str] ipv4Addresses
     Optional[list[str]] ipv6Addresses
     Optional[GlobalResolverIpAddressType] ipAddressType
+    Optional[PublicIpStatus] publicIpStatus
 
 @derive(Json)
 struct HostedZoneAssociationSummary:
@@ -1016,6 +1155,20 @@ struct ListAccessTokensInput:
 struct ListAccessTokensOutput:
     Optional[str] nextToken
     Optional[list[AccessTokenItem]] accessTokens
+
+# rest-json request for ListCoreNetworkEndpointsInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListCoreNetworkEndpointsInput:
+    Optional[int64] maxResults
+    Optional[str] nextToken
+    Optional[dict[str, list[str]]] filters
+
+# no @derive(Json): member(s) coreNetworkEndpoints: list[CoreNetworkEndpointsItem] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListCoreNetworkEndpointsOutput:
+    Optional[str] nextToken
+    list[CoreNetworkEndpointsItem] coreNetworkEndpoints
 
 # rest-json request for ListDNSViewsInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1212,6 +1365,7 @@ struct UntagResourceResponse:
 struct UpdateAccessSourceInput:
     str accessSourceId
     Optional[str] cidr
+    Optional[str] dnsViewId
     Optional[IpAddressType] ipAddressType
     Optional[str] name
     Optional[DnsProtocol] protocol
@@ -1219,14 +1373,16 @@ struct UpdateAccessSourceInput:
 @derive(Json)
 struct UpdateAccessSourceOutput:
     str arn
-    str cidr
+    Optional[str] cidr
+    Optional[str] coreNetworkEndpointId
     @json(timestamp="iso8601")
     DateTime createdAt
     str id
-    IpAddressType ipAddressType
+    Optional[IpAddressType] ipAddressType
     Optional[str] name
     str dnsViewId
     DnsProtocol protocol
+    Optional[str] segment
     CRResourceStatus status
     @json(timestamp="iso8601")
     DateTime updatedAt
@@ -1241,6 +1397,28 @@ struct UpdateAccessTokenInput:
 struct UpdateAccessTokenOutput:
     str id
     str name
+
+# rest-json request for UpdateCoreNetworkEndpointInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateCoreNetworkEndpointInput:
+    str coreNetworkEndpointId
+    Optional[str] name
+    Optional[list[UpdateIpAddressEntry]] updateIpAddresses
+
+# no @derive(Json): member(s) availableRegions: list[str], ipAddresses: list[CoreNetworkEndpointDnsIpItem] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateCoreNetworkEndpointOutput:
+    str arn
+    list[str] availableRegions
+    str coreNetworkArn
+    DateTime createdAt
+    str globalResolverId
+    str id
+    list[CoreNetworkEndpointDnsIpItem] ipAddresses
+    Optional[str] name
+    CRResourceStatus status
+    DateTime updatedAt
 
 # rest-json request for UpdateDNSViewInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1328,6 +1506,7 @@ struct UpdateGlobalResolverInput:
     Optional[str] observabilityRegion
     Optional[str] description
     Optional[GlobalResolverIpAddressType] ipAddressType
+    Optional[PublicIpStatus] publicIpStatus
     Optional[list[str]] regions
 
 # no @derive(Json): member(s) regions: list[str], ipv4Addresses: list[str], ipv6Addresses: list[str] not derivable (list/map collections);
@@ -1348,6 +1527,7 @@ struct UpdateGlobalResolverOutput:
     list[str] ipv4Addresses
     Optional[list[str]] ipv6Addresses
     Optional[GlobalResolverIpAddressType] ipAddressType
+    Optional[PublicIpStatus] publicIpStatus
 
 # rest-json request for UpdateHostedZoneAssociationInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1367,6 +1547,17 @@ struct UpdateHostedZoneAssociationOutput:
     @json(timestamp="iso8601")
     DateTime updatedAt
     HostedZoneAssociationStatus status
+
+# no @derive(Json): member(s) regions: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateIpAddressEntry:
+    UpdateIpAddressOperation operation
+    Optional[str] ipv4Address
+    Optional[str] ipv6Address
+    Optional[str] dnsLabel
+    Optional[RegionScopeType] regionScope
+    Optional[list[str]] regions
 
 # no @derive(Json): member(s) fieldList: list[ValidationExceptionField] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1455,12 +1646,14 @@ def route53globalresolver_error_name(Route53GlobalResolverErrorKind k) -> str:
 # document member, or an unsupported httpPayload):
 #   ListAccessSources (httpQuery `filters` has unsupported type dict[str, list[str]])
 #   ListAccessTokens (httpQuery `filters` has unsupported type dict[str, list[str]])
+#   ListCoreNetworkEndpoints (httpQuery `filters` has unsupported type dict[str, list[str]])
 #   ListFirewallRules (httpQuery `filters` has unsupported type dict[str, list[str]])
 
 # Paginated operations (paginators-1.json) not surfaced — their operation is
 # skipped above, or the continuation token is not a simple string field:
 #   ListAccessSources (operation not generated)
 #   ListAccessTokens (operation not generated)
+#   ListCoreNetworkEndpoints (operation not generated)
 #   ListFirewallRules (operation not generated)
 
 # Per-operation JSON document bodies (the unbound "document" members of an
@@ -1505,6 +1698,7 @@ struct ListTagsForResourceDocument:
 struct UpdateAccessSourceDocument:
     # document members of UpdateAccessSource
     Optional[str] cidr
+    Optional[str] dnsViewId
     Optional[IpAddressType] ipAddressType
     Optional[str] name
     Optional[DnsProtocol] protocol
@@ -1542,6 +1736,83 @@ struct UpdateFirewallRuleDocument:
 struct UpdateHostedZoneAssociationDocument:
     # document members of UpdateHostedZoneAssociation
     Optional[str] name
+
+# JSON body helpers (compact, declaration-order objects): the collection
+# serialization @derive(Json) does not emit yet (zaplang-io/zap#424). `_json_str`
+# escapes+quotes via the prelude JSON writer; `_json_obj`/`_json_arr` comma-join
+# pre-serialized members.
+def route53globalresolver_json_str(str s) -> str:
+    return json.dumps(JsonValue.Str(s))
+
+def route53globalresolver_json_obj(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "{" + body + "}"
+
+def route53globalresolver_json_arr(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "[" + body + "]"
+
+# A timestamp as an ISO-8601 JSON string (`@json(timestamp="iso8601")`).
+def route53globalresolver_json_ts_iso(DateTime dt) -> str:
+    return "\"" + datetime.strftime(dt, "%Y-%m-%dT%H:%M:%SZ") + "\""
+
+# Explicit JSON serializers for document bodies with collection/nested
+# members (the @derive(Json) collection follow-up, zaplang-io/zap#424).
+
+# Serialize CoreNetworkEndpointDnsIpInputItem to a compact JSON object (declaration order).
+def core_network_endpoint_dns_ip_input_item_to_json(CoreNetworkEndpointDnsIpInputItem v) -> str:
+    list[str] parts = []
+    if v.ipv4Address.is_some():
+        auto u0 = v.ipv4Address.unwrap()
+        parts.append("\"ipv4Address\":" + route53globalresolver_json_str(u0))
+    if v.ipv6Address.is_some():
+        auto u1 = v.ipv6Address.unwrap()
+        parts.append("\"ipv6Address\":" + route53globalresolver_json_str(u1))
+    parts.append("\"dnsLabel\":" + route53globalresolver_json_str(v.dnsLabel))
+    parts.append("\"regionScope\":" + v.regionScope.to_json())
+    if v.regions.is_some():
+        auto u2 = v.regions.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(route53globalresolver_json_str(x3))
+        parts.append("\"regions\":" + route53globalresolver_json_arr(e3))
+    return route53globalresolver_json_obj(parts)
+
+# Serialize UpdateIpAddressEntry to a compact JSON object (declaration order).
+def update_ip_address_entry_to_json(UpdateIpAddressEntry v) -> str:
+    list[str] parts = []
+    parts.append("\"operation\":" + v.operation.to_json())
+    if v.ipv4Address.is_some():
+        auto u0 = v.ipv4Address.unwrap()
+        parts.append("\"ipv4Address\":" + route53globalresolver_json_str(u0))
+    if v.ipv6Address.is_some():
+        auto u1 = v.ipv6Address.unwrap()
+        parts.append("\"ipv6Address\":" + route53globalresolver_json_str(u1))
+    if v.dnsLabel.is_some():
+        auto u2 = v.dnsLabel.unwrap()
+        parts.append("\"dnsLabel\":" + route53globalresolver_json_str(u2))
+    if v.regionScope.is_some():
+        auto u3 = v.regionScope.unwrap()
+        parts.append("\"regionScope\":" + u3.to_json())
+    if v.regions.is_some():
+        auto u4 = v.regions.unwrap()
+        list[str] e5 = []
+        for x5 in u4:
+            e5.append(route53globalresolver_json_str(x5))
+        parts.append("\"regions\":" + route53globalresolver_json_arr(e5))
+    return route53globalresolver_json_obj(parts)
 
 # A bound Route53GlobalResolver client: credentials + region, threaded into every operation.
 struct Route53GlobalResolverClient:
@@ -1604,24 +1875,32 @@ struct Route53GlobalResolverClient:
         auto host = endpoints.regional_host(route53globalresolver_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/access-sources", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         list[str] parts = []
-        parts.append("\"cidr\":" + route53globalresolver_json_str(input.cidr))
+        if input.cidr.is_some():
+            auto u0 = input.cidr.unwrap()
+            parts.append("\"cidr\":" + route53globalresolver_json_str(u0))
         if input.clientToken.is_some():
-            auto u0 = input.clientToken.unwrap()
-            parts.append("\"clientToken\":" + route53globalresolver_json_str(u0))
+            auto u1 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + route53globalresolver_json_str(u1))
         if input.ipAddressType.is_some():
-            auto u1 = input.ipAddressType.unwrap()
-            parts.append("\"ipAddressType\":" + u1.to_json())
+            auto u2 = input.ipAddressType.unwrap()
+            parts.append("\"ipAddressType\":" + u2.to_json())
         if input.name.is_some():
-            auto u2 = input.name.unwrap()
-            parts.append("\"name\":" + route53globalresolver_json_str(u2))
+            auto u3 = input.name.unwrap()
+            parts.append("\"name\":" + route53globalresolver_json_str(u3))
+        if input.coreNetworkEndpointId.is_some():
+            auto u4 = input.coreNetworkEndpointId.unwrap()
+            parts.append("\"coreNetworkEndpointId\":" + route53globalresolver_json_str(u4))
+        if input.segment.is_some():
+            auto u5 = input.segment.unwrap()
+            parts.append("\"segment\":" + route53globalresolver_json_str(u5))
         parts.append("\"dnsViewId\":" + route53globalresolver_json_str(input.dnsViewId))
         parts.append("\"protocol\":" + input.protocol.to_json())
         if input.tags.is_some():
-            auto u3 = input.tags.unwrap()
-            list[str] m4 = []
-            for k4 in sorted(u3.keys()):
-                m4.append(route53globalresolver_json_str(k4) + ":" + route53globalresolver_json_str(u3[k4]))
-            parts.append("\"tags\":" + route53globalresolver_json_obj(m4))
+            auto u6 = input.tags.unwrap()
+            list[str] m7 = []
+            for k7 in sorted(u6.keys()):
+                m7.append(route53globalresolver_json_str(k7) + ":" + route53globalresolver_json_str(u6[k7]))
+            parts.append("\"tags\":" + route53globalresolver_json_obj(m7))
         auto bp = restjson.rest_json_document(b, route53globalresolver_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, route53globalresolver_service(), self.region, host)
 
@@ -1639,6 +1918,33 @@ struct Route53GlobalResolverClient:
         if input.expiresAt.is_some():
             auto u1 = input.expiresAt.unwrap()
             parts.append("\"expiresAt\":" + route53globalresolver_json_ts_iso(u1))
+        if input.name.is_some():
+            auto u2 = input.name.unwrap()
+            parts.append("\"name\":" + route53globalresolver_json_str(u2))
+        if input.tags.is_some():
+            auto u3 = input.tags.unwrap()
+            list[str] m4 = []
+            for k4 in sorted(u3.keys()):
+                m4.append(route53globalresolver_json_str(k4) + ":" + route53globalresolver_json_str(u3[k4]))
+            parts.append("\"tags\":" + route53globalresolver_json_obj(m4))
+        auto bp = restjson.rest_json_document(b, route53globalresolver_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, route53globalresolver_service(), self.region, host)
+
+    # CreateCoreNetworkEndpoint  POST /core-network-endpoints
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_core_network_endpoint(self, CreateCoreNetworkEndpointInput input) -> str:
+        auto host = endpoints.regional_host(route53globalresolver_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/core-network-endpoints", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.clientToken.is_some():
+            auto u0 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + route53globalresolver_json_str(u0))
+        parts.append("\"coreNetworkArn\":" + route53globalresolver_json_str(input.coreNetworkArn))
+        parts.append("\"globalResolverId\":" + route53globalresolver_json_str(input.globalResolverId))
+        list[str] e1 = []
+        for x1 in input.ipAddresses:
+            e1.append(core_network_endpoint_dns_ip_input_item_to_json(x1))
+        parts.append("\"ipAddresses\":" + route53globalresolver_json_arr(e1))
         if input.name.is_some():
             auto u2 = input.name.unwrap()
             parts.append("\"name\":" + route53globalresolver_json_str(u2))
@@ -1732,20 +2038,23 @@ struct Route53GlobalResolverClient:
         if input.ipAddressType.is_some():
             auto u2 = input.ipAddressType.unwrap()
             parts.append("\"ipAddressType\":" + u2.to_json())
+        if input.publicIpStatus.is_some():
+            auto u3 = input.publicIpStatus.unwrap()
+            parts.append("\"publicIpStatus\":" + u3.to_json())
         parts.append("\"name\":" + route53globalresolver_json_str(input.name))
         if input.observabilityRegion.is_some():
-            auto u3 = input.observabilityRegion.unwrap()
-            parts.append("\"observabilityRegion\":" + route53globalresolver_json_str(u3))
-        list[str] e4 = []
-        for x4 in input.regions:
-            e4.append(route53globalresolver_json_str(x4))
-        parts.append("\"regions\":" + route53globalresolver_json_arr(e4))
+            auto u4 = input.observabilityRegion.unwrap()
+            parts.append("\"observabilityRegion\":" + route53globalresolver_json_str(u4))
+        list[str] e5 = []
+        for x5 in input.regions:
+            e5.append(route53globalresolver_json_str(x5))
+        parts.append("\"regions\":" + route53globalresolver_json_arr(e5))
         if input.tags.is_some():
-            auto u5 = input.tags.unwrap()
-            list[str] m6 = []
-            for k6 in sorted(u5.keys()):
-                m6.append(route53globalresolver_json_str(k6) + ":" + route53globalresolver_json_str(u5[k6]))
-            parts.append("\"tags\":" + route53globalresolver_json_obj(m6))
+            auto u6 = input.tags.unwrap()
+            list[str] m7 = []
+            for k7 in sorted(u6.keys()):
+                m7.append(route53globalresolver_json_str(k7) + ":" + route53globalresolver_json_str(u6[k7]))
+            parts.append("\"tags\":" + route53globalresolver_json_obj(m7))
         auto bp = restjson.rest_json_document(b, route53globalresolver_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, route53globalresolver_service(), self.region, host)
 
@@ -1765,6 +2074,15 @@ struct Route53GlobalResolverClient:
         dict[str, str] labels = {}
         labels["accessTokenId"] = input.accessTokenId
         auto b = binding.HttpBinding(method="DELETE", path_template="/tokens/{accessTokenId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, route53globalresolver_service(), self.region, host)
+
+    # DeleteCoreNetworkEndpoint  DELETE /core-network-endpoints/{coreNetworkEndpointId}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_core_network_endpoint(self, DeleteCoreNetworkEndpointInput input) -> str:
+        auto host = endpoints.regional_host(route53globalresolver_service(), self.region)
+        dict[str, str] labels = {}
+        labels["coreNetworkEndpointId"] = input.coreNetworkEndpointId
+        auto b = binding.HttpBinding(method="DELETE", path_template="/core-network-endpoints/{coreNetworkEndpointId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, route53globalresolver_service(), self.region, host)
 
     # DeleteDNSView  DELETE /dns-views/{dnsViewId}
@@ -1848,6 +2166,15 @@ struct Route53GlobalResolverClient:
         dict[str, str] labels = {}
         labels["accessTokenId"] = input.accessTokenId
         auto b = binding.HttpBinding(method="GET", path_template="/tokens/{accessTokenId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, route53globalresolver_service(), self.region, host)
+
+    # GetCoreNetworkEndpoint  GET /core-network-endpoints/{coreNetworkEndpointId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_core_network_endpoint(self, GetCoreNetworkEndpointInput input) -> str:
+        auto host = endpoints.regional_host(route53globalresolver_service(), self.region)
+        dict[str, str] labels = {}
+        labels["coreNetworkEndpointId"] = input.coreNetworkEndpointId
+        auto b = binding.HttpBinding(method="GET", path_template="/core-network-endpoints/{coreNetworkEndpointId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, route53globalresolver_service(), self.region, host)
 
     # GetDNSView  GET /dns-views/{dnsViewId}
@@ -2010,7 +2337,7 @@ struct Route53GlobalResolverClient:
         return restjson.rest_json_request(self.creds, b, route53globalresolver_service(), self.region, host)
 
     # ListTagsForResource  POST /get-all-tags
-    # errors: ResourceNotFoundException
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException
     def list_tags_for_resource(self, ListTagsForResourceRequest input) -> str:
         auto host = endpoints.regional_host(route53globalresolver_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/get-all-tags", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
@@ -2019,7 +2346,7 @@ struct Route53GlobalResolverClient:
         return restjson.rest_json_request(self.creds, bp, route53globalresolver_service(), self.region, host)
 
     # TagResource  POST /tag-resource
-    # errors: ResourceNotFoundException, ServiceQuotaExceededException, ValidationException
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def tag_resource(self, TagResourceRequest input) -> str:
         auto host = endpoints.regional_host(route53globalresolver_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/tag-resource", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
@@ -2033,7 +2360,7 @@ struct Route53GlobalResolverClient:
         return restjson.rest_json_request(self.creds, bp, route53globalresolver_service(), self.region, host)
 
     # UntagResource  POST /untag-resource
-    # errors: ResourceNotFoundException, ValidationException
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def untag_resource(self, UntagResourceRequest input) -> str:
         auto host = endpoints.regional_host(route53globalresolver_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/untag-resource", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
@@ -2053,7 +2380,7 @@ struct Route53GlobalResolverClient:
         dict[str, str] labels = {}
         labels["accessSourceId"] = input.accessSourceId
         auto b = binding.HttpBinding(method="PATCH", path_template="/access-sources/{accessSourceId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto doc = UpdateAccessSourceDocument(cidr=input.cidr, ipAddressType=input.ipAddressType, name=input.name, protocol=input.protocol)
+        auto doc = UpdateAccessSourceDocument(cidr=input.cidr, dnsViewId=input.dnsViewId, ipAddressType=input.ipAddressType, name=input.name, protocol=input.protocol)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, route53globalresolver_service(), self.region, host)
 
@@ -2066,6 +2393,26 @@ struct Route53GlobalResolverClient:
         auto b = binding.HttpBinding(method="PATCH", path_template="/tokens/{accessTokenId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = UpdateAccessTokenDocument(name=input.name)
         auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, route53globalresolver_service(), self.region, host)
+
+    # UpdateCoreNetworkEndpoint  PATCH /core-network-endpoints/{coreNetworkEndpointId}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def update_core_network_endpoint(self, UpdateCoreNetworkEndpointInput input) -> str:
+        auto host = endpoints.regional_host(route53globalresolver_service(), self.region)
+        dict[str, str] labels = {}
+        labels["coreNetworkEndpointId"] = input.coreNetworkEndpointId
+        auto b = binding.HttpBinding(method="PATCH", path_template="/core-network-endpoints/{coreNetworkEndpointId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.name.is_some():
+            auto u0 = input.name.unwrap()
+            parts.append("\"name\":" + route53globalresolver_json_str(u0))
+        if input.updateIpAddresses.is_some():
+            auto u1 = input.updateIpAddresses.unwrap()
+            list[str] e2 = []
+            for x2 in u1:
+                e2.append(update_ip_address_entry_to_json(x2))
+            parts.append("\"updateIpAddresses\":" + route53globalresolver_json_arr(e2))
+        auto bp = restjson.rest_json_document(b, route53globalresolver_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, route53globalresolver_service(), self.region, host)
 
     # UpdateDNSView  PATCH /dns-views/{dnsViewId}
@@ -2126,12 +2473,15 @@ struct Route53GlobalResolverClient:
         if input.ipAddressType.is_some():
             auto u3 = input.ipAddressType.unwrap()
             parts.append("\"ipAddressType\":" + u3.to_json())
+        if input.publicIpStatus.is_some():
+            auto u4 = input.publicIpStatus.unwrap()
+            parts.append("\"publicIpStatus\":" + u4.to_json())
         if input.regions.is_some():
-            auto u4 = input.regions.unwrap()
-            list[str] e5 = []
-            for x5 in u4:
-                e5.append(route53globalresolver_json_str(x5))
-            parts.append("\"regions\":" + route53globalresolver_json_arr(e5))
+            auto u5 = input.regions.unwrap()
+            list[str] e6 = []
+            for x6 in u5:
+                e6.append(route53globalresolver_json_str(x6))
+            parts.append("\"regions\":" + route53globalresolver_json_arr(e6))
         auto bp = restjson.rest_json_document(b, route53globalresolver_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, route53globalresolver_service(), self.region, host)
 

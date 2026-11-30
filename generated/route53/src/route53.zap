@@ -15,11 +15,11 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-xml): 71 operations — 71 with a generated method,
+# Coverage (rest-xml): 83 operations — 83 with a generated method,
 #   0 skipped (a body member is not yet serializable by the XML emitter).
-#   254 structs (plain carriers), 18 enums, 69 error variants.
-#   0 paginators generated (8 paginated ops skipped) from paginators-1.json.
-#   0 waiters generated (1 skipped) from waiters-2.json.
+#   296 structs (plain carriers), 29 enums, 75 error variants.
+#   0 paginators generated (13 paginated ops skipped) from paginators-1.json.
+#   0 waiters generated (3 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
 # method); enum-typed members are carried as their plain wire string.
 # ===========================================================================
@@ -44,6 +44,16 @@ def route53_service() -> str:
 
 @derive(Json)
 @json(open)
+enum AZAffinityLocationType:
+    AvailabilityZone
+    AvailabilityZoneGroup
+    Region
+    Partition
+    Global
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum AcceleratedRecoveryStatus:
     ENABLING
     ENABLE_FAILED
@@ -63,6 +73,7 @@ enum AccountLimitType:
     MAX_TRAFFIC_POLICY_INSTANCES_BY_OWNER
     MAX_REUSABLE_DELEGATION_SETS_BY_OWNER
     MAX_TRAFFIC_POLICIES_BY_OWNER
+    MAX_HEALTH_CHECK_SOURCES_BY_OWNER
     Unknown(str value)
 
 @derive(Json)
@@ -71,6 +82,39 @@ enum ChangeAction:
     CREATE
     DELETE
     UPSERT
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ChangeGuardrailName:
+    NS_FORMAT_CHECK
+    NS_DELEGATION_AUTHORITY_CHECK
+    NS_OCCLUSION_CHECK
+    ALIAS_TARGET_CHECK
+    ACTIVE_RECORD_CHECK
+    ACTIVE_DELEGATION_CHECK
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ChangeGuardrailStatus:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ChangeHistoryOperation:
+    CreateHostedZone
+    DeleteHostedZone
+    ChangeResourceRecordSets
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ChangeHistorySortOrder:
+    ASCENDING
+    DESCENDING
     Unknown(str value)
 
 @derive(Json)
@@ -149,6 +193,29 @@ enum ComparisonOperator:
 
 @derive(Json)
 @json(open)
+enum EndpointType:
+    PUBLIC
+    PRIVATE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FeatureEnablement:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FeatureStatus:
+    ENABLED
+    DISABLED
+    ENABLING
+    DISABLING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum HealthCheckRegion:
     us_east_1
     us_west_1
@@ -158,6 +225,31 @@ enum HealthCheckRegion:
     ap_southeast_2
     ap_northeast_1
     sa_east_1
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum HealthCheckSourceStatus:
+    CREATE_PENDING
+    CREATE_IN_PROGRESS
+    CREATE_COMPLETED
+    CREATE_FAILED
+    DELETE_PENDING
+    DELETE_IN_PROGRESS
+    DELETE_COMPLETED
+    DELETE_FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum HealthCheckSourceStatusReasonCode:
+    INSUFFICIENT_SUBNET_IPS
+    EC2_LIMIT_EXCEEDED
+    INVALID_SUBNET
+    INVALID_SECURITY_GROUP
+    INVALID_CONFIGURATION
+    SLR_MISSING_OR_NOT_ASSUMABLE
+    INTERNAL_ERROR
     Unknown(str value)
 
 @derive(Json)
@@ -178,6 +270,13 @@ enum HealthCheckType:
 enum HostedZoneLimitType:
     MAX_RRSETS_BY_ZONE
     MAX_VPCS_ASSOCIATED_BY_ZONE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum HostedZoneTier:
+    STANDARD
+    ADVANCED
     Unknown(str value)
 
 @derive(Json)
@@ -285,6 +384,7 @@ enum Statistic:
 enum TagResourceType:
     healthcheck
     hostedzone
+    healthchecksource
     Unknown(str value)
 
 @derive(Json)
@@ -340,6 +440,10 @@ enum VPCRegion:
 
 # --- shapes ----------------------------------------------------------------
 
+struct AZAffinity:
+    Optional[str] LocationType
+    Optional[str] LocationId
+
 struct AccountLimit:
     str Type
     int64 Value
@@ -376,6 +480,15 @@ struct ChangeBatch:
     Optional[str] Comment
     list[Change] Changes
 
+struct ChangeBatchSummary:
+    str ChangeId
+    str Operation
+    DateTime SubmittedAt
+    Optional[str] SubmittedBy
+    Optional[str] RequestId
+    Optional[str] Comment
+    int64 ChangeCount
+
 struct ChangeCidrCollectionRequest:
     str Id
     Optional[int64] CollectionVersion
@@ -383,6 +496,14 @@ struct ChangeCidrCollectionRequest:
 
 struct ChangeCidrCollectionResponse:
     str Id
+
+struct ChangeGuardrail:
+    str Name
+    str Status
+
+struct ChangeHistoryFeature:
+    Optional[str] Status
+    Optional[DateTime] RetentionStartsAt
 
 struct ChangeInfo:
     str Id
@@ -483,12 +604,24 @@ struct CreateHealthCheckResponse:
     HealthCheck HealthCheck
     str Location
 
+struct CreateHealthCheckSourceRequest:
+    Optional[str] CallerReference
+    HealthCheckSourceConfig HealthCheckSourceConfig
+    Optional[list[Tag]] Tags
+
+struct CreateHealthCheckSourceResponse:
+    str HealthCheckSourceId
+    str HealthCheckSourceStatus
+    str Location
+
 struct CreateHostedZoneRequest:
     str Name
     Optional[VPC] VPC
     str CallerReference
     Optional[HostedZoneConfig] HostedZoneConfig
     Optional[str] DelegationSetId
+    Optional[bool] EnablePublicDNSFallback
+    Optional[list[ChangeGuardrail]] ChangeGuardrails
 
 struct CreateHostedZoneResponse:
     HostedZone HostedZone
@@ -516,6 +649,14 @@ struct CreateQueryLoggingConfigRequest:
 struct CreateQueryLoggingConfigResponse:
     QueryLoggingConfig QueryLoggingConfig
     str Location
+
+struct CreateResourceRecordSetProtectionsRequest:
+    str HostedZoneId
+    list[ResourceRecordSetProtectionConfig] Protections
+
+struct CreateResourceRecordSetProtectionsResponse:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
 
 struct CreateReusableDelegationSetRequest:
     str CallerReference
@@ -610,6 +751,13 @@ struct DeleteHealthCheckResponse:
     # empty shape in the model; reserved field keeps it valid
     Optional[str] reserved
 
+struct DeleteHealthCheckSourceRequest:
+    str HealthCheckSourceId
+
+struct DeleteHealthCheckSourceResponse:
+    str HealthCheckSourceId
+    str HealthCheckSourceStatus
+
 struct DeleteHostedZoneRequest:
     str Id
 
@@ -627,6 +775,14 @@ struct DeleteQueryLoggingConfigRequest:
     str Id
 
 struct DeleteQueryLoggingConfigResponse:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
+
+struct DeleteResourceRecordSetProtectionsRequest:
+    str HostedZoneId
+    list[ResourceRecordSetProtectionKey] Protections
+
+struct DeleteResourceRecordSetProtectionsResponse:
     # empty shape in the model; reserved field keeps it valid
     Optional[str] reserved
 
@@ -683,6 +839,9 @@ struct EnableHostedZoneDNSSECRequest:
 
 struct EnableHostedZoneDNSSECResponse:
     ChangeInfo ChangeInfo
+
+struct FeatureNotEnabled:
+    Optional[str] message
 
 struct GeoLocation:
     Optional[str] ContinentCode
@@ -757,11 +916,25 @@ struct GetHealthCheckRequest:
 struct GetHealthCheckResponse:
     HealthCheck HealthCheck
 
+struct GetHealthCheckSourceRequest:
+    str HealthCheckSourceId
+
+struct GetHealthCheckSourceResponse:
+    HealthCheckSource HealthCheckSource
+
 struct GetHealthCheckStatusRequest:
     str HealthCheckId
 
 struct GetHealthCheckStatusResponse:
     list[HealthCheckObservation] HealthCheckObservations
+
+struct GetHostedZoneChangeBatchRequest:
+    str HostedZoneId
+    str ChangeId
+
+struct GetHostedZoneChangeBatchResponse:
+    ChangeBatchSummary ChangeBatchSummary
+    ChangeBatch ChangeBatch
 
 struct GetHostedZoneCountRequest:
     # empty shape in the model; reserved field keeps it valid
@@ -856,6 +1029,8 @@ struct HealthCheckConfig:
     Optional[AlarmIdentifier] AlarmIdentifier
     Optional[str] InsufficientDataHealthStatus
     Optional[str] RoutingControlArn
+    Optional[str] EndpointType
+    Optional[str] HealthCheckSourceId
 
 struct HealthCheckInUse:
     Optional[str] message
@@ -864,6 +1039,20 @@ struct HealthCheckObservation:
     Optional[str] Region
     Optional[str] IPAddress
     Optional[StatusReport] StatusReport
+
+struct HealthCheckSource:
+    str HealthCheckSourceId
+    str HealthCheckSourceStatus
+    HealthCheckSourceConfig HealthCheckSourceConfig
+    Optional[str] StatusReasonCode
+    Optional[str] StatusReason
+
+struct HealthCheckSourceAlreadyExists:
+    Optional[str] message
+
+struct HealthCheckSourceConfig:
+    str VpcId
+    list[SubnetConfiguration] SubnetConfigurationList
 
 struct HealthCheckVersionMismatch:
     Optional[str] message
@@ -883,13 +1072,17 @@ struct HostedZoneAlreadyExists:
 struct HostedZoneConfig:
     Optional[str] Comment
     Optional[bool] PrivateZone
+    Optional[str] HostedZoneTier
 
 struct HostedZoneFailureReasons:
     Optional[str] AcceleratedRecovery
 
 struct HostedZoneFeatures:
     Optional[str] AcceleratedRecoveryStatus
+    Optional[str] PublicDNSFallbackStatus
+    Optional[ChangeHistoryFeature] ChangeHistory
     Optional[HostedZoneFailureReasons] FailureReasons
+    Optional[list[ChangeGuardrail]] ChangeGuardrails
 
 struct HostedZoneLimit:
     str Type
@@ -946,6 +1139,10 @@ struct InvalidKeySigningKeyStatus:
 
 struct InvalidPaginationToken:
     Optional[str] message
+
+struct InvalidResourceRecordSetProtectionBatch:
+    Optional[str] Message
+    list[ProtectionError] Errors
 
 struct InvalidSigningStatus:
     Optional[str] message
@@ -1037,6 +1234,26 @@ struct ListGeoLocationsResponse:
     Optional[str] NextSubdivisionCode
     str MaxItems
 
+struct ListHealthCheckSourcesRequest:
+    Optional[str] NextToken
+    Optional[str] MaxResults
+
+struct ListHealthCheckSourcesResponse:
+    list[HealthCheckSource] HealthCheckSources
+    Optional[str] NextToken
+
+struct ListHealthChecksBySourceRequest:
+    str HealthCheckSourceId
+    Optional[str] Marker
+    Optional[str] MaxItems
+
+struct ListHealthChecksBySourceResponse:
+    list[HealthCheck] HealthChecks
+    Optional[str] Marker
+    bool IsTruncated
+    Optional[str] NextMarker
+    str MaxItems
+
 struct ListHealthChecksRequest:
     Optional[str] Marker
     Optional[str] MaxItems
@@ -1047,6 +1264,19 @@ struct ListHealthChecksResponse:
     bool IsTruncated
     Optional[str] NextMarker
     str MaxItems
+
+struct ListHostedZoneChangeBatchesRequest:
+    str HostedZoneId
+    Optional[str] SubmittedAfter
+    Optional[str] SubmittedBefore
+    Optional[str] StartAfterChangeId
+    Optional[str] SortOrder
+    Optional[str] MaxResults
+    Optional[str] NextToken
+
+struct ListHostedZoneChangeBatchesResponse:
+    list[ChangeBatchSummary] ChangeBatchSummaries
+    Optional[str] NextToken
 
 struct ListHostedZonesByNameRequest:
     Optional[str] DNSName
@@ -1093,6 +1323,31 @@ struct ListQueryLoggingConfigsRequest:
 
 struct ListQueryLoggingConfigsResponse:
     list[QueryLoggingConfig] QueryLoggingConfigs
+    Optional[str] NextToken
+
+struct ListResourceRecordSetChangesRequest:
+    str HostedZoneId
+    Optional[str] RecordName
+    Optional[str] RecordType
+    Optional[str] SubmittedAfter
+    Optional[str] SubmittedBefore
+    Optional[str] SortOrder
+    Optional[str] MaxResults
+    Optional[str] NextToken
+
+struct ListResourceRecordSetChangesResponse:
+    list[ResourceRecordSetChange] ResourceRecordSetChanges
+    Optional[str] NextToken
+
+struct ListResourceRecordSetProtectionsRequest:
+    str HostedZoneId
+    Optional[str] StartRecordName
+    Optional[str] StartRecordType
+    Optional[str] MaxResults
+    Optional[str] NextToken
+
+struct ListResourceRecordSetProtectionsResponse:
+    list[ResourceRecordSetProtection] ResourceRecordSetProtections
     Optional[str] NextToken
 
 struct ListResourceRecordSetsRequest:
@@ -1233,6 +1488,9 @@ struct NoSuchGeoLocation:
 struct NoSuchHealthCheck:
     Optional[str] message
 
+struct NoSuchHealthCheckSource:
+    Optional[str] message
+
 struct NoSuchHostedZone:
     Optional[str] message
 
@@ -1253,6 +1511,16 @@ struct NotAuthorizedException:
 
 struct PriorRequestNotComplete:
     Optional[str] message
+
+struct ProtectionAlreadyExists:
+    Optional[str] Message
+    list[ProtectionError] Errors
+
+struct ProtectionError:
+    str RecordName
+    str RecordType
+    str Code
+    str Message
 
 struct PublicZoneVPCAssociation:
     Optional[str] message
@@ -1284,6 +1552,30 @@ struct ResourceRecordSet:
     Optional[str] TrafficPolicyInstanceId
     Optional[CidrRoutingConfig] CidrRoutingConfig
     Optional[GeoProximityLocation] GeoProximityLocation
+    Optional[AZAffinity] AZAffinity
+
+struct ResourceRecordSetChange:
+    str ChangeId
+    str Operation
+    DateTime SubmittedAt
+    Optional[str] SubmittedBy
+    Optional[str] RequestId
+    str Action
+    ResourceRecordSet ResourceRecordSet
+
+struct ResourceRecordSetProtection:
+    str RecordName
+    str RecordType
+    Optional[str] Comment
+
+struct ResourceRecordSetProtectionConfig:
+    str RecordName
+    str RecordType
+    Optional[str] Comment
+
+struct ResourceRecordSetProtectionKey:
+    str RecordName
+    str RecordType
 
 struct ResourceTagSet:
     Optional[str] ResourceType
@@ -1297,6 +1589,11 @@ struct ReusableDelegationSetLimit:
 struct StatusReport:
     Optional[str] Status
     Optional[DateTime] CheckedTime
+
+struct SubnetConfiguration:
+    str SubnetId
+    str AvailabilityZoneId
+    list[str] SecurityGroupIdList
 
 struct Tag:
     Optional[str] Key
@@ -1319,6 +1616,9 @@ struct TestDNSAnswerResponse:
     str Protocol
 
 struct ThrottlingException:
+    Optional[str] message
+
+struct TooManyHealthCheckSources:
     Optional[str] message
 
 struct TooManyHealthChecks:
@@ -1395,6 +1695,7 @@ struct UpdateHealthCheckRequest:
     Optional[AlarmIdentifier] AlarmIdentifier
     Optional[str] InsufficientDataHealthStatus
     Optional[list[str]] ResetElements
+    Optional[str] HealthCheckSourceId
 
 struct UpdateHealthCheckResponse:
     HealthCheck HealthCheck
@@ -1409,8 +1710,20 @@ struct UpdateHostedZoneCommentResponse:
 struct UpdateHostedZoneFeaturesRequest:
     str HostedZoneId
     Optional[bool] EnableAcceleratedRecovery
+    Optional[bool] EnablePublicDNSFallback
+    Optional[list[ChangeGuardrail]] ChangeGuardrails
+    Optional[bool] DryRun
 
 struct UpdateHostedZoneFeaturesResponse:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
+
+struct UpdateHostedZoneTierRequest:
+    str HostedZoneId
+    str HostedZoneTier
+    Optional[bool] DryRun
+
+struct UpdateHostedZoneTierResponse:
     # empty shape in the model; reserved field keeps it valid
     Optional[str] reserved
 
@@ -1466,8 +1779,10 @@ enum Route_53ErrorKind:
     DelegationSetInUse
     DelegationSetNotAvailable
     DelegationSetNotReusable
+    FeatureNotEnabled
     HealthCheckAlreadyExists
     HealthCheckInUse
+    HealthCheckSourceAlreadyExists
     HealthCheckVersionMismatch
     HostedZoneAlreadyExists
     HostedZoneNotEmpty
@@ -1484,6 +1799,7 @@ enum Route_53ErrorKind:
     InvalidKeySigningKeyName
     InvalidKeySigningKeyStatus
     InvalidPaginationToken
+    InvalidResourceRecordSetProtectionBatch
     InvalidSigningStatus
     InvalidTrafficPolicyDocument
     InvalidVPCId
@@ -1500,6 +1816,7 @@ enum Route_53ErrorKind:
     NoSuchDelegationSet
     NoSuchGeoLocation
     NoSuchHealthCheck
+    NoSuchHealthCheckSource
     NoSuchHostedZone
     NoSuchKeySigningKey
     NoSuchQueryLoggingConfig
@@ -1507,9 +1824,11 @@ enum Route_53ErrorKind:
     NoSuchTrafficPolicyInstance
     NotAuthorizedException
     PriorRequestNotComplete
+    ProtectionAlreadyExists
     PublicZoneVPCAssociation
     QueryLoggingConfigAlreadyExists
     ThrottlingException
+    TooManyHealthCheckSources
     TooManyHealthChecks
     TooManyHostedZones
     TooManyKeySigningKeys
@@ -1555,10 +1874,14 @@ def route53_error_kind(str code) -> Route_53ErrorKind:
         return Route_53ErrorKind.DelegationSetNotAvailable
     if name == "DelegationSetNotReusable":
         return Route_53ErrorKind.DelegationSetNotReusable
+    if name == "FeatureNotEnabled":
+        return Route_53ErrorKind.FeatureNotEnabled
     if name == "HealthCheckAlreadyExists":
         return Route_53ErrorKind.HealthCheckAlreadyExists
     if name == "HealthCheckInUse":
         return Route_53ErrorKind.HealthCheckInUse
+    if name == "HealthCheckSourceAlreadyExists":
+        return Route_53ErrorKind.HealthCheckSourceAlreadyExists
     if name == "HealthCheckVersionMismatch":
         return Route_53ErrorKind.HealthCheckVersionMismatch
     if name == "HostedZoneAlreadyExists":
@@ -1591,6 +1914,8 @@ def route53_error_kind(str code) -> Route_53ErrorKind:
         return Route_53ErrorKind.InvalidKeySigningKeyStatus
     if name == "InvalidPaginationToken":
         return Route_53ErrorKind.InvalidPaginationToken
+    if name == "InvalidResourceRecordSetProtectionBatch":
+        return Route_53ErrorKind.InvalidResourceRecordSetProtectionBatch
     if name == "InvalidSigningStatus":
         return Route_53ErrorKind.InvalidSigningStatus
     if name == "InvalidTrafficPolicyDocument":
@@ -1623,6 +1948,8 @@ def route53_error_kind(str code) -> Route_53ErrorKind:
         return Route_53ErrorKind.NoSuchGeoLocation
     if name == "NoSuchHealthCheck":
         return Route_53ErrorKind.NoSuchHealthCheck
+    if name == "NoSuchHealthCheckSource":
+        return Route_53ErrorKind.NoSuchHealthCheckSource
     if name == "NoSuchHostedZone":
         return Route_53ErrorKind.NoSuchHostedZone
     if name == "NoSuchKeySigningKey":
@@ -1637,12 +1964,16 @@ def route53_error_kind(str code) -> Route_53ErrorKind:
         return Route_53ErrorKind.NotAuthorizedException
     if name == "PriorRequestNotComplete":
         return Route_53ErrorKind.PriorRequestNotComplete
+    if name == "ProtectionAlreadyExists":
+        return Route_53ErrorKind.ProtectionAlreadyExists
     if name == "PublicZoneVPCAssociation":
         return Route_53ErrorKind.PublicZoneVPCAssociation
     if name == "QueryLoggingConfigAlreadyExists":
         return Route_53ErrorKind.QueryLoggingConfigAlreadyExists
     if name == "ThrottlingException":
         return Route_53ErrorKind.ThrottlingException
+    if name == "TooManyHealthCheckSources":
+        return Route_53ErrorKind.TooManyHealthCheckSources
     if name == "TooManyHealthChecks":
         return Route_53ErrorKind.TooManyHealthChecks
     if name == "TooManyHostedZones":
@@ -1703,10 +2034,14 @@ def route53_error_name(Route_53ErrorKind k) -> str:
             return "DelegationSetNotAvailable"
         case Route_53ErrorKind.DelegationSetNotReusable:
             return "DelegationSetNotReusable"
+        case Route_53ErrorKind.FeatureNotEnabled:
+            return "FeatureNotEnabled"
         case Route_53ErrorKind.HealthCheckAlreadyExists:
             return "HealthCheckAlreadyExists"
         case Route_53ErrorKind.HealthCheckInUse:
             return "HealthCheckInUse"
+        case Route_53ErrorKind.HealthCheckSourceAlreadyExists:
+            return "HealthCheckSourceAlreadyExists"
         case Route_53ErrorKind.HealthCheckVersionMismatch:
             return "HealthCheckVersionMismatch"
         case Route_53ErrorKind.HostedZoneAlreadyExists:
@@ -1739,6 +2074,8 @@ def route53_error_name(Route_53ErrorKind k) -> str:
             return "InvalidKeySigningKeyStatus"
         case Route_53ErrorKind.InvalidPaginationToken:
             return "InvalidPaginationToken"
+        case Route_53ErrorKind.InvalidResourceRecordSetProtectionBatch:
+            return "InvalidResourceRecordSetProtectionBatch"
         case Route_53ErrorKind.InvalidSigningStatus:
             return "InvalidSigningStatus"
         case Route_53ErrorKind.InvalidTrafficPolicyDocument:
@@ -1771,6 +2108,8 @@ def route53_error_name(Route_53ErrorKind k) -> str:
             return "NoSuchGeoLocation"
         case Route_53ErrorKind.NoSuchHealthCheck:
             return "NoSuchHealthCheck"
+        case Route_53ErrorKind.NoSuchHealthCheckSource:
+            return "NoSuchHealthCheckSource"
         case Route_53ErrorKind.NoSuchHostedZone:
             return "NoSuchHostedZone"
         case Route_53ErrorKind.NoSuchKeySigningKey:
@@ -1785,12 +2124,16 @@ def route53_error_name(Route_53ErrorKind k) -> str:
             return "NotAuthorizedException"
         case Route_53ErrorKind.PriorRequestNotComplete:
             return "PriorRequestNotComplete"
+        case Route_53ErrorKind.ProtectionAlreadyExists:
+            return "ProtectionAlreadyExists"
         case Route_53ErrorKind.PublicZoneVPCAssociation:
             return "PublicZoneVPCAssociation"
         case Route_53ErrorKind.QueryLoggingConfigAlreadyExists:
             return "QueryLoggingConfigAlreadyExists"
         case Route_53ErrorKind.ThrottlingException:
             return "ThrottlingException"
+        case Route_53ErrorKind.TooManyHealthCheckSources:
+            return "TooManyHealthCheckSources"
         case Route_53ErrorKind.TooManyHealthChecks:
             return "TooManyHealthChecks"
         case Route_53ErrorKind.TooManyHostedZones:
@@ -1825,14 +2168,21 @@ def route53_error_name(Route_53ErrorKind k) -> str:
 #   ListCidrBlocks
 #   ListCidrCollections
 #   ListCidrLocations
+#   ListHealthCheckSources
 #   ListHealthChecks
+#   ListHealthChecksBySource
+#   ListHostedZoneChangeBatches
 #   ListHostedZones
 #   ListQueryLoggingConfigs
+#   ListResourceRecordSetChanges
+#   ListResourceRecordSetProtections
 #   ListResourceRecordSets
 #   ListVPCAssociationAuthorizations
 
 # Waiters (waiters-2.json) are not surfaced for this protocol yet — the
 # waiter-response matcher DOM needs this protocol's parse adapter (a follow-up):
+#   HealthCheckSourceCreated
+#   HealthCheckSourceDeleted
 #   ResourceRecordSetsChanged
 
 # Render a boolean as its XML text (the rest-xml codec has no bool helper).
@@ -1986,12 +2336,20 @@ struct Route_53Client:
                 if t2.ResourceRecordSet.GeoProximityLocation.unwrap().Bias.is_some():
                     auto t34 = str(t2.ResourceRecordSet.GeoProximityLocation.unwrap().Bias.unwrap())
                     restxml.rest_xml_scalar(n28, "Bias", t34)
+            if t2.ResourceRecordSet.AZAffinity.is_some():
+                auto n35 = restxml.rest_xml_struct(n4, "AZAffinity")
+                if t2.ResourceRecordSet.AZAffinity.unwrap().LocationType.is_some():
+                    auto t36 = t2.ResourceRecordSet.AZAffinity.unwrap().LocationType.unwrap()
+                    restxml.rest_xml_scalar(n35, "LocationType", t36)
+                if t2.ResourceRecordSet.AZAffinity.unwrap().LocationId.is_some():
+                    auto t37 = t2.ResourceRecordSet.AZAffinity.unwrap().LocationId.unwrap()
+                    restxml.rest_xml_scalar(n35, "LocationId", t37)
         auto body = restxml.rest_xml_serialize(root)
         auto bp = restxml.rest_xml_document(b, body)
         return restxml.rest_xml_request(self.creds, bp, route53_service(), self.region, host)
 
     # ChangeTagsForResource  POST /2013-04-01/tags/{ResourceType}/{ResourceId}
-    # errors: InvalidInput, NoSuchHealthCheck, NoSuchHostedZone, PriorRequestNotComplete, ThrottlingException
+    # errors: InvalidInput, NoSuchHealthCheck, NoSuchHealthCheckSource, NoSuchHostedZone, PriorRequestNotComplete, ThrottlingException
     def change_tags_for_resource(self, ChangeTagsForResourceRequest input) -> str:
         auto host = endpoints.regional_host(route53_service(), self.region)
         dict[str, str] labels = {}
@@ -2091,6 +2449,43 @@ struct Route_53Client:
         if input.HealthCheckConfig.RoutingControlArn.is_some():
             auto t20 = input.HealthCheckConfig.RoutingControlArn.unwrap()
             restxml.rest_xml_scalar(n0, "RoutingControlArn", t20)
+        if input.HealthCheckConfig.EndpointType.is_some():
+            auto t21 = input.HealthCheckConfig.EndpointType.unwrap()
+            restxml.rest_xml_scalar(n0, "EndpointType", t21)
+        if input.HealthCheckConfig.HealthCheckSourceId.is_some():
+            auto t22 = input.HealthCheckConfig.HealthCheckSourceId.unwrap()
+            restxml.rest_xml_scalar(n0, "HealthCheckSourceId", t22)
+        auto body = restxml.rest_xml_serialize(root)
+        auto bp = restxml.rest_xml_document(b, body)
+        return restxml.rest_xml_request(self.creds, bp, route53_service(), self.region, host)
+
+    # CreateHealthCheckSource  POST /2013-04-01/healthchecksource
+    # errors: HealthCheckSourceAlreadyExists, InvalidInput, InvalidVPCId, TooManyHealthCheckSources
+    def create_health_check_source(self, CreateHealthCheckSourceRequest input) -> str:
+        auto host = endpoints.regional_host(route53_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/2013-04-01/healthchecksource", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto root = restxml.rest_xml_root_ns("CreateHealthCheckSourceRequest", "https://route53.amazonaws.com/doc/2013-04-01/")
+        if input.CallerReference.is_some():
+            auto t0 = input.CallerReference.unwrap()
+            restxml.rest_xml_scalar(root, "CallerReference", t0)
+        auto n1 = restxml.rest_xml_struct(root, "HealthCheckSourceConfig")
+        restxml.rest_xml_scalar(n1, "VpcId", input.HealthCheckSourceConfig.VpcId)
+        auto n2 = restxml.rest_xml_struct(n1, "SubnetConfigurationList")
+        for t3 in input.HealthCheckSourceConfig.SubnetConfigurationList:
+            auto n4 = restxml.rest_xml_struct(n2, "SubnetConfiguration")
+            restxml.rest_xml_scalar(n4, "SubnetId", t3.SubnetId)
+            restxml.rest_xml_scalar(n4, "AvailabilityZoneId", t3.AvailabilityZoneId)
+            auto t5 = t3.SecurityGroupIdList
+            restxml.rest_xml_wrapped_list(n4, "SecurityGroupIdList", "SecurityGroupId", t5)
+        if input.Tags.is_some():
+            auto t6 = input.Tags.unwrap()
+            auto n7 = restxml.rest_xml_struct(root, "Tags")
+            for t8 in t6:
+                auto n9 = restxml.rest_xml_struct(n7, "Tag")
+                if t8.Key.is_some():
+                    restxml.rest_xml_scalar(n9, "Key", t8.Key.unwrap())
+                if t8.Value.is_some():
+                    restxml.rest_xml_scalar(n9, "Value", t8.Value.unwrap())
         auto body = restxml.rest_xml_serialize(root)
         auto bp = restxml.rest_xml_document(b, body)
         return restxml.rest_xml_request(self.creds, bp, route53_service(), self.region, host)
@@ -2118,9 +2513,22 @@ struct Route_53Client:
             if input.HostedZoneConfig.unwrap().PrivateZone.is_some():
                 auto t4 = route53_xml_bool(input.HostedZoneConfig.unwrap().PrivateZone.unwrap())
                 restxml.rest_xml_scalar(n2, "PrivateZone", t4)
+            if input.HostedZoneConfig.unwrap().HostedZoneTier.is_some():
+                auto t5 = input.HostedZoneConfig.unwrap().HostedZoneTier.unwrap()
+                restxml.rest_xml_scalar(n2, "HostedZoneTier", t5)
         if input.DelegationSetId.is_some():
-            auto t5 = input.DelegationSetId.unwrap()
-            restxml.rest_xml_scalar(root, "DelegationSetId", t5)
+            auto t6 = input.DelegationSetId.unwrap()
+            restxml.rest_xml_scalar(root, "DelegationSetId", t6)
+        if input.EnablePublicDNSFallback.is_some():
+            auto t7 = route53_xml_bool(input.EnablePublicDNSFallback.unwrap())
+            restxml.rest_xml_scalar(root, "EnablePublicDNSFallback", t7)
+        if input.ChangeGuardrails.is_some():
+            auto t8 = input.ChangeGuardrails.unwrap()
+            auto n9 = restxml.rest_xml_struct(root, "ChangeGuardrails")
+            for t10 in t8:
+                auto n11 = restxml.rest_xml_struct(n9, "ChangeGuardrail")
+                restxml.rest_xml_scalar(n11, "Name", t10.Name)
+                restxml.rest_xml_scalar(n11, "Status", t10.Status)
         auto body = restxml.rest_xml_serialize(root)
         auto bp = restxml.rest_xml_document(b, body)
         return restxml.rest_xml_request(self.creds, bp, route53_service(), self.region, host)
@@ -2150,6 +2558,25 @@ struct Route_53Client:
         restxml.rest_xml_scalar(root, "HostedZoneId", input.HostedZoneId)
         auto t0 = input.CloudWatchLogsLogGroupArn
         restxml.rest_xml_scalar(root, "CloudWatchLogsLogGroupArn", t0)
+        auto body = restxml.rest_xml_serialize(root)
+        auto bp = restxml.rest_xml_document(b, body)
+        return restxml.rest_xml_request(self.creds, bp, route53_service(), self.region, host)
+
+    # CreateResourceRecordSetProtections  POST /2013-04-01/hostedzone/{Id}/rrsetprotection
+    # errors: InvalidInput, InvalidResourceRecordSetProtectionBatch, LimitsExceeded, NoSuchHostedZone, PriorRequestNotComplete, ProtectionAlreadyExists
+    def create_resource_record_set_protections(self, CreateResourceRecordSetProtectionsRequest input) -> str:
+        auto host = endpoints.regional_host(route53_service(), self.region)
+        dict[str, str] labels = {}
+        labels["Id"] = input.HostedZoneId
+        auto b = binding.HttpBinding(method="POST", path_template="/2013-04-01/hostedzone/{Id}/rrsetprotection", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto root = restxml.rest_xml_root_ns("CreateResourceRecordSetProtectionsRequest", "https://route53.amazonaws.com/doc/2013-04-01/")
+        auto n0 = restxml.rest_xml_struct(root, "Protections")
+        for t1 in input.Protections:
+            auto n2 = restxml.rest_xml_struct(n0, "ResourceRecordSetProtectionConfig")
+            restxml.rest_xml_scalar(n2, "RecordName", t1.RecordName)
+            restxml.rest_xml_scalar(n2, "RecordType", t1.RecordType)
+            if t1.Comment.is_some():
+                restxml.rest_xml_scalar(n2, "Comment", t1.Comment.unwrap())
         auto body = restxml.rest_xml_serialize(root)
         auto bp = restxml.rest_xml_document(b, body)
         return restxml.rest_xml_request(self.creds, bp, route53_service(), self.region, host)
@@ -2257,6 +2684,15 @@ struct Route_53Client:
         auto b = binding.HttpBinding(method="DELETE", path_template="/2013-04-01/healthcheck/{HealthCheckId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
 
+    # DeleteHealthCheckSource  DELETE /2013-04-01/healthchecksource/{HealthCheckSourceId}
+    # errors: InvalidInput, NoSuchHealthCheckSource, PriorRequestNotComplete
+    def delete_health_check_source(self, DeleteHealthCheckSourceRequest input) -> str:
+        auto host = endpoints.regional_host(route53_service(), self.region)
+        dict[str, str] labels = {}
+        labels["HealthCheckSourceId"] = input.HealthCheckSourceId
+        auto b = binding.HttpBinding(method="DELETE", path_template="/2013-04-01/healthchecksource/{HealthCheckSourceId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
+
     # DeleteHostedZone  DELETE /2013-04-01/hostedzone/{Id}
     # errors: HostedZoneNotEmpty, InvalidDomainName, InvalidInput, NoSuchHostedZone, PriorRequestNotComplete
     def delete_hosted_zone(self, DeleteHostedZoneRequest input) -> str:
@@ -2284,6 +2720,23 @@ struct Route_53Client:
         labels["Id"] = input.Id
         auto b = binding.HttpBinding(method="DELETE", path_template="/2013-04-01/queryloggingconfig/{Id}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
+
+    # DeleteResourceRecordSetProtections  POST /2013-04-01/hostedzone/{Id}/rrsetprotection/delete
+    # errors: InvalidInput, InvalidResourceRecordSetProtectionBatch, NoSuchHostedZone, PriorRequestNotComplete
+    def delete_resource_record_set_protections(self, DeleteResourceRecordSetProtectionsRequest input) -> str:
+        auto host = endpoints.regional_host(route53_service(), self.region)
+        dict[str, str] labels = {}
+        labels["Id"] = input.HostedZoneId
+        auto b = binding.HttpBinding(method="POST", path_template="/2013-04-01/hostedzone/{Id}/rrsetprotection/delete", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto root = restxml.rest_xml_root_ns("DeleteResourceRecordSetProtectionsRequest", "https://route53.amazonaws.com/doc/2013-04-01/")
+        auto n0 = restxml.rest_xml_struct(root, "Protections")
+        for t1 in input.Protections:
+            auto n2 = restxml.rest_xml_struct(n0, "ResourceRecordSetProtectionKey")
+            restxml.rest_xml_scalar(n2, "RecordName", t1.RecordName)
+            restxml.rest_xml_scalar(n2, "RecordType", t1.RecordType)
+        auto body = restxml.rest_xml_serialize(root)
+        auto bp = restxml.rest_xml_document(b, body)
+        return restxml.rest_xml_request(self.creds, bp, route53_service(), self.region, host)
 
     # DeleteReusableDelegationSet  DELETE /2013-04-01/delegationset/{Id}
     # errors: DelegationSetInUse, DelegationSetNotReusable, InvalidInput, NoSuchDelegationSet
@@ -2438,6 +2891,15 @@ struct Route_53Client:
         auto b = binding.HttpBinding(method="GET", path_template="/2013-04-01/healthcheck/{HealthCheckId}/lastfailurereason", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
 
+    # GetHealthCheckSource  GET /2013-04-01/healthchecksource/{HealthCheckSourceId}
+    # errors: InvalidInput, NoSuchHealthCheckSource
+    def get_health_check_source(self, GetHealthCheckSourceRequest input) -> str:
+        auto host = endpoints.regional_host(route53_service(), self.region)
+        dict[str, str] labels = {}
+        labels["HealthCheckSourceId"] = input.HealthCheckSourceId
+        auto b = binding.HttpBinding(method="GET", path_template="/2013-04-01/healthchecksource/{HealthCheckSourceId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
+
     # GetHealthCheckStatus  GET /2013-04-01/healthcheck/{HealthCheckId}/status
     # errors: InvalidInput, NoSuchHealthCheck
     def get_health_check_status(self, GetHealthCheckStatusRequest input) -> str:
@@ -2454,6 +2916,16 @@ struct Route_53Client:
         dict[str, str] labels = {}
         labels["Id"] = input.Id
         auto b = binding.HttpBinding(method="GET", path_template="/2013-04-01/hostedzone/{Id}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
+
+    # GetHostedZoneChangeBatch  GET /2013-04-01/hostedzone/{Id}/changebatches/{ChangeId}
+    # errors: FeatureNotEnabled, InvalidInput, NoSuchChange, NoSuchHostedZone
+    def get_hosted_zone_change_batch(self, GetHostedZoneChangeBatchRequest input) -> str:
+        auto host = endpoints.regional_host(route53_service(), self.region)
+        dict[str, str] labels = {}
+        labels["Id"] = input.HostedZoneId
+        labels["ChangeId"] = input.ChangeId
+        auto b = binding.HttpBinding(method="GET", path_template="/2013-04-01/hostedzone/{Id}/changebatches/{ChangeId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
 
     # GetHostedZoneCount  GET /2013-04-01/hostedzonecount
@@ -2584,6 +3056,18 @@ struct Route_53Client:
         auto b = binding.HttpBinding(method="GET", path_template="/2013-04-01/geolocations", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
 
+    # ListHealthCheckSources  GET /2013-04-01/healthchecksource
+    # errors: InvalidInput
+    def list_health_check_sources(self, ListHealthCheckSourcesRequest input) -> str:
+        auto host = endpoints.regional_host(route53_service(), self.region)
+        dict[str, str] query = {}
+        if input.NextToken.is_some():
+            query["nexttoken"] = input.NextToken.unwrap_or("")
+        if input.MaxResults.is_some():
+            query["maxresults"] = input.MaxResults.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/2013-04-01/healthchecksource", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
+
     # ListHealthChecks  GET /2013-04-01/healthcheck
     # errors: IncompatibleVersion, InvalidInput
     def list_health_checks(self, ListHealthChecksRequest input) -> str:
@@ -2594,6 +3078,42 @@ struct Route_53Client:
         if input.MaxItems.is_some():
             query["maxitems"] = input.MaxItems.unwrap_or("")
         auto b = binding.HttpBinding(method="GET", path_template="/2013-04-01/healthcheck", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
+
+    # ListHealthChecksBySource  GET /2013-04-01/healthchecks/source/{HealthCheckSourceId}
+    # errors: InvalidInput, NoSuchHealthCheckSource
+    def list_health_checks_by_source(self, ListHealthChecksBySourceRequest input) -> str:
+        auto host = endpoints.regional_host(route53_service(), self.region)
+        dict[str, str] labels = {}
+        labels["HealthCheckSourceId"] = input.HealthCheckSourceId
+        dict[str, str] query = {}
+        if input.Marker.is_some():
+            query["marker"] = input.Marker.unwrap_or("")
+        if input.MaxItems.is_some():
+            query["maxitems"] = input.MaxItems.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/2013-04-01/healthchecks/source/{HealthCheckSourceId}", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
+
+    # ListHostedZoneChangeBatches  GET /2013-04-01/hostedzone/{Id}/changebatches
+    # errors: FeatureNotEnabled, InvalidInput, InvalidPaginationToken, NoSuchHostedZone
+    def list_hosted_zone_change_batches(self, ListHostedZoneChangeBatchesRequest input) -> str:
+        auto host = endpoints.regional_host(route53_service(), self.region)
+        dict[str, str] labels = {}
+        labels["Id"] = input.HostedZoneId
+        dict[str, str] query = {}
+        if input.SubmittedAfter.is_some():
+            query["submittedafter"] = input.SubmittedAfter.unwrap_or("")
+        if input.SubmittedBefore.is_some():
+            query["submittedbefore"] = input.SubmittedBefore.unwrap_or("")
+        if input.StartAfterChangeId.is_some():
+            query["startafterchangeid"] = input.StartAfterChangeId.unwrap_or("")
+        if input.SortOrder.is_some():
+            query["sortorder"] = input.SortOrder.unwrap_or("")
+        if input.MaxResults.is_some():
+            query["maxresults"] = input.MaxResults.unwrap_or("")
+        if input.NextToken.is_some():
+            query["nexttoken"] = input.NextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/2013-04-01/hostedzone/{Id}/changebatches", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
 
     # ListHostedZones  GET /2013-04-01/hostedzone
@@ -2654,6 +3174,48 @@ struct Route_53Client:
         auto b = binding.HttpBinding(method="GET", path_template="/2013-04-01/queryloggingconfig", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
 
+    # ListResourceRecordSetChanges  GET /2013-04-01/hostedzone/{Id}/rrsetchanges
+    # errors: FeatureNotEnabled, InvalidInput, InvalidPaginationToken, NoSuchHostedZone
+    def list_resource_record_set_changes(self, ListResourceRecordSetChangesRequest input) -> str:
+        auto host = endpoints.regional_host(route53_service(), self.region)
+        dict[str, str] labels = {}
+        labels["Id"] = input.HostedZoneId
+        dict[str, str] query = {}
+        if input.RecordName.is_some():
+            query["recordname"] = input.RecordName.unwrap_or("")
+        if input.RecordType.is_some():
+            query["recordtype"] = input.RecordType.unwrap_or("")
+        if input.SubmittedAfter.is_some():
+            query["submittedafter"] = input.SubmittedAfter.unwrap_or("")
+        if input.SubmittedBefore.is_some():
+            query["submittedbefore"] = input.SubmittedBefore.unwrap_or("")
+        if input.SortOrder.is_some():
+            query["sortorder"] = input.SortOrder.unwrap_or("")
+        if input.MaxResults.is_some():
+            query["maxresults"] = input.MaxResults.unwrap_or("")
+        if input.NextToken.is_some():
+            query["nexttoken"] = input.NextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/2013-04-01/hostedzone/{Id}/rrsetchanges", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
+
+    # ListResourceRecordSetProtections  GET /2013-04-01/hostedzone/{Id}/rrsetprotection
+    # errors: InvalidInput, InvalidPaginationToken, NoSuchHostedZone
+    def list_resource_record_set_protections(self, ListResourceRecordSetProtectionsRequest input) -> str:
+        auto host = endpoints.regional_host(route53_service(), self.region)
+        dict[str, str] labels = {}
+        labels["Id"] = input.HostedZoneId
+        dict[str, str] query = {}
+        if input.StartRecordName.is_some():
+            query["name"] = input.StartRecordName.unwrap_or("")
+        if input.StartRecordType.is_some():
+            query["type"] = input.StartRecordType.unwrap_or("")
+        if input.MaxResults.is_some():
+            query["maxresults"] = input.MaxResults.unwrap_or("")
+        if input.NextToken.is_some():
+            query["nexttoken"] = input.NextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/2013-04-01/hostedzone/{Id}/rrsetprotection", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
+
     # ListResourceRecordSets  GET /2013-04-01/hostedzone/{Id}/rrset
     # errors: InvalidInput, NoSuchHostedZone
     def list_resource_record_sets(self, ListResourceRecordSetsRequest input) -> str:
@@ -2685,7 +3247,7 @@ struct Route_53Client:
         return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
 
     # ListTagsForResource  GET /2013-04-01/tags/{ResourceType}/{ResourceId}
-    # errors: InvalidInput, NoSuchHealthCheck, NoSuchHostedZone, PriorRequestNotComplete, ThrottlingException
+    # errors: InvalidInput, NoSuchHealthCheck, NoSuchHealthCheckSource, NoSuchHostedZone, PriorRequestNotComplete, ThrottlingException
     def list_tags_for_resource(self, ListTagsForResourceRequest input) -> str:
         auto host = endpoints.regional_host(route53_service(), self.region)
         dict[str, str] labels = {}
@@ -2695,7 +3257,7 @@ struct Route_53Client:
         return restxml.rest_xml_request(self.creds, b, route53_service(), self.region, host)
 
     # ListTagsForResources  POST /2013-04-01/tags/{ResourceType}
-    # errors: InvalidInput, NoSuchHealthCheck, NoSuchHostedZone, PriorRequestNotComplete, ThrottlingException
+    # errors: InvalidInput, NoSuchHealthCheck, NoSuchHealthCheckSource, NoSuchHostedZone, PriorRequestNotComplete, ThrottlingException
     def list_tags_for_resources(self, ListTagsForResourcesRequest input) -> str:
         auto host = endpoints.regional_host(route53_service(), self.region)
         dict[str, str] labels = {}
@@ -2877,6 +3439,9 @@ struct Route_53Client:
             auto t13 = input.ResetElements.unwrap()
             auto t14 = t13
             restxml.rest_xml_wrapped_list(root, "ResetElements", "ResettableElementName", t14)
+        if input.HealthCheckSourceId.is_some():
+            auto t15 = input.HealthCheckSourceId.unwrap()
+            restxml.rest_xml_scalar(root, "HealthCheckSourceId", t15)
         auto body = restxml.rest_xml_serialize(root)
         auto bp = restxml.rest_xml_document(b, body)
         return restxml.rest_xml_request(self.creds, bp, route53_service(), self.region, host)
@@ -2906,6 +3471,35 @@ struct Route_53Client:
         if input.EnableAcceleratedRecovery.is_some():
             auto t0 = route53_xml_bool(input.EnableAcceleratedRecovery.unwrap())
             restxml.rest_xml_scalar(root, "EnableAcceleratedRecovery", t0)
+        if input.EnablePublicDNSFallback.is_some():
+            auto t1 = route53_xml_bool(input.EnablePublicDNSFallback.unwrap())
+            restxml.rest_xml_scalar(root, "EnablePublicDNSFallback", t1)
+        if input.ChangeGuardrails.is_some():
+            auto t2 = input.ChangeGuardrails.unwrap()
+            auto n3 = restxml.rest_xml_struct(root, "ChangeGuardrails")
+            for t4 in t2:
+                auto n5 = restxml.rest_xml_struct(n3, "ChangeGuardrail")
+                restxml.rest_xml_scalar(n5, "Name", t4.Name)
+                restxml.rest_xml_scalar(n5, "Status", t4.Status)
+        if input.DryRun.is_some():
+            auto t6 = route53_xml_bool(input.DryRun.unwrap())
+            restxml.rest_xml_scalar(root, "DryRun", t6)
+        auto body = restxml.rest_xml_serialize(root)
+        auto bp = restxml.rest_xml_document(b, body)
+        return restxml.rest_xml_request(self.creds, bp, route53_service(), self.region, host)
+
+    # UpdateHostedZoneTier  POST /2013-04-01/hostedzone/{Id}/tier
+    # errors: InvalidInput, NoSuchHostedZone, PriorRequestNotComplete
+    def update_hosted_zone_tier(self, UpdateHostedZoneTierRequest input) -> str:
+        auto host = endpoints.regional_host(route53_service(), self.region)
+        dict[str, str] labels = {}
+        labels["Id"] = input.HostedZoneId
+        auto b = binding.HttpBinding(method="POST", path_template="/2013-04-01/hostedzone/{Id}/tier", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto root = restxml.rest_xml_root_ns("UpdateHostedZoneTierRequest", "https://route53.amazonaws.com/doc/2013-04-01/")
+        restxml.rest_xml_scalar(root, "HostedZoneTier", input.HostedZoneTier)
+        if input.DryRun.is_some():
+            auto t0 = route53_xml_bool(input.DryRun.unwrap())
+            restxml.rest_xml_scalar(root, "DryRun", t0)
         auto body = restxml.rest_xml_serialize(root)
         auto bp = restxml.rest_xml_document(b, body)
         return restxml.rest_xml_request(self.creds, bp, route53_service(), self.region, host)

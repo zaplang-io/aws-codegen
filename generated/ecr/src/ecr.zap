@@ -16,7 +16,7 @@
 #
 # Coverage (v0, awsJson only): 62 operations — 62 with a generated method,
 #   0 skipped (input has a non-string-keyed map or free-form document member).
-#   233 structs (153 @derive(Json)), 24 enums, 50 error variants.
+#   234 structs (154 @derive(Json)), 24 enums, 50 error variants.
 #   9 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   2 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -210,6 +210,7 @@ enum ScanStatus:
     FINDINGS_UNAVAILABLE
     LIMIT_EXCEEDED
     IMAGE_ARCHIVED
+    IMAGE_SIZE_EXCEEDED
     Unknown(str value)
 
 @derive(Json)
@@ -247,6 +248,7 @@ enum TargetStorageClass:
 enum UpstreamRegistry:
     ecr
     ecr_public
+    ecr_public_premium
     quay
     k8s
     docker_hub
@@ -371,6 +373,7 @@ struct CreatePullThroughCacheRuleRequest:
     Optional[UpstreamRegistry] upstreamRegistry
     Optional[str] credentialArn
     Optional[str] customRoleArn
+    Optional[str] upstreamRoleArn
     Optional[str] upstreamRepositoryPrefix
 
 @derive(Json)
@@ -382,6 +385,7 @@ struct CreatePullThroughCacheRuleResponse:
     Optional[UpstreamRegistry] upstreamRegistry
     Optional[str] credentialArn
     Optional[str] customRoleArn
+    Optional[str] upstreamRoleArn
     Optional[str] upstreamRepositoryPrefix
 
 # no @derive(Json): member(s) resourceTags: list[Tag], imageTagMutabilityExclusionFilters: list[ImageTagMutabilityExclusionFilter], appliedFor: list[RCTAppliedFor] not derivable (list/map collections);
@@ -471,6 +475,7 @@ struct DeletePullThroughCacheRuleResponse:
     Optional[str] registryId
     Optional[str] credentialArn
     Optional[str] customRoleArn
+    Optional[str] upstreamRoleArn
     Optional[str] upstreamRepositoryPrefix
 
 @derive(Json)
@@ -482,6 +487,10 @@ struct DeleteRegistryPolicyRequest:
 struct DeleteRegistryPolicyResponse:
     Optional[str] registryId
     Optional[str] policyText
+
+@derive(Json)
+struct DeleteReplication:
+    bool enabled
 
 @derive(Json)
 struct DeleteRepositoryCreationTemplateRequest:
@@ -1188,6 +1197,7 @@ struct PullThroughCacheRule:
     Optional[str] registryId
     Optional[str] credentialArn
     Optional[str] customRoleArn
+    Optional[str] upstreamRoleArn
     Optional[str] upstreamRepositoryPrefix
     Optional[UpstreamRegistry] upstreamRegistry
     Optional[DateTime] updatedAt
@@ -1411,6 +1421,7 @@ struct ReplicationDestination:
 struct ReplicationRule:
     list[ReplicationDestination] destinations
     Optional[list[RepositoryFilter]] repositoryFilters
+    Optional[DeleteReplication] deleteReplication
 
 # no @derive(Json): member(s) imageTagMutabilityExclusionFilters: list[ImageTagMutabilityExclusionFilter] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1703,6 +1714,7 @@ struct UpdatePullThroughCacheRuleRequest:
     str ecrRepositoryPrefix
     Optional[str] credentialArn
     Optional[str] customRoleArn
+    Optional[str] upstreamRoleArn
 
 @derive(Json)
 struct UpdatePullThroughCacheRuleResponse:
@@ -1711,6 +1723,7 @@ struct UpdatePullThroughCacheRuleResponse:
     Optional[DateTime] updatedAt
     Optional[str] credentialArn
     Optional[str] customRoleArn
+    Optional[str] upstreamRoleArn
     Optional[str] upstreamRepositoryPrefix
 
 # no @derive(Json): member(s) resourceTags: list[Tag], imageTagMutabilityExclusionFilters: list[ImageTagMutabilityExclusionFilter], appliedFor: list[RCTAppliedFor] not derivable (list/map collections);
@@ -1767,6 +1780,7 @@ struct ValidatePullThroughCacheRuleResponse:
     Optional[str] upstreamRegistryUrl
     Optional[str] credentialArn
     Optional[str] customRoleArn
+    Optional[str] upstreamRoleArn
     Optional[str] upstreamRepositoryPrefix
     Optional[bool] isValid
     Optional[str] failure
@@ -2462,6 +2476,9 @@ def replication_rule_to_json(ReplicationRule v) -> str:
         for x2 in u1:
             e2.append(x2.to_json())
         parts.append("\"repositoryFilters\":" + api_ecr_json_arr(e2))
+    if v.deleteReplication.is_some():
+        auto u3 = v.deleteReplication.unwrap()
+        parts.append("\"deleteReplication\":" + u3.to_json())
     return api_ecr_json_obj(parts)
 
 # Serialize SigningConfiguration to a compact JSON object (declaration order).

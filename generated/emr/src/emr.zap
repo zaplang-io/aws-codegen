@@ -14,9 +14,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (v0, awsJson only): 65 operations — 64 with a generated method,
+# Coverage (v0, awsJson only): 67 operations — 66 with a generated method,
 #   1 skipped (input has a non-string-keyed map or free-form document member).
-#   235 structs (133 @derive(Json)), 45 enums, 3 error variants.
+#   249 structs (142 @derive(Json)), 49 enums, 7 error variants.
 #   11 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   3 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -446,6 +446,39 @@ enum StepState:
 
 @derive(Json)
 @json(open)
+enum SystemTableStatus:
+    DISABLED
+    PROVISIONING
+    ACTIVE
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SystemTableType:
+    JOB_RUNS
+    JOB_LIFECYCLE
+    SESSIONS
+    SESSION_LIFECYCLE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SystemTablesMode:
+    ALL
+    NONE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SystemTablesPlatform:
+    EMR_EC2
+    EMR_SERVERLESS
+    EMR_EKS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum Unit:
     NONE
     SECONDS
@@ -477,6 +510,10 @@ enum Unit:
     Unknown(str value)
 
 # --- shapes ----------------------------------------------------------------
+
+@derive(Json)
+struct AccessDeniedException:
+    Optional[str] Message
 
 # no @derive(Json): member(s) InstanceFleet: InstanceFleetConfig not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -736,6 +773,10 @@ struct Configuration:
     Optional[str] Classification
     Optional[list[Configuration]] Configurations
     Optional[dict[str, str]] Properties
+
+@derive(Json)
+struct ConflictException:
+    Optional[str] Message
 
 # no @derive(Json): member(s) Tags: list[Tag] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1072,6 +1113,16 @@ struct GetStudioSessionMappingInput:
 @derive(Json)
 struct GetStudioSessionMappingOutput:
     Optional[SessionMappingDetail] SessionMapping
+
+@derive(Json)
+struct GetSystemTablesConfigurationInput:
+    Optional[SystemTablesPlatform] Platform
+
+# no @derive(Json): member(s) Configurations: list[SystemTablesConfigurationSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetSystemTablesConfigurationOutput:
+    list[SystemTablesConfigurationSummary] Configurations
 
 # no @derive(Json): member(s) Properties: list[KeyValue], Args: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1784,6 +1835,18 @@ struct PutManagedScalingPolicyOutput:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
+# no @derive(Json): member(s) Platforms: list[SystemTablesConfiguration] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PutSystemTablesConfigurationInput:
+    list[SystemTablesConfiguration] Platforms
+
+# no @derive(Json): member(s) Configurations: list[SystemTablesConfigurationSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PutSystemTablesConfigurationOutput:
+    list[SystemTablesConfigurationSummary] Configurations
+
 @derive(Json)
 struct ReleaseLabelFilter:
     Optional[str] Prefix
@@ -2098,7 +2161,7 @@ struct StartSessionOutput:
     Optional[str] AccountId
     Optional[SessionState] State
 
-# no @derive(Json): member(s) Config: HadoopStepConfig not derivable (list/map collections);
+# no @derive(Json): member(s) Config: HadoopStepConfig, AdditionalInfo: StepAdditionalInfo not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct Step:
@@ -2110,6 +2173,14 @@ struct Step:
     Optional[str] ExecutionRoleArn
     Optional[str] LogUri
     Optional[str] EncryptionKeyArn
+    Optional[StepAdditionalInfo] AdditionalInfo
+
+# no @derive(Json): member(s) ResourceManagerApplicationIds: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct StepAdditionalInfo:
+    Optional[list[str]] ResourceManagerApplicationIds
+    Optional[str] ResourceManager
 
 # no @derive(Json): member(s) HadoopJarStep: HadoopJarStepConfig not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2151,7 +2222,7 @@ struct StepStatus:
     Optional[FailureDetails] FailureDetails
     Optional[StepTimeline] Timeline
 
-# no @derive(Json): member(s) Config: HadoopStepConfig not derivable (list/map collections);
+# no @derive(Json): member(s) Config: HadoopStepConfig, AdditionalInfo: StepAdditionalInfo not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct StepSummary:
@@ -2162,6 +2233,7 @@ struct StepSummary:
     Optional[StepStatus] Status
     Optional[str] LogUri
     Optional[str] EncryptionKeyArn
+    Optional[StepAdditionalInfo] AdditionalInfo
 
 @derive(Json)
 struct StepTimeline:
@@ -2231,6 +2303,35 @@ struct SupportedProductConfig:
     Optional[list[str]] Args
 
 @derive(Json)
+struct SystemTable:
+    SystemTableType TableType
+    SystemTableStatus Status
+    Optional[str] StatusReason
+
+@derive(Json)
+struct SystemTablesConfiguration:
+    SystemTablesPlatform Platform
+    SystemTablesSelection SystemTables
+    Optional[SystemTablesEncryptionConfiguration] EncryptionConfiguration
+
+# no @derive(Json): member(s) Tables: list[SystemTable] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SystemTablesConfigurationSummary:
+    SystemTablesPlatform Platform
+    SystemTablesSelection SystemTables
+    Optional[SystemTablesEncryptionConfiguration] EncryptionConfiguration
+    list[SystemTable] Tables
+
+@derive(Json)
+struct SystemTablesEncryptionConfiguration:
+    Optional[str] KmsKeyArn
+
+@derive(Json)
+struct SystemTablesSelection:
+    SystemTablesMode Mode
+
+@derive(Json)
 struct Tag:
     Optional[str] Key
     Optional[str] Value
@@ -2251,6 +2352,10 @@ struct TerminateSessionOutput:
     str ClusterId
     str SessionId
     SessionState State
+
+@derive(Json)
+struct ThrottlingException:
+    Optional[str] Message
 
 # no @derive(Json): member(s) SubnetIds: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2277,6 +2382,10 @@ struct UsernamePassword:
     Optional[str] Password
 
 @derive(Json)
+struct ValidationException:
+    Optional[str] Message
+
+@derive(Json)
 struct VolumeSpecification:
     str VolumeType
     Optional[int64] Iops
@@ -2295,9 +2404,13 @@ struct VolumeSpecification:
 # the base carrier, the X-Amzn-ErrorType fallback and the raise/check bridge
 # are inherited from `aws_core.errors` and not re-emitted here.
 enum EMRErrorKind:
+    AccessDeniedException
+    ConflictException
     InternalServerError
     InternalServerException
     InvalidRequestException
+    ThrottlingException
+    ValidationException
     Unknown(str code)
 
 # Classify an AWS error code into `EMRErrorKind`,
@@ -2305,12 +2418,20 @@ enum EMRErrorKind:
 # matching by name; an unmodeled code becomes `Unknown(name)`, carrying it.
 def elasticmapreduce_error_kind(str code) -> EMRErrorKind:
     auto name = errors.error_code(code)
+    if name == "AccessDeniedException":
+        return EMRErrorKind.AccessDeniedException
+    if name == "ConflictException":
+        return EMRErrorKind.ConflictException
     if name == "InternalServerError":
         return EMRErrorKind.InternalServerError
     if name == "InternalServerException":
         return EMRErrorKind.InternalServerException
     if name == "InvalidRequestException":
         return EMRErrorKind.InvalidRequestException
+    if name == "ThrottlingException":
+        return EMRErrorKind.ThrottlingException
+    if name == "ValidationException":
+        return EMRErrorKind.ValidationException
     return EMRErrorKind.Unknown(name)
 
 # The canonical name of a classified error. This `match` is exhaustive over
@@ -2321,12 +2442,20 @@ def elasticmapreduce_error_kind(str code) -> EMRErrorKind:
 # caller's own `match` (DECISIONS.md D-0006). `Unknown` carries its code.
 def elasticmapreduce_error_name(EMRErrorKind k) -> str:
     match k:
+        case EMRErrorKind.AccessDeniedException:
+            return "AccessDeniedException"
+        case EMRErrorKind.ConflictException:
+            return "ConflictException"
         case EMRErrorKind.InternalServerError:
             return "InternalServerError"
         case EMRErrorKind.InternalServerException:
             return "InternalServerException"
         case EMRErrorKind.InvalidRequestException:
             return "InvalidRequestException"
+        case EMRErrorKind.ThrottlingException:
+            return "ThrottlingException"
+        case EMRErrorKind.ValidationException:
+            return "ValidationException"
         case EMRErrorKind.Unknown(c):
             return "Unknown(" + c + ")"
 
@@ -2903,6 +3032,15 @@ def put_block_public_access_configuration_input_to_json(PutBlockPublicAccessConf
     parts.append("\"BlockPublicAccessConfiguration\":" + block_public_access_configuration_to_json(v.BlockPublicAccessConfiguration))
     return elasticmapreduce_json_obj(parts)
 
+# Serialize PutSystemTablesConfigurationInput to a compact JSON object (declaration order).
+def put_system_tables_configuration_input_to_json(PutSystemTablesConfigurationInput v) -> str:
+    list[str] parts = []
+    list[str] e0 = []
+    for x0 in v.Platforms:
+        e0.append(x0.to_json())
+    parts.append("\"Platforms\":" + elasticmapreduce_json_arr(e0))
+    return elasticmapreduce_json_obj(parts)
+
 # Serialize RemoveTagsInput to a compact JSON object (declaration order).
 def remove_tags_input_to_json(RemoveTagsInput v) -> str:
     list[str] parts = []
@@ -3346,6 +3484,12 @@ struct EMRClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(elasticmapreduce_protocol(), self.creds, self.region, "GetStudioSessionMapping", body)
 
+    # GetSystemTablesConfiguration
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def get_system_tables_configuration(self, GetSystemTablesConfigurationInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(elasticmapreduce_protocol(), self.creds, self.region, "GetSystemTablesConfiguration", body)
+
     # ListBootstrapActions
     # errors: InternalServerException, InvalidRequestException
     def list_bootstrap_actions(self, ListBootstrapActionsInput input) -> str:
@@ -3462,6 +3606,12 @@ struct EMRClient:
     def put_managed_scaling_policy(self, PutManagedScalingPolicyInput input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(elasticmapreduce_protocol(), self.creds, self.region, "PutManagedScalingPolicy", body)
+
+    # PutSystemTablesConfiguration
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ThrottlingException, ValidationException
+    def put_system_tables_configuration(self, PutSystemTablesConfigurationInput input) -> str:
+        auto body = put_system_tables_configuration_input_to_json(input)
+        return awsjson.awsjson_request_now(elasticmapreduce_protocol(), self.creds, self.region, "PutSystemTablesConfiguration", body)
 
     # RemoveAutoScalingPolicy
     def remove_auto_scaling_policy(self, RemoveAutoScalingPolicyInput input) -> str:

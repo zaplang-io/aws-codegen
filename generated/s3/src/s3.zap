@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-xml): 116 operations — 112 with a generated method,
+# Coverage (rest-xml): 119 operations — 115 with a generated method,
 #   4 skipped (a body member is not yet serializable by the XML emitter).
-#   377 structs (plain carriers), 63 enums, 20 error variants.
+#   387 structs (plain carriers), 66 enums, 21 error variants.
 #   0 paginators generated (8 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (4 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
@@ -85,6 +85,13 @@ enum BucketCannedACL:
     public_read
     public_read_write
     authenticated_read
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum BucketDefaultStorageClass:
+    STANDARD
+    INTELLIGENT_TIERING
     Unknown(str value)
 
 @derive(Json)
@@ -237,6 +244,10 @@ enum Event:
     s3_ObjectAnnotation_Put
     s3_ObjectAnnotation_Delete
     s3_ObjectRetention_Put
+    s3_MultipartUpload__
+    s3_MultipartUpload_PartUploaded
+    s3_MultipartUpload_PartCopied
+    s3_MultipartUpload_Aborted
     Unknown(str value)
 
 @derive(Json)
@@ -382,6 +393,13 @@ enum MetadataDirective:
 enum MetricsStatus:
     Enabled
     Disabled
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum MultipartUploadStatus:
+    IN_PROGRESS
+    COMPLETED
     Unknown(str value)
 
 @derive(Json)
@@ -630,6 +648,13 @@ enum Type:
     Group
     Unknown(str value)
 
+@derive(Json)
+@json(open)
+enum UseSourceMultiRegionKeyStatus:
+    Enabled
+    Disabled
+    Unknown(str value)
+
 # --- shapes ----------------------------------------------------------------
 
 struct AbacStatus:
@@ -640,6 +665,7 @@ struct AbortIncompleteMultipartUpload:
 
 struct AbortMultipartUploadOutput:
     Optional[str] RequestCharged
+    Optional[str] VersionId
 
 struct AbortMultipartUploadRequest:
     str Bucket
@@ -1013,6 +1039,7 @@ struct CreateMultipartUploadOutput:
     Optional[str] RequestCharged
     Optional[str] ChecksumAlgorithm
     Optional[str] ChecksumType
+    Optional[str] VersionId
 
 struct CreateMultipartUploadRequest:
     Optional[str] ACL
@@ -1070,6 +1097,9 @@ struct DefaultRetention:
     Optional[int64] Days
     Optional[int64] Years
     Optional[EventHoldDuration] DefaultEventHold
+
+struct DefaultStorageClassConfiguration:
+    str DefaultStorageClass
 
 struct Delete:
     list[ObjectIdentifier] Objects
@@ -1233,6 +1263,7 @@ struct Encryption:
 
 struct EncryptionConfiguration:
     Optional[str] ReplicaKmsKeyID
+    Optional[UseSourceMultiRegionKey] UseSourceMultiRegionKey
 
 struct EncryptionTypeMismatch:
     # empty shape in the model; reserved field keeps it valid
@@ -1306,6 +1337,13 @@ struct GetBucketCorsOutput:
     Optional[list[CORSRule]] CORSRules
 
 struct GetBucketCorsRequest:
+    str Bucket
+    Optional[str] ExpectedBucketOwner
+
+struct GetBucketDefaultStorageClassOutput:
+    Optional[DefaultStorageClassConfiguration] DefaultStorageClassConfiguration
+
+struct GetBucketDefaultStorageClassRequest:
     str Bucket
     Optional[str] ExpectedBucketOwner
 
@@ -1647,6 +1685,40 @@ struct GetObjectTorrentRequest:
     str Key
     Optional[str] RequestPayer
     Optional[str] ExpectedBucketOwner
+
+struct GetPartOutput:
+    Optional[bytes] Body
+    Optional[str] AcceptRanges
+    Optional[int64] ContentLength
+    Optional[str] ETag
+    Optional[str] MultipartUploadStatus
+    Optional[str] ChecksumCRC32
+    Optional[str] ChecksumCRC32C
+    Optional[str] ChecksumCRC64NVME
+    Optional[str] ChecksumSHA1
+    Optional[str] ChecksumSHA256
+    Optional[str] ChecksumSHA512
+    Optional[str] ChecksumMD5
+    Optional[str] ChecksumXXHASH64
+    Optional[str] ChecksumXXHASH3
+    Optional[str] ChecksumXXHASH128
+    Optional[str] VersionId
+    Optional[str] ContentRange
+    Optional[str] ServerSideEncryption
+    Optional[str] SSEKMSKeyId
+    Optional[bool] BucketKeyEnabled
+    Optional[str] StorageClass
+    Optional[str] RequestCharged
+
+struct GetPartRequest:
+    str Bucket
+    str Key
+    Optional[str] Range
+    Optional[str] RequestPayer
+    str UploadId
+    int64 PartNumber
+    Optional[str] ExpectedBucketOwner
+    Optional[str] ChecksumMode
 
 struct GetPublicAccessBlockOutput:
     Optional[PublicAccessBlockConfiguration] PublicAccessBlockConfiguration
@@ -2114,6 +2186,7 @@ struct ListPartsOutput:
     Optional[str] RequestCharged
     Optional[str] ChecksumAlgorithm
     Optional[str] ChecksumType
+    Optional[str] VersionId
 
 struct ListPartsRequest:
     str Bucket
@@ -2190,6 +2263,7 @@ struct MultipartUpload:
     Optional[Initiator] Initiator
     Optional[str] ChecksumAlgorithm
     Optional[str] ChecksumType
+    Optional[str] VersionId
 
 struct NoSuchAnnotation:
     # empty shape in the model; reserved field keeps it valid
@@ -2200,6 +2274,10 @@ struct NoSuchBucket:
     Optional[str] reserved
 
 struct NoSuchKey:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
+
+struct NoSuchPart:
     # empty shape in the model; reserved field keeps it valid
     Optional[str] reserved
 
@@ -2397,6 +2475,13 @@ struct PutBucketCorsRequest:
     Optional[str] ContentMD5
     Optional[str] ChecksumAlgorithm
     Optional[str] ExpectedBucketOwner
+
+struct PutBucketDefaultStorageClassRequest:
+    str Bucket
+    Optional[str] ContentMD5
+    Optional[str] ChecksumAlgorithm
+    Optional[str] ExpectedBucketOwner
+    DefaultStorageClassConfiguration DefaultStorageClassConfiguration
 
 struct PutBucketEncryptionRequest:
     str Bucket
@@ -2775,11 +2860,22 @@ struct ReplicationRule:
 struct ReplicationRuleAndOperator:
     Optional[str] Prefix
     Optional[list[Tag]] Tags
+    Optional[ReplicationRuleNotOperator] Not
 
 struct ReplicationRuleFilter:
     Optional[str] Prefix
     Optional[Tag] Tag
     Optional[ReplicationRuleAndOperator] And
+    Optional[ReplicationRuleNotOperator] Not
+
+struct ReplicationRuleNotOperator:
+    Optional[str] Prefix
+    Optional[Tag] Tag
+    Optional[ReplicationRuleOrOperator] Or
+
+struct ReplicationRuleOrOperator:
+    Optional[list[str]] Prefixes
+    Optional[list[Tag]] Tags
 
 struct ReplicationTime:
     str Status
@@ -3033,6 +3129,7 @@ struct UploadPartCopyOutput:
     Optional[str] SSEKMSKeyId
     Optional[bool] BucketKeyEnabled
     Optional[str] RequestCharged
+    Optional[str] VersionId
 
 struct UploadPartCopyRequest:
     str Bucket
@@ -3073,6 +3170,7 @@ struct UploadPartOutput:
     Optional[str] SSEKMSKeyId
     Optional[bool] BucketKeyEnabled
     Optional[str] RequestCharged
+    Optional[str] VersionId
 
 struct UploadPartRequest:
     Optional[bytes] Body
@@ -3098,6 +3196,9 @@ struct UploadPartRequest:
     Optional[str] SSECustomerKeyMD5
     Optional[str] RequestPayer
     Optional[str] ExpectedBucketOwner
+
+struct UseSourceMultiRegionKey:
+    str Status
 
 struct VersioningConfiguration:
     Optional[str] MFADelete
@@ -3184,6 +3285,7 @@ enum S3ErrorKind:
     NoSuchAnnotation
     NoSuchBucket
     NoSuchKey
+    NoSuchPart
     NoSuchUpload
     ObjectAlreadyInActiveTierError
     ObjectNotInActiveTierError
@@ -3226,6 +3328,8 @@ def s3_error_kind(str code) -> S3ErrorKind:
         return S3ErrorKind.NoSuchBucket
     if name == "NoSuchKey":
         return S3ErrorKind.NoSuchKey
+    if name == "NoSuchPart":
+        return S3ErrorKind.NoSuchPart
     if name == "NoSuchUpload":
         return S3ErrorKind.NoSuchUpload
     if name == "ObjectAlreadyInActiveTierError":
@@ -3276,6 +3380,8 @@ def s3_error_name(S3ErrorKind k) -> str:
             return "NoSuchBucket"
         case S3ErrorKind.NoSuchKey:
             return "NoSuchKey"
+        case S3ErrorKind.NoSuchPart:
+            return "NoSuchPart"
         case S3ErrorKind.NoSuchUpload:
             return "NoSuchUpload"
         case S3ErrorKind.ObjectAlreadyInActiveTierError:
@@ -4210,6 +4316,18 @@ struct S3Client:
         auto b = binding.HttpBinding(method="GET", path_template="/{Bucket}?cors", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restxml.rest_xml_request(self.creds, b, s3_service(), self.region, host)
 
+    # GetBucketDefaultStorageClass  GET /{Bucket}?default-storage-class
+    def get_bucket_default_storage_class(self, GetBucketDefaultStorageClassRequest input) -> str:
+        auto host = endpoints.regional_host(s3_service(), self.region)
+        dict[str, str] labels = {}
+        labels["Bucket"] = input.Bucket
+        dict[str, str] headers = {}
+        if input.ExpectedBucketOwner.is_some():
+            auto qt0 = input.ExpectedBucketOwner.unwrap_or("")
+            headers["x-amz-expected-bucket-owner"] = qt0
+        auto b = binding.HttpBinding(method="GET", path_template="/{Bucket}?default-storage-class", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restxml.rest_xml_request(self.creds, b, s3_service(), self.region, host)
+
     # GetBucketEncryption  GET /{Bucket}?encryption
     def get_bucket_encryption(self, GetBucketEncryptionRequest input) -> str:
         auto host = endpoints.regional_host(s3_service(), self.region)
@@ -4643,6 +4761,30 @@ struct S3Client:
             auto qt0 = input.ExpectedBucketOwner.unwrap_or("")
             headers["x-amz-expected-bucket-owner"] = qt0
         auto b = binding.HttpBinding(method="GET", path_template="/{Bucket}/{Key+}?torrent", labels=labels, greedy_labels=greedy_labels, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restxml.rest_xml_request(self.creds, b, s3_service(), self.region, host)
+
+    # GetPart  GET /{Bucket}/{Key+}?part
+    # errors: InvalidObjectState, NoSuchBucket, NoSuchPart, NoSuchUpload
+    def get_part(self, GetPartRequest input) -> str:
+        auto host = endpoints.regional_host(s3_service(), self.region)
+        dict[str, str] labels = {}
+        labels["Bucket"] = input.Bucket
+        dict[str, str] greedy_labels = {}
+        greedy_labels["Key"] = input.Key
+        dict[str, str] query = {}
+        query["uploadId"] = input.UploadId
+        query["partNumber"] = str(input.PartNumber)
+        dict[str, str] headers = {}
+        if input.Range.is_some():
+            headers["Range"] = input.Range.unwrap_or("")
+        if input.RequestPayer.is_some():
+            headers["x-amz-request-payer"] = input.RequestPayer.unwrap_or("")
+        if input.ExpectedBucketOwner.is_some():
+            auto qt0 = input.ExpectedBucketOwner.unwrap_or("")
+            headers["x-amz-expected-bucket-owner"] = qt0
+        if input.ChecksumMode.is_some():
+            headers["x-amz-checksum-mode"] = input.ChecksumMode.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/{Bucket}/{Key+}?part", labels=labels, greedy_labels=greedy_labels, query=query, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restxml.rest_xml_request(self.creds, b, s3_service(), self.region, host)
 
     # GetPublicAccessBlock  GET /{Bucket}?publicAccessBlock
@@ -5098,6 +5240,28 @@ struct S3Client:
             if t0.MaxAgeSeconds.is_some():
                 auto t4 = str(t0.MaxAgeSeconds.unwrap())
                 restxml.rest_xml_scalar(n1, "MaxAgeSeconds", t4)
+        auto body = restxml.rest_xml_serialize(root)
+        auto bp = restxml.rest_xml_document(b, body)
+        return restxml.rest_xml_request(self.creds, bp, s3_service(), self.region, host)
+
+    # PutBucketDefaultStorageClass  PUT /{Bucket}?default-storage-class
+    def put_bucket_default_storage_class(self, PutBucketDefaultStorageClassRequest input) -> str:
+        auto host = endpoints.regional_host(s3_service(), self.region)
+        dict[str, str] labels = {}
+        labels["Bucket"] = input.Bucket
+        dict[str, str] headers = {}
+        if input.ContentMD5.is_some():
+            headers["Content-MD5"] = input.ContentMD5.unwrap_or("")
+        if input.ChecksumAlgorithm.is_some():
+            auto qt0 = input.ChecksumAlgorithm.unwrap_or("")
+            headers["x-amz-sdk-checksum-algorithm"] = qt0
+        if input.ExpectedBucketOwner.is_some():
+            auto qt1 = input.ExpectedBucketOwner.unwrap_or("")
+            headers["x-amz-expected-bucket-owner"] = qt1
+        auto b = binding.HttpBinding(method="PUT", path_template="/{Bucket}?default-storage-class", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto root = restxml.rest_xml_root_ns("DefaultStorageClassConfiguration", "http://s3.amazonaws.com/doc/2006-03-01/")
+        auto t0 = input.DefaultStorageClassConfiguration.DefaultStorageClass
+        restxml.rest_xml_scalar(root, "DefaultStorageClass", t0)
         auto body = restxml.rest_xml_serialize(root)
         auto bp = restxml.rest_xml_document(b, body)
         return restxml.rest_xml_request(self.creds, bp, s3_service(), self.region, host)
@@ -5772,59 +5936,105 @@ struct S3Client:
                             auto n11 = restxml.rest_xml_struct(n7, "Tag")
                             restxml.rest_xml_scalar(n11, "Key", t10.Key)
                             restxml.rest_xml_scalar(n11, "Value", t10.Value)
+                    if t0.Filter.unwrap().And.unwrap().Not.is_some():
+                        auto n12 = restxml.rest_xml_struct(n7, "Not")
+                        if t0.Filter.unwrap().And.unwrap().Not.unwrap().Prefix.is_some():
+                            auto t13 = t0.Filter.unwrap().And.unwrap().Not.unwrap().Prefix.unwrap()
+                            restxml.rest_xml_scalar(n12, "Prefix", t13)
+                        if t0.Filter.unwrap().And.unwrap().Not.unwrap().Tag.is_some():
+                            auto n14 = restxml.rest_xml_struct(n12, "Tag")
+                            auto t15 = t0.Filter.unwrap().And.unwrap().Not.unwrap().Tag.unwrap().Key
+                            restxml.rest_xml_scalar(n14, "Key", t15)
+                            auto t16 = t0.Filter.unwrap().And.unwrap().Not.unwrap().Tag.unwrap().Value
+                            restxml.rest_xml_scalar(n14, "Value", t16)
+                        if t0.Filter.unwrap().And.unwrap().Not.unwrap().Or.is_some():
+                            auto n17 = restxml.rest_xml_struct(n12, "Or")
+                            auto t18 = t0.Filter.unwrap().And.unwrap().Not.unwrap().Or.unwrap().Prefixes.unwrap_or([])
+                            restxml.rest_xml_flat_list(n17, "Prefix", t18)
+                            if t0.Filter.unwrap().And.unwrap().Not.unwrap().Or.unwrap().Tags.is_some():
+                                auto t19 = t0.Filter.unwrap().And.unwrap().Not.unwrap().Or.unwrap().Tags.unwrap()
+                                for t20 in t19:
+                                    auto n21 = restxml.rest_xml_struct(n17, "Tag")
+                                    restxml.rest_xml_scalar(n21, "Key", t20.Key)
+                                    restxml.rest_xml_scalar(n21, "Value", t20.Value)
+                if t0.Filter.unwrap().Not.is_some():
+                    auto n22 = restxml.rest_xml_struct(n2, "Not")
+                    if t0.Filter.unwrap().Not.unwrap().Prefix.is_some():
+                        auto t23 = t0.Filter.unwrap().Not.unwrap().Prefix.unwrap()
+                        restxml.rest_xml_scalar(n22, "Prefix", t23)
+                    if t0.Filter.unwrap().Not.unwrap().Tag.is_some():
+                        auto n24 = restxml.rest_xml_struct(n22, "Tag")
+                        auto t25 = t0.Filter.unwrap().Not.unwrap().Tag.unwrap().Key
+                        restxml.rest_xml_scalar(n24, "Key", t25)
+                        auto t26 = t0.Filter.unwrap().Not.unwrap().Tag.unwrap().Value
+                        restxml.rest_xml_scalar(n24, "Value", t26)
+                    if t0.Filter.unwrap().Not.unwrap().Or.is_some():
+                        auto n27 = restxml.rest_xml_struct(n22, "Or")
+                        auto t28 = t0.Filter.unwrap().Not.unwrap().Or.unwrap().Prefixes.unwrap_or([])
+                        restxml.rest_xml_flat_list(n27, "Prefix", t28)
+                        if t0.Filter.unwrap().Not.unwrap().Or.unwrap().Tags.is_some():
+                            auto t29 = t0.Filter.unwrap().Not.unwrap().Or.unwrap().Tags.unwrap()
+                            for t30 in t29:
+                                auto n31 = restxml.rest_xml_struct(n27, "Tag")
+                                restxml.rest_xml_scalar(n31, "Key", t30.Key)
+                                restxml.rest_xml_scalar(n31, "Value", t30.Value)
             restxml.rest_xml_scalar(n1, "Status", t0.Status)
             if t0.SourceSelectionCriteria.is_some():
-                auto n12 = restxml.rest_xml_struct(n1, "SourceSelectionCriteria")
+                auto n32 = restxml.rest_xml_struct(n1, "SourceSelectionCriteria")
                 if t0.SourceSelectionCriteria.unwrap().SseKmsEncryptedObjects.is_some():
-                    auto n13 = restxml.rest_xml_struct(n12, "SseKmsEncryptedObjects")
-                    auto t14 = t0.SourceSelectionCriteria.unwrap().SseKmsEncryptedObjects.unwrap().Status
-                    restxml.rest_xml_scalar(n13, "Status", t14)
-                if t0.SourceSelectionCriteria.unwrap().ReplicaModifications.is_some():
-                    auto n15 = restxml.rest_xml_struct(n12, "ReplicaModifications")
-                    auto t16 = t0.SourceSelectionCriteria.unwrap().ReplicaModifications.unwrap().Status
-                    restxml.rest_xml_scalar(n15, "Status", t16)
-            if t0.ExistingObjectReplication.is_some():
-                auto n17 = restxml.rest_xml_struct(n1, "ExistingObjectReplication")
-                auto t18 = t0.ExistingObjectReplication.unwrap().Status
-                restxml.rest_xml_scalar(n17, "Status", t18)
-            auto n19 = restxml.rest_xml_struct(n1, "Destination")
-            restxml.rest_xml_scalar(n19, "Bucket", t0.Destination.Bucket)
-            if t0.Destination.Account.is_some():
-                restxml.rest_xml_scalar(n19, "Account", t0.Destination.Account.unwrap())
-            if t0.Destination.StorageClass.is_some():
-                auto t20 = t0.Destination.StorageClass.unwrap()
-                restxml.rest_xml_scalar(n19, "StorageClass", t20)
-            if t0.Destination.AccessControlTranslation.is_some():
-                auto n21 = restxml.rest_xml_struct(n19, "AccessControlTranslation")
-                auto t22 = t0.Destination.AccessControlTranslation.unwrap().Owner
-                restxml.rest_xml_scalar(n21, "Owner", t22)
-            if t0.Destination.EncryptionConfiguration.is_some():
-                auto n23 = restxml.rest_xml_struct(n19, "EncryptionConfiguration")
-                if t0.Destination.EncryptionConfiguration.unwrap().ReplicaKmsKeyID.is_some():
-                    auto t24 = t0.Destination.EncryptionConfiguration.unwrap().ReplicaKmsKeyID.unwrap()
-                    restxml.rest_xml_scalar(n23, "ReplicaKmsKeyID", t24)
-            if t0.Destination.ReplicationTime.is_some():
-                auto n25 = restxml.rest_xml_struct(n19, "ReplicationTime")
-                auto t26 = t0.Destination.ReplicationTime.unwrap().Status
-                restxml.rest_xml_scalar(n25, "Status", t26)
-                auto n27 = restxml.rest_xml_struct(n25, "Time")
-                if t0.Destination.ReplicationTime.unwrap().Time.Minutes.is_some():
-                    auto t28 = str(t0.Destination.ReplicationTime.unwrap().Time.Minutes.unwrap())
-                    restxml.rest_xml_scalar(n27, "Minutes", t28)
-            if t0.Destination.Metrics.is_some():
-                auto n29 = restxml.rest_xml_struct(n19, "Metrics")
-                auto t30 = t0.Destination.Metrics.unwrap().Status
-                restxml.rest_xml_scalar(n29, "Status", t30)
-                if t0.Destination.Metrics.unwrap().EventThreshold.is_some():
-                    auto n31 = restxml.rest_xml_struct(n29, "EventThreshold")
-                    if t0.Destination.Metrics.unwrap().EventThreshold.unwrap().Minutes.is_some():
-                        auto t32 = str(t0.Destination.Metrics.unwrap().EventThreshold.unwrap().Minutes.unwrap())
-                        restxml.rest_xml_scalar(n31, "Minutes", t32)
-            if t0.DeleteMarkerReplication.is_some():
-                auto n33 = restxml.rest_xml_struct(n1, "DeleteMarkerReplication")
-                if t0.DeleteMarkerReplication.unwrap().Status.is_some():
-                    auto t34 = t0.DeleteMarkerReplication.unwrap().Status.unwrap()
+                    auto n33 = restxml.rest_xml_struct(n32, "SseKmsEncryptedObjects")
+                    auto t34 = t0.SourceSelectionCriteria.unwrap().SseKmsEncryptedObjects.unwrap().Status
                     restxml.rest_xml_scalar(n33, "Status", t34)
+                if t0.SourceSelectionCriteria.unwrap().ReplicaModifications.is_some():
+                    auto n35 = restxml.rest_xml_struct(n32, "ReplicaModifications")
+                    auto t36 = t0.SourceSelectionCriteria.unwrap().ReplicaModifications.unwrap().Status
+                    restxml.rest_xml_scalar(n35, "Status", t36)
+            if t0.ExistingObjectReplication.is_some():
+                auto n37 = restxml.rest_xml_struct(n1, "ExistingObjectReplication")
+                auto t38 = t0.ExistingObjectReplication.unwrap().Status
+                restxml.rest_xml_scalar(n37, "Status", t38)
+            auto n39 = restxml.rest_xml_struct(n1, "Destination")
+            restxml.rest_xml_scalar(n39, "Bucket", t0.Destination.Bucket)
+            if t0.Destination.Account.is_some():
+                restxml.rest_xml_scalar(n39, "Account", t0.Destination.Account.unwrap())
+            if t0.Destination.StorageClass.is_some():
+                auto t40 = t0.Destination.StorageClass.unwrap()
+                restxml.rest_xml_scalar(n39, "StorageClass", t40)
+            if t0.Destination.AccessControlTranslation.is_some():
+                auto n41 = restxml.rest_xml_struct(n39, "AccessControlTranslation")
+                auto t42 = t0.Destination.AccessControlTranslation.unwrap().Owner
+                restxml.rest_xml_scalar(n41, "Owner", t42)
+            if t0.Destination.EncryptionConfiguration.is_some():
+                auto n43 = restxml.rest_xml_struct(n39, "EncryptionConfiguration")
+                if t0.Destination.EncryptionConfiguration.unwrap().ReplicaKmsKeyID.is_some():
+                    auto t44 = t0.Destination.EncryptionConfiguration.unwrap().ReplicaKmsKeyID.unwrap()
+                    restxml.rest_xml_scalar(n43, "ReplicaKmsKeyID", t44)
+                if t0.Destination.EncryptionConfiguration.unwrap().UseSourceMultiRegionKey.is_some():
+                    auto n45 = restxml.rest_xml_struct(n43, "UseSourceMultiRegionKey")
+                    auto t46 = t0.Destination.EncryptionConfiguration.unwrap().UseSourceMultiRegionKey.unwrap().Status
+                    restxml.rest_xml_scalar(n45, "Status", t46)
+            if t0.Destination.ReplicationTime.is_some():
+                auto n47 = restxml.rest_xml_struct(n39, "ReplicationTime")
+                auto t48 = t0.Destination.ReplicationTime.unwrap().Status
+                restxml.rest_xml_scalar(n47, "Status", t48)
+                auto n49 = restxml.rest_xml_struct(n47, "Time")
+                if t0.Destination.ReplicationTime.unwrap().Time.Minutes.is_some():
+                    auto t50 = str(t0.Destination.ReplicationTime.unwrap().Time.Minutes.unwrap())
+                    restxml.rest_xml_scalar(n49, "Minutes", t50)
+            if t0.Destination.Metrics.is_some():
+                auto n51 = restxml.rest_xml_struct(n39, "Metrics")
+                auto t52 = t0.Destination.Metrics.unwrap().Status
+                restxml.rest_xml_scalar(n51, "Status", t52)
+                if t0.Destination.Metrics.unwrap().EventThreshold.is_some():
+                    auto n53 = restxml.rest_xml_struct(n51, "EventThreshold")
+                    if t0.Destination.Metrics.unwrap().EventThreshold.unwrap().Minutes.is_some():
+                        auto t54 = str(t0.Destination.Metrics.unwrap().EventThreshold.unwrap().Minutes.unwrap())
+                        restxml.rest_xml_scalar(n53, "Minutes", t54)
+            if t0.DeleteMarkerReplication.is_some():
+                auto n55 = restxml.rest_xml_struct(n1, "DeleteMarkerReplication")
+                if t0.DeleteMarkerReplication.unwrap().Status.is_some():
+                    auto t56 = t0.DeleteMarkerReplication.unwrap().Status.unwrap()
+                    restxml.rest_xml_scalar(n55, "Status", t56)
         auto body = restxml.rest_xml_serialize(root)
         auto bp = restxml.rest_xml_document(b, body)
         return restxml.rest_xml_request(self.creds, bp, s3_service(), self.region, host)

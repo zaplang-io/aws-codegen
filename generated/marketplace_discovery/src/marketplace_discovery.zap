@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 9 operations — 9 with a generated method,
+# Coverage (rest-json): 10 operations — 10 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   105 structs (62 @derive(Json)), 21 enums, 5 error variants.
-#   5 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   132 structs (79 @derive(Json)), 28 enums, 5 error variants.
+#   6 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -86,6 +86,19 @@ enum LegalDocumentType:
 
 @derive(Json)
 @json(open)
+enum ListingAttributeType:
+    CASE_STUDY
+    SPECIALIZATION_DETAIL
+    TRUST_CENTER_SOURCE
+    TRUST_CENTER_CERTIFICATION
+    TRUST_CENTER_DOCUMENT
+    TRUST_CENTER_CONTROL
+    TRUST_CENTER_FAQ
+    TRUST_CENTER_UPDATE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ListingBadgeType:
     AWS_FREE_TIER
     FREE_TRIAL
@@ -113,6 +126,13 @@ enum PricingUnitType:
     TIERS
     REQUESTS
     UNITS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PurchaseIndicatorType:
+    NOT_AVAILABLE_FOR_SUBSCRIPTION
+    AVAILABLE_FOR_USE_WITHOUT_SUBSCRIPTION
     Unknown(str value)
 
 @derive(Json)
@@ -166,6 +186,14 @@ enum ResourceType:
 
 @derive(Json)
 @json(open)
+enum ReviewSourceId:
+    AWS_MARKETPLACE
+    G2
+    PEERSPOT
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum SaasQuickLaunchStatus:
     ENABLED
     DISABLED
@@ -182,6 +210,11 @@ enum SearchFacetType:
     PRICING_UNIT
     DEPLOYED_ON_AWS
     NUMBER_OF_PRODUCTS
+    CERTIFICATES
+    SPECIALIZATION
+    SPECIALIZATION_CATEGORY
+    SELLER_ENGAGEMENT
+    TRUST_CENTER
     Unknown(str value)
 
 @derive(Json)
@@ -196,6 +229,12 @@ enum SearchFilterType:
     PRICING_UNIT
     DEPLOYED_ON_AWS
     NUMBER_OF_PRODUCTS
+    CERTIFICATES
+    PRODUCT_ID
+    SPECIALIZATION
+    SPECIALIZATION_CATEGORY
+    SELLER_ENGAGEMENT
+    TRUST_CENTER
     Unknown(str value)
 
 @derive(Json)
@@ -217,6 +256,17 @@ enum SearchListingsSortOrder:
 enum SellerEngagementType:
     REQUEST_FOR_PRIVATE_OFFER
     REQUEST_FOR_DEMO
+    EXPRESS_PRIVATE_OFFER
+    BUY_NOW
+    TRY_FOR_FREE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SpecializationType:
+    USE_CASE
+    INDUSTRY
+    SERVICES
     Unknown(str value)
 
 @derive(Json)
@@ -235,6 +285,30 @@ enum TermType:
     ValidityTerm
     VariablePaymentTerm
     NetPaymentTerm
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TrustCenterControlDomain:
+    SECURITY
+    AI_GOVERNANCE
+    RESILIENCE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TrustCenterDocumentAccessType:
+    DOWNLOAD
+    VIEW
+    REQUEST_ACCESS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TrustCenterProvider:
+    DRATA
+    VANTA
+    OTHER
     Unknown(str value)
 
 @derive(Json)
@@ -322,6 +396,31 @@ struct ByolPricingTerm:
     TermType type
 
 @derive(Json)
+struct CaseStudiesSummary:
+    int64 caseStudyCount
+
+# no @derive(Json): member(s) resources: list[CaseStudyResource] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CaseStudy:
+    str caseStudyId
+    str caseStudyName
+    str shortDescription
+    Optional[EngagementDates] engagementDates
+    Optional[str] challenge
+    Optional[str] resolution
+    Optional[str] implementationApproach
+    Optional[str] outcome
+    Optional[list[CaseStudyResource]] resources
+
+@derive(Json)
+struct CaseStudyResource:
+    ResourceContentType contentType
+    str value
+    Optional[str] displayName
+    str resourceType
+
+@derive(Json)
 struct Category:
     str categoryId
     str displayName
@@ -336,6 +435,8 @@ struct CloudFormationFulfillmentOption:
     Optional[str] releaseNotes
     Optional[str] usageInstructions
     Optional[DateTime] availableFromTime
+    Optional[str] architectureDiagramUrl
+    Optional[str] deploymentTemplateUrl
     Optional[str] shortDescription
     Optional[str] longDescription
 
@@ -442,6 +543,11 @@ struct EksAddOnOperatingSystem:
     str operatingSystemName
 
 @derive(Json)
+struct EngagementDates:
+    DateTime startDate
+    Optional[DateTime] completionDate
+
+@derive(Json)
 struct FixedPercentage:
     str percentageValue
 
@@ -465,7 +571,7 @@ struct FreeTrialPricingTerm:
     Optional[str] duration
     list[GrantItem] grants
 
-# no @derive(Json): member(s) amazonMachineImageFulfillmentOption: AmazonMachineImageFulfillmentOption, apiFulfillmentOption: ApiFulfillmentOption, containerFulfillmentOption: ContainerFulfillmentOption, helmFulfillmentOption: HelmFulfillmentOption, eksAddOnFulfillmentOption: EksAddOnFulfillmentOption, ec2ImageBuilderComponentFulfillmentOption: Ec2ImageBuilderComponentFulfillmentOption, dataExchangeFulfillmentOption: DataExchangeFulfillmentOption, sageMakerModelFulfillmentOption: SageMakerModelFulfillmentOption not derivable (list/map collections);
+# no @derive(Json): member(s) amazonMachineImageFulfillmentOption: AmazonMachineImageFulfillmentOption, apiFulfillmentOption: ApiFulfillmentOption, containerFulfillmentOption: ContainerFulfillmentOption, helmFulfillmentOption: HelmFulfillmentOption, eksAddOnFulfillmentOption: EksAddOnFulfillmentOption, ec2ImageBuilderComponentFulfillmentOption: Ec2ImageBuilderComponentFulfillmentOption, dataExchangeFulfillmentOption: DataExchangeFulfillmentOption, saasFulfillmentOption: SaasFulfillmentOption, sageMakerModelFulfillmentOption: SageMakerModelFulfillmentOption not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct FulfillmentOption:
@@ -493,7 +599,7 @@ struct GetListingInput:
     Optional[str] locale
     str listingId
 
-# no @derive(Json): member(s) associatedEntities: list[ListingAssociatedEntity], badges: list[ListingBadge], categories: list[Category], fulfillmentOptionSummaries: list[FulfillmentOptionSummary], highlights: list[str], pricingModels: list[PricingModel], pricingUnits: list[PricingUnit], promotionalMedia: list[PromotionalMedia], resources: list[Resource], reviewSummary: ReviewSummary, sellerEngagements: list[SellerEngagement], useCases: list[UseCaseEntry] not derivable (list/map collections);
+# no @derive(Json): member(s) associatedEntities: list[ListingAssociatedEntity], badges: list[ListingBadge], categories: list[Category], fulfillmentOptionSummaries: list[FulfillmentOptionSummary], highlights: list[str], pricingModels: list[PricingModel], pricingUnits: list[PricingUnit], promotionalMedia: list[PromotionalMedia], resources: list[Resource], reviewSummary: ReviewSummary, sellerEngagements: list[SellerEngagement], useCases: list[UseCaseEntry], purchaseIndicators: list[PurchaseIndicator] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetListingOutput:
@@ -518,6 +624,7 @@ struct GetListingOutput:
     list[SellerEngagement] sellerEngagements
     str shortDescription
     list[UseCaseEntry] useCases
+    list[PurchaseIndicator] purchaseIndicators
 
 # rest-json request for GetOfferInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -585,7 +692,7 @@ struct GetProductInput:
     Optional[str] locale
     str productId
 
-# no @derive(Json): member(s) fulfillmentOptionSummaries: list[FulfillmentOptionSummary], categories: list[Category], highlights: list[str], promotionalMedia: list[PromotionalMedia], resources: list[Resource], sellerEngagements: list[SellerEngagement] not derivable (list/map collections);
+# no @derive(Json): member(s) fulfillmentOptionSummaries: list[FulfillmentOptionSummary], categories: list[Category], highlights: list[str], promotionalMedia: list[PromotionalMedia], resources: list[Resource], sellerEngagements: list[SellerEngagement], purchaseIndicators: list[PurchaseIndicator] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetProductOutput:
@@ -605,6 +712,7 @@ struct GetProductOutput:
     list[Resource] resources
     list[SellerEngagement] sellerEngagements
     str listingId
+    list[PurchaseIndicator] purchaseIndicators
 
 # no @derive(Json): member(s) dimensionLabels: list[DimensionLabel] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -664,6 +772,23 @@ struct ListFulfillmentOptionsOutput:
     list[FulfillmentOption] fulfillmentOptions
     Optional[str] nextToken
 
+# rest-json request for ListListingAttributesInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListListingAttributesInput:
+    Optional[str] locale
+    str listingId
+    list[ListingAttributeType] attributeTypes
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) listingAttributes: list[ListingAttributeResults] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListListingAttributesOutput:
+    Optional[str] locale
+    list[ListingAttributeResults] listingAttributes
+    Optional[str] nextToken
+
 # rest-json request for ListPurchaseOptionsInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct ListPurchaseOptionsInput:
@@ -684,6 +809,19 @@ struct ListingAssociatedEntity:
     Optional[ProductInformation] product
     Optional[OfferInformation] offer
 
+# no @derive(Json): member(s) caseStudy: CaseStudy, specializationDetail: SpecializationDetail, trustCenterControl: TrustCenterControl not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListingAttributeResults:
+    Optional[CaseStudy] caseStudy
+    Optional[SpecializationDetail] specializationDetail
+    Optional[TrustCenterSource] trustCenterSource
+    Optional[TrustCenterCertificationAttribute] trustCenterCertification
+    Optional[TrustCenterDocumentAttribute] trustCenterDocument
+    Optional[TrustCenterControl] trustCenterControl
+    Optional[TrustCenterFaqAttribute] trustCenterFaq
+    Optional[TrustCenterUpdateAttribute] trustCenterUpdate
+
 @derive(Json)
 struct ListingBadge:
     str displayName
@@ -696,7 +834,7 @@ struct ListingFacet:
     Optional[str] parent
     int64 count
 
-# no @derive(Json): member(s) fulfillmentOptionSummaries: list[FulfillmentOptionSummary], categories: list[Category], badges: list[ListingBadge], reviewSummary: ReviewSummary, pricingModels: list[PricingModel], pricingUnits: list[PricingUnit], associatedEntities: list[ListingSummaryAssociatedEntity] not derivable (list/map collections);
+# no @derive(Json): member(s) fulfillmentOptionSummaries: list[FulfillmentOptionSummary], categories: list[Category], badges: list[ListingBadge], reviewSummary: ReviewSummary, pricingModels: list[PricingModel], pricingUnits: list[PricingUnit], associatedEntities: list[ListingSummaryAssociatedEntity], trustCenterSummary: TrustCenterSummary, useCaseSummary: UseCaseSummary, sellerEngagements: list[SellerEngagement] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ListingSummary:
@@ -713,6 +851,10 @@ struct ListingSummary:
     list[PricingModel] pricingModels
     list[PricingUnit] pricingUnits
     list[ListingSummaryAssociatedEntity] associatedEntities
+    Optional[TrustCenterSummary] trustCenterSummary
+    Optional[CaseStudiesSummary] caseStudiesSummary
+    Optional[UseCaseSummary] useCaseSummary
+    Optional[list[SellerEngagement]] sellerEngagements
 
 @derive(Json)
 struct ListingSummaryAssociatedEntity:
@@ -837,6 +979,10 @@ struct PromotionalMedia:
     Optional[PromotionalEmbeddedVideo] embeddedVideo
 
 @derive(Json)
+struct PurchaseIndicator:
+    PurchaseIndicatorType indicatorType
+
+@derive(Json)
 struct PurchaseOptionAssociatedEntity:
     ProductInformation product
     OfferInformation offer
@@ -868,7 +1014,7 @@ struct PurchaseOptionSummary:
     Optional[list[PurchaseOptionBadge]] badges
     list[PurchaseOptionAssociatedEntity] associatedEntities
 
-# no @derive(Json): member(s) dimensionLabels: list[DimensionLabel] not derivable (list/map collections);
+# no @derive(Json): member(s) dimensionLabels: list[DimensionLabel], regionalPrices: list[RegionalPrice] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct RateCardItem:
@@ -878,6 +1024,7 @@ struct RateCardItem:
     Optional[list[DimensionLabel]] dimensionLabels
     str unit
     str price
+    list[RegionalPrice] regionalPrices
 
 @derive(Json)
 struct RecurringPaymentTerm:
@@ -885,6 +1032,12 @@ struct RecurringPaymentTerm:
     TermType type
     str currencyCode
     str billingPeriod
+    str price
+
+@derive(Json)
+struct RegionalPrice:
+    str region
+    str displayName
     str price
 
 # no @derive(Json): member(s) termTemplates: list[TermTemplate] not derivable (list/map collections);
@@ -913,7 +1066,7 @@ struct ResourceNotFoundException:
 @derive(Json)
 struct ReviewSourceSummary:
     str sourceName
-    str sourceId
+    ReviewSourceId sourceId
     Optional[str] sourceUrl
     str averageRating
     int64 totalReviews
@@ -925,6 +1078,20 @@ struct ReviewSummary:
     list[ReviewSourceSummary] reviewSourceSummaries
 
 @derive(Json)
+struct SaasCloudFormationDeploymentTemplate:
+    str templateName
+    Optional[str] description
+    str defaultStackName
+    str templateUrl
+    str iamPolicy
+
+@derive(Json)
+struct SaasDeploymentTemplate:
+    Optional[SaasCloudFormationDeploymentTemplate] cloudFormationDeploymentTemplate
+
+# no @derive(Json): member(s) deploymentTemplates: list[SaasDeploymentTemplate] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct SaasFulfillmentOption:
     str fulfillmentOptionId
     FulfillmentOptionType fulfillmentOptionType
@@ -934,6 +1101,7 @@ struct SaasFulfillmentOption:
     Optional[DateTime] availableFromTime
     Optional[str] launchUrl
     SaasQuickLaunchStatus quickLaunch
+    list[SaasDeploymentTemplate] deploymentTemplates
 
 @derive(Json)
 struct SageMakerAlgorithmFulfillmentOption:
@@ -1034,6 +1202,34 @@ struct SellerInformation:
     str sellerProfileId
     str displayName
 
+# no @derive(Json): member(s) specializationTypes: list[SpecializationTypeDetail], caseStudyIds: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct Specialization:
+    str specializationId
+    str specializationName
+    Optional[str] description
+    list[SpecializationTypeDetail] specializationTypes
+    Optional[list[str]] caseStudyIds
+
+@derive(Json)
+struct SpecializationCategory:
+    str specializationCategoryId
+    str specializationCategoryName
+    str parentSpecializationId
+
+# no @derive(Json): member(s) specialization: Specialization not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SpecializationDetail:
+    Optional[Specialization] specialization
+    Optional[SpecializationCategory] specializationCategory
+
+@derive(Json)
+struct SpecializationTypeDetail:
+    SpecializationType specializationType
+    str displayName
+
 @derive(Json)
 struct SupportTerm:
     str id
@@ -1049,6 +1245,68 @@ struct TermTemplate:
 @derive(Json)
 struct ThrottlingException:
     Optional[str] message
+
+@derive(Json)
+struct TrustCenterCertificationAttribute:
+    str certificationType
+    str displayName
+    str logoUrl
+
+@derive(Json)
+struct TrustCenterCertificationSummary:
+    str certificationType
+    str displayName
+    str logoUrl
+
+# no @derive(Json): member(s) domains: list[TrustCenterControlDomain] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct TrustCenterControl:
+    str name
+    Optional[str] description
+    list[TrustCenterControlDomain] domains
+
+@derive(Json)
+struct TrustCenterDocumentAttribute:
+    ResourceContentType contentType
+    str value
+    Optional[str] displayName
+    Optional[str] subjectArea
+    TrustCenterDocumentAccessType accessType
+
+@derive(Json)
+struct TrustCenterFaqAttribute:
+    str question
+    str answer
+    Optional[str] subjectArea
+
+@derive(Json)
+struct TrustCenterSource:
+    ResourceContentType contentType
+    str value
+    Optional[str] displayName
+    TrustCenterProvider provider
+
+@derive(Json)
+struct TrustCenterSourceSummary:
+    ResourceContentType contentType
+    str value
+    Optional[str] displayName
+    TrustCenterProvider provider
+
+# no @derive(Json): member(s) sourceSummaries: list[TrustCenterSourceSummary], certificationSummaries: list[TrustCenterCertificationSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct TrustCenterSummary:
+    list[TrustCenterSourceSummary] sourceSummaries
+    list[TrustCenterCertificationSummary] certificationSummaries
+    int64 totalCertificationCount
+
+@derive(Json)
+struct TrustCenterUpdateAttribute:
+    str title
+    str description
+    DateTime publishedTime
 
 # no @derive(Json): member(s) rateCards: list[UsageBasedRateCardItem] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1074,6 +1332,21 @@ struct UseCase:
 @derive(Json)
 struct UseCaseEntry:
     UseCase useCase
+
+@derive(Json)
+struct UseCaseInformation:
+    str displayName
+    str value
+
+# no @derive(Json): member(s) useCases: list[UseCaseSummaryEntry] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UseCaseSummary:
+    list[UseCaseSummaryEntry] useCases
+
+@derive(Json)
+struct UseCaseSummaryEntry:
+    UseCaseInformation useCase
 
 @derive(Json)
 struct ValidationException:
@@ -1306,6 +1579,29 @@ struct Marketplace_DiscoveryClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, discovery_marketplace_service(), self.region, host)
 
+    # ListListingAttributes  POST /2026-02-05/listListingAttributes
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_listing_attributes(self, ListListingAttributesInput input) -> str:
+        auto host = endpoints.regional_host(discovery_marketplace_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/2026-02-05/listListingAttributes", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.locale.is_some():
+            auto u0 = input.locale.unwrap()
+            parts.append("\"locale\":" + discovery_marketplace_json_str(u0))
+        parts.append("\"listingId\":" + discovery_marketplace_json_str(input.listingId))
+        list[str] e1 = []
+        for x1 in input.attributeTypes:
+            e1.append(x1.to_json())
+        parts.append("\"attributeTypes\":" + discovery_marketplace_json_arr(e1))
+        if input.maxResults.is_some():
+            auto u2 = input.maxResults.unwrap()
+            parts.append("\"maxResults\":" + str(u2))
+        if input.nextToken.is_some():
+            auto u3 = input.nextToken.unwrap()
+            parts.append("\"nextToken\":" + discovery_marketplace_json_str(u3))
+        auto bp = restjson.rest_json_document(b, discovery_marketplace_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, discovery_marketplace_service(), self.region, host)
+
     # ListPurchaseOptions  POST /2026-02-05/listPurchaseOptions
     # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
     def list_purchase_options(self, ListPurchaseOptionsInput input) -> str:
@@ -1412,6 +1708,19 @@ struct Marketplace_DiscoveryClient:
         auto host = endpoints.regional_host(discovery_marketplace_service(), self.region)
         while True:
             auto raw = self.list_fulfillment_options(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListListingAttributes — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: listingAttributes).
+    def paginate_list_listing_attributes(self, ListListingAttributesInput input):
+        auto host = endpoints.regional_host(discovery_marketplace_service(), self.region)
+        while True:
+            auto raw = self.list_listing_attributes(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "nextToken")

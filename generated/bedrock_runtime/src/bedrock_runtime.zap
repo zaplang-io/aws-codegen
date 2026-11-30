@@ -661,6 +661,7 @@ struct ConverseRequest:
     Optional[InferenceConfiguration] inferenceConfig
     Optional[ToolConfiguration] toolConfig
     Optional[GuardrailConfiguration] guardrailConfig
+    Optional[str] projectIdentifier
     Optional[Document] additionalModelRequestFields
     Optional[dict[str, PromptVariableValues]] promptVariables
     Optional[list[str]] additionalModelResponseFieldPaths
@@ -721,6 +722,7 @@ struct ConverseStreamRequest:
     Optional[InferenceConfiguration] inferenceConfig
     Optional[ToolConfiguration] toolConfig
     Optional[GuardrailStreamConfiguration] guardrailConfig
+    Optional[str] projectIdentifier
     Optional[Document] additionalModelRequestFields
     Optional[dict[str, PromptVariableValues]] promptVariables
     Optional[list[str]] additionalModelResponseFieldPaths
@@ -1342,6 +1344,7 @@ struct InvokeModelRequest:
     # wire string of the ServiceTierType enum (header binding)
     Optional[str] serviceTier
     Optional[str] requestMetadata
+    Optional[str] projectIdentifier
 
 @derive(Json)
 struct InvokeModelResponse:
@@ -1394,6 +1397,7 @@ struct InvokeModelWithResponseStreamRequest:
     # wire string of the ServiceTierType enum (header binding)
     Optional[str] serviceTier
     Optional[str] requestMetadata
+    Optional[str] projectIdentifier
 
 @derive(Json)
 struct InvokeModelWithResponseStreamResponse:
@@ -2266,36 +2270,39 @@ struct Bedrock_RuntimeClient:
         if input.guardrailConfig.is_some():
             auto u6 = input.guardrailConfig.unwrap()
             parts.append("\"guardrailConfig\":" + u6.to_json())
+        if input.projectIdentifier.is_some():
+            auto u7 = input.projectIdentifier.unwrap()
+            parts.append("\"projectIdentifier\":" + bedrock_runtime_json_str(u7))
         if input.additionalModelRequestFields.is_some():
-            auto u7 = input.additionalModelRequestFields.unwrap()
-            parts.append("\"additionalModelRequestFields\":" + u7.to_json())
+            auto u8 = input.additionalModelRequestFields.unwrap()
+            parts.append("\"additionalModelRequestFields\":" + u8.to_json())
         if input.promptVariables.is_some():
-            auto u8 = input.promptVariables.unwrap()
-            list[str] m9 = []
-            for k9 in sorted(u8.keys()):
-                m9.append(bedrock_runtime_json_str(k9) + ":" + u8[k9].to_json())
-            parts.append("\"promptVariables\":" + bedrock_runtime_json_obj(m9))
+            auto u9 = input.promptVariables.unwrap()
+            list[str] m10 = []
+            for k10 in sorted(u9.keys()):
+                m10.append(bedrock_runtime_json_str(k10) + ":" + u9[k10].to_json())
+            parts.append("\"promptVariables\":" + bedrock_runtime_json_obj(m10))
         if input.additionalModelResponseFieldPaths.is_some():
-            auto u10 = input.additionalModelResponseFieldPaths.unwrap()
-            list[str] e11 = []
-            for x11 in u10:
-                e11.append(bedrock_runtime_json_str(x11))
-            parts.append("\"additionalModelResponseFieldPaths\":" + bedrock_runtime_json_arr(e11))
+            auto u11 = input.additionalModelResponseFieldPaths.unwrap()
+            list[str] e12 = []
+            for x12 in u11:
+                e12.append(bedrock_runtime_json_str(x12))
+            parts.append("\"additionalModelResponseFieldPaths\":" + bedrock_runtime_json_arr(e12))
         if input.requestMetadata.is_some():
-            auto u12 = input.requestMetadata.unwrap()
-            list[str] m13 = []
-            for k13 in sorted(u12.keys()):
-                m13.append(bedrock_runtime_json_str(k13) + ":" + bedrock_runtime_json_str(u12[k13]))
-            parts.append("\"requestMetadata\":" + bedrock_runtime_json_obj(m13))
+            auto u13 = input.requestMetadata.unwrap()
+            list[str] m14 = []
+            for k14 in sorted(u13.keys()):
+                m14.append(bedrock_runtime_json_str(k14) + ":" + bedrock_runtime_json_str(u13[k14]))
+            parts.append("\"requestMetadata\":" + bedrock_runtime_json_obj(m14))
         if input.performanceConfig.is_some():
-            auto u14 = input.performanceConfig.unwrap()
-            parts.append("\"performanceConfig\":" + u14.to_json())
+            auto u15 = input.performanceConfig.unwrap()
+            parts.append("\"performanceConfig\":" + u15.to_json())
         if input.serviceTier.is_some():
-            auto u15 = input.serviceTier.unwrap()
-            parts.append("\"serviceTier\":" + u15.to_json())
+            auto u16 = input.serviceTier.unwrap()
+            parts.append("\"serviceTier\":" + u16.to_json())
         if input.outputConfig.is_some():
-            auto u16 = input.outputConfig.unwrap()
-            parts.append("\"outputConfig\":" + u16.to_json())
+            auto u17 = input.outputConfig.unwrap()
+            parts.append("\"outputConfig\":" + u17.to_json())
         auto bp = restjson.rest_json_document(b, bedrock_runtime_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_runtime_service(), self.region, host)
 
@@ -2328,36 +2335,39 @@ struct Bedrock_RuntimeClient:
         if input.guardrailConfig.is_some():
             auto u6 = input.guardrailConfig.unwrap()
             parts.append("\"guardrailConfig\":" + u6.to_json())
+        if input.projectIdentifier.is_some():
+            auto u7 = input.projectIdentifier.unwrap()
+            parts.append("\"projectIdentifier\":" + bedrock_runtime_json_str(u7))
         if input.additionalModelRequestFields.is_some():
-            auto u7 = input.additionalModelRequestFields.unwrap()
-            parts.append("\"additionalModelRequestFields\":" + u7.to_json())
+            auto u8 = input.additionalModelRequestFields.unwrap()
+            parts.append("\"additionalModelRequestFields\":" + u8.to_json())
         if input.promptVariables.is_some():
-            auto u8 = input.promptVariables.unwrap()
-            list[str] m9 = []
-            for k9 in sorted(u8.keys()):
-                m9.append(bedrock_runtime_json_str(k9) + ":" + u8[k9].to_json())
-            parts.append("\"promptVariables\":" + bedrock_runtime_json_obj(m9))
+            auto u9 = input.promptVariables.unwrap()
+            list[str] m10 = []
+            for k10 in sorted(u9.keys()):
+                m10.append(bedrock_runtime_json_str(k10) + ":" + u9[k10].to_json())
+            parts.append("\"promptVariables\":" + bedrock_runtime_json_obj(m10))
         if input.additionalModelResponseFieldPaths.is_some():
-            auto u10 = input.additionalModelResponseFieldPaths.unwrap()
-            list[str] e11 = []
-            for x11 in u10:
-                e11.append(bedrock_runtime_json_str(x11))
-            parts.append("\"additionalModelResponseFieldPaths\":" + bedrock_runtime_json_arr(e11))
+            auto u11 = input.additionalModelResponseFieldPaths.unwrap()
+            list[str] e12 = []
+            for x12 in u11:
+                e12.append(bedrock_runtime_json_str(x12))
+            parts.append("\"additionalModelResponseFieldPaths\":" + bedrock_runtime_json_arr(e12))
         if input.requestMetadata.is_some():
-            auto u12 = input.requestMetadata.unwrap()
-            list[str] m13 = []
-            for k13 in sorted(u12.keys()):
-                m13.append(bedrock_runtime_json_str(k13) + ":" + bedrock_runtime_json_str(u12[k13]))
-            parts.append("\"requestMetadata\":" + bedrock_runtime_json_obj(m13))
+            auto u13 = input.requestMetadata.unwrap()
+            list[str] m14 = []
+            for k14 in sorted(u13.keys()):
+                m14.append(bedrock_runtime_json_str(k14) + ":" + bedrock_runtime_json_str(u13[k14]))
+            parts.append("\"requestMetadata\":" + bedrock_runtime_json_obj(m14))
         if input.performanceConfig.is_some():
-            auto u14 = input.performanceConfig.unwrap()
-            parts.append("\"performanceConfig\":" + u14.to_json())
+            auto u15 = input.performanceConfig.unwrap()
+            parts.append("\"performanceConfig\":" + u15.to_json())
         if input.serviceTier.is_some():
-            auto u15 = input.serviceTier.unwrap()
-            parts.append("\"serviceTier\":" + u15.to_json())
+            auto u16 = input.serviceTier.unwrap()
+            parts.append("\"serviceTier\":" + u16.to_json())
         if input.outputConfig.is_some():
-            auto u16 = input.outputConfig.unwrap()
-            parts.append("\"outputConfig\":" + u16.to_json())
+            auto u17 = input.outputConfig.unwrap()
+            parts.append("\"outputConfig\":" + u17.to_json())
         auto bp = restjson.rest_json_document(b, bedrock_runtime_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_runtime_service(), self.region, host)
 
@@ -2423,6 +2433,9 @@ struct Bedrock_RuntimeClient:
         if input.requestMetadata.is_some():
             auto qt3 = input.requestMetadata.unwrap_or("")
             headers["X-Amzn-Bedrock-Request-Metadata"] = qt3
+        if input.projectIdentifier.is_some():
+            auto qt4 = input.projectIdentifier.unwrap_or("")
+            headers["X-Amzn-Bedrock-ProjectIdentifier"] = qt4
         auto b = binding.HttpBinding(method="POST", path_template="/model/{modelId}/invoke", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto bp = restjson.rest_json_raw_payload(b, str(input.body.unwrap_or(bytes())), "application/octet-stream")
         return restjson.rest_json_request(self.creds, bp, bedrock_runtime_service(), self.region, host)
@@ -2464,6 +2477,9 @@ struct Bedrock_RuntimeClient:
         if input.requestMetadata.is_some():
             auto qt3 = input.requestMetadata.unwrap_or("")
             headers["X-Amzn-Bedrock-Request-Metadata"] = qt3
+        if input.projectIdentifier.is_some():
+            auto qt4 = input.projectIdentifier.unwrap_or("")
+            headers["X-Amzn-Bedrock-ProjectIdentifier"] = qt4
         auto b = binding.HttpBinding(method="POST", path_template="/model/{modelId}/invoke-with-response-stream", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto bp = restjson.rest_json_raw_payload(b, str(input.body.unwrap_or(bytes())), "application/octet-stream")
         return restjson.rest_json_request(self.creds, bp, bedrock_runtime_service(), self.region, host)

@@ -17,7 +17,7 @@
 #
 # Coverage (rest-json): 16 operations — 16 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   93 structs (67 @derive(Json)), 21 enums, 7 error variants.
+#   98 structs (71 @derive(Json)), 23 enums, 7 error variants.
 #   3 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -125,6 +125,13 @@ enum MalaysiaServiceTaxCode:
 
 @derive(Json)
 @json(open)
+enum NorwayTaxRegistrationNumberType:
+    TaxRegistrationNumber
+    LocalRegistrationNumber
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum PersonType:
     Legal_Person
     Physical_Person
@@ -190,6 +197,18 @@ enum TaxRegistrationType:
     NRIC
     PAN
     NIP
+    CUIT
+    CDI
+    RUT
+    NIE
+    CI
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum UaeTaxRegistrationNumberType:
+    VATTaxRegistrationNumber
+    LocalTaxRegistrationNumber
     Unknown(str value)
 
 @derive(Json)
@@ -273,8 +292,11 @@ struct AdditionalInfoRequest:
     Optional[MonacoAdditionalInfo] monacoAdditionalInfo
     Optional[GermanyAdditionalInfo] germanyAdditionalInfo
     Optional[MexicoAdditionalInfo] mexicoAdditionalInfo
+    Optional[UnitedArabEmiratesAdditionalInfo] unitedArabEmiratesAdditionalInfo
+    Optional[NorwayAdditionalInfo] norwayAdditionalInfo
+    Optional[NewZealandAdditionalInfo] newZealandAdditionalInfo
 
-# no @derive(Json): member(s) malaysiaAdditionalInfo: MalaysiaAdditionalInfo not derivable (list/map collections);
+# no @derive(Json): member(s) malaysiaAdditionalInfo: MalaysiaAdditionalInfo, colombiaAdditionalInfo: ColombiaAdditionalInfo not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct AdditionalInfoResponse:
@@ -306,6 +328,10 @@ struct AdditionalInfoResponse:
     Optional[MonacoAdditionalInfo] monacoAdditionalInfo
     Optional[GermanyAdditionalInfo] germanyAdditionalInfo
     Optional[MexicoAdditionalInfo] mexicoAdditionalInfo
+    Optional[ColombiaAdditionalInfo] colombiaAdditionalInfo
+    Optional[UnitedArabEmiratesAdditionalInfo] unitedArabEmiratesAdditionalInfo
+    Optional[NorwayAdditionalInfo] norwayAdditionalInfo
+    Optional[NewZealandAdditionalInfo] newZealandAdditionalInfo
 
 @derive(Json)
 struct Address:
@@ -400,6 +426,14 @@ struct CaseCreationLimitExceededException:
 struct ChileAdditionalInfo:
     Optional[ChileDocumentType] documentType
     Optional[str] businessActivity
+
+# no @derive(Json): member(s) responsibilityCodes: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ColombiaAdditionalInfo:
+    Optional[list[str]] responsibilityCodes
+    Optional[str] taxpayerTypeCode
+    Optional[str] issueDate
 
 @derive(Json)
 struct ConflictException:
@@ -602,6 +636,15 @@ struct MonacoAdditionalInfo:
     str businessNumber
 
 @derive(Json)
+struct NewZealandAdditionalInfo:
+    Optional[str] peppolId
+
+@derive(Json)
+struct NorwayAdditionalInfo:
+    Optional[NorwayTaxRegistrationNumberType] taxRegistrationNumberType
+    Optional[str] peppolId
+
+@derive(Json)
 struct PhilippinesAdditionalInfo:
     Optional[bool] isVatRegistered
 
@@ -747,6 +790,7 @@ struct TaxRegistration:
     Optional[list[TaxDocumentMetadata]] taxDocumentMetadatas
     Optional[str] certifiedEmailId
     Optional[AdditionalInfoResponse] additionalTaxInformation
+    Optional[TaxRegistrationStatusReason] statusReason
     Address legalAddress
 
 @derive(Json)
@@ -772,6 +816,11 @@ struct TaxRegistrationEntry:
     Optional[VerificationDetails] verificationDetails
     Optional[str] certifiedEmailId
 
+@derive(Json)
+struct TaxRegistrationStatusReason:
+    Optional[str] code
+    Optional[str] message
+
 # no @derive(Json): member(s) taxDocumentMetadatas: list[TaxDocumentMetadata], additionalTaxInformation: AdditionalInfoResponse not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -784,6 +833,7 @@ struct TaxRegistrationWithJurisdiction:
     Optional[list[TaxDocumentMetadata]] taxDocumentMetadatas
     Optional[str] certifiedEmailId
     Optional[AdditionalInfoResponse] additionalTaxInformation
+    Optional[TaxRegistrationStatusReason] statusReason
     Jurisdiction jurisdiction
 
 @derive(Json)
@@ -796,6 +846,13 @@ struct TurkeyAdditionalInfo:
 @derive(Json)
 struct UkraineAdditionalInfo:
     UkraineTrnType ukraineTrnType
+
+@derive(Json)
+struct UnitedArabEmiratesAdditionalInfo:
+    Optional[UaeTaxRegistrationNumberType] taxRegistrationNumberType
+    Optional[str] peppolId
+    Optional[str] tradeLicenseNumber
+    Optional[str] emiratesId
 
 @derive(Json)
 struct UzbekistanAdditionalInfo:
@@ -827,6 +884,7 @@ struct VietnamAdditionalInfo:
     Optional[str] electronicTransactionCodeNumber
     Optional[str] paymentVoucherNumber
     Optional[str] paymentVoucherNumberDate
+    Optional[bool] vatCreditMethod
 
 # --- errors ----------------------------------------------------------------
 
@@ -1060,6 +1118,15 @@ def additional_info_request_to_json(AdditionalInfoRequest v) -> str:
     if v.mexicoAdditionalInfo.is_some():
         auto u25 = v.mexicoAdditionalInfo.unwrap()
         parts.append("\"mexicoAdditionalInfo\":" + u25.to_json())
+    if v.unitedArabEmiratesAdditionalInfo.is_some():
+        auto u26 = v.unitedArabEmiratesAdditionalInfo.unwrap()
+        parts.append("\"unitedArabEmiratesAdditionalInfo\":" + u26.to_json())
+    if v.norwayAdditionalInfo.is_some():
+        auto u27 = v.norwayAdditionalInfo.unwrap()
+        parts.append("\"norwayAdditionalInfo\":" + u27.to_json())
+    if v.newZealandAdditionalInfo.is_some():
+        auto u28 = v.newZealandAdditionalInfo.unwrap()
+        parts.append("\"newZealandAdditionalInfo\":" + u28.to_json())
     return tax_json_obj(parts)
 
 # Serialize MalaysiaAdditionalInfo to a compact JSON object (declaration order).

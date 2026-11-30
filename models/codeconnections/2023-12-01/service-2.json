@@ -41,6 +41,12 @@
     },
     {
      "shape": "ResourceUnavailableException"
+    },
+    {
+     "shape": "InvalidInputException"
+    },
+    {
+     "shape": "UnsupportedProviderTypeException"
     }
    ]
   },
@@ -94,6 +100,9 @@
      "shape": "ResourceAlreadyExistsException"
     },
     {
+     "shape": "ResourceNotFoundException"
+    },
+    {
      "shape": "ThrottlingException"
     }
    ]
@@ -128,6 +137,9 @@
     },
     {
      "shape": "ResourceAlreadyExistsException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
     },
     {
      "shape": "ThrottlingException"
@@ -857,6 +869,9 @@
     },
     "HostArn": {
      "shape": "HostArn"
+    },
+    "ProviderEndpoint": {
+     "shape": "Url"
     }
    }
   },
@@ -864,7 +879,7 @@
    "type": "string",
    "max": 256,
    "min": 0,
-   "pattern": "arn:aws(-[\\w]+)*:.+:.+:[0-9]{12}:.+"
+   "pattern": "arn:aws(-[\\w]+)*:(codestar-connections|codeconnections):[a-z0-9\\-]+:[0-9]{12}:connection\\/[\\w\\-]+"
   },
   "ConnectionList": {
    "type": "list",
@@ -903,6 +918,9 @@
     },
     "HostArn": {
      "shape": "HostArn"
+    },
+    "ProviderEndpoint": {
+     "shape": "Url"
     }
    }
   },
@@ -1427,11 +1445,11 @@
   "ListConnectionsInput": {
    "type": "structure",
    "members": {
-    "ProviderTypeFilter": {
-     "shape": "ProviderType"
-    },
     "HostArnFilter": {
      "shape": "HostArn"
+    },
+    "ProviderTypeFilter": {
+     "shape": "ProviderType"
     },
     "MaxResults": {
      "shape": "MaxResults"
@@ -1589,7 +1607,7 @@
   },
   "NextToken": {
    "type": "string",
-   "max": 1024,
+   "max": 2048,
    "min": 1,
    "pattern": "^.*$"
   },
@@ -1610,7 +1628,8 @@
     "GitHubEnterpriseServer",
     "GitLab",
     "GitLabSelfManaged",
-    "AzureDevOps"
+    "AzureDevOps",
+    "GitHubEnterpriseCloudDataResidency"
    ]
   },
   "PublishDeploymentStatus": {

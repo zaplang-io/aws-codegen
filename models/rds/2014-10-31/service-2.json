@@ -5667,6 +5667,12 @@
     },
     "CertificateDetails": {
      "shape": "CertificateDetails"
+    },
+    "VPCNetworkingEnabled": {
+     "shape": "BooleanOptional"
+    },
+    "InternetAccessGatewayEnabled": {
+     "shape": "BooleanOptional"
     }
    }
   },
@@ -5868,6 +5874,9 @@
     },
     "SnapshotAvailabilityZone": {
      "shape": "String"
+    },
+    "TagSpecifications": {
+     "shape": "TagSpecificationList"
     }
    }
   },
@@ -6279,7 +6288,13 @@
     "MasterUserAuthenticationType": {
      "shape": "MasterUserAuthenticationType"
     },
+    "EnableVPCNetworking": {
+     "shape": "BooleanOptional"
+    },
     "WithExpressConfiguration": {
+     "shape": "BooleanOptional"
+    },
+    "EnableInternetAccessGateway": {
      "shape": "BooleanOptional"
     },
     "AssociatedRoles": {
@@ -8507,6 +8522,9 @@
     "Endpoint": {
      "shape": "Endpoint"
     },
+    "PrimaryEndpoint": {
+     "shape": "PrimaryEndpoint"
+    },
     "AllocatedStorage": {
      "shape": "Integer"
     },
@@ -8767,6 +8785,9 @@
     },
     "DBCapacityReservationIdentifier": {
      "shape": "DBCapacityReservationIdentifier"
+    },
+    "VPCNetworkingEnabled": {
+     "shape": "BooleanOptional"
     }
    },
    "wrapper": true
@@ -10277,6 +10298,9 @@
      "shape": "String"
     },
     "DeleteAutomatedBackups": {
+     "shape": "BooleanOptional"
+    },
+    "DeleteDBInstances": {
      "shape": "BooleanOptional"
     }
    }
@@ -13624,6 +13648,15 @@
     },
     "EngineLifecycleSupport": {
      "shape": "String"
+    },
+    "EnableInternetAccessGateway": {
+     "shape": "BooleanOptional"
+    },
+    "EnableVPCNetworking": {
+     "shape": "BooleanOptional"
+    },
+    "DBSubnetGroupName": {
+     "shape": "String"
     }
    }
   },
@@ -14387,6 +14420,9 @@
     },
     "CopyTimestamp": {
      "shape": "TStamp"
+    },
+    "SourceRegion": {
+     "shape": "String"
     }
    },
    "wrapper": true
@@ -14481,6 +14517,9 @@
      "shape": "OptionGroupOptionVersionsList"
     },
     "CopyableCrossAccount": {
+     "shape": "BooleanOptional"
+    },
+    "CopyableCrossRegion": {
      "shape": "BooleanOptional"
     }
    }
@@ -15046,6 +15085,17 @@
   },
   "PotentiallySensitiveParameterValue": {
    "type": "string"
+  },
+  "PrimaryEndpoint": {
+   "type": "structure",
+   "members": {
+    "Address": {
+     "shape": "String"
+    },
+    "HostedZoneId": {
+     "shape": "String"
+    }
+   }
   },
   "ProcessorFeature": {
    "type": "structure",

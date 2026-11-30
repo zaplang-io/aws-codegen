@@ -41,6 +41,58 @@
     }
    ]
   },
+  "AddCandidate": {
+   "name": "AddCandidate",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "AddCandidateRequest"
+   },
+   "output": {
+    "shape": "AddCandidateResponse"
+   },
+   "errors": [
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ResourceNotFound"
+    },
+    {
+     "shape": "ResourceLimitExceeded"
+    }
+   ]
+  },
+  "AddInferenceGateway": {
+   "name": "AddInferenceGateway",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "AddInferenceGatewayRequest"
+   },
+   "output": {
+    "shape": "AddInferenceGatewayResponse"
+   },
+   "errors": [
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ResourceNotFound"
+    },
+    {
+     "shape": "ResourceInUse"
+    },
+    {
+     "shape": "ResourceLimitExceeded"
+    }
+   ],
+   "idempotent": true
+  },
   "AddTags": {
    "name": "AddTags",
    "http": {
@@ -422,6 +474,30 @@
     }
    ]
   },
+  "CreateClusterExtension": {
+   "name": "CreateClusterExtension",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "CreateClusterExtensionRequest"
+   },
+   "output": {
+    "shape": "CreateClusterExtensionResponse"
+   },
+   "errors": [
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ResourceNotFound"
+    },
+    {
+     "shape": "ResourceInUse"
+    }
+   ]
+  },
   "CreateClusterSchedulerConfig": {
    "name": "CreateClusterSchedulerConfig",
    "http": {
@@ -720,6 +796,27 @@
     }
    ]
   },
+  "CreateGlobalInferenceGateway": {
+   "name": "CreateGlobalInferenceGateway",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "CreateGlobalInferenceGatewayRequest"
+   },
+   "output": {
+    "shape": "CreateGlobalInferenceGatewayResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceInUse"
+    },
+    {
+     "shape": "ResourceLimitExceeded"
+    }
+   ]
+  },
   "CreateHub": {
    "name": "CreateHub",
    "http": {
@@ -925,6 +1022,30 @@
     }
    ]
   },
+  "CreateInferenceRouter": {
+   "name": "CreateInferenceRouter",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "CreateInferenceRouterInput"
+   },
+   "output": {
+    "shape": "CreateInferenceRouterOutput"
+   },
+   "errors": [
+    {
+     "shape": "ResourceAlreadyExists"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ResourceLimitExceeded"
+    }
+   ]
+  },
   "CreateJob": {
    "name": "CreateJob",
    "http": {
@@ -964,6 +1085,30 @@
    "errors": [
     {
      "shape": "ResourceInUse"
+    },
+    {
+     "shape": "ResourceLimitExceeded"
+    }
+   ]
+  },
+  "CreateLeaderboard": {
+   "name": "CreateLeaderboard",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "CreateLeaderboardRequest"
+   },
+   "output": {
+    "shape": "CreateLeaderboardResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceAlreadyExists"
+    },
+    {
+     "shape": "ConflictException"
     },
     {
      "shape": "ResourceLimitExceeded"
@@ -1103,6 +1248,33 @@
     "shape": "CreateModelExplainabilityJobDefinitionResponse"
    },
    "errors": [
+    {
+     "shape": "ResourceInUse"
+    },
+    {
+     "shape": "ResourceLimitExceeded"
+    }
+   ]
+  },
+  "CreateModelMonitorConfig": {
+   "name": "CreateModelMonitorConfig",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "CreateModelMonitorConfigRequest"
+   },
+   "output": {
+    "shape": "CreateModelMonitorConfigResponse"
+   },
+   "errors": [
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ResourceNotFound"
+    },
     {
      "shape": "ResourceInUse"
     },
@@ -1809,6 +1981,24 @@
     }
    ]
   },
+  "DeleteCandidate": {
+   "name": "DeleteCandidate",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DeleteCandidateRequest"
+   },
+   "output": {
+    "shape": "DeleteCandidateResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ]
+  },
   "DeleteCluster": {
    "name": "DeleteCluster",
    "http": {
@@ -1827,6 +2017,30 @@
     },
     {
      "shape": "ResourceNotFound"
+    }
+   ]
+  },
+  "DeleteClusterExtension": {
+   "name": "DeleteClusterExtension",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DeleteClusterExtensionRequest"
+   },
+   "output": {
+    "shape": "DeleteClusterExtensionResponse"
+   },
+   "errors": [
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ResourceNotFound"
+    },
+    {
+     "shape": "ResourceInUse"
     }
    ]
   },
@@ -2001,6 +2215,24 @@
     "shape": "DeleteEndpointConfigInput"
    }
   },
+  "DeleteEndpointPolicy": {
+   "name": "DeleteEndpointPolicy",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DeleteEndpointPolicyRequest"
+   },
+   "output": {
+    "shape": "DeleteEndpointPolicyResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ]
+  },
   "DeleteExperiment": {
    "name": "DeleteExperiment",
    "http": {
@@ -2054,6 +2286,25 @@
      "shape": "ResourceInUse"
     }
    ]
+  },
+  "DeleteGlobalInferenceGateway": {
+   "name": "DeleteGlobalInferenceGateway",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DeleteGlobalInferenceGatewayRequest"
+   },
+   "output": {
+    "shape": "DeleteGlobalInferenceGatewayResponse"
+   },
+   "errors": [
+    {
+     "shape": "ConflictException"
+    }
+   ],
+   "idempotent": true
   },
   "DeleteHub": {
    "name": "DeleteHub",
@@ -2207,6 +2458,25 @@
     }
    ]
   },
+  "DeleteInferenceRouter": {
+   "name": "DeleteInferenceRouter",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DeleteInferenceRouterInput"
+   },
+   "errors": [
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ResourceNotFound"
+    }
+   ],
+   "idempotent": true
+  },
   "DeleteJob": {
    "name": "DeleteJob",
    "http": {
@@ -2228,6 +2498,27 @@
     }
    ],
    "idempotent": true
+  },
+  "DeleteLeaderboard": {
+   "name": "DeleteLeaderboard",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DeleteLeaderboardRequest"
+   },
+   "output": {
+    "shape": "DeleteLeaderboardResponse"
+   },
+   "errors": [
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ResourceNotFound"
+    }
+   ]
   },
   "DeleteMlflowApp": {
    "name": "DeleteMlflowApp",
@@ -2322,6 +2613,28 @@
      "shape": "ResourceNotFound"
     }
    ]
+  },
+  "DeleteModelMonitorConfig": {
+   "name": "DeleteModelMonitorConfig",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DeleteModelMonitorConfigRequest"
+   },
+   "output": {
+    "shape": "DeleteModelMonitorConfigResponse"
+   },
+   "errors": [
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ResourceNotFound"
+    }
+   ],
+   "idempotent": true
   },
   "DeleteModelPackage": {
    "name": "DeleteModelPackage",
@@ -2858,6 +3171,24 @@
     }
    ]
   },
+  "DescribeCapacityReservation": {
+   "name": "DescribeCapacityReservation",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DescribeCapacityReservationRequest"
+   },
+   "output": {
+    "shape": "DescribeCapacityReservationResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ]
+  },
   "DescribeCluster": {
    "name": "DescribeCluster",
    "http": {
@@ -2894,6 +3225,25 @@
     }
    ]
   },
+  "DescribeClusterExtension": {
+   "name": "DescribeClusterExtension",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DescribeClusterExtensionRequest"
+   },
+   "output": {
+    "shape": "DescribeClusterExtensionResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ],
+   "readonly": true
+  },
   "DescribeClusterNode": {
    "name": "DescribeClusterNode",
    "http": {
@@ -2911,6 +3261,25 @@
      "shape": "ResourceNotFound"
     }
    ]
+  },
+  "DescribeClusterOperation": {
+   "name": "DescribeClusterOperation",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DescribeClusterOperationRequest"
+   },
+   "output": {
+    "shape": "DescribeClusterOperationResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ],
+   "readonly": true
   },
   "DescribeClusterSchedulerConfig": {
    "name": "DescribeClusterSchedulerConfig",
@@ -3203,6 +3572,25 @@
     }
    ]
   },
+  "DescribeGlobalInferenceGateway": {
+   "name": "DescribeGlobalInferenceGateway",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DescribeGlobalInferenceGatewayRequest"
+   },
+   "output": {
+    "shape": "DescribeGlobalInferenceGatewayResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ],
+   "readonly": true
+  },
   "DescribeHub": {
    "name": "DescribeHub",
    "http": {
@@ -3359,6 +3747,25 @@
      "shape": "ResourceNotFound"
     }
    ]
+  },
+  "DescribeInferenceRouter": {
+   "name": "DescribeInferenceRouter",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DescribeInferenceRouterInput"
+   },
+   "output": {
+    "shape": "DescribeInferenceRouterOutput"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ],
+   "readonly": true
   },
   "DescribeJob": {
    "name": "DescribeJob",
@@ -3782,6 +4189,24 @@
     }
    ]
   },
+  "DescribeResourceAssociations": {
+   "name": "DescribeResourceAssociations",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DescribeResourceAssociationsRequest"
+   },
+   "output": {
+    "shape": "DescribeResourceAssociationsResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ]
+  },
   "DescribeSpace": {
    "name": "DescribeSpace",
    "http": {
@@ -4085,6 +4510,42 @@
     }
    ]
   },
+  "GetCandidate": {
+   "name": "GetCandidate",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "GetCandidateRequest"
+   },
+   "output": {
+    "shape": "GetCandidateResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ]
+  },
+  "GetCapacityReservationUsage": {
+   "name": "GetCapacityReservationUsage",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "GetCapacityReservationUsageRequest"
+   },
+   "output": {
+    "shape": "GetCapacityReservationUsageResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ]
+  },
   "GetDeviceFleetReport": {
    "name": "GetDeviceFleetReport",
    "http": {
@@ -4097,6 +4558,42 @@
    "output": {
     "shape": "GetDeviceFleetReportResponse"
    }
+  },
+  "GetEndpointPolicy": {
+   "name": "GetEndpointPolicy",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "GetEndpointPolicyRequest"
+   },
+   "output": {
+    "shape": "GetEndpointPolicyResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ]
+  },
+  "GetLeaderboard": {
+   "name": "GetLeaderboard",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "GetLeaderboardRequest"
+   },
+   "output": {
+    "shape": "GetLeaderboardResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ]
   },
   "GetLineageGroupPolicy": {
    "name": "GetLineageGroupPolicy",
@@ -4115,6 +4612,44 @@
      "shape": "ResourceNotFound"
     }
    ]
+  },
+  "GetModelMonitorConfig": {
+   "name": "GetModelMonitorConfig",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "GetModelMonitorConfigRequest"
+   },
+   "output": {
+    "shape": "GetModelMonitorConfigResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ],
+   "readonly": true
+  },
+  "GetModelMonitorExecution": {
+   "name": "GetModelMonitorExecution",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "GetModelMonitorExecutionRequest"
+   },
+   "output": {
+    "shape": "GetModelMonitorExecutionResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ],
+   "readonly": true
   },
   "GetModelPackageGroupPolicy": {
    "name": "GetModelPackageGroupPolicy",
@@ -4360,6 +4895,24 @@
     "shape": "ListAutoMLJobsResponse"
    }
   },
+  "ListCandidates": {
+   "name": "ListCandidates",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListCandidatesRequest"
+   },
+   "output": {
+    "shape": "ListCandidatesResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ]
+  },
   "ListCandidatesForAutoMLJob": {
    "name": "ListCandidatesForAutoMLJob",
    "http": {
@@ -4377,6 +4930,19 @@
      "shape": "ResourceNotFound"
     }
    ]
+  },
+  "ListCapacityReservations": {
+   "name": "ListCapacityReservations",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListCapacityReservationsRequest"
+   },
+   "output": {
+    "shape": "ListCapacityReservationsResponse"
+   }
   },
   "ListClusterEvents": {
    "name": "ListClusterEvents",
@@ -4396,6 +4962,39 @@
     }
    ]
   },
+  "ListClusterExtensionVersions": {
+   "name": "ListClusterExtensionVersions",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListClusterExtensionVersionsRequest"
+   },
+   "output": {
+    "shape": "ListClusterExtensionVersionsResponse"
+   },
+   "readonly": true
+  },
+  "ListClusterExtensions": {
+   "name": "ListClusterExtensions",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListClusterExtensionsRequest"
+   },
+   "output": {
+    "shape": "ListClusterExtensionsResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ],
+   "readonly": true
+  },
   "ListClusterNodes": {
    "name": "ListClusterNodes",
    "http": {
@@ -4413,6 +5012,25 @@
      "shape": "ResourceNotFound"
     }
    ]
+  },
+  "ListClusterOperations": {
+   "name": "ListClusterOperations",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListClusterOperationsRequest"
+   },
+   "output": {
+    "shape": "ListClusterOperationsResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ],
+   "readonly": true
   },
   "ListClusterSchedulerConfigs": {
    "name": "ListClusterSchedulerConfigs",
@@ -4640,6 +5258,20 @@
     "shape": "ListFlowDefinitionsResponse"
    }
   },
+  "ListGlobalInferenceGateways": {
+   "name": "ListGlobalInferenceGateways",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListGlobalInferenceGatewaysRequest"
+   },
+   "output": {
+    "shape": "ListGlobalInferenceGatewaysResponse"
+   },
+   "readonly": true
+  },
   "ListHubContentVersions": {
    "name": "ListHubContentVersions",
    "http": {
@@ -4772,6 +5404,25 @@
     "shape": "ListInferenceExperimentsResponse"
    }
   },
+  "ListInferenceGateways": {
+   "name": "ListInferenceGateways",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListInferenceGatewaysRequest"
+   },
+   "output": {
+    "shape": "ListInferenceGatewaysResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ],
+   "readonly": true
+  },
   "ListInferenceRecommendationsJobSteps": {
    "name": "ListInferenceRecommendationsJobSteps",
    "http": {
@@ -4802,6 +5453,20 @@
    "output": {
     "shape": "ListInferenceRecommendationsJobsResponse"
    }
+  },
+  "ListInferenceRouters": {
+   "name": "ListInferenceRouters",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListInferenceRoutersInput"
+   },
+   "output": {
+    "shape": "ListInferenceRoutersOutput"
+   },
+   "readonly": true
   },
   "ListJobSchemaVersions": {
    "name": "ListJobSchemaVersions",
@@ -4866,6 +5531,19 @@
      "shape": "ResourceNotFound"
     }
    ]
+  },
+  "ListLeaderboards": {
+   "name": "ListLeaderboards",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListLeaderboardsRequest"
+   },
+   "output": {
+    "shape": "ListLeaderboardsResponse"
+   }
   },
   "ListLineageGroups": {
    "name": "ListLineageGroups",
@@ -4988,6 +5666,34 @@
    "output": {
     "shape": "ListModelMetadataResponse"
    }
+  },
+  "ListModelMonitorConfigs": {
+   "name": "ListModelMonitorConfigs",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListModelMonitorConfigsRequest"
+   },
+   "output": {
+    "shape": "ListModelMonitorConfigsResponse"
+   },
+   "readonly": true
+  },
+  "ListModelMonitorExecutions": {
+   "name": "ListModelMonitorExecutions",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListModelMonitorExecutionsRequest"
+   },
+   "output": {
+    "shape": "ListModelMonitorExecutionsResponse"
+   },
+   "readonly": true
   },
   "ListModelPackageGroups": {
    "name": "ListModelPackageGroups",
@@ -5513,6 +6219,42 @@
     "shape": "ListWorkteamsResponse"
    }
   },
+  "MoveClusterNodes": {
+   "name": "MoveClusterNodes",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "MoveClusterNodesRequest"
+   },
+   "output": {
+    "shape": "MoveClusterNodesResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ]
+  },
+  "PutEndpointPolicy": {
+   "name": "PutEndpointPolicy",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "PutEndpointPolicyRequest"
+   },
+   "output": {
+    "shape": "PutEndpointPolicyResponse"
+   },
+   "errors": [
+    {
+     "shape": "ResourceNotFound"
+    }
+   ]
+  },
   "PutModelPackageGroupPolicy": {
    "name": "PutModelPackageGroupPolicy",
    "http": {
@@ -5563,6 +6305,28 @@
      "shape": "ResourceLimitExceeded"
     }
    ]
+  },
+  "RemoveInferenceGateway": {
+   "name": "RemoveInferenceGateway",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "RemoveInferenceGatewayRequest"
+   },
+   "output": {
+    "shape": "RemoveInferenceGatewayResponse"
+   },
+   "errors": [
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ResourceNotFound"
+    }
+   ],
+   "idempotent": true
   },
   "RenderUiTemplate": {
    "name": "RenderUiTemplate",
@@ -6229,6 +6993,27 @@
     }
    ]
   },
+  "UpdateClusterExtension": {
+   "name": "UpdateClusterExtension",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "UpdateClusterExtensionRequest"
+   },
+   "output": {
+    "shape": "UpdateClusterExtensionResponse"
+   },
+   "errors": [
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ResourceNotFound"
+    }
+   ]
+  },
   "UpdateClusterSchedulerConfig": {
    "name": "UpdateClusterSchedulerConfig",
    "http": {
@@ -6479,6 +7264,28 @@
     }
    ]
   },
+  "UpdateGlobalInferenceGateway": {
+   "name": "UpdateGlobalInferenceGateway",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "UpdateGlobalInferenceGatewayRequest"
+   },
+   "output": {
+    "shape": "UpdateGlobalInferenceGatewayResponse"
+   },
+   "errors": [
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ResourceNotFound"
+    }
+   ],
+   "idempotent": true
+  },
   "UpdateHub": {
    "name": "UpdateHub",
    "http": {
@@ -6638,6 +7445,31 @@
     }
    ]
   },
+  "UpdateInferenceRouter": {
+   "name": "UpdateInferenceRouter",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "UpdateInferenceRouterInput"
+   },
+   "output": {
+    "shape": "UpdateInferenceRouterOutput"
+   },
+   "errors": [
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ResourceNotFound"
+    },
+    {
+     "shape": "ResourceLimitExceeded"
+    }
+   ],
+   "idempotent": true
+  },
   "UpdateMlflowApp": {
    "name": "UpdateMlflowApp",
    "http": {
@@ -6704,6 +7536,27 @@
     },
     {
      "shape": "ResourceLimitExceeded"
+    }
+   ]
+  },
+  "UpdateModelMonitorConfig": {
+   "name": "UpdateModelMonitorConfig",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "UpdateModelMonitorConfigRequest"
+   },
+   "output": {
+    "shape": "UpdateModelMonitorConfigResponse"
+   },
+   "errors": [
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ResourceNotFound"
     }
    ]
   },
@@ -7891,6 +8744,36 @@
    "max": 10000000,
    "min": 0
   },
+  "AcceleratorPartitionLayout": {
+   "type": "structure",
+   "members": {
+    "AcceleratorPartitionTypes": {
+     "shape": "AcceleratorPartitionTypeList"
+    }
+   }
+  },
+  "AcceleratorPartitionLayouts": {
+   "type": "list",
+   "member": {
+    "shape": "AcceleratorPartitionLayout"
+   },
+   "max": 32,
+   "min": 0
+  },
+  "AcceleratorPartitionType": {
+   "type": "string",
+   "max": 32,
+   "min": 0,
+   "pattern": "mig-[0-9]+g\\.[0-9]+gb([+-][a-z0-9.]+)*"
+  },
+  "AcceleratorPartitionTypeList": {
+   "type": "list",
+   "member": {
+    "shape": "AcceleratorPartitionType"
+   },
+   "max": 32,
+   "min": 0
+  },
   "AcceleratorsAmount": {
    "type": "integer",
    "box": true,
@@ -7905,6 +8788,24 @@
   },
   "AcceptEula": {
    "type": "boolean"
+  },
+  "AccessControlConfiguration": {
+   "type": "structure",
+   "members": {
+    "Status": {
+     "shape": "AccessControlStatus"
+    },
+    "AdminPrincipalArn": {
+     "shape": "RoleArn"
+    }
+   }
+  },
+  "AccessControlStatus": {
+   "type": "string",
+   "enum": [
+    "ENABLED",
+    "DISABLED"
+   ]
   },
   "AccountDefaultStatus": {
    "type": "string",
@@ -8041,6 +8942,43 @@
     }
    }
   },
+  "AddCandidateRequest": {
+   "type": "structure",
+   "required": [
+    "LeaderboardArn",
+    "CandidateConfig",
+    "EvaluationResults"
+   ],
+   "members": {
+    "LeaderboardArn": {
+     "shape": "LeaderboardArn"
+    },
+    "DisplayName": {
+     "shape": "LeaderboardCandidateDisplayName"
+    },
+    "Labels": {
+     "shape": "LeaderboardLabelMap"
+    },
+    "CandidateConfig": {
+     "shape": "LeaderboardCandidateConfig"
+    },
+    "EvaluationResults": {
+     "shape": "LeaderboardEvaluationResultList"
+    },
+    "ClientToken": {
+     "shape": "LeaderboardClientToken",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "AddCandidateResponse": {
+   "type": "structure",
+   "members": {
+    "CandidateId": {
+     "shape": "LeaderboardCandidateId"
+    }
+   }
+  },
   "AddClusterNodeSpecification": {
    "type": "structure",
    "required": [
@@ -8075,6 +9013,55 @@
    },
    "max": 5,
    "min": 1
+  },
+  "AddInferenceGatewayRequest": {
+   "type": "structure",
+   "required": [
+    "Identifier",
+    "ClusterArn",
+    "Namespace",
+    "Name"
+   ],
+   "members": {
+    "Identifier": {
+     "shape": "GlobalInferenceGatewayIdentifier"
+    },
+    "ClusterArn": {
+     "shape": "GlobalInferenceGatewayClusterArn"
+    },
+    "Namespace": {
+     "shape": "GlobalInferenceGatewayKubernetesNamespace"
+    },
+    "Name": {
+     "shape": "GlobalInferenceGatewayKubernetesResourceName"
+    }
+   }
+  },
+  "AddInferenceGatewayResponse": {
+   "type": "structure",
+   "required": [
+    "Arn",
+    "Id",
+    "Name",
+    "Gateway"
+   ],
+   "members": {
+    "Arn": {
+     "shape": "GlobalInferenceGatewayArn"
+    },
+    "Id": {
+     "shape": "GlobalInferenceGatewayId"
+    },
+    "Name": {
+     "shape": "GlobalInferenceGatewayName"
+    },
+    "Gateway": {
+     "shape": "GlobalInferenceGatewayMember"
+    },
+    "Status": {
+     "shape": "GlobalInferenceGatewayMemberStatus"
+    }
+   }
   },
   "AddTagsInput": {
    "type": "structure",
@@ -8453,6 +9440,17 @@
     },
     "ValidationProfiles": {
      "shape": "AlgorithmValidationProfiles"
+    }
+   }
+  },
+  "AliasOperations": {
+   "type": "structure",
+   "members": {
+    "Add": {
+     "shape": "PipelineVersionAliasList"
+    },
+    "Remove": {
+     "shape": "PipelineVersionAliasList"
     }
    }
   },
@@ -10775,6 +11773,26 @@
     }
    }
   },
+  "BedrockModelSource": {
+   "type": "structure",
+   "required": [
+    "ModelId"
+   ],
+   "members": {
+    "ModelId": {
+     "shape": "BedrockModelSourceModelIdString"
+    },
+    "RequestMetadata": {
+     "shape": "BedrockRequestMetadata"
+    }
+   }
+  },
+  "BedrockModelSourceModelIdString": {
+   "type": "string",
+   "max": 1024,
+   "min": 1,
+   "pattern": "[A-Za-z0-9]([A-Za-z0-9._:/-]*[A-Za-z0-9])?"
+  },
   "BedrockProvisionedModelThroughputMetadata": {
    "type": "structure",
    "members": {
@@ -10782,6 +11800,28 @@
      "shape": "String1024"
     }
    }
+  },
+  "BedrockRequestMetadata": {
+   "type": "map",
+   "key": {
+    "shape": "BedrockRequestMetadataKey"
+   },
+   "value": {
+    "shape": "BedrockRequestMetadataValue"
+   },
+   "max": 16,
+   "min": 0
+  },
+  "BedrockRequestMetadataKey": {
+   "type": "string",
+   "max": 256,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9\\s:_@$#=/+,-.]+"
+  },
+  "BedrockRequestMetadataValue": {
+   "type": "string",
+   "max": 256,
+   "min": 0
   },
   "BestObjectiveNotImproving": {
    "type": "structure",
@@ -11035,11 +12075,326 @@
     }
    }
   },
+  "CapacityReservationArn": {
+   "type": "string",
+   "max": 256,
+   "min": 1,
+   "pattern": "arn:aws[a-z\\-]*:sagemaker:[a-z0-9\\-]+:[0-9]{12}:sm-capacity-reservation/smcr-[0-9a-z]{12}"
+  },
+  "CapacityReservationAvailabilityZoneId": {
+   "type": "string",
+   "max": 32,
+   "min": 1
+  },
+  "CapacityReservationDetail": {
+   "type": "structure",
+   "required": [
+    "SMCapacityReservationArn",
+    "SMCapacityReservationId",
+    "Owner",
+    "Status",
+    "InstanceType",
+    "AvailabilityZoneId",
+    "TotalInstanceCount",
+    "StartTime",
+    "CreationTime"
+   ],
+   "members": {
+    "SMCapacityReservationArn": {
+     "shape": "CapacityReservationArn"
+    },
+    "SMCapacityReservationId": {
+     "shape": "SageMakerCapacityReservationId"
+    },
+    "Owner": {
+     "shape": "AccountId"
+    },
+    "Status": {
+     "shape": "CapacityReservationStatus"
+    },
+    "InstanceType": {
+     "shape": "CapacityReservationInstanceType"
+    },
+    "AvailabilityZone": {
+     "shape": "AvailabilityZone"
+    },
+    "AvailabilityZoneId": {
+     "shape": "CapacityReservationAvailabilityZoneId"
+    },
+    "TotalInstanceCount": {
+     "shape": "TotalInstanceCount"
+    },
+    "StartTime": {
+     "shape": "Timestamp"
+    },
+    "EndTime": {
+     "shape": "Timestamp"
+    },
+    "CreationTime": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "CapacityReservationEndpointSharing": {
+   "type": "string",
+   "enum": [
+    "SingleEndpoint",
+    "MultipleEndpoints"
+   ]
+  },
+  "CapacityReservationEndpointsAssociation": {
+   "type": "structure",
+   "required": [
+    "Status",
+    "AssociatedTime"
+   ],
+   "members": {
+    "MlReservationId": {
+     "shape": "CapacityReservationMlReservationId"
+    },
+    "Status": {
+     "shape": "CapacityReservationOptInStatus"
+    },
+    "MatchCriteria": {
+     "shape": "CapacityReservationMatchCriteria"
+    },
+    "EndpointSharing": {
+     "shape": "CapacityReservationEndpointSharing"
+    },
+    "MlReservationArn": {
+     "shape": "MlReservationArn"
+    },
+    "FailureReason": {
+     "shape": "FailureReason"
+    },
+    "AssociatedTime": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "CapacityReservationFilter": {
+   "type": "structure",
+   "required": [
+    "Name",
+    "Values"
+   ],
+   "members": {
+    "Name": {
+     "shape": "CapacityReservationFilterName"
+    },
+    "Values": {
+     "shape": "CapacityReservationFilterValues"
+    }
+   }
+  },
+  "CapacityReservationFilterName": {
+   "type": "string",
+   "enum": [
+    "Status"
+   ]
+  },
+  "CapacityReservationFilterValue": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "(Scheduled|Active|Expired)"
+  },
+  "CapacityReservationFilterValues": {
+   "type": "list",
+   "member": {
+    "shape": "CapacityReservationFilterValue"
+   },
+   "max": 10,
+   "min": 1
+  },
+  "CapacityReservationFilters": {
+   "type": "list",
+   "member": {
+    "shape": "CapacityReservationFilter"
+   },
+   "max": 1,
+   "min": 1
+  },
+  "CapacityReservationHyperPodClustersAssociation": {
+   "type": "structure",
+   "required": [
+    "Status",
+    "AssociatedTime"
+   ],
+   "members": {
+    "Status": {
+     "shape": "CapacityReservationOptInStatus"
+    },
+    "FailureReason": {
+     "shape": "FailureReason"
+    },
+    "AssociatedTime": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "CapacityReservationInstanceType": {
+   "type": "string",
+   "max": 64,
+   "min": 1
+  },
+  "CapacityReservationInstanceUsage": {
+   "type": "structure",
+   "required": [
+    "AccountId",
+    "InUseInstanceCount",
+    "ResourcesUsage"
+   ],
+   "members": {
+    "AccountId": {
+     "shape": "AccountId"
+    },
+    "InUseInstanceCount": {
+     "shape": "InUseInstanceCount"
+    },
+    "ResourcesUsage": {
+     "shape": "CapacityReservationResourceUsageSet"
+    }
+   }
+  },
+  "CapacityReservationInstanceUsageSet": {
+   "type": "list",
+   "member": {
+    "shape": "CapacityReservationInstanceUsage"
+   }
+  },
+  "CapacityReservationMatchCriteria": {
+   "type": "string",
+   "enum": [
+    "Open",
+    "Targeted"
+   ]
+  },
+  "CapacityReservationMlReservationId": {
+   "type": "string"
+  },
+  "CapacityReservationOptInStatus": {
+   "type": "string",
+   "enum": [
+    "Pending",
+    "Active",
+    "Inactive"
+   ]
+  },
   "CapacityReservationPreference": {
    "type": "string",
    "enum": [
     "capacity-reservations-only"
    ]
+  },
+  "CapacityReservationResourceAssociation": {
+   "type": "structure",
+   "members": {
+    "HyperPodClusters": {
+     "shape": "CapacityReservationHyperPodClustersAssociation"
+    },
+    "Endpoints": {
+     "shape": "CapacityReservationEndpointsAssociation"
+    }
+   },
+   "union": true
+  },
+  "CapacityReservationResourceAssociations": {
+   "type": "list",
+   "member": {
+    "shape": "CapacityReservationResourceAssociation"
+   }
+  },
+  "CapacityReservationResourceType": {
+   "type": "string",
+   "enum": [
+    "HyperPodClusters",
+    "Endpoints"
+   ]
+  },
+  "CapacityReservationResourceUsage": {
+   "type": "structure",
+   "required": [
+    "ResourceType",
+    "InUseInstanceCount"
+   ],
+   "members": {
+    "ResourceType": {
+     "shape": "CapacityReservationResourceType"
+    },
+    "InUseInstanceCount": {
+     "shape": "InUseInstanceCount"
+    }
+   }
+  },
+  "CapacityReservationResourceUsageSet": {
+   "type": "list",
+   "member": {
+    "shape": "CapacityReservationResourceUsage"
+   }
+  },
+  "CapacityReservationStatus": {
+   "type": "string",
+   "enum": [
+    "Scheduled",
+    "Active",
+    "Expired"
+   ]
+  },
+  "CapacityReservationSummaries": {
+   "type": "list",
+   "member": {
+    "shape": "CapacityReservationSummary"
+   }
+  },
+  "CapacityReservationSummary": {
+   "type": "structure",
+   "required": [
+    "SMCapacityReservationArn",
+    "SMCapacityReservationId",
+    "Owner",
+    "Status",
+    "InstanceType",
+    "AvailabilityZoneId",
+    "TotalInstanceCount",
+    "StartTime",
+    "CreationTime"
+   ],
+   "members": {
+    "SMCapacityReservationArn": {
+     "shape": "CapacityReservationArn"
+    },
+    "SMCapacityReservationId": {
+     "shape": "SageMakerCapacityReservationId"
+    },
+    "Owner": {
+     "shape": "AccountId"
+    },
+    "Status": {
+     "shape": "CapacityReservationStatus"
+    },
+    "InstanceType": {
+     "shape": "CapacityReservationInstanceType"
+    },
+    "AvailabilityZone": {
+     "shape": "AvailabilityZone"
+    },
+    "AvailabilityZoneId": {
+     "shape": "CapacityReservationAvailabilityZoneId"
+    },
+    "TotalInstanceCount": {
+     "shape": "TotalInstanceCount"
+    },
+    "StartTime": {
+     "shape": "Timestamp"
+    },
+    "EndTime": {
+     "shape": "Timestamp"
+    },
+    "CreationTime": {
+     "shape": "Timestamp"
+    }
+   }
   },
   "CapacityReservationType": {
    "type": "string",
@@ -11967,6 +13322,12 @@
     },
     "DeploymentConfig": {
      "shape": "DeploymentConfiguration"
+    },
+    "IdleWaitWindowInSeconds": {
+     "shape": "IdleWaitWindowInSecondsValue"
+    },
+    "DrainPolicy": {
+     "shape": "ClusterDrainPolicy"
     }
    }
   },
@@ -11984,6 +13345,12 @@
     },
     "DeploymentConfig": {
      "shape": "DeploymentConfiguration"
+    },
+    "IdleWaitWindowInSeconds": {
+     "shape": "IdleWaitWindowInSecondsValue"
+    },
+    "DrainPolicy": {
+     "shape": "ClusterDrainPolicy"
     }
    }
   },
@@ -12091,6 +13458,17 @@
    "min": 16,
    "pattern": "((fs|fc)i?-[0-9a-f]{8,}\\..{4,253})"
   },
+  "ClusterDrainPolicy": {
+   "type": "structure",
+   "members": {
+    "DrainTimeoutInSeconds": {
+     "shape": "DrainTimeoutInSecondsValue"
+    },
+    "OnDrainTimeout": {
+     "shape": "ClusterOnDrainTimeout"
+    }
+   }
+  },
   "ClusterEbsVolumeConfig": {
    "type": "structure",
    "members": {
@@ -12151,6 +13529,9 @@
     },
     "EventLevel": {
      "shape": "ClusterEventLevel"
+    },
+    "OperationId": {
+     "shape": "ClusterOperationId"
     }
    }
   },
@@ -12220,6 +13601,9 @@
     },
     "EventLevel": {
      "shape": "ClusterEventLevel"
+    },
+    "OperationId": {
+     "shape": "ClusterOperationId"
     }
    }
   },
@@ -12527,7 +13911,9 @@
     "ShuttingDown",
     "SystemUpdating",
     "DeepHealthCheckInProgress",
-    "NotFound"
+    "NotFound",
+    "DetachInProgress",
+    "AttachInProgress"
    ]
   },
   "ClusterInstanceStatusDetails": {
@@ -12982,7 +14368,7 @@
    "type": "string",
    "max": 256,
    "min": 0,
-   "pattern": "(arn:aws[a-z\\-]*:sagemaker:[a-z0-9\\-]*:[0-9]{12}:cluster/[a-z0-9]{12})|([a-zA-Z0-9](-*[a-zA-Z0-9]){0,62})"
+   "pattern": "((arn:aws[a-z\\-]*:sagemaker:[a-z0-9\\-]*:[0-9]{12}:cluster/[a-z0-9]{12})|([a-zA-Z0-9](-*[a-zA-Z0-9]){0,62}))"
   },
   "ClusterNetworkInterface": {
    "type": "structure",
@@ -13190,6 +14576,112 @@
    "type": "structure",
    "members": {}
   },
+  "ClusterOnDrainTimeout": {
+   "type": "string",
+   "enum": [
+    "Force",
+    "Skip"
+   ]
+  },
+  "ClusterOperationCount": {
+   "type": "integer",
+   "box": true,
+   "min": 0
+  },
+  "ClusterOperationId": {
+   "type": "string",
+   "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+  },
+  "ClusterOperationMaxResults": {
+   "type": "integer",
+   "box": true,
+   "max": 100,
+   "min": 1
+  },
+  "ClusterOperationScalingConfiguration": {
+   "type": "structure",
+   "members": {
+    "CurrentCount": {
+     "shape": "ClusterOperationCount"
+    },
+    "TargetCount": {
+     "shape": "ClusterOperationCount"
+    },
+    "MinCount": {
+     "shape": "ClusterOperationCount"
+    }
+   }
+  },
+  "ClusterOperationScalingDetails": {
+   "type": "structure",
+   "members": {
+    "InstanceGroupName": {
+     "shape": "String"
+    },
+    "Status": {
+     "shape": "ClusterOperationStatus"
+    },
+    "Original": {
+     "shape": "ClusterOperationScalingConfiguration"
+    },
+    "Desired": {
+     "shape": "ClusterOperationScalingConfiguration"
+    }
+   }
+  },
+  "ClusterOperationScalingDetailsList": {
+   "type": "list",
+   "member": {
+    "shape": "ClusterOperationScalingDetails"
+   }
+  },
+  "ClusterOperationSortBy": {
+   "type": "string",
+   "enum": [
+    "CreationTime"
+   ]
+  },
+  "ClusterOperationStatus": {
+   "type": "string",
+   "enum": [
+    "InProgress",
+    "Superseded",
+    "Done"
+   ]
+  },
+  "ClusterOperationSummaries": {
+   "type": "list",
+   "member": {
+    "shape": "ClusterOperationSummary"
+   }
+  },
+  "ClusterOperationSummary": {
+   "type": "structure",
+   "members": {
+    "OperationId": {
+     "shape": "ClusterOperationId"
+    },
+    "ClusterArn": {
+     "shape": "ClusterArn"
+    },
+    "Type": {
+     "shape": "ClusterOperationType"
+    },
+    "Status": {
+     "shape": "ClusterOperationStatus"
+    },
+    "CreationTime": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "ClusterOperationType": {
+   "type": "string",
+   "enum": [
+    "Scaling",
+    "DeepHealthCheck"
+   ]
+  },
   "ClusterOrchestrator": {
    "type": "structure",
    "members": {
@@ -13257,7 +14749,8 @@
    "type": "string",
    "enum": [
     "WhenIdle",
-    "WhenAllIdle"
+    "WhenAllIdle",
+    "DrainFirst"
    ]
   },
   "ClusterPrivateDnsHostname": {
@@ -13612,6 +15105,23 @@
      "shape": "ClusterInstanceMemoryAllocationPercentage"
     }
    }
+  },
+  "CodeCommitConfig": {
+   "type": "structure",
+   "required": [
+    "RepositoryName"
+   ],
+   "members": {
+    "RepositoryName": {
+     "shape": "CodeCommitRepositoryName"
+    }
+   }
+  },
+  "CodeCommitRepositoryName": {
+   "type": "string",
+   "max": 100,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9._\\-]+"
   },
   "CodeEditorAppImageConfig": {
    "type": "structure",
@@ -14811,6 +16321,51 @@
     }
    }
   },
+  "CreateClusterExtensionRequest": {
+   "type": "structure",
+   "required": [
+    "ClusterArn",
+    "ExtensionName"
+   ],
+   "members": {
+    "ClusterArn": {
+     "shape": "ClusterArn"
+    },
+    "ExtensionName": {
+     "shape": "ExtensionName"
+    },
+    "ExtensionVersion": {
+     "shape": "ExtensionVersion"
+    },
+    "ConfigurationValues": {
+     "shape": "ExtensionConfigurationValues"
+    },
+    "Tags": {
+     "shape": "TagList"
+    },
+    "ClientToken": {
+     "shape": "CreateClusterExtensionRequestClientTokenString",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "CreateClusterExtensionRequestClientTokenString": {
+   "type": "string",
+   "max": 64,
+   "min": 0,
+   "pattern": "[\\x21-\\x7E]+"
+  },
+  "CreateClusterExtensionResponse": {
+   "type": "structure",
+   "required": [
+    "ExtensionArn"
+   ],
+   "members": {
+    "ExtensionArn": {
+     "shape": "ExtensionArn"
+    }
+   }
+  },
   "CreateClusterRequest": {
    "type": "structure",
    "required": [
@@ -15344,6 +16899,12 @@
     },
     "MetricsConfig": {
      "shape": "MetricsConfig"
+    },
+    "TracingConfig": {
+     "shape": "TracingConfig"
+    },
+    "CrossRegionTrafficConfig": {
+     "shape": "CrossRegionTrafficConfig"
     }
    }
   },
@@ -15509,6 +17070,67 @@
    "members": {
     "FlowDefinitionArn": {
      "shape": "FlowDefinitionArn"
+    }
+   }
+  },
+  "CreateGlobalInferenceGatewayRequest": {
+   "type": "structure",
+   "required": [
+    "Name",
+    "ExecutionRoleArn",
+    "Gateways"
+   ],
+   "members": {
+    "Name": {
+     "shape": "GlobalInferenceGatewayName"
+    },
+    "Routing": {
+     "shape": "GlobalInferenceGatewayRouting"
+    },
+    "ExecutionRoleArn": {
+     "shape": "GlobalInferenceGatewayExecutionRoleArn"
+    },
+    "Gateways": {
+     "shape": "GlobalInferenceGatewayMembers"
+    },
+    "ClientToken": {
+     "shape": "GlobalInferenceGatewayClientToken",
+     "idempotencyToken": true
+    },
+    "Tags": {
+     "shape": "TagList"
+    }
+   }
+  },
+  "CreateGlobalInferenceGatewayResponse": {
+   "type": "structure",
+   "required": [
+    "Arn",
+    "Id",
+    "Name",
+    "Status"
+   ],
+   "members": {
+    "Arn": {
+     "shape": "GlobalInferenceGatewayArn"
+    },
+    "Id": {
+     "shape": "GlobalInferenceGatewayId"
+    },
+    "Name": {
+     "shape": "GlobalInferenceGatewayName"
+    },
+    "Status": {
+     "shape": "GlobalInferenceGatewayStatus"
+    },
+    "ExecutionRoleArn": {
+     "shape": "GlobalInferenceGatewayExecutionRoleArn"
+    },
+    "Routing": {
+     "shape": "GlobalInferenceGatewayRouting"
+    },
+    "Gateways": {
+     "shape": "GlobalInferenceGatewayMembers"
     }
    }
   },
@@ -15933,6 +17555,39 @@
     }
    }
   },
+  "CreateInferenceRouterInput": {
+   "type": "structure",
+   "required": [
+    "InferenceRouterName",
+    "RoutingTargets"
+   ],
+   "members": {
+    "InferenceRouterName": {
+     "shape": "InferenceRouterName"
+    },
+    "RoutingTargets": {
+     "shape": "RoutingTargetList"
+    },
+    "ClientToken": {
+     "shape": "InferenceRouterClientToken",
+     "idempotencyToken": true
+    },
+    "Tags": {
+     "shape": "TagList"
+    }
+   }
+  },
+  "CreateInferenceRouterOutput": {
+   "type": "structure",
+   "required": [
+    "InferenceRouterArn"
+   ],
+   "members": {
+    "InferenceRouterArn": {
+     "shape": "InferenceRouterArn"
+    }
+   }
+  },
   "CreateJobRequest": {
    "type": "structure",
    "required": [
@@ -16028,6 +17683,42 @@
     }
    }
   },
+  "CreateLeaderboardRequest": {
+   "type": "structure",
+   "required": [
+    "Name",
+    "Type"
+   ],
+   "members": {
+    "Name": {
+     "shape": "LeaderboardName"
+    },
+    "Type": {
+     "shape": "LeaderboardType"
+    },
+    "Description": {
+     "shape": "LeaderboardDescription"
+    },
+    "RequiredMetrics": {
+     "shape": "LeaderboardRequiredMetricList"
+    },
+    "ClientToken": {
+     "shape": "LeaderboardClientToken",
+     "idempotencyToken": true
+    },
+    "Tags": {
+     "shape": "TagList"
+    }
+   }
+  },
+  "CreateLeaderboardResponse": {
+   "type": "structure",
+   "members": {
+    "Arn": {
+     "shape": "LeaderboardArn"
+    }
+   }
+  },
   "CreateMlflowAppRequest": {
    "type": "structure",
    "required": [
@@ -16047,6 +17738,9 @@
     },
     "KmsKeyId": {
      "shape": "KmsKeyId"
+    },
+    "AccessControlConfiguration": {
+     "shape": "AccessControlConfiguration"
     },
     "ModelRegistrationMode": {
      "shape": "ModelRegistrationMode"
@@ -16331,6 +18025,50 @@
     "EnableNetworkIsolation": {
      "shape": "Boolean",
      "box": true
+    }
+   }
+  },
+  "CreateModelMonitorConfigRequest": {
+   "type": "structure",
+   "required": [
+    "ModelMonitorConfigName",
+    "MonitoringSource",
+    "ScheduleConfig",
+    "RoleArn"
+   ],
+   "members": {
+    "ModelMonitorConfigName": {
+     "shape": "ModelMonitorConfigName"
+    },
+    "MonitoringSource": {
+     "shape": "MonitoringSource"
+    },
+    "EvaluationConfig": {
+     "shape": "EvaluationConfig"
+    },
+    "ScheduleConfig": {
+     "shape": "ModelMonitorScheduleConfig"
+    },
+    "RoleArn": {
+     "shape": "RoleArn"
+    },
+    "Tags": {
+     "shape": "TagList"
+    },
+    "ClientToken": {
+     "shape": "ModelMonitorClientToken",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "CreateModelMonitorConfigResponse": {
+   "type": "structure",
+   "required": [
+    "ModelMonitorConfigArn"
+   ],
+   "members": {
+    "ModelMonitorConfigArn": {
+     "shape": "ModelMonitorConfigArn"
     }
    }
   },
@@ -16832,6 +18570,9 @@
     },
     "ParallelismConfiguration": {
      "shape": "ParallelismConfiguration"
+    },
+    "PipelineVersionAliases": {
+     "shape": "PipelineVersionAliasList"
     }
    }
   },
@@ -17025,6 +18766,9 @@
     },
     "TemplateProviders": {
      "shape": "CreateTemplateProviderList"
+    },
+    "ProjectConfig": {
+     "shape": "ProjectConfig"
     }
    }
   },
@@ -17585,6 +19329,33 @@
     "SameAccount",
     "CrossAccount"
    ]
+  },
+  "CrossRegionMaxInvocationsPerSecondPerInstance": {
+   "type": "integer",
+   "box": true,
+   "max": 10000,
+   "min": 1
+  },
+  "CrossRegionPercentPerEndpoint": {
+   "type": "integer",
+   "box": true,
+   "max": 100,
+   "min": 1
+  },
+  "CrossRegionTrafficConfig": {
+   "type": "structure",
+   "required": [
+    "MaxInvocationsPerSecondPerInstance",
+    "MaxCrossRegionPercentPerEndpoint"
+   ],
+   "members": {
+    "MaxInvocationsPerSecondPerInstance": {
+     "shape": "CrossRegionMaxInvocationsPerSecondPerInstance"
+    },
+    "MaxCrossRegionPercentPerEndpoint": {
+     "shape": "CrossRegionPercentPerEndpoint"
+    }
+   }
   },
   "CsvContentType": {
    "type": "string",
@@ -18360,6 +20131,51 @@
     }
    }
   },
+  "DeleteCandidateRequest": {
+   "type": "structure",
+   "required": [
+    "LeaderboardArn",
+    "CandidateId"
+   ],
+   "members": {
+    "LeaderboardArn": {
+     "shape": "LeaderboardArn"
+    },
+    "CandidateId": {
+     "shape": "LeaderboardCandidateId"
+    }
+   }
+  },
+  "DeleteCandidateResponse": {
+   "type": "structure",
+   "members": {}
+  },
+  "DeleteClusterExtensionRequest": {
+   "type": "structure",
+   "required": [
+    "ClusterArn",
+    "ExtensionArn"
+   ],
+   "members": {
+    "ClusterArn": {
+     "shape": "ClusterArn"
+    },
+    "ExtensionArn": {
+     "shape": "ExtensionArn"
+    }
+   }
+  },
+  "DeleteClusterExtensionResponse": {
+   "type": "structure",
+   "required": [
+    "ExtensionArn"
+   ],
+   "members": {
+    "ExtensionArn": {
+     "shape": "ExtensionArn"
+    }
+   }
+  },
   "DeleteClusterRequest": {
    "type": "structure",
    "required": [
@@ -18529,6 +20345,21 @@
     }
    }
   },
+  "DeleteEndpointPolicyRequest": {
+   "type": "structure",
+   "required": [
+    "EndpointName"
+   ],
+   "members": {
+    "EndpointName": {
+     "shape": "EndpointName"
+    }
+   }
+  },
+  "DeleteEndpointPolicyResponse": {
+   "type": "structure",
+   "members": {}
+  },
   "DeleteExperimentRequest": {
    "type": "structure",
    "required": [
@@ -18573,6 +20404,31 @@
   "DeleteFlowDefinitionResponse": {
    "type": "structure",
    "members": {}
+  },
+  "DeleteGlobalInferenceGatewayRequest": {
+   "type": "structure",
+   "required": [
+    "Identifier"
+   ],
+   "members": {
+    "Identifier": {
+     "shape": "GlobalInferenceGatewayIdentifier"
+    }
+   }
+  },
+  "DeleteGlobalInferenceGatewayResponse": {
+   "type": "structure",
+   "members": {
+    "Arn": {
+     "shape": "GlobalInferenceGatewayArn"
+    },
+    "Id": {
+     "shape": "GlobalInferenceGatewayId"
+    },
+    "Name": {
+     "shape": "GlobalInferenceGatewayName"
+    }
+   }
   },
   "DeleteHubContentReferenceRequest": {
    "type": "structure",
@@ -18722,6 +20578,17 @@
     }
    }
   },
+  "DeleteInferenceRouterInput": {
+   "type": "structure",
+   "required": [
+    "InferenceRouterName"
+   ],
+   "members": {
+    "InferenceRouterName": {
+     "shape": "InferenceRouterName"
+    }
+   }
+  },
   "DeleteJobRequest": {
    "type": "structure",
    "required": [
@@ -18738,6 +20605,21 @@
    }
   },
   "DeleteJobResponse": {
+   "type": "structure",
+   "members": {}
+  },
+  "DeleteLeaderboardRequest": {
+   "type": "structure",
+   "required": [
+    "Arn"
+   ],
+   "members": {
+    "Arn": {
+     "shape": "LeaderboardArn"
+    }
+   }
+  },
+  "DeleteLeaderboardResponse": {
    "type": "structure",
    "members": {}
   },
@@ -18822,6 +20704,21 @@
      "shape": "ModelName"
     }
    }
+  },
+  "DeleteModelMonitorConfigRequest": {
+   "type": "structure",
+   "required": [
+    "ModelMonitorConfigNameOrArn"
+   ],
+   "members": {
+    "ModelMonitorConfigNameOrArn": {
+     "shape": "ModelMonitorConfigNameOrArn"
+    }
+   }
+  },
+  "DeleteModelMonitorConfigResponse": {
+   "type": "structure",
+   "members": {}
   },
   "DeleteModelPackageGroupInput": {
    "type": "structure",
@@ -19942,6 +21839,28 @@
     }
    }
   },
+  "DescribeCapacityReservationRequest": {
+   "type": "structure",
+   "required": [
+    "SMCapacityReservationArn"
+   ],
+   "members": {
+    "SMCapacityReservationArn": {
+     "shape": "CapacityReservationArn"
+    }
+   }
+  },
+  "DescribeCapacityReservationResponse": {
+   "type": "structure",
+   "required": [
+    "CapacityReservation"
+   ],
+   "members": {
+    "CapacityReservation": {
+     "shape": "CapacityReservationDetail"
+    }
+   }
+  },
   "DescribeClusterEventRequest": {
    "type": "structure",
    "required": [
@@ -19962,6 +21881,38 @@
    "members": {
     "EventDetails": {
      "shape": "ClusterEventDetail"
+    }
+   }
+  },
+  "DescribeClusterExtensionRequest": {
+   "type": "structure",
+   "required": [
+    "ClusterArn",
+    "ExtensionArn"
+   ],
+   "members": {
+    "ClusterArn": {
+     "shape": "ClusterArn"
+    },
+    "ExtensionArn": {
+     "shape": "ExtensionArn"
+    }
+   }
+  },
+  "DescribeClusterExtensionResponse": {
+   "type": "structure",
+   "required": [
+    "ExtensionDetails"
+   ],
+   "members": {
+    "ExtensionDetails": {
+     "shape": "ExtensionDetails"
+    },
+    "NodeSummary": {
+     "shape": "ExtensionNodeSummary"
+    },
+    "Health": {
+     "shape": "ExtensionHealth"
     }
    }
   },
@@ -19990,6 +21941,47 @@
    "members": {
     "NodeDetails": {
      "shape": "ClusterNodeDetails"
+    }
+   }
+  },
+  "DescribeClusterOperationRequest": {
+   "type": "structure",
+   "required": [
+    "ClusterName",
+    "OperationId"
+   ],
+   "members": {
+    "ClusterName": {
+     "shape": "ClusterNameOrArn"
+    },
+    "OperationId": {
+     "shape": "ClusterOperationId"
+    }
+   }
+  },
+  "DescribeClusterOperationResponse": {
+   "type": "structure",
+   "members": {
+    "OperationId": {
+     "shape": "ClusterOperationId"
+    },
+    "ClusterArn": {
+     "shape": "ClusterArn"
+    },
+    "Type": {
+     "shape": "ClusterOperationType"
+    },
+    "Status": {
+     "shape": "ClusterOperationStatus"
+    },
+    "CreationTime": {
+     "shape": "Timestamp"
+    },
+    "ScalingDetails": {
+     "shape": "ClusterOperationScalingDetailsList"
+    },
+    "DeepHealthCheckDetails": {
+     "shape": "DeepHealthCheckConfigurations"
     }
    }
   },
@@ -20823,6 +22815,12 @@
     },
     "MetricsConfig": {
      "shape": "MetricsConfig"
+    },
+    "TracingConfig": {
+     "shape": "TracingConfig"
+    },
+    "CrossRegionTrafficConfig": {
+     "shape": "CrossRegionTrafficConfig"
     }
    }
   },
@@ -20891,6 +22889,12 @@
     },
     "MetricsConfig": {
      "shape": "MetricsConfig"
+    },
+    "TracingConfig": {
+     "shape": "TracingConfig"
+    },
+    "CrossRegionTrafficConfig": {
+     "shape": "CrossRegionTrafficConfig"
     }
    }
   },
@@ -21125,6 +23129,59 @@
     }
    }
   },
+  "DescribeGlobalInferenceGatewayRequest": {
+   "type": "structure",
+   "required": [
+    "Identifier"
+   ],
+   "members": {
+    "Identifier": {
+     "shape": "GlobalInferenceGatewayIdentifier"
+    }
+   }
+  },
+  "DescribeGlobalInferenceGatewayResponse": {
+   "type": "structure",
+   "required": [
+    "Arn",
+    "Id",
+    "Name",
+    "ExecutionRoleArn",
+    "Status"
+   ],
+   "members": {
+    "Arn": {
+     "shape": "GlobalInferenceGatewayArn"
+    },
+    "Id": {
+     "shape": "GlobalInferenceGatewayId"
+    },
+    "Name": {
+     "shape": "GlobalInferenceGatewayName"
+    },
+    "ExecutionRoleArn": {
+     "shape": "GlobalInferenceGatewayExecutionRoleArn"
+    },
+    "Status": {
+     "shape": "GlobalInferenceGatewayStatus"
+    },
+    "EndpointUrl": {
+     "shape": "GlobalInferenceGatewayEndpointUrl"
+    },
+    "VpcEndpointServiceName": {
+     "shape": "GlobalInferenceGatewayVpcEndpointServiceName"
+    },
+    "Routing": {
+     "shape": "GlobalInferenceGatewayRouting"
+    },
+    "CreationTime": {
+     "shape": "Timestamp"
+    },
+    "FailureReason": {
+     "shape": "GlobalInferenceGatewayFailureReason"
+    }
+   }
+  },
   "DescribeHubContentRequest": {
    "type": "structure",
    "required": [
@@ -21221,6 +23278,12 @@
     },
     "LastModifiedTime": {
      "shape": "Timestamp"
+    },
+    "CreatedBy": {
+     "shape": "UserContext"
+    },
+    "LastModifiedBy": {
+     "shape": "UserContext"
     }
    }
   },
@@ -21274,6 +23337,12 @@
     },
     "LastModifiedTime": {
      "shape": "Timestamp"
+    },
+    "CreatedBy": {
+     "shape": "UserContext"
+    },
+    "LastModifiedBy": {
+     "shape": "UserContext"
     }
    }
   },
@@ -21710,6 +23779,51 @@
     }
    }
   },
+  "DescribeInferenceRouterInput": {
+   "type": "structure",
+   "required": [
+    "InferenceRouterName"
+   ],
+   "members": {
+    "InferenceRouterName": {
+     "shape": "InferenceRouterName"
+    }
+   }
+  },
+  "DescribeInferenceRouterOutput": {
+   "type": "structure",
+   "required": [
+    "InferenceRouterName",
+    "InferenceRouterArn",
+    "RoutingTargets",
+    "Status",
+    "CreationTime",
+    "LastModifiedTime"
+   ],
+   "members": {
+    "InferenceRouterName": {
+     "shape": "InferenceRouterName"
+    },
+    "InferenceRouterArn": {
+     "shape": "InferenceRouterArn"
+    },
+    "RoutingTargets": {
+     "shape": "RoutingTargetList"
+    },
+    "Status": {
+     "shape": "InferenceRouterStatus"
+    },
+    "StatusReason": {
+     "shape": "InferenceRouterStatusReason"
+    },
+    "CreationTime": {
+     "shape": "Timestamp"
+    },
+    "LastModifiedTime": {
+     "shape": "Timestamp"
+    }
+   }
+  },
   "DescribeJobRequest": {
    "type": "structure",
    "required": [
@@ -21971,6 +24085,9 @@
     },
     "KmsKeyId": {
      "shape": "KmsKeyId"
+    },
+    "AccessControlConfiguration": {
+     "shape": "AccessControlConfiguration"
     },
     "Status": {
      "shape": "MlflowAppStatus"
@@ -23016,6 +25133,12 @@
     },
     "MLflowConfig": {
      "shape": "MLflowConfiguration"
+    },
+    "PipelineVersionAliases": {
+     "shape": "PipelineVersionAliasList"
+    },
+    "RoleArn": {
+     "shape": "RoleArn"
     }
    }
   },
@@ -23030,6 +25153,9 @@
     },
     "PipelineVersionId": {
      "shape": "PipelineVersionId"
+    },
+    "PipelineVersionAlias": {
+     "shape": "PipelineVersionAlias"
     }
    }
   },
@@ -23080,6 +25206,9 @@
     },
     "PipelineVersionDescription": {
      "shape": "PipelineVersionDescription"
+    },
+    "PipelineVersionAliases": {
+     "shape": "PipelineVersionAliasList"
     }
    }
   },
@@ -23226,6 +25355,12 @@
     },
     "LastModifiedBy": {
      "shape": "UserContext"
+    },
+    "ProjectType": {
+     "shape": "ProjectType"
+    },
+    "ProjectConfigDetails": {
+     "shape": "ProjectConfigDetails"
     }
    }
   },
@@ -23286,6 +25421,45 @@
     },
     "UltraServerSummary": {
      "shape": "UltraServerSummary"
+    }
+   }
+  },
+  "DescribeResourceAssociationsRequest": {
+   "type": "structure",
+   "required": [
+    "SMCapacityReservationArn"
+   ],
+   "members": {
+    "SMCapacityReservationArn": {
+     "shape": "CapacityReservationArn"
+    },
+    "MaxResults": {
+     "shape": "MaxResults"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "DescribeResourceAssociationsResponse": {
+   "type": "structure",
+   "required": [
+    "SMCapacityReservationArn",
+    "SMCapacityReservationId",
+    "ResourceAssociations"
+   ],
+   "members": {
+    "SMCapacityReservationArn": {
+     "shape": "CapacityReservationArn"
+    },
+    "SMCapacityReservationId": {
+     "shape": "SageMakerCapacityReservationId"
+    },
+    "ResourceAssociations": {
+     "shape": "CapacityReservationResourceAssociations"
+    },
+    "NextToken": {
+     "shape": "NextToken"
     }
    }
   },
@@ -24043,6 +26217,34 @@
    },
    "min": 1
   },
+  "Destination": {
+   "type": "structure",
+   "required": [
+    "ResourceArn"
+   ],
+   "members": {
+    "ResourceArn": {
+     "shape": "DestinationResourceArn"
+    },
+    "RoutingStatus": {
+     "shape": "RoutingStatus"
+    }
+   }
+  },
+  "DestinationList": {
+   "type": "list",
+   "member": {
+    "shape": "Destination"
+   },
+   "max": 10,
+   "min": 1
+  },
+  "DestinationResourceArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 20,
+   "pattern": "arn:aws[a-z-]*:sagemaker:[a-z0-9-]+:[0-9]{12}:(endpoint|inference-component)/[a-zA-Z0-9](-*[a-zA-Z0-9]){0,62}"
+  },
   "DestinationS3Uri": {
    "type": "string",
    "max": 512,
@@ -24594,6 +26796,12 @@
   "DoubleParameterValue": {
    "type": "double",
    "box": true
+  },
+  "DrainTimeoutInSecondsValue": {
+   "type": "integer",
+   "box": true,
+   "max": 5400,
+   "min": 0
   },
   "DriftCheckBaselines": {
    "type": "structure",
@@ -25232,6 +27440,10 @@
    "type": "boolean",
    "box": true
   },
+  "EnableTracing": {
+   "type": "boolean",
+   "box": true
+  },
   "EnabledOrDisabled": {
    "type": "string",
    "enum": [
@@ -25506,6 +27718,12 @@
    "max": 1,
    "min": 0
   },
+  "EndpointPolicyDocument": {
+   "type": "string",
+   "max": 20480,
+   "min": 1,
+   "pattern": ".*(?:[ \\r\\n\\t].*)*.*"
+  },
   "EndpointSortKey": {
    "type": "string",
    "enum": [
@@ -25676,6 +27894,56 @@
      "shape": "NonEmptyString256"
     }
    }
+  },
+  "EvalCriteriaConfig": {
+   "type": "structure",
+   "required": [
+    "EvalCriteriaArn",
+    "Sampling"
+   ],
+   "members": {
+    "EvalCriteriaArn": {
+     "shape": "EvalCriteriaConfigEvalCriteriaArnString"
+    },
+    "EvalCriteriaVersion": {
+     "shape": "EvalCriteriaConfigEvalCriteriaVersionString"
+    },
+    "Sampling": {
+     "shape": "ModelMonitorSampling"
+    }
+   }
+  },
+  "EvalCriteriaConfigEvalCriteriaArnString": {
+   "type": "string",
+   "max": 2048,
+   "min": 20,
+   "pattern": "arn:aws[a-z\\-]*:sagemaker:[a-z0-9\\-]+:[0-9]{12}:hub-content/[a-zA-Z0-9](-*[a-zA-Z0-9]){0,62}/[A-Za-z]+/[a-zA-Z0-9](-*[a-zA-Z0-9]){0,62}(/[0-9]{1,4}\\.[0-9]{1,4}\\.[0-9]{1,4})?"
+  },
+  "EvalCriteriaConfigEvalCriteriaVersionString": {
+   "type": "string",
+   "max": 14,
+   "min": 5,
+   "pattern": "[0-9]{1,4}\\.[0-9]{1,4}\\.[0-9]{1,4}"
+  },
+  "EvalCriteriaConfigList": {
+   "type": "list",
+   "member": {
+    "shape": "EvalCriteriaConfig"
+   },
+   "max": 1,
+   "min": 1
+  },
+  "EvaluationConfig": {
+   "type": "structure",
+   "members": {
+    "EvalCriteria": {
+     "shape": "EvalCriteriaConfig"
+    },
+    "EvalCriteriaList": {
+     "shape": "EvalCriteriaConfigList"
+    }
+   },
+   "union": true
   },
   "EvaluationType": {
    "type": "string",
@@ -25952,6 +28220,207 @@
    "members": {
     "TrainingPlanExtensions": {
      "shape": "TrainingPlanExtensions"
+    }
+   }
+  },
+  "ExtensionArn": {
+   "type": "string",
+   "max": 256,
+   "min": 1,
+   "pattern": "arn:aws[a-z\\-]*:sagemaker:[a-z0-9\\-]*:[0-9]{12}:extension/(sagemaker|eks|pcs)-[a-z0-9-]+/[a-z0-9-]+/[a-z0-9]+"
+  },
+  "ExtensionConfigurationValues": {
+   "type": "string",
+   "max": 10240,
+   "min": 1
+  },
+  "ExtensionDetails": {
+   "type": "structure",
+   "required": [
+    "ClusterArn",
+    "ExtensionArn",
+    "ExtensionName",
+    "ExtensionVersion",
+    "Status"
+   ],
+   "members": {
+    "ClusterArn": {
+     "shape": "ClusterArn"
+    },
+    "ExtensionArn": {
+     "shape": "ExtensionArn"
+    },
+    "ExtensionName": {
+     "shape": "ExtensionName"
+    },
+    "ExtensionVersion": {
+     "shape": "ExtensionVersion"
+    },
+    "Status": {
+     "shape": "ExtensionStatus"
+    },
+    "ConfigurationValues": {
+     "shape": "ExtensionConfigurationValues"
+    },
+    "CreationTime": {
+     "shape": "Timestamp"
+    },
+    "LastModifiedTime": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "ExtensionHealth": {
+   "type": "structure",
+   "required": [
+    "Issues"
+   ],
+   "members": {
+    "Issues": {
+     "shape": "ExtensionHealthIssues"
+    }
+   }
+  },
+  "ExtensionHealthIssue": {
+   "type": "structure",
+   "required": [
+    "Code",
+    "Message",
+    "NodeCount"
+   ],
+   "members": {
+    "Code": {
+     "shape": "ExtensionHealthIssueCode"
+    },
+    "Message": {
+     "shape": "ExtensionHealthIssueMessage"
+    },
+    "NodeCount": {
+     "shape": "ExtensionNodeCount"
+    }
+   }
+  },
+  "ExtensionHealthIssueCode": {
+   "type": "string",
+   "enum": [
+    "InvalidConfiguration",
+    "ConfigurationConflict",
+    "AccessDenied",
+    "ResourceNotFound",
+    "DependencyUnreachable",
+    "ExtensionUnhealthy",
+    "InternalFailure",
+    "Other"
+   ]
+  },
+  "ExtensionHealthIssueMessage": {
+   "type": "string",
+   "max": 1024,
+   "min": 1
+  },
+  "ExtensionHealthIssues": {
+   "type": "list",
+   "member": {
+    "shape": "ExtensionHealthIssue"
+   },
+   "max": 20,
+   "min": 0
+  },
+  "ExtensionName": {
+   "type": "string",
+   "max": 128,
+   "min": 1,
+   "pattern": "[a-z]([a-z0-9]|-[a-z0-9])*"
+  },
+  "ExtensionNodeCount": {
+   "type": "integer",
+   "box": true,
+   "min": 0
+  },
+  "ExtensionNodeSummary": {
+   "type": "structure",
+   "required": [
+    "TotalCount",
+    "ActiveCount"
+   ],
+   "members": {
+    "TotalCount": {
+     "shape": "ExtensionNodeCount"
+    },
+    "ActiveCount": {
+     "shape": "ExtensionNodeCount"
+    }
+   }
+  },
+  "ExtensionStatus": {
+   "type": "string",
+   "enum": [
+    "Creating",
+    "Active",
+    "CreateFailed",
+    "Updating",
+    "Deleting",
+    "DeleteFailed",
+    "Degraded",
+    "UpdateFailed"
+   ]
+  },
+  "ExtensionSummaries": {
+   "type": "list",
+   "member": {
+    "shape": "ExtensionSummary"
+   },
+   "max": 100,
+   "min": 0
+  },
+  "ExtensionSummary": {
+   "type": "structure",
+   "required": [
+    "ExtensionArn",
+    "ExtensionName",
+    "ExtensionVersion",
+    "Status"
+   ],
+   "members": {
+    "ExtensionArn": {
+     "shape": "ExtensionArn"
+    },
+    "ExtensionName": {
+     "shape": "ExtensionName"
+    },
+    "ExtensionVersion": {
+     "shape": "ExtensionVersion"
+    },
+    "Status": {
+     "shape": "ExtensionStatus"
+    },
+    "CreationTime": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "ExtensionVersion": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[0-9]+\\.[0-9]+\\.[0-9]+"
+  },
+  "ExtensionVersionSummaries": {
+   "type": "list",
+   "member": {
+    "shape": "ExtensionVersionSummary"
+   },
+   "max": 100,
+   "min": 0
+  },
+  "ExtensionVersionSummary": {
+   "type": "structure",
+   "required": [
+    "ExtensionVersion"
+   ],
+   "members": {
+    "ExtensionVersion": {
+     "shape": "ExtensionVersion"
     }
    }
   },
@@ -26696,7 +29165,7 @@
    "type": "string",
    "max": 5,
    "min": 1,
-   "pattern": "1Y|Y|([1-9]|1[0-1])M|M|[1-4]W|W|[1-6]D|D|([1-9]|1[0-9]|2[0-3])H|H|([1-9]|[1-5][0-9])min"
+   "pattern": "(1Y|Y|([1-9]|1[0-1])M|M|[1-4]W|W|[1-6]D|D|([1-9]|1[0-9]|2[0-3])H|H|([1-9]|[1-5][0-9])min)"
   },
   "ForecastHorizon": {
    "type": "integer",
@@ -26748,6 +29217,97 @@
     }
    }
   },
+  "GetCandidateRequest": {
+   "type": "structure",
+   "required": [
+    "LeaderboardArn",
+    "CandidateId"
+   ],
+   "members": {
+    "LeaderboardArn": {
+     "shape": "LeaderboardArn"
+    },
+    "CandidateId": {
+     "shape": "LeaderboardCandidateId"
+    }
+   }
+  },
+  "GetCandidateResponse": {
+   "type": "structure",
+   "members": {
+    "CandidateId": {
+     "shape": "LeaderboardCandidateId"
+    },
+    "LeaderboardArn": {
+     "shape": "LeaderboardArn"
+    },
+    "DisplayName": {
+     "shape": "LeaderboardCandidateDisplayName"
+    },
+    "Labels": {
+     "shape": "LeaderboardLabelMap"
+    },
+    "CandidateConfig": {
+     "shape": "LeaderboardCandidateConfig"
+    },
+    "EvaluationResults": {
+     "shape": "LeaderboardEvaluationResultList"
+    },
+    "CreationTime": {
+     "shape": "Timestamp"
+    },
+    "LastModifiedTime": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "GetCapacityReservationUsageRequest": {
+   "type": "structure",
+   "required": [
+    "SMCapacityReservationArn"
+   ],
+   "members": {
+    "SMCapacityReservationArn": {
+     "shape": "CapacityReservationArn"
+    },
+    "MaxResults": {
+     "shape": "MaxResults"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "GetCapacityReservationUsageResponse": {
+   "type": "structure",
+   "required": [
+    "SMCapacityReservationId",
+    "TotalInstanceCount",
+    "AvailableInstanceCount",
+    "LastRefreshTime",
+    "InstanceUsageSet"
+   ],
+   "members": {
+    "SMCapacityReservationId": {
+     "shape": "SageMakerCapacityReservationId"
+    },
+    "TotalInstanceCount": {
+     "shape": "TotalInstanceCount"
+    },
+    "AvailableInstanceCount": {
+     "shape": "AvailableInstanceCount"
+    },
+    "LastRefreshTime": {
+     "shape": "Timestamp"
+    },
+    "InstanceUsageSet": {
+     "shape": "CapacityReservationInstanceUsageSet"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
   "GetDeviceFleetReportRequest": {
    "type": "structure",
    "required": [
@@ -26792,6 +29352,68 @@
     }
    }
   },
+  "GetEndpointPolicyRequest": {
+   "type": "structure",
+   "required": [
+    "EndpointName"
+   ],
+   "members": {
+    "EndpointName": {
+     "shape": "EndpointName"
+    }
+   }
+  },
+  "GetEndpointPolicyResponse": {
+   "type": "structure",
+   "members": {
+    "EndpointName": {
+     "shape": "EndpointName"
+    },
+    "EndpointArn": {
+     "shape": "EndpointArn"
+    },
+    "ResourcePolicy": {
+     "shape": "EndpointPolicyDocument"
+    }
+   }
+  },
+  "GetLeaderboardRequest": {
+   "type": "structure",
+   "required": [
+    "Arn"
+   ],
+   "members": {
+    "Arn": {
+     "shape": "LeaderboardArn"
+    }
+   }
+  },
+  "GetLeaderboardResponse": {
+   "type": "structure",
+   "members": {
+    "Arn": {
+     "shape": "LeaderboardArn"
+    },
+    "Name": {
+     "shape": "LeaderboardName"
+    },
+    "Type": {
+     "shape": "LeaderboardType"
+    },
+    "Description": {
+     "shape": "LeaderboardDescription"
+    },
+    "RequiredMetrics": {
+     "shape": "LeaderboardRequiredMetricList"
+    },
+    "Tags": {
+     "shape": "TagList"
+    },
+    "CreationTime": {
+     "shape": "Timestamp"
+    }
+   }
+  },
   "GetLineageGroupPolicyRequest": {
    "type": "structure",
    "required": [
@@ -26811,6 +29433,142 @@
     },
     "ResourcePolicy": {
      "shape": "ResourcePolicyString"
+    }
+   }
+  },
+  "GetModelMonitorConfigRequest": {
+   "type": "structure",
+   "required": [
+    "ModelMonitorConfigNameOrArn"
+   ],
+   "members": {
+    "ModelMonitorConfigNameOrArn": {
+     "shape": "ModelMonitorConfigNameOrArn"
+    }
+   }
+  },
+  "GetModelMonitorConfigResponse": {
+   "type": "structure",
+   "required": [
+    "ModelMonitorConfigArn",
+    "ModelMonitorConfigName",
+    "MonitoringSource",
+    "ScheduleConfig",
+    "Status",
+    "RoleArn",
+    "CreatedAt",
+    "UpdatedAt"
+   ],
+   "members": {
+    "ModelMonitorConfigArn": {
+     "shape": "ModelMonitorConfigArn"
+    },
+    "ModelMonitorConfigName": {
+     "shape": "ModelMonitorConfigName"
+    },
+    "MonitoringSource": {
+     "shape": "MonitoringSource"
+    },
+    "EvaluationConfig": {
+     "shape": "EvaluationConfig"
+    },
+    "ScheduleConfig": {
+     "shape": "ModelMonitorScheduleConfig"
+    },
+    "Status": {
+     "shape": "ModelMonitorConfigStatus"
+    },
+    "StatusReason": {
+     "shape": "ModelMonitorConfigStatusReason"
+    },
+    "Version": {
+     "shape": "ModelMonitorConfigVersion"
+    },
+    "RoleArn": {
+     "shape": "RoleArn"
+    },
+    "CreatedAt": {
+     "shape": "Timestamp"
+    },
+    "UpdatedAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "GetModelMonitorExecutionRequest": {
+   "type": "structure",
+   "required": [
+    "ModelMonitorConfigNameOrArn",
+    "ScheduledAt"
+   ],
+   "members": {
+    "ModelMonitorConfigNameOrArn": {
+     "shape": "ModelMonitorConfigNameOrArn"
+    },
+    "ScheduledAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "GetModelMonitorExecutionResponse": {
+   "type": "structure",
+   "required": [
+    "ModelMonitorConfigArn",
+    "ModelMonitorConfigName",
+    "ScheduledAt",
+    "Status"
+   ],
+   "members": {
+    "ModelMonitorConfigArn": {
+     "shape": "ModelMonitorConfigArn"
+    },
+    "ModelMonitorConfigName": {
+     "shape": "ModelMonitorConfigName"
+    },
+    "ConfigVersion": {
+     "shape": "ModelMonitorConfigVersion"
+    },
+    "ScheduledAt": {
+     "shape": "Timestamp"
+    },
+    "StartedAt": {
+     "shape": "Timestamp"
+    },
+    "EndedAt": {
+     "shape": "Timestamp"
+    },
+    "Status": {
+     "shape": "ModelMonitorExecutionStatus"
+    },
+    "FailureReason": {
+     "shape": "ModelMonitorExecutionFailureReason"
+    },
+    "ReasonCode": {
+     "shape": "ModelMonitorExecutionReasonCode"
+    },
+    "TracesRead": {
+     "shape": "ModelMonitorExecutionCount"
+    },
+    "TracesSampled": {
+     "shape": "ModelMonitorExecutionCount"
+    },
+    "ScorerCount": {
+     "shape": "ModelMonitorScorerCount"
+    },
+    "ScorerInvocationsRun": {
+     "shape": "ModelMonitorExecutionCount"
+    },
+    "ScorerInvocationsSucceeded": {
+     "shape": "ModelMonitorExecutionCount"
+    },
+    "ScorerInvocationsFailed": {
+     "shape": "ModelMonitorExecutionCount"
+    },
+    "PerScorer": {
+     "shape": "ModelMonitorScorerStatList"
+    },
+    "EvalCriteriaVersion": {
+     "shape": "ModelMonitorCriteriaVersion"
     }
    }
   },
@@ -26955,6 +29713,301 @@
    "max": 1024,
    "min": 11,
    "pattern": "https://([^/]+)/?.{3,1016}"
+  },
+  "GlobalInferenceGatewayArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 1,
+   "pattern": "arn:aws[a-z\\-]*:sagemaker:[a-z0-9\\-]+:[0-9]{12}:global-inference-gateway/[a-z0-9]{12}"
+  },
+  "GlobalInferenceGatewayClientToken": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9-]+"
+  },
+  "GlobalInferenceGatewayClusterArn": {
+   "type": "string",
+   "max": 256,
+   "min": 1,
+   "pattern": "arn:aws[a-z\\-]*:sagemaker:[a-z0-9\\-]+:[0-9]{12}:cluster/[a-z0-9]{12}"
+  },
+  "GlobalInferenceGatewayEndpointUrl": {
+   "type": "string",
+   "max": 1024,
+   "min": 1
+  },
+  "GlobalInferenceGatewayExecutionRoleArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 20,
+   "pattern": "arn:aws[a-z\\-]*:iam::[0-9]{12}:role/[\\w+=,.@\\-/]{1,1017}"
+  },
+  "GlobalInferenceGatewayFailureReason": {
+   "type": "string",
+   "max": 1024,
+   "min": 1
+  },
+  "GlobalInferenceGatewayFilter": {
+   "type": "structure",
+   "required": [
+    "Name",
+    "Value"
+   ],
+   "members": {
+    "Name": {
+     "shape": "GlobalInferenceGatewayFilterName"
+    },
+    "Value": {
+     "shape": "GlobalInferenceGatewayFilterValue"
+    }
+   }
+  },
+  "GlobalInferenceGatewayFilterName": {
+   "type": "string",
+   "enum": [
+    "Status"
+   ]
+  },
+  "GlobalInferenceGatewayFilterValue": {
+   "type": "string",
+   "max": 256,
+   "min": 1
+  },
+  "GlobalInferenceGatewayFilters": {
+   "type": "list",
+   "member": {
+    "shape": "GlobalInferenceGatewayFilter"
+   },
+   "max": 10,
+   "min": 0
+  },
+  "GlobalInferenceGatewayId": {
+   "type": "string",
+   "max": 12,
+   "min": 12,
+   "pattern": "[a-z0-9]{12}"
+  },
+  "GlobalInferenceGatewayIdentifier": {
+   "type": "string",
+   "max": 2048,
+   "min": 1
+  },
+  "GlobalInferenceGatewayKubernetesNamespace": {
+   "type": "string",
+   "max": 63,
+   "min": 1,
+   "pattern": "[a-z0-9]([-a-z0-9]*[a-z0-9])?"
+  },
+  "GlobalInferenceGatewayKubernetesResourceName": {
+   "type": "string",
+   "max": 253,
+   "min": 1,
+   "pattern": "[a-z0-9]([-a-z0-9.]*[a-z0-9])?"
+  },
+  "GlobalInferenceGatewayMaxResults": {
+   "type": "integer",
+   "box": true,
+   "max": 100,
+   "min": 1
+  },
+  "GlobalInferenceGatewayMember": {
+   "type": "structure",
+   "required": [
+    "Name",
+    "Namespace",
+    "ClusterArn"
+   ],
+   "members": {
+    "Name": {
+     "shape": "GlobalInferenceGatewayKubernetesResourceName"
+    },
+    "Namespace": {
+     "shape": "GlobalInferenceGatewayKubernetesNamespace"
+    },
+    "ClusterArn": {
+     "shape": "GlobalInferenceGatewayClusterArn"
+    }
+   }
+  },
+  "GlobalInferenceGatewayMemberFilter": {
+   "type": "structure",
+   "required": [
+    "Name",
+    "Value"
+   ],
+   "members": {
+    "Name": {
+     "shape": "GlobalInferenceGatewayMemberFilterName"
+    },
+    "Value": {
+     "shape": "GlobalInferenceGatewayMemberFilterValue"
+    }
+   }
+  },
+  "GlobalInferenceGatewayMemberFilterName": {
+   "type": "string",
+   "enum": [
+    "Status",
+    "ClusterArn"
+   ]
+  },
+  "GlobalInferenceGatewayMemberFilterValue": {
+   "type": "string",
+   "max": 256,
+   "min": 1
+  },
+  "GlobalInferenceGatewayMemberFilters": {
+   "type": "list",
+   "member": {
+    "shape": "GlobalInferenceGatewayMemberFilter"
+   },
+   "max": 10,
+   "min": 0
+  },
+  "GlobalInferenceGatewayMemberStatus": {
+   "type": "string",
+   "enum": [
+    "ADDING",
+    "ACTIVE",
+    "REMOVING",
+    "FAILED"
+   ]
+  },
+  "GlobalInferenceGatewayMemberSummaries": {
+   "type": "list",
+   "member": {
+    "shape": "GlobalInferenceGatewayMemberSummary"
+   },
+   "max": 100,
+   "min": 0
+  },
+  "GlobalInferenceGatewayMemberSummary": {
+   "type": "structure",
+   "required": [
+    "Name",
+    "Namespace",
+    "ClusterArn"
+   ],
+   "members": {
+    "Name": {
+     "shape": "GlobalInferenceGatewayKubernetesResourceName"
+    },
+    "Namespace": {
+     "shape": "GlobalInferenceGatewayKubernetesNamespace"
+    },
+    "ClusterArn": {
+     "shape": "GlobalInferenceGatewayClusterArn"
+    },
+    "Status": {
+     "shape": "GlobalInferenceGatewayMemberStatus"
+    },
+    "FailureReason": {
+     "shape": "GlobalInferenceGatewayFailureReason"
+    }
+   }
+  },
+  "GlobalInferenceGatewayMembers": {
+   "type": "list",
+   "member": {
+    "shape": "GlobalInferenceGatewayMember"
+   },
+   "max": 10,
+   "min": 1
+  },
+  "GlobalInferenceGatewayName": {
+   "type": "string",
+   "max": 63,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9](-*[a-zA-Z0-9]){0,62}"
+  },
+  "GlobalInferenceGatewayNextToken": {
+   "type": "string",
+   "max": 8192,
+   "min": 1
+  },
+  "GlobalInferenceGatewayRouting": {
+   "type": "structure",
+   "required": [
+    "Weights"
+   ],
+   "members": {
+    "Weights": {
+     "shape": "GlobalInferenceGatewayRoutingWeights"
+    }
+   }
+  },
+  "GlobalInferenceGatewayRoutingWeight": {
+   "type": "float",
+   "box": true,
+   "max": 1,
+   "min": 0
+  },
+  "GlobalInferenceGatewayRoutingWeights": {
+   "type": "structure",
+   "members": {
+    "KVHeadroom": {
+     "shape": "GlobalInferenceGatewayRoutingWeight"
+    },
+    "QueueDepth": {
+     "shape": "GlobalInferenceGatewayRoutingWeight"
+    },
+    "RegionProximity": {
+     "shape": "GlobalInferenceGatewayRoutingWeight"
+    },
+    "ErrorRate": {
+     "shape": "GlobalInferenceGatewayRoutingWeight"
+    }
+   }
+  },
+  "GlobalInferenceGatewayStatus": {
+   "type": "string",
+   "enum": [
+    "CREATING",
+    "ACTIVE",
+    "UPDATING",
+    "DELETING",
+    "FAILED"
+   ]
+  },
+  "GlobalInferenceGatewaySummaries": {
+   "type": "list",
+   "member": {
+    "shape": "GlobalInferenceGatewaySummary"
+   },
+   "max": 100,
+   "min": 0
+  },
+  "GlobalInferenceGatewaySummary": {
+   "type": "structure",
+   "required": [
+    "Arn",
+    "Id",
+    "Name",
+    "Status"
+   ],
+   "members": {
+    "Arn": {
+     "shape": "GlobalInferenceGatewayArn"
+    },
+    "Id": {
+     "shape": "GlobalInferenceGatewayId"
+    },
+    "Name": {
+     "shape": "GlobalInferenceGatewayName"
+    },
+    "Status": {
+     "shape": "GlobalInferenceGatewayStatus"
+    },
+    "CreationTime": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "GlobalInferenceGatewayVpcEndpointServiceName": {
+   "type": "string",
+   "max": 1024,
+   "min": 1
   },
   "Group": {
    "type": "string",
@@ -27162,6 +30215,12 @@
     "LastModifiedTime": {
      "shape": "Timestamp"
     },
+    "CreatedBy": {
+     "shape": "UserContext"
+    },
+    "LastModifiedBy": {
+     "shape": "UserContext"
+    },
     "Tags": {
      "shape": "TagList"
     }
@@ -27313,6 +30372,17 @@
     "PendingImport",
     "PendingDelete"
    ]
+  },
+  "HubContentStepMetadata": {
+   "type": "structure",
+   "members": {
+    "HubArn": {
+     "shape": "String2048"
+    },
+    "HubContentArn": {
+     "shape": "String2048"
+    }
+   }
   },
   "HubContentSupportStatus": {
    "type": "string",
@@ -28336,6 +31406,12 @@
    "max": 525600,
    "min": 60
   },
+  "IdleWaitWindowInSecondsValue": {
+   "type": "integer",
+   "box": true,
+   "max": 2160000,
+   "min": 3600
+  },
   "Image": {
    "type": "structure",
    "required": [
@@ -28447,7 +31523,7 @@
    "type": "string",
    "max": 21,
    "min": 7,
-   "pattern": "ami-[0-9a-fA-F]{8,17}|default"
+   "pattern": "(ami-[0-9a-fA-F]{8,17}|default)"
   },
   "ImageName": {
    "type": "string",
@@ -28731,6 +31807,9 @@
     },
     "MaxMemoryRequiredInMb": {
      "shape": "MemoryInMb"
+    },
+    "AcceleratorPartitionType": {
+     "shape": "AcceleratorPartitionType"
     }
    }
   },
@@ -29364,6 +32443,93 @@
    "type": "list",
    "member": {
     "shape": "InferenceRecommendationsJob"
+   }
+  },
+  "InferenceRouterArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 20,
+   "pattern": "arn:aws[a-z-]*:sagemaker:[a-z0-9-]+:[0-9]{12}:inference-router/[a-zA-Z0-9](-*[a-zA-Z0-9]){0,62}"
+  },
+  "InferenceRouterClientToken": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[\\x21-\\x7E]+"
+  },
+  "InferenceRouterMaxTimeInBacklogSeconds": {
+   "type": "integer",
+   "box": true,
+   "max": 21600,
+   "min": 60
+  },
+  "InferenceRouterName": {
+   "type": "string",
+   "max": 63,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9](-*[a-zA-Z0-9]){0,62}"
+  },
+  "InferenceRouterRoutingPreference": {
+   "type": "string",
+   "enum": [
+    "LocalRegionFirst",
+    "InstancePoolOrder"
+   ]
+  },
+  "InferenceRouterS3Uri": {
+   "type": "string",
+   "max": 512,
+   "min": 1,
+   "pattern": "(https|s3)://([^/])/?(.*)"
+  },
+  "InferenceRouterSnsTopicArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 20,
+   "pattern": "arn:aws[a-z-]*:sns:[a-z0-9-]*:[0-9]{12}:[a-zA-Z0-9_.-]+"
+  },
+  "InferenceRouterStatus": {
+   "type": "string",
+   "enum": [
+    "InService",
+    "Creating",
+    "Updating",
+    "Failed",
+    "Deleting"
+   ]
+  },
+  "InferenceRouterStatusReason": {
+   "type": "string",
+   "max": 1024,
+   "min": 0
+  },
+  "InferenceRouterSummary": {
+   "type": "structure",
+   "required": [
+    "InferenceRouterName",
+    "InferenceRouterArn",
+    "CreationTime",
+    "LastModifiedTime"
+   ],
+   "members": {
+    "InferenceRouterName": {
+     "shape": "InferenceRouterName"
+    },
+    "InferenceRouterArn": {
+     "shape": "InferenceRouterArn"
+    },
+    "CreationTime": {
+     "shape": "Timestamp"
+    },
+    "LastModifiedTime": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "InferenceRouterSummaryList": {
+   "type": "list",
+   "member": {
+    "shape": "InferenceRouterSummary"
    }
   },
   "InferenceSpecification": {
@@ -30104,7 +33270,12 @@
    "type": "string",
    "enum": [
     "AgentRFT",
-    "AgentRFTEvaluation"
+    "SyntheticDataGeneration",
+    "DataQualityEvaluation",
+    "AgentRFTEvaluation",
+    "GenAIEvaluation",
+    "GapAnalysis",
+    "DataTransformation"
    ]
   },
   "JobConfigDocument": {
@@ -30174,7 +33345,15 @@
     "Completed",
     "Restarting",
     "Pending",
+    "Generating",
+    "PartialGeneration",
     "Evaluating",
+    "Validating",
+    "Preparing",
+    "Executing",
+    "Publishing",
+    "Finalizing",
+    "Transforming",
     "Deleting",
     "DeleteFailed"
    ]
@@ -30786,6 +33965,428 @@
     "Successful",
     "Failed",
     "InProgress"
+   ]
+  },
+  "LeaderboardArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 20,
+   "pattern": "arn:(aws|aws-cn|aws-us-gov):sagemaker:[a-z0-9-]+:[0-9]{12}:leaderboard/[a-zA-Z0-9/_-]+"
+  },
+  "LeaderboardCandidateConfig": {
+   "type": "structure",
+   "members": {
+    "CustomerModelConfig": {
+     "shape": "LeaderboardCustomerModelConfig"
+    }
+   }
+  },
+  "LeaderboardCandidateDimension": {
+   "type": "structure",
+   "required": [
+    "Key",
+    "Value"
+   ],
+   "members": {
+    "Key": {
+     "shape": "LeaderboardCandidateDimensionKey"
+    },
+    "Value": {
+     "shape": "LeaderboardCandidateDimensionValue"
+    }
+   }
+  },
+  "LeaderboardCandidateDimensionKey": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[A-Z][A-Z0-9_]*"
+  },
+  "LeaderboardCandidateDimensionList": {
+   "type": "list",
+   "member": {
+    "shape": "LeaderboardCandidateDimension"
+   },
+   "max": 50,
+   "min": 0
+  },
+  "LeaderboardCandidateDimensionValue": {
+   "type": "string",
+   "max": 2048,
+   "min": 1,
+   "pattern": "[^|\\s]+"
+  },
+  "LeaderboardCandidateDisplayName": {
+   "type": "string",
+   "max": 256,
+   "min": 0,
+   "pattern": "[\\p{L}\\p{M}\\p{Z}\\p{S}\\p{N}\\p{P}]*"
+  },
+  "LeaderboardCandidateEvaluationResult": {
+   "type": "structure",
+   "members": {
+    "CriterionName": {
+     "shape": "LeaderboardCriterionName"
+    },
+    "Metrics": {
+     "shape": "LeaderboardMetricMap"
+    },
+    "SourceId": {
+     "shape": "LeaderboardSourceId"
+    },
+    "RecordedAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "LeaderboardCandidateEvaluationResultList": {
+   "type": "list",
+   "member": {
+    "shape": "LeaderboardCandidateEvaluationResult"
+   },
+   "max": 100,
+   "min": 1
+  },
+  "LeaderboardCandidateFilters": {
+   "type": "structure",
+   "members": {
+    "DatasetArn": {
+     "shape": "LeaderboardDatasetArn"
+    },
+    "EvalCriteriaArn": {
+     "shape": "LeaderboardEvalCriteriaArn"
+    }
+   }
+  },
+  "LeaderboardCandidateId": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9][a-zA-Z0-9\\-]{0,63}"
+  },
+  "LeaderboardCandidateProducer": {
+   "type": "string",
+   "enum": [
+    "MLFLOW",
+    "EXTERNAL"
+   ]
+  },
+  "LeaderboardCandidateSummary": {
+   "type": "structure",
+   "members": {
+    "CandidateId": {
+     "shape": "LeaderboardCandidateId"
+    },
+    "DisplayName": {
+     "shape": "LeaderboardCandidateDisplayName"
+    },
+    "Labels": {
+     "shape": "LeaderboardLabelMap"
+    },
+    "CandidateConfig": {
+     "shape": "LeaderboardCandidateConfig"
+    },
+    "EvaluationResults": {
+     "shape": "LeaderboardCandidateEvaluationResultList"
+    }
+   }
+  },
+  "LeaderboardCandidateSummaryList": {
+   "type": "list",
+   "member": {
+    "shape": "LeaderboardCandidateSummary"
+   },
+   "max": 100,
+   "min": 0
+  },
+  "LeaderboardClientToken": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9-]+"
+  },
+  "LeaderboardCriterionName": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9][a-zA-Z0-9_\\-]{0,63}"
+  },
+  "LeaderboardCustomerModelConfig": {
+   "type": "structure",
+   "required": [
+    "ModelRef",
+    "EvalCriteriaArn"
+   ],
+   "members": {
+    "ModelRef": {
+     "shape": "LeaderboardModelRef"
+    },
+    "DatasetArn": {
+     "shape": "LeaderboardDatasetArn"
+    },
+    "EvalCriteriaArn": {
+     "shape": "LeaderboardEvalCriteriaArn"
+    },
+    "PromptTemplateArn": {
+     "shape": "LeaderboardPromptTemplateArn"
+    },
+    "Dimensions": {
+     "shape": "LeaderboardCandidateDimensionList"
+    }
+   }
+  },
+  "LeaderboardDatasetArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 8,
+   "pattern": "(arn:aws[a-z\\-]*:sagemaker:[a-z0-9\\-]+:([0-9]{12}|aws):hub-content/[a-zA-Z0-9](-*[a-zA-Z0-9]){0,62}/DataSet/[a-zA-Z0-9](-*[a-zA-Z0-9]){0,63}(/[0-9]{1,4}\\.[0-9]{1,4}\\.[0-9]{1,4})?|s3://[a-z0-9][a-z0-9.\\-]{1,61}[a-z0-9](/[^\\s\\p{Cc}\\p{Cf}]*)?)"
+  },
+  "LeaderboardDescription": {
+   "type": "string",
+   "max": 1024,
+   "min": 0,
+   "pattern": "[\\p{L}\\p{M}\\p{Z}\\p{S}\\p{N}\\p{P}]*"
+  },
+  "LeaderboardEvalCriteriaArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 20,
+   "pattern": "arn:aws[a-z\\-]*:sagemaker:[a-z0-9\\-]+:([0-9]{12}|aws):hub-content/[a-zA-Z0-9](-*[a-zA-Z0-9]){0,62}/JsonDoc/[a-zA-Z0-9](-*[a-zA-Z0-9]){0,63}(/[0-9]{1,4}\\.[0-9]{1,4}\\.[0-9]{1,4})?"
+  },
+  "LeaderboardEvaluationResult": {
+   "type": "structure",
+   "required": [
+    "CriterionName",
+    "Metrics",
+    "RecordedAt"
+   ],
+   "members": {
+    "CriterionName": {
+     "shape": "LeaderboardCriterionName"
+    },
+    "Metrics": {
+     "shape": "LeaderboardMetricMap"
+    },
+    "Producer": {
+     "shape": "LeaderboardCandidateProducer"
+    },
+    "SourceId": {
+     "shape": "LeaderboardSourceId"
+    },
+    "SourceUrl": {
+     "shape": "LeaderboardSourceUrl"
+    },
+    "References": {
+     "shape": "LeaderboardReferenceMap"
+    },
+    "RecordedAt": {
+     "shape": "Timestamp"
+    },
+    "IngestedAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "LeaderboardEvaluationResultList": {
+   "type": "list",
+   "member": {
+    "shape": "LeaderboardEvaluationResult"
+   },
+   "max": 100,
+   "min": 1
+  },
+  "LeaderboardLabelKey": {
+   "type": "string",
+   "max": 128,
+   "min": 1,
+   "pattern": "([\\p{L}\\p{Z}\\p{N}_.:/=+\\-@]*)"
+  },
+  "LeaderboardLabelMap": {
+   "type": "map",
+   "key": {
+    "shape": "LeaderboardLabelKey"
+   },
+   "value": {
+    "shape": "LeaderboardLabelValue"
+   },
+   "max": 50,
+   "min": 0
+  },
+  "LeaderboardLabelValue": {
+   "type": "string",
+   "max": 256,
+   "min": 0,
+   "pattern": "([\\p{L}\\p{Z}\\p{N}_.:/=+\\-@]*)"
+  },
+  "LeaderboardMaxResults": {
+   "type": "integer",
+   "box": true,
+   "max": 100,
+   "min": 1
+  },
+  "LeaderboardMetricMap": {
+   "type": "map",
+   "key": {
+    "shape": "LeaderboardMetricName"
+   },
+   "value": {
+    "shape": "LeaderboardMetricValue"
+   },
+   "max": 100,
+   "min": 1
+  },
+  "LeaderboardMetricName": {
+   "type": "string",
+   "max": 256,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9][a-zA-Z0-9_\\-/:.]{0,255}"
+  },
+  "LeaderboardMetricNameList": {
+   "type": "list",
+   "member": {
+    "shape": "LeaderboardMetricName"
+   },
+   "max": 100,
+   "min": 1
+  },
+  "LeaderboardMetricValue": {
+   "type": "double",
+   "box": true
+  },
+  "LeaderboardModelRef": {
+   "type": "string",
+   "max": 2048,
+   "min": 1,
+   "pattern": "\\S{1,2048}"
+  },
+  "LeaderboardName": {
+   "type": "string",
+   "max": 63,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9](-*[a-zA-Z0-9]){0,62}"
+  },
+  "LeaderboardPromptTemplateArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 20,
+   "pattern": "(arn:aws[a-z\\-]*:sagemaker:[a-z0-9\\-]+:([0-9]{12}|aws):hub-content/[a-zA-Z0-9](-*[a-zA-Z0-9]){0,62}/[a-zA-Z]+/[a-zA-Z0-9](-*[a-zA-Z0-9]){0,63}(/[0-9]{1,4}\\.[0-9]{1,4}\\.[0-9]{1,4})?|arn:aws[a-z\\-]*:bedrock:[a-z0-9\\-]+:[0-9]{12}:prompt/[^\\s\\p{Cc}\\p{Cf}]+)"
+  },
+  "LeaderboardReferenceKey": {
+   "type": "string",
+   "max": 128,
+   "min": 1,
+   "pattern": "([\\p{L}\\p{Z}\\p{N}_.:/=+\\-@]*)"
+  },
+  "LeaderboardReferenceMap": {
+   "type": "map",
+   "key": {
+    "shape": "LeaderboardReferenceKey"
+   },
+   "value": {
+    "shape": "LeaderboardReferenceValue"
+   },
+   "max": 20,
+   "min": 0
+  },
+  "LeaderboardReferenceValue": {
+   "type": "string",
+   "max": 2048,
+   "min": 1,
+   "pattern": "[\\p{L}\\p{M}\\p{Z}\\p{S}\\p{N}\\p{P}]*"
+  },
+  "LeaderboardRequiredMetric": {
+   "type": "structure",
+   "required": [
+    "CriterionName",
+    "MetricNames"
+   ],
+   "members": {
+    "CriterionName": {
+     "shape": "LeaderboardCriterionName"
+    },
+    "MetricNames": {
+     "shape": "LeaderboardMetricNameList"
+    }
+   }
+  },
+  "LeaderboardRequiredMetricList": {
+   "type": "list",
+   "member": {
+    "shape": "LeaderboardRequiredMetric"
+   },
+   "max": 100,
+   "min": 1
+  },
+  "LeaderboardSortBy": {
+   "type": "string",
+   "enum": [
+    "CREATION_TIME",
+    "METRIC"
+   ]
+  },
+  "LeaderboardSortMetric": {
+   "type": "structure",
+   "required": [
+    "CriterionName",
+    "MetricName"
+   ],
+   "members": {
+    "CriterionName": {
+     "shape": "LeaderboardCriterionName"
+    },
+    "MetricName": {
+     "shape": "LeaderboardMetricName"
+    }
+   }
+  },
+  "LeaderboardSortOrder": {
+   "type": "string",
+   "enum": [
+    "ASCENDING",
+    "DESCENDING"
+   ]
+  },
+  "LeaderboardSourceId": {
+   "type": "string",
+   "max": 256,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9][a-zA-Z0-9_\\-]{0,255}"
+  },
+  "LeaderboardSourceUrl": {
+   "type": "string",
+   "max": 2048,
+   "min": 1,
+   "pattern": "https://([^/]+)/?(.*)"
+  },
+  "LeaderboardSummary": {
+   "type": "structure",
+   "members": {
+    "Arn": {
+     "shape": "LeaderboardArn"
+    },
+    "Name": {
+     "shape": "LeaderboardName"
+    },
+    "CreationTime": {
+     "shape": "Timestamp"
+    },
+    "LastModifiedTime": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "LeaderboardSummaryList": {
+   "type": "list",
+   "member": {
+    "shape": "LeaderboardSummary"
+   },
+   "max": 100,
+   "min": 0
+  },
+  "LeaderboardType": {
+   "type": "string",
+   "enum": [
+    "CUSTOMER_MODEL"
    ]
   },
   "LifecycleConfigArns": {
@@ -31402,6 +35003,74 @@
     }
    }
   },
+  "ListCandidatesRequest": {
+   "type": "structure",
+   "required": [
+    "LeaderboardArn"
+   ],
+   "members": {
+    "LeaderboardArn": {
+     "shape": "LeaderboardArn"
+    },
+    "Filters": {
+     "shape": "LeaderboardCandidateFilters"
+    },
+    "SortBy": {
+     "shape": "LeaderboardSortBy"
+    },
+    "SortMetric": {
+     "shape": "LeaderboardSortMetric"
+    },
+    "SortOrder": {
+     "shape": "LeaderboardSortOrder"
+    },
+    "MaxResults": {
+     "shape": "LeaderboardMaxResults"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "ListCandidatesResponse": {
+   "type": "structure",
+   "members": {
+    "Items": {
+     "shape": "LeaderboardCandidateSummaryList"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "ListCapacityReservationsRequest": {
+   "type": "structure",
+   "members": {
+    "MaxResults": {
+     "shape": "MaxResults"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    },
+    "Filters": {
+     "shape": "CapacityReservationFilters"
+    }
+   }
+  },
+  "ListCapacityReservationsResponse": {
+   "type": "structure",
+   "required": [
+    "CapacityReservationSummaries"
+   ],
+   "members": {
+    "CapacityReservationSummaries": {
+     "shape": "CapacityReservationSummaries"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
   "ListClusterEventsRequest": {
    "type": "structure",
    "required": [
@@ -31432,6 +35101,9 @@
     "ResourceType": {
      "shape": "ClusterEventResourceType"
     },
+    "OperationId": {
+     "shape": "ClusterOperationId"
+    },
     "MaxResults": {
      "shape": "ClusterEventMaxResults"
     },
@@ -31448,6 +35120,74 @@
     },
     "Events": {
      "shape": "ClusterEventSummaries"
+    }
+   }
+  },
+  "ListClusterExtensionVersionsRequest": {
+   "type": "structure",
+   "required": [
+    "ExtensionName"
+   ],
+   "members": {
+    "ExtensionName": {
+     "shape": "ExtensionName"
+    },
+    "MaxResults": {
+     "shape": "MaxResults"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "ListClusterExtensionVersionsResponse": {
+   "type": "structure",
+   "required": [
+    "ExtensionVersions"
+   ],
+   "members": {
+    "ExtensionVersions": {
+     "shape": "ExtensionVersionSummaries"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "ListClusterExtensionsRequest": {
+   "type": "structure",
+   "required": [
+    "ClusterArn"
+   ],
+   "members": {
+    "ClusterArn": {
+     "shape": "ClusterArn"
+    },
+    "MaxResults": {
+     "shape": "MaxResults"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    },
+    "CreationTimeAfter": {
+     "shape": "Timestamp"
+    },
+    "CreationTimeBefore": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "ListClusterExtensionsResponse": {
+   "type": "structure",
+   "required": [
+    "Extensions"
+   ],
+   "members": {
+    "Extensions": {
+     "shape": "ExtensionSummaries"
+    },
+    "NextToken": {
+     "shape": "NextToken"
     }
    }
   },
@@ -31497,6 +35237,52 @@
     },
     "ClusterNodeSummaries": {
      "shape": "ClusterNodeSummaries"
+    }
+   }
+  },
+  "ListClusterOperationsRequest": {
+   "type": "structure",
+   "required": [
+    "ClusterName"
+   ],
+   "members": {
+    "ClusterName": {
+     "shape": "ClusterNameOrArn"
+    },
+    "Status": {
+     "shape": "ClusterOperationStatus"
+    },
+    "Type": {
+     "shape": "ClusterOperationType"
+    },
+    "CreationTimeAfter": {
+     "shape": "Timestamp"
+    },
+    "CreationTimeBefore": {
+     "shape": "Timestamp"
+    },
+    "SortBy": {
+     "shape": "ClusterOperationSortBy"
+    },
+    "SortOrder": {
+     "shape": "SortOrder"
+    },
+    "MaxResults": {
+     "shape": "ClusterOperationMaxResults"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "ListClusterOperationsResponse": {
+   "type": "structure",
+   "members": {
+    "NextToken": {
+     "shape": "NextToken"
+    },
+    "ClusterOperationSummaries": {
+     "shape": "ClusterOperationSummaries"
     }
    }
   },
@@ -32252,6 +36038,34 @@
     }
    }
   },
+  "ListGlobalInferenceGatewaysRequest": {
+   "type": "structure",
+   "members": {
+    "Filters": {
+     "shape": "GlobalInferenceGatewayFilters"
+    },
+    "NextToken": {
+     "shape": "GlobalInferenceGatewayNextToken"
+    },
+    "MaxResults": {
+     "shape": "GlobalInferenceGatewayMaxResults"
+    }
+   }
+  },
+  "ListGlobalInferenceGatewaysResponse": {
+   "type": "structure",
+   "required": [
+    "GlobalInferenceGatewaySummaries"
+   ],
+   "members": {
+    "GlobalInferenceGatewaySummaries": {
+     "shape": "GlobalInferenceGatewaySummaries"
+    },
+    "NextToken": {
+     "shape": "GlobalInferenceGatewayNextToken"
+    }
+   }
+  },
   "ListHubContentVersionsRequest": {
    "type": "structure",
    "required": [
@@ -32684,6 +36498,40 @@
     }
    }
   },
+  "ListInferenceGatewaysRequest": {
+   "type": "structure",
+   "required": [
+    "Identifier"
+   ],
+   "members": {
+    "Identifier": {
+     "shape": "GlobalInferenceGatewayIdentifier"
+    },
+    "Filters": {
+     "shape": "GlobalInferenceGatewayMemberFilters"
+    },
+    "NextToken": {
+     "shape": "GlobalInferenceGatewayNextToken"
+    },
+    "MaxResults": {
+     "shape": "GlobalInferenceGatewayMaxResults"
+    }
+   }
+  },
+  "ListInferenceGatewaysResponse": {
+   "type": "structure",
+   "required": [
+    "InferenceGatewaySummaries"
+   ],
+   "members": {
+    "InferenceGatewaySummaries": {
+     "shape": "GlobalInferenceGatewayMemberSummaries"
+    },
+    "NextToken": {
+     "shape": "GlobalInferenceGatewayNextToken"
+    }
+   }
+  },
   "ListInferenceRecommendationsJobStepsRequest": {
    "type": "structure",
    "required": [
@@ -32780,6 +36628,31 @@
     "CreationTime",
     "Status"
    ]
+  },
+  "ListInferenceRoutersInput": {
+   "type": "structure",
+   "members": {
+    "MaxResults": {
+     "shape": "MaxResults"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "ListInferenceRoutersOutput": {
+   "type": "structure",
+   "required": [
+    "InferenceRouters"
+   ],
+   "members": {
+    "InferenceRouters": {
+     "shape": "InferenceRouterSummaryList"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    }
+   }
   },
   "ListJobSchemaVersionsRequest": {
    "type": "structure",
@@ -32959,6 +36832,28 @@
    "members": {
     "LabelingJobSummaryList": {
      "shape": "LabelingJobSummaryList"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "ListLeaderboardsRequest": {
+   "type": "structure",
+   "members": {
+    "MaxResults": {
+     "shape": "LeaderboardMaxResults"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "ListLeaderboardsResponse": {
+   "type": "structure",
+   "members": {
+    "Items": {
+     "shape": "LeaderboardSummaryList"
     },
     "NextToken": {
      "shape": "NextToken"
@@ -33345,6 +37240,81 @@
    "members": {
     "ModelMetadataSummaries": {
      "shape": "ModelMetadataSummaries"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "ListModelMonitorConfigsRequest": {
+   "type": "structure",
+   "required": [
+    "TargetType",
+    "TargetName"
+   ],
+   "members": {
+    "TargetType": {
+     "shape": "ModelMonitorTargetType"
+    },
+    "TargetName": {
+     "shape": "ModelMonitorTargetName"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    },
+    "MaxResults": {
+     "shape": "MaxResults"
+    }
+   }
+  },
+  "ListModelMonitorConfigsResponse": {
+   "type": "structure",
+   "required": [
+    "ModelMonitorConfigSummaries"
+   ],
+   "members": {
+    "ModelMonitorConfigSummaries": {
+     "shape": "ModelMonitorConfigSummaryList"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    }
+   }
+  },
+  "ListModelMonitorExecutionsRequest": {
+   "type": "structure",
+   "required": [
+    "ModelMonitorConfigNameOrArn"
+   ],
+   "members": {
+    "ModelMonitorConfigNameOrArn": {
+     "shape": "ModelMonitorConfigNameOrArn"
+    },
+    "StatusEquals": {
+     "shape": "ModelMonitorExecutionStatus"
+    },
+    "ScheduledAfter": {
+     "shape": "Timestamp"
+    },
+    "ScheduledBefore": {
+     "shape": "Timestamp"
+    },
+    "NextToken": {
+     "shape": "NextToken"
+    },
+    "MaxResults": {
+     "shape": "MaxResults"
+    }
+   }
+  },
+  "ListModelMonitorExecutionsResponse": {
+   "type": "structure",
+   "required": [
+    "ModelMonitorExecutionSummaries"
+   ],
+   "members": {
+    "ModelMonitorExecutionSummaries": {
+     "shape": "ModelMonitorExecutionSummaryList"
     },
     "NextToken": {
      "shape": "NextToken"
@@ -33953,6 +37923,9 @@
     },
     "MaxResults": {
      "shape": "MaxResults"
+    },
+    "PipelineVersionAlias": {
+     "shape": "PipelineVersionAlias"
     }
    }
   },
@@ -34055,6 +38028,9 @@
     },
     "MaxResults": {
      "shape": "MaxResults"
+    },
+    "ManagedBy": {
+     "shape": "PipelineManagedBy"
     }
    }
   },
@@ -34141,6 +38117,9 @@
     },
     "SortOrder": {
      "shape": "ProjectSortOrder"
+    },
+    "ProjectType": {
+     "shape": "ProjectType"
     }
    }
   },
@@ -35331,7 +39310,7 @@
    "type": "string",
    "max": 1,
    "min": 0,
-   "pattern": "1|2"
+   "pattern": "(1|2)"
   },
   "MlFlowResourceArn": {
    "type": "string",
@@ -35370,7 +39349,8 @@
     "HyperPodClusters",
     "RunningInstances",
     "Datasets",
-    "Evaluators"
+    "Evaluators",
+    "Optimizer"
    ]
   },
   "MlflowAppArn": {
@@ -36349,6 +40329,264 @@
      "shape": "Explainability"
     }
    }
+  },
+  "ModelMonitorClientToken": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[\\x21-\\x7E]+"
+  },
+  "ModelMonitorConfigArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 20,
+   "pattern": "arn:aws[a-z\\-]*:sagemaker:[a-z0-9\\-]*:[0-9]{12}:model-monitor-config/\\S+"
+  },
+  "ModelMonitorConfigName": {
+   "type": "string",
+   "max": 128,
+   "min": 1,
+   "pattern": "[a-zA-Z][a-zA-Z0-9-_]{0,127}"
+  },
+  "ModelMonitorConfigNameOrArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 1,
+   "pattern": "(arn:aws[a-z\\-]*:sagemaker:[a-z0-9\\-]*:[0-9]{12}:model-monitor-config/\\S+|[a-zA-Z][a-zA-Z0-9-_]{0,127})"
+  },
+  "ModelMonitorConfigStatus": {
+   "type": "string",
+   "enum": [
+    "Creating",
+    "Active",
+    "Inactive",
+    "Updating",
+    "Deleting",
+    "Failed",
+    "DeleteFailed"
+   ]
+  },
+  "ModelMonitorConfigStatusReason": {
+   "type": "string",
+   "max": 1024,
+   "min": 1
+  },
+  "ModelMonitorConfigSummary": {
+   "type": "structure",
+   "required": [
+    "ModelMonitorConfigArn",
+    "ModelMonitorConfigName",
+    "Status",
+    "Target",
+    "CreatedAt"
+   ],
+   "members": {
+    "ModelMonitorConfigArn": {
+     "shape": "ModelMonitorConfigArn"
+    },
+    "ModelMonitorConfigName": {
+     "shape": "ModelMonitorConfigName"
+    },
+    "Status": {
+     "shape": "ModelMonitorConfigStatus"
+    },
+    "Target": {
+     "shape": "ModelMonitorTarget"
+    },
+    "CreatedAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "ModelMonitorConfigSummaryList": {
+   "type": "list",
+   "member": {
+    "shape": "ModelMonitorConfigSummary"
+   }
+  },
+  "ModelMonitorConfigVersion": {
+   "type": "long",
+   "box": true,
+   "min": 1
+  },
+  "ModelMonitorCriteriaVersion": {
+   "type": "string",
+   "max": 64,
+   "min": 1
+  },
+  "ModelMonitorEvaluatorArn": {
+   "type": "string",
+   "max": 1011,
+   "min": 20
+  },
+  "ModelMonitorExecutionCount": {
+   "type": "long",
+   "box": true,
+   "min": 0
+  },
+  "ModelMonitorExecutionFailureReason": {
+   "type": "string",
+   "max": 1024,
+   "min": 1
+  },
+  "ModelMonitorExecutionReasonCode": {
+   "type": "string",
+   "enum": [
+    "NoTraffic",
+    "MostlyUnparsable",
+    "SpansMissingTraceId",
+    "NoUsableSpans",
+    "TracesIncomplete",
+    "SamplingExcludedAll",
+    "AllUnevaluable",
+    "TraceFormatNotSupported"
+   ]
+  },
+  "ModelMonitorExecutionStatus": {
+   "type": "string",
+   "enum": [
+    "Pending",
+    "InProgress",
+    "Completed",
+    "Failed",
+    "Stopping",
+    "Stopped"
+   ]
+  },
+  "ModelMonitorExecutionSummary": {
+   "type": "structure",
+   "required": [
+    "ScheduledAt",
+    "Status"
+   ],
+   "members": {
+    "ScheduledAt": {
+     "shape": "Timestamp"
+    },
+    "Status": {
+     "shape": "ModelMonitorExecutionStatus"
+    },
+    "StartedAt": {
+     "shape": "Timestamp"
+    },
+    "EndedAt": {
+     "shape": "Timestamp"
+    },
+    "TracesSampled": {
+     "shape": "ModelMonitorExecutionCount"
+    },
+    "ReasonCode": {
+     "shape": "ModelMonitorExecutionReasonCode"
+    }
+   }
+  },
+  "ModelMonitorExecutionSummaryList": {
+   "type": "list",
+   "member": {
+    "shape": "ModelMonitorExecutionSummary"
+   }
+  },
+  "ModelMonitorSampling": {
+   "type": "structure",
+   "required": [
+    "SamplingPercentage"
+   ],
+   "members": {
+    "SamplingPercentage": {
+     "shape": "ModelMonitorSamplingPercentage"
+    },
+    "MaxRecords": {
+     "shape": "ModelMonitorSamplingMaxRecords"
+    }
+   }
+  },
+  "ModelMonitorSamplingMaxRecords": {
+   "type": "integer",
+   "box": true,
+   "max": 5000,
+   "min": 1
+  },
+  "ModelMonitorSamplingPercentage": {
+   "type": "double",
+   "box": true,
+   "max": 100,
+   "min": 0.01
+  },
+  "ModelMonitorScheduleConfig": {
+   "type": "structure",
+   "required": [
+    "ScheduleExpression"
+   ],
+   "members": {
+    "ScheduleExpression": {
+     "shape": "ModelMonitorScheduleConfigScheduleExpressionString"
+    }
+   }
+  },
+  "ModelMonitorScheduleConfigScheduleExpressionString": {
+   "type": "string",
+   "max": 256,
+   "min": 1
+  },
+  "ModelMonitorScorerCount": {
+   "type": "integer",
+   "box": true,
+   "min": 0
+  },
+  "ModelMonitorScorerStat": {
+   "type": "structure",
+   "members": {
+    "EvaluatorArn": {
+     "shape": "ModelMonitorEvaluatorArn"
+    },
+    "ScorerInvocationsRun": {
+     "shape": "ModelMonitorExecutionCount"
+    },
+    "ScorerInvocationsSucceeded": {
+     "shape": "ModelMonitorExecutionCount"
+    },
+    "ScorerInvocationsFailed": {
+     "shape": "ModelMonitorExecutionCount"
+    },
+    "FailureKind": {
+     "shape": "String"
+    }
+   }
+  },
+  "ModelMonitorScorerStatList": {
+   "type": "list",
+   "member": {
+    "shape": "ModelMonitorScorerStat"
+   },
+   "max": 100,
+   "min": 0
+  },
+  "ModelMonitorTarget": {
+   "type": "structure",
+   "required": [
+    "TargetType",
+    "TargetName"
+   ],
+   "members": {
+    "TargetType": {
+     "shape": "ModelMonitorTargetType"
+    },
+    "TargetName": {
+     "shape": "ModelMonitorTargetName"
+    }
+   }
+  },
+  "ModelMonitorTargetName": {
+   "type": "string",
+   "max": 1024,
+   "min": 1
+  },
+  "ModelMonitorTargetType": {
+   "type": "string",
+   "enum": [
+    "SageMakerEndpoint",
+    "BedrockModel"
+   ]
   },
   "ModelName": {
    "type": "string",
@@ -37751,6 +41989,18 @@
     "shape": "MonitoringScheduleSummary"
    }
   },
+  "MonitoringSource": {
+   "type": "structure",
+   "members": {
+    "SageMakerEndpoint": {
+     "shape": "SageMakerEndpointSource"
+    },
+    "BedrockModel": {
+     "shape": "BedrockModelSource"
+    }
+   },
+   "union": true
+  },
   "MonitoringStatisticsResource": {
    "type": "structure",
    "members": {
@@ -37791,6 +42041,150 @@
    "max": 1024,
    "min": 0,
    "pattern": "\\/.*"
+  },
+  "MoveClusterNodeIds": {
+   "type": "list",
+   "member": {
+    "shape": "ClusterNodeId"
+   },
+   "max": 50,
+   "min": 1
+  },
+  "MoveClusterNodeLogicalIds": {
+   "type": "list",
+   "member": {
+    "shape": "ClusterNodeLogicalId"
+   },
+   "max": 50,
+   "min": 1
+  },
+  "MoveClusterNodeLogicalIdsError": {
+   "type": "structure",
+   "required": [
+    "Code",
+    "Message",
+    "NodeLogicalId"
+   ],
+   "members": {
+    "Code": {
+     "shape": "MoveClusterNodesErrorCode"
+    },
+    "Message": {
+     "shape": "String"
+    },
+    "NodeLogicalId": {
+     "shape": "ClusterNodeLogicalId"
+    }
+   }
+  },
+  "MoveClusterNodeLogicalIdsErrorList": {
+   "type": "list",
+   "member": {
+    "shape": "MoveClusterNodeLogicalIdsError"
+   },
+   "max": 50,
+   "min": 1
+  },
+  "MoveClusterNodesError": {
+   "type": "structure",
+   "required": [
+    "Code",
+    "Message",
+    "NodeId"
+   ],
+   "members": {
+    "Code": {
+     "shape": "MoveClusterNodesErrorCode"
+    },
+    "Message": {
+     "shape": "String"
+    },
+    "NodeId": {
+     "shape": "ClusterNodeId"
+    }
+   }
+  },
+  "MoveClusterNodesErrorCode": {
+   "type": "string",
+   "enum": [
+    "NodeIdNotFound",
+    "InvalidNodeStatus",
+    "NodeIdInUse",
+    "NodeInstanceTypeMismatch"
+   ]
+  },
+  "MoveClusterNodesErrorList": {
+   "type": "list",
+   "member": {
+    "shape": "MoveClusterNodesError"
+   },
+   "max": 50,
+   "min": 1
+  },
+  "MoveClusterNodesInstanceCount": {
+   "type": "integer",
+   "box": true,
+   "max": 50,
+   "min": 1
+  },
+  "MoveClusterNodesRequest": {
+   "type": "structure",
+   "required": [
+    "SourceClusterArn",
+    "SourceInstanceGroupName",
+    "TargetClusterArn",
+    "TargetInstanceGroupName"
+   ],
+   "members": {
+    "SourceClusterArn": {
+     "shape": "ClusterArn"
+    },
+    "SourceInstanceGroupName": {
+     "shape": "ClusterInstanceGroupName"
+    },
+    "TargetClusterArn": {
+     "shape": "ClusterArn"
+    },
+    "TargetInstanceGroupName": {
+     "shape": "ClusterInstanceGroupName"
+    },
+    "InstanceCount": {
+     "shape": "MoveClusterNodesInstanceCount"
+    },
+    "NodeIds": {
+     "shape": "MoveClusterNodeIds"
+    },
+    "NodeLogicalIds": {
+     "shape": "MoveClusterNodeLogicalIds"
+    },
+    "ClientToken": {
+     "shape": "MoveClusterNodesRequestClientTokenString",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "MoveClusterNodesRequestClientTokenString": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[\\x21-\\x7E]+"
+  },
+  "MoveClusterNodesResponse": {
+   "type": "structure",
+   "members": {
+    "Successful": {
+     "shape": "MoveClusterNodeIds"
+    },
+    "Failed": {
+     "shape": "MoveClusterNodesErrorList"
+    },
+    "SuccessfulNodeLogicalIds": {
+     "shape": "MoveClusterNodeLogicalIds"
+    },
+    "FailedNodeLogicalIds": {
+     "shape": "MoveClusterNodeLogicalIdsErrorList"
+    }
+   }
   },
   "MultiModelConfig": {
    "type": "structure",
@@ -39158,6 +43552,9 @@
     },
     "RoutingConfig": {
      "shape": "ProductionVariantRoutingConfig"
+    },
+    "AcceleratorPartitionLayouts": {
+     "shape": "AcceleratorPartitionLayouts"
     }
    }
   },
@@ -39494,6 +43891,9 @@
     },
     "ForEach": {
      "shape": "ForEachStepMetadata"
+    },
+    "HubContent": {
+     "shape": "HubContentStepMetadata"
     }
    }
   },
@@ -39517,6 +43917,9 @@
     },
     "PipelineExecutionFailureReason": {
      "shape": "String3072"
+    },
+    "PipelineVersionAliases": {
+     "shape": "PipelineVersionAliasList"
     }
    }
   },
@@ -39538,6 +43941,13 @@
      "shape": "ExperimentEntityName"
     }
    }
+  },
+  "PipelineManagedBy": {
+   "type": "string",
+   "enum": [
+    "AWS",
+    "CUSTOMER"
+   ]
   },
   "PipelineName": {
    "type": "string",
@@ -39636,8 +44046,25 @@
     },
     "LastExecutedPipelineExecutionStatus": {
      "shape": "PipelineExecutionStatus"
+    },
+    "PipelineVersionAliases": {
+     "shape": "PipelineVersionAliasList"
     }
    }
+  },
+  "PipelineVersionAlias": {
+   "type": "string",
+   "max": 128,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9._\\-]{1,128}"
+  },
+  "PipelineVersionAliasList": {
+   "type": "list",
+   "member": {
+    "shape": "PipelineVersionAlias"
+   },
+   "max": 10,
+   "min": 0
   },
   "PipelineVersionDescription": {
    "type": "string",
@@ -39676,6 +44103,9 @@
     },
     "LastExecutionPipelineExecutionArn": {
      "shape": "PipelineExecutionArn"
+    },
+    "PipelineVersionAliases": {
+     "shape": "PipelineVersionAliasList"
     }
    }
   },
@@ -39714,7 +44144,7 @@
    "type": "string",
    "max": 20,
    "min": 0,
-   "pattern": "(notebook-al1-v1|notebook-al2-v1|notebook-al2-v2|notebook-al2-v3|notebook-al2023-v1)"
+   "pattern": "(notebook-al1-v1|notebook-al2-v1|notebook-al2-v2|notebook-al2-v3|notebook-al2023-v1|notebook-al2023-v2)"
   },
   "PolicyString": {
    "type": "string",
@@ -40531,8 +44961,19 @@
     },
     "CapacityReservationConfig": {
      "shape": "ProductionVariantCapacityReservationConfig"
+    },
+    "AcceleratorPartitionLayouts": {
+     "shape": "ProductionVariantAcceleratorPartitionLayoutsList"
     }
    }
+  },
+  "ProductionVariantAcceleratorPartitionLayoutsList": {
+   "type": "list",
+   "member": {
+    "shape": "AcceleratorPartitionLayout"
+   },
+   "max": 32,
+   "min": 1
   },
   "ProductionVariantAcceleratorType": {
    "type": "string",
@@ -41055,6 +45496,9 @@
     },
     "CapacityReservationConfig": {
      "shape": "ProductionVariantCapacityReservationSummary"
+    },
+    "AcceleratorPartitionLayouts": {
+     "shape": "AcceleratorPartitionLayouts"
     }
    }
   },
@@ -41243,6 +45687,12 @@
     },
     "LastModifiedBy": {
      "shape": "UserContext"
+    },
+    "ProjectType": {
+     "shape": "ProjectType"
+    },
+    "ProjectConfigDetails": {
+     "shape": "ProjectConfigDetails"
     }
    }
   },
@@ -41251,6 +45701,34 @@
    "max": 2048,
    "min": 1,
    "pattern": "arn:aws[a-z\\-]*:sagemaker:[a-z0-9\\-]{9,16}:[0-9]{12}:project/[\\S]{1,2048}"
+  },
+  "ProjectConfig": {
+   "type": "structure",
+   "members": {
+    "RepositoryConfig": {
+     "shape": "RepositoryConfig"
+    },
+    "LeaderboardArn": {
+     "shape": "LeaderboardArn"
+    }
+   }
+  },
+  "ProjectConfigDetails": {
+   "type": "structure",
+   "members": {
+    "RepositoryConfig": {
+     "shape": "RepositoryConfig"
+    },
+    "RepositoryUrl": {
+     "shape": "ProjectRepositoryUrl"
+    },
+    "LeaderboardArn": {
+     "shape": "LeaderboardArn"
+    },
+    "StatusMessage": {
+     "shape": "ProjectStatusMessage"
+    }
+   }
   },
   "ProjectEntityName": {
    "type": "string",
@@ -41263,6 +45741,11 @@
    "max": 20,
    "min": 1,
    "pattern": "[a-zA-Z0-9](-*[a-zA-Z0-9])*"
+  },
+  "ProjectRepositoryUrl": {
+   "type": "string",
+   "max": 2048,
+   "min": 1
   },
   "ProjectSortBy": {
    "type": "string",
@@ -41293,6 +45776,11 @@
     "UpdateFailed"
    ]
   },
+  "ProjectStatusMessage": {
+   "type": "string",
+   "max": 1024,
+   "min": 0
+  },
   "ProjectSummary": {
    "type": "structure",
    "required": [
@@ -41320,6 +45808,9 @@
     },
     "ProjectStatus": {
      "shape": "ProjectStatus"
+    },
+    "ProjectType": {
+     "shape": "ProjectType"
     }
    }
   },
@@ -41328,6 +45819,13 @@
    "member": {
     "shape": "ProjectSummary"
    }
+  },
+  "ProjectType": {
+   "type": "string",
+   "enum": [
+    "CLASSIC",
+    "STANDARD"
+   ]
   },
   "PropertyNameHint": {
    "type": "string",
@@ -41398,6 +45896,29 @@
    "members": {
     "AmountInUsd": {
      "shape": "USD"
+    }
+   }
+  },
+  "PutEndpointPolicyRequest": {
+   "type": "structure",
+   "required": [
+    "EndpointName",
+    "ResourcePolicy"
+   ],
+   "members": {
+    "EndpointName": {
+     "shape": "EndpointName"
+    },
+    "ResourcePolicy": {
+     "shape": "EndpointPolicyDocument"
+    }
+   }
+  },
+  "PutEndpointPolicyResponse": {
+   "type": "structure",
+   "members": {
+    "EndpointArn": {
+     "shape": "EndpointArn"
     }
    }
   },
@@ -41514,6 +46035,10 @@
      "shape": "Direction"
     },
     "IncludeEdges": {
+     "shape": "Boolean",
+     "box": true
+    },
+    "IncludeSource": {
      "shape": "Boolean",
      "box": true
     },
@@ -42220,6 +46745,55 @@
     }
    }
   },
+  "RemoveInferenceGatewayRequest": {
+   "type": "structure",
+   "required": [
+    "Identifier",
+    "ClusterArn",
+    "Namespace",
+    "Name"
+   ],
+   "members": {
+    "Identifier": {
+     "shape": "GlobalInferenceGatewayIdentifier"
+    },
+    "ClusterArn": {
+     "shape": "GlobalInferenceGatewayClusterArn"
+    },
+    "Namespace": {
+     "shape": "GlobalInferenceGatewayKubernetesNamespace"
+    },
+    "Name": {
+     "shape": "GlobalInferenceGatewayKubernetesResourceName"
+    }
+   }
+  },
+  "RemoveInferenceGatewayResponse": {
+   "type": "structure",
+   "required": [
+    "Arn",
+    "Id",
+    "Name",
+    "Gateway"
+   ],
+   "members": {
+    "Arn": {
+     "shape": "GlobalInferenceGatewayArn"
+    },
+    "Id": {
+     "shape": "GlobalInferenceGatewayId"
+    },
+    "Name": {
+     "shape": "GlobalInferenceGatewayName"
+    },
+    "Gateway": {
+     "shape": "GlobalInferenceGatewayMember"
+    },
+    "Status": {
+     "shape": "GlobalInferenceGatewayMemberStatus"
+    }
+   }
+  },
   "RenderUiTemplateRequest": {
    "type": "structure",
    "required": [
@@ -42303,6 +46877,14 @@
    "members": {
     "RepositoryCredentialsProviderArn": {
      "shape": "RepositoryCredentialsProviderArn"
+    }
+   }
+  },
+  "RepositoryConfig": {
+   "type": "structure",
+   "members": {
+    "CodeCommitConfig": {
+     "shape": "CodeCommitConfig"
     }
    }
   },
@@ -42499,6 +47081,15 @@
      "shape": "AutoMLJobCompletionCriteria"
     }
    }
+  },
+  "ResourceAlreadyExists": {
+   "type": "structure",
+   "members": {
+    "Message": {
+     "shape": "FailureReason"
+    }
+   },
+   "exception": true
   },
   "ResourceArn": {
    "type": "string",
@@ -42899,13 +47490,111 @@
     "Disabled"
    ]
   },
+  "RoutingStatus": {
+   "type": "string",
+   "enum": [
+    "Routable",
+    "Unroutable",
+    "Unknown"
+   ]
+  },
   "RoutingStrategy": {
    "type": "string",
    "enum": [
     "LEAST_OUTSTANDING_REQUESTS",
     "RANDOM",
-    "PREFIX_AWARE"
+    "PREFIX_AWARE",
+    "KV_AWARE"
    ]
+  },
+  "RoutingTarget": {
+   "type": "structure",
+   "required": [
+    "Name",
+    "Destinations"
+   ],
+   "members": {
+    "Name": {
+     "shape": "RoutingTargetName"
+    },
+    "Destinations": {
+     "shape": "DestinationList"
+    },
+    "AsyncInferenceConfig": {
+     "shape": "RoutingTargetAsyncInferenceConfig"
+    },
+    "RoutingPreference": {
+     "shape": "InferenceRouterRoutingPreference"
+    }
+   }
+  },
+  "RoutingTargetAsyncInferenceClientConfig": {
+   "type": "structure",
+   "members": {
+    "MaxTimeInBacklogSeconds": {
+     "shape": "InferenceRouterMaxTimeInBacklogSeconds"
+    }
+   }
+  },
+  "RoutingTargetAsyncInferenceConfig": {
+   "type": "structure",
+   "required": [
+    "OutputConfig"
+   ],
+   "members": {
+    "OutputConfig": {
+     "shape": "RoutingTargetAsyncInferenceOutputConfig"
+    },
+    "ClientConfig": {
+     "shape": "RoutingTargetAsyncInferenceClientConfig"
+    }
+   }
+  },
+  "RoutingTargetAsyncInferenceNotificationConfig": {
+   "type": "structure",
+   "members": {
+    "SuccessTopic": {
+     "shape": "InferenceRouterSnsTopicArn"
+    },
+    "ErrorTopic": {
+     "shape": "InferenceRouterSnsTopicArn"
+    }
+   }
+  },
+  "RoutingTargetAsyncInferenceOutputConfig": {
+   "type": "structure",
+   "required": [
+    "S3OutputPath",
+    "S3FailurePath"
+   ],
+   "members": {
+    "S3OutputPath": {
+     "shape": "InferenceRouterS3Uri"
+    },
+    "S3FailurePath": {
+     "shape": "InferenceRouterS3Uri"
+    },
+    "KmsKeyId": {
+     "shape": "KmsKeyId"
+    },
+    "NotificationConfig": {
+     "shape": "RoutingTargetAsyncInferenceNotificationConfig"
+    }
+   }
+  },
+  "RoutingTargetList": {
+   "type": "list",
+   "member": {
+    "shape": "RoutingTarget"
+   },
+   "max": 20,
+   "min": 1
+  },
+  "RoutingTargetName": {
+   "type": "string",
+   "max": 63,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9](-*[a-zA-Z0-9]){0,62}"
   },
   "RuleConfigurationName": {
    "type": "string",
@@ -43095,6 +47784,35 @@
    "max": 1024,
    "min": 0,
    "pattern": "(https|s3)://([^/]+)/?(.*)"
+  },
+  "SageMakerCapacityReservationId": {
+   "type": "string",
+   "pattern": "smcr-[0-9a-z]{12}"
+  },
+  "SageMakerEndpointSource": {
+   "type": "structure",
+   "required": [
+    "EndpointName"
+   ],
+   "members": {
+    "EndpointName": {
+     "shape": "SageMakerEndpointSourceEndpointNameString"
+    },
+    "VariantName": {
+     "shape": "SageMakerEndpointSourceVariantNameString"
+    }
+   }
+  },
+  "SageMakerEndpointSourceEndpointNameString": {
+   "type": "string",
+   "max": 63,
+   "min": 1,
+   "pattern": "[a-zA-Z0-9](-*[a-zA-Z0-9]){0,62}"
+  },
+  "SageMakerEndpointSourceVariantNameString": {
+   "type": "string",
+   "max": 63,
+   "min": 1
   },
   "SageMakerImageName": {
    "type": "string",
@@ -43919,7 +48637,8 @@
     "Succeeded",
     "Failed",
     "RollbackInProgress",
-    "RollbackComplete"
+    "RollbackComplete",
+    "PartiallySucceeded"
    ]
   },
   "SortActionsBy": {
@@ -44490,6 +49209,12 @@
     },
     "MlflowExperimentName": {
      "shape": "MlflowExperimentEntityName"
+    },
+    "PipelineVersionAlias": {
+     "shape": "PipelineVersionAlias"
+    },
+    "RoleArn": {
+     "shape": "RoleArn"
     }
    }
   },
@@ -45695,6 +50420,27 @@
    "type": "long",
    "box": true,
    "min": 0
+  },
+  "TracingConfig": {
+   "type": "structure",
+   "required": [
+    "EnableTracing",
+    "InitialSamplingPercentage"
+   ],
+   "members": {
+    "EnableTracing": {
+     "shape": "EnableTracing"
+    },
+    "InitialSamplingPercentage": {
+     "shape": "SamplingPercentage"
+    },
+    "LargePayloadDeliveryS3Uri": {
+     "shape": "DestinationS3Uri"
+    },
+    "KmsKeyId": {
+     "shape": "KmsKeyId"
+    }
+   }
   },
   "TrackingServerArn": {
    "type": "string",
@@ -48201,6 +52947,48 @@
     }
    }
   },
+  "UpdateClusterExtensionRequest": {
+   "type": "structure",
+   "required": [
+    "ClusterArn",
+    "ExtensionArn"
+   ],
+   "members": {
+    "ClusterArn": {
+     "shape": "ClusterArn"
+    },
+    "ExtensionArn": {
+     "shape": "ExtensionArn"
+    },
+    "ExtensionVersion": {
+     "shape": "ExtensionVersion"
+    },
+    "ConfigurationValues": {
+     "shape": "ExtensionConfigurationValues"
+    },
+    "ClientToken": {
+     "shape": "UpdateClusterExtensionRequestClientTokenString",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "UpdateClusterExtensionRequestClientTokenString": {
+   "type": "string",
+   "max": 64,
+   "min": 0,
+   "pattern": "[\\x21-\\x7E]+"
+  },
+  "UpdateClusterExtensionResponse": {
+   "type": "structure",
+   "required": [
+    "ExtensionArn"
+   ],
+   "members": {
+    "ExtensionArn": {
+     "shape": "ExtensionArn"
+    }
+   }
+  },
   "UpdateClusterRequest": {
    "type": "structure",
    "required": [
@@ -48672,6 +53460,47 @@
     }
    }
   },
+  "UpdateGlobalInferenceGatewayRequest": {
+   "type": "structure",
+   "required": [
+    "Identifier",
+    "Routing"
+   ],
+   "members": {
+    "Identifier": {
+     "shape": "GlobalInferenceGatewayIdentifier"
+    },
+    "Routing": {
+     "shape": "GlobalInferenceGatewayRouting"
+    }
+   }
+  },
+  "UpdateGlobalInferenceGatewayResponse": {
+   "type": "structure",
+   "required": [
+    "Arn",
+    "Id",
+    "Name",
+    "Status"
+   ],
+   "members": {
+    "Arn": {
+     "shape": "GlobalInferenceGatewayArn"
+    },
+    "Id": {
+     "shape": "GlobalInferenceGatewayId"
+    },
+    "Name": {
+     "shape": "GlobalInferenceGatewayName"
+    },
+    "Status": {
+     "shape": "GlobalInferenceGatewayStatus"
+    },
+    "Routing": {
+     "shape": "GlobalInferenceGatewayRouting"
+    }
+   }
+  },
   "UpdateHubContentReferenceRequest": {
    "type": "structure",
    "required": [
@@ -48974,6 +53803,32 @@
     }
    }
   },
+  "UpdateInferenceRouterInput": {
+   "type": "structure",
+   "required": [
+    "InferenceRouterName",
+    "RoutingTargets"
+   ],
+   "members": {
+    "InferenceRouterName": {
+     "shape": "InferenceRouterName"
+    },
+    "RoutingTargets": {
+     "shape": "RoutingTargetList"
+    }
+   }
+  },
+  "UpdateInferenceRouterOutput": {
+   "type": "structure",
+   "required": [
+    "InferenceRouterArn"
+   ],
+   "members": {
+    "InferenceRouterArn": {
+     "shape": "InferenceRouterArn"
+    }
+   }
+  },
   "UpdateMlflowAppRequest": {
    "type": "structure",
    "required": [
@@ -49000,6 +53855,9 @@
     },
     "AccountDefaultStatus": {
      "shape": "AccountDefaultStatus"
+    },
+    "AccessControlConfiguration": {
+     "shape": "AccessControlConfiguration"
     }
    }
   },
@@ -49075,6 +53933,51 @@
    "members": {
     "ModelCardArn": {
      "shape": "ModelCardArn"
+    }
+   }
+  },
+  "UpdateModelMonitorConfigRequest": {
+   "type": "structure",
+   "required": [
+    "ModelMonitorConfigNameOrArn"
+   ],
+   "members": {
+    "ModelMonitorConfigNameOrArn": {
+     "shape": "ModelMonitorConfigNameOrArn"
+    },
+    "EvaluationConfig": {
+     "shape": "EvaluationConfig"
+    },
+    "ScheduleConfig": {
+     "shape": "ModelMonitorScheduleConfig"
+    },
+    "RoleArn": {
+     "shape": "RoleArn"
+    },
+    "Enabled": {
+     "shape": "Boolean",
+     "box": true
+    },
+    "ClientToken": {
+     "shape": "ModelMonitorClientToken",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "UpdateModelMonitorConfigResponse": {
+   "type": "structure",
+   "required": [
+    "ModelMonitorConfigArn"
+   ],
+   "members": {
+    "ModelMonitorConfigArn": {
+     "shape": "ModelMonitorConfigArn"
+    },
+    "Version": {
+     "shape": "ModelMonitorConfigVersion"
+    },
+    "Status": {
+     "shape": "ModelMonitorConfigStatus"
     }
    }
   },
@@ -49387,6 +54290,9 @@
     },
     "ParallelismConfiguration": {
      "shape": "ParallelismConfiguration"
+    },
+    "PipelineVersionAliases": {
+     "shape": "PipelineVersionAliasList"
     }
    }
   },
@@ -49419,6 +54325,9 @@
     },
     "PipelineVersionDescription": {
      "shape": "PipelineVersionDescription"
+    },
+    "PipelineVersionAliasOperations": {
+     "shape": "AliasOperations"
     }
    }
   },
@@ -49989,6 +54898,17 @@
     },
     "LineageType": {
      "shape": "LineageType"
+    },
+    "Source": {
+     "shape": "VertexSource"
+    }
+   }
+  },
+  "VertexSource": {
+   "type": "structure",
+   "members": {
+    "SourceUri": {
+     "shape": "String2048"
     }
    }
   },

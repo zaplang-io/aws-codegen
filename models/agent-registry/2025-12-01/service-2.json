@@ -3,7 +3,8 @@
  "metadata": {
   "apiVersion": "2025-12-01",
   "auth": [
-   "aws.auth#sigv4"
+   "aws.auth#sigv4",
+   "smithy.api#httpBearerAuth"
   ],
   "endpointPrefix": "agent-registry",
   "protocol": "rest-json",
@@ -49,7 +50,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   },
   "ListDiscoverableRegistryRecords": {
    "name": "ListDiscoverableRegistryRecords",
@@ -118,7 +120,8 @@
     {
      "shape": "ValidationException"
     }
-   ]
+   ],
+   "readonly": true
   }
  },
  "shapes": {
@@ -263,6 +266,29 @@
     }
    }
   },
+  "BotCategory": {
+   "type": "string",
+   "enum": [
+    "advertising",
+    "archiver",
+    "content_fetcher",
+    "email_client",
+    "http_library",
+    "link_checker",
+    "miscellaneous",
+    "monitoring",
+    "page_preview",
+    "scraping_framework",
+    "search_engine",
+    "security",
+    "seo",
+    "social_media",
+    "ai_training",
+    "ai_search",
+    "ai_assistant",
+    "ai_content_optimization"
+   ]
+  },
   "CustomDescriptor": {
    "type": "structure",
    "members": {
@@ -321,7 +347,7 @@
    "type": "string",
    "max": 2048,
    "min": 1,
-   "pattern": "https://.*"
+   "pattern": "(https|s3)://.*"
   },
   "DescriptorTypeList": {
    "type": "list",
@@ -351,6 +377,9 @@
     },
     "agui": {
      "shape": "AgUiDescriptor"
+    },
+    "signatureAgentCard": {
+     "shape": "SignatureAgentCardDescriptor"
     }
    }
   },
@@ -541,6 +570,12 @@
    "min": 1,
    "pattern": "[\\s\\S]+"
   },
+  "PresignedDownloadUrl": {
+   "type": "string",
+   "max": 4096,
+   "min": 1,
+   "sensitive": true
+  },
   "RecordIdentifier": {
    "type": "string",
    "max": 2048,
@@ -554,7 +589,8 @@
     "AGENT",
     "CUSTOM",
     "SKILL",
-    "GATEWAY"
+    "GATEWAY",
+    "WEB_BOT"
    ]
   },
   "RegistryArn": {
@@ -574,6 +610,17 @@
    "max": 2048,
    "min": 1,
    "pattern": "arn:aws(-[^:]+)?:agent-registry:[a-z0-9-]+:[0-9]{12}:registry/[a-zA-Z0-9]{12,16}/record/[a-zA-Z0-9]{12}"
+  },
+  "RegistryRecordArtifactDownload": {
+   "type": "structure",
+   "members": {
+    "sha256": {
+     "shape": "Sha256Hash"
+    },
+    "downloadUrl": {
+     "shape": "PresignedDownloadUrl"
+    }
+   }
   },
   "RegistryRecordDisplayName": {
    "type": "string",
@@ -633,7 +680,9 @@
     "CREATING",
     "UPDATING",
     "CREATE_FAILED",
-    "UPDATE_FAILED"
+    "UPDATE_FAILED",
+    "CREATE_PENDING_AUTH",
+    "UPDATE_PENDING_AUTH"
    ]
   },
   "RegistryRecordSummary": {
@@ -689,6 +738,9 @@
     },
     "customMetadata": {
      "shape": "CustomMetadataDocument"
+    },
+    "artifact": {
+     "shape": "RegistryRecordArtifactDownload"
     }
    }
   },
@@ -758,13 +810,24 @@
     },
     "filters": {
      "shape": "MetadataFilterExpression"
+    },
+    "searchType": {
+     "shape": "SearchType"
+    },
+    "nextToken": {
+     "shape": "SearchDiscoverableRegistryRecordsRequestNextTokenString"
     }
    }
   },
   "SearchDiscoverableRegistryRecordsRequestMaxResultsInteger": {
    "type": "integer",
    "box": true,
-   "max": 20,
+   "max": 50,
+   "min": 1
+  },
+  "SearchDiscoverableRegistryRecordsRequestNextTokenString": {
+   "type": "string",
+   "max": 4096,
    "min": 1
   },
   "SearchDiscoverableRegistryRecordsRequestRegistryIdsList": {
@@ -783,6 +846,12 @@
    "members": {
     "registryRecords": {
      "shape": "RegistryRecordSummaryList"
+    },
+    "searchType": {
+     "shape": "SearchType"
+    },
+    "nextToken": {
+     "shape": "String"
     }
    }
   },
@@ -791,6 +860,45 @@
    "max": 256,
    "min": 0,
    "sensitive": true
+  },
+  "SearchType": {
+   "type": "string",
+   "enum": [
+    "HYBRID",
+    "SEMANTIC",
+    "KEYWORD"
+   ]
+  },
+  "Sha256Hash": {
+   "type": "string",
+   "max": 64,
+   "min": 64,
+   "pattern": "[0-9a-f]{64}"
+  },
+  "SignatureAgentCardAdditionalData": {
+   "type": "structure",
+   "members": {
+    "category": {
+     "shape": "BotCategory"
+    }
+   }
+  },
+  "SignatureAgentCardDescriptor": {
+   "type": "structure",
+   "members": {
+    "data": {
+     "shape": "DescriptorData"
+    },
+    "dataSchemaVersion": {
+     "shape": "DataSchemaVersion"
+    },
+    "source": {
+     "shape": "DescriptorSource"
+    },
+    "additionalData": {
+     "shape": "SignatureAgentCardAdditionalData"
+    }
+   }
   },
   "String": {
    "type": "string"
@@ -872,7 +980,8 @@
     "FieldValidationFailed",
     "IdempotentParameterMismatchException",
     "EventInOtherSession",
-    "ResourceConflict"
+    "ResourceConflict",
+    "UnsupportedInRegion"
    ]
   }
  }

@@ -14,9 +14,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (v0, awsJson only): 59 operations — 57 with a generated method,
+# Coverage (v0, awsJson only): 64 operations — 62 with a generated method,
 #   2 skipped (input has a non-string-keyed map or free-form document member).
-#   292 structs (162 @derive(Json)), 44 enums, 20 error variants.
+#   324 structs (177 @derive(Json)), 50 enums, 20 error variants.
 #   0 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -52,13 +52,22 @@ enum ActionValue:
 
 @derive(Json)
 @json(open)
+enum AnalyticsMode:
+    CROSS_REGION
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum AssociatedResourceType:
     CLOUDFRONT
     API_GATEWAY
     COGNITO_USER_POOL
     APP_RUNNER_SERVICE
     VERIFIED_ACCESS_INSTANCE
+    ELB_PROXY
     AGENTCORE_GATEWAY
+    APPLICATION_LOAD_BALANCER
     Unknown(str value)
 
 @derive(Json)
@@ -87,6 +96,21 @@ enum ComparisonOperator:
     LT
     GE
     GT
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum Confidence:
+    LOW
+    MEDIUM
+    HIGH
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ConnectedAccountChain:
+    BASE
+    SOLANA
     Unknown(str value)
 
 @derive(Json)
@@ -360,6 +384,30 @@ enum DataProtectionAction:
 
 @derive(Json)
 @json(open)
+enum EventFilterKey:
+    EVENT_CATEGORY
+    RESOURCE_ARN
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum EventSortBy:
+    START_TIME
+    END_TIME
+    CONFIDENCE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum EventStatus:
+    EVENT_STARTED
+    EVENT_IN_PROGRESS
+    EVENT_COMPLETED
+    EVENT_ENDED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum FailureReason:
     TOKEN_MISSING
     TOKEN_EXPIRED
@@ -565,6 +613,9 @@ enum ParameterExceptionField:
     PRICE_AMOUNT
     PAYMENT_NETWORK
     PRE_PARSE_TEXT_TRANSFORMATION
+    CHALLENGE_JAVASCRIPT_SDK_INJECTION_CONFIG
+    BEDROCK_GUARDRAILS
+    ROLE_ARN
     Unknown(str value)
 
 @derive(Json)
@@ -635,6 +686,7 @@ enum ResourceType:
     APP_RUNNER_SERVICE
     VERIFIED_ACCESS_INSTANCE
     AMPLIFY
+    ELB_PROXY
     AGENTCORE_GATEWAY
     Unknown(str value)
 
@@ -691,6 +743,7 @@ enum SettlementStatus:
 @derive(Json)
 @json(open)
 enum SizeInspectionLimit:
+    KB_8
     KB_16
     KB_32
     KB_48
@@ -775,6 +828,10 @@ struct AWSManagedRulesACFPRuleSet:
     Optional[ResponseInspection] ResponseInspection
     Optional[bool] EnableRegexInPath
 
+@derive(Json)
+struct AWSManagedRulesAISecurityRuleSet:
+    BedrockGuardrails BedrockGuardrails
+
 # no @derive(Json): member(s) ResponseInspection: ResponseInspection not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -820,11 +877,44 @@ struct AllQueryArguments:
 struct AllowAction:
     Optional[CustomRequestHandling] CustomRequestHandling
 
+@derive(Json)
+struct AnalyticsConfig:
+    AnalyticsMode Mode
+
 # no @derive(Json): member(s) Statements: list[Statement] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct AndStatement:
     list[Statement] Statements
+
+# no @derive(Json): member(s) Domains: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ApiPattern:
+    Optional[str] Method
+    Optional[str] PathPattern
+    Optional[int64] Port
+    Optional[list[str]] Domains
+
+# no @derive(Json): member(s) Domains: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ApiPatternFilter:
+    Optional[str] Method
+    Optional[str] PathPattern
+    Optional[int64] Port
+    Optional[list[str]] Domains
+
+# no @derive(Json): member(s) ApiPatterns: list[ApiPattern], EventActors: list[EventActorReference], Timeline: list[EventTimelineEntry] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ApiSecurityEventDetail:
+    Optional[str] Label
+    Optional[str] Category
+    Optional[Confidence] Confidence
+    Optional[list[ApiPattern]] ApiPatterns
+    Optional[list[EventActorReference]] EventActors
+    Optional[list[EventTimelineEntry]] Timeline
 
 # no @derive(Json): member(s) Values: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -856,11 +946,26 @@ struct AssociateWebACLResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
-# no @derive(Json): member(s) RequestBody: dict[AssociatedResourceType, RequestBodyAssociatedResourceTypeConfig] not derivable (list/map collections);
+# no @derive(Json): member(s) RequestBody: dict[AssociatedResourceType, RequestBodyAssociatedResourceTypeConfig], ChallengeJavascriptSdkInjection: dict[AssociatedResourceType, ChallengeJavascriptSdkInjectionConfig] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct AssociationConfig:
     Optional[dict[AssociatedResourceType, RequestBodyAssociatedResourceTypeConfig]] RequestBody
+    Optional[dict[AssociatedResourceType, ChallengeJavascriptSdkInjectionConfig]] ChallengeJavascriptSdkInjection
+
+@derive(Json)
+struct BedrockGuardrails:
+    Optional[DisableBedrockGuardrails] Disable
+    Optional[BedrockGuardrailsRequestOnly] ProtectRequestOnly
+    Optional[BedrockGuardrailsRequestAndResponse] ProtectRequestAndResponse
+
+@derive(Json)
+struct BedrockGuardrailsRequestAndResponse:
+    str RoleArn
+
+@derive(Json)
+struct BedrockGuardrailsRequestOnly:
+    str RoleArn
 
 # no @derive(Json): member(s) CustomResponse: CustomResponse not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -915,6 +1020,11 @@ struct ChallengeConfig:
     Optional[ImmunityTimeProperty] ImmunityTimeProperty
 
 @derive(Json)
+struct ChallengeJavascriptSdkInjectionConfig:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
 struct ChallengeResponse:
     Optional[int64] ResponseCode
     Optional[int64] SolveTimestamp
@@ -949,6 +1059,25 @@ struct ClientSideActionConfig:
 struct Condition:
     Optional[ActionCondition] ActionCondition
     Optional[LabelNameCondition] LabelNameCondition
+
+# no @derive(Json): member(s) Prices: list[ConnectedAccountPrice] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ConnectedAccountChainConfig:
+    ConnectedAccountChain Chain
+    list[ConnectedAccountPrice] Prices
+
+# no @derive(Json): member(s) PaymentNetworks: list[ConnectedAccountChainConfig] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ConnectedAccountConfig:
+    str ConnectedAccountArn
+    list[ConnectedAccountChainConfig] PaymentNetworks
+
+@derive(Json)
+struct ConnectedAccountPrice:
+    str Amount
+    str Currency
 
 # no @derive(Json): member(s) IncludedCookies: list[str], ExcludedCookies: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1050,6 +1179,7 @@ struct CreateWebACLRequest:
     Optional[OnSourceDDoSProtectionConfig] OnSourceDDoSProtectionConfig
     Optional[ApplicationConfig] ApplicationConfig
     Optional[MonetizationConfig] MonetizationConfig
+    Optional[AnalyticsConfig] AnalyticsConfig
 
 @derive(Json)
 struct CreateWebACLResponse:
@@ -1245,6 +1375,11 @@ struct DescribeManagedRuleGroupResponse:
     Optional[list[LabelSummary]] ConsumedLabels
 
 @derive(Json)
+struct DisableBedrockGuardrails:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
 struct DisallowedFeature:
     Optional[str] Feature
     Optional[str] RequiredPricingPlan
@@ -1261,6 +1396,81 @@ struct DisassociateWebACLResponse:
 @derive(Json)
 struct EmailField:
     str Identifier
+
+@derive(Json)
+struct EventActorChange:
+    Optional[DateTime] ChangeTime
+    Optional[str] ClientIp
+    Optional[str] TlsFingerprint
+    Optional[str] Asn
+    Optional[str] AsnOrganization
+    Optional[str] Country
+
+# no @derive(Json): member(s) Events: list[RelatedEvent], Changes: list[EventActorChange] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct EventActorDetail:
+    EventActorDetailSummary Summary
+    Optional[list[RelatedEvent]] Events
+    Optional[list[EventActorChange]] Changes
+
+@derive(Json)
+struct EventActorDetailSummary:
+    str EventActorId
+    Optional[str] ClientIp
+    Optional[str] TlsFingerprint
+    Optional[str] Asn
+    Optional[str] AsnOrganization
+    Optional[str] Country
+    Optional[str] AuthFingerprint
+    Optional[DateTime] CreatedAt
+
+@derive(Json)
+struct EventActorReference:
+    Optional[str] EventActorId
+    Optional[str] EventActorValue
+
+@derive(Json)
+struct EventActorSummary:
+    str EventActorId
+    Optional[str] ClientIp
+    Optional[str] TlsFingerprint
+    Optional[str] Asn
+    Optional[str] AsnOrganization
+    Optional[str] Country
+    Optional[str] AuthFingerprint
+    Optional[DateTime] CreatedAt
+    Optional[int64] EventCount
+
+# no @derive(Json): member(s) ApiSecurityEventDetail: ApiSecurityEventDetail not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct EventDetailSummary:
+    str EventId
+    Optional[EventStatus] EventStatus
+    Optional[str] EventCategory
+    Optional[DateTime] StartTime
+    Optional[DateTime] LastUpdatedTime
+    Optional[DateTime] EndTime
+    Optional[str] ResourceArn
+    Optional[str] WebAclArn
+    Optional[ApiSecurityEventDetail] ApiSecurityEventDetail
+
+# no @derive(Json): member(s) Values: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct EventFilter:
+    EventFilterKey Name
+    list[str] Values
+
+# no @derive(Json): member(s) ApiPatterns: list[ApiPattern] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct EventTimelineEntry:
+    Optional[DateTime] ChangeTime
+    Optional[str] Label
+    Optional[Confidence] Confidence
+    Optional[list[ApiPattern]] ApiPatterns
 
 @derive(Json)
 struct ExcludedRule:
@@ -1355,6 +1565,29 @@ struct GetDecryptedAPIKeyRequest:
 struct GetDecryptedAPIKeyResponse:
     Optional[list[str]] TokenDomains
     Optional[DateTime] CreationTimestamp
+
+@derive(Json)
+struct GetEventActorRequest:
+    Scope Scope
+    str EventActorId
+
+# no @derive(Json): member(s) EventActor: EventActorDetail not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetEventActorResponse:
+    Optional[EventActorDetail] EventActor
+
+@derive(Json)
+struct GetEventRequest:
+    Scope Scope
+    str EventId
+    str WebAclArn
+
+# no @derive(Json): member(s) Event: EventDetailSummary not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetEventResponse:
+    Optional[EventDetailSummary] Event
 
 @derive(Json)
 struct GetIPSetRequest:
@@ -1730,6 +1963,64 @@ struct ListAvailableManagedRuleGroupsResponse:
     Optional[list[ManagedRuleGroupSummary]] ManagedRuleGroups
 
 @derive(Json)
+struct ListEventActorsRequest:
+    Scope Scope
+    TimeWindow TimeWindow
+    Optional[str] SortBy
+    Optional[int64] Limit
+    Optional[str] NextMarker
+
+# no @derive(Json): member(s) EventActors: list[EventActorSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListEventActorsResponse:
+    list[EventActorSummary] EventActors
+    Optional[str] NextMarker
+
+# no @derive(Json): member(s) Filters: list[EventFilter], ApiPatternFilters: list[ApiPatternFilter], Include: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListEventsByWebACLRequest:
+    Scope Scope
+    str WebAclArn
+    Optional[TimeWindow] TimeWindow
+    Optional[list[EventFilter]] Filters
+    Optional[list[ApiPatternFilter]] ApiPatternFilters
+    Optional[int64] Limit
+    Optional[str] NextMarker
+    Optional[SortOrder] SortOrder
+    Optional[EventSortBy] SortBy
+    Optional[list[str]] Include
+
+# no @derive(Json): member(s) Events: list[EventDetailSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListEventsByWebACLResponse:
+    list[EventDetailSummary] Events
+    Optional[str] NextMarker
+
+# no @derive(Json): member(s) Filters: list[EventFilter], ApiPatternFilters: list[ApiPatternFilter], Include: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListEventsRequest:
+    Scope Scope
+    Optional[TimeWindow] TimeWindow
+    Optional[list[EventFilter]] Filters
+    Optional[list[ApiPatternFilter]] ApiPatternFilters
+    Optional[int64] Limit
+    Optional[str] NextMarker
+    Optional[SortOrder] SortOrder
+    Optional[EventSortBy] SortBy
+    Optional[list[str]] Include
+
+# no @derive(Json): member(s) Events: list[EventDetailSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListEventsResponse:
+    list[EventDetailSummary] Events
+    Optional[str] NextMarker
+
+@derive(Json)
 struct ListIPSetsRequest:
     Scope Scope
     Optional[str] NextMarker
@@ -1908,6 +2199,7 @@ struct ManagedRuleGroupConfig:
     Optional[AWSManagedRulesATPRuleSet] AWSManagedRulesATPRuleSet
     Optional[AWSManagedRulesACFPRuleSet] AWSManagedRulesACFPRuleSet
     Optional[AWSManagedRulesAntiDDoSRuleSet] AWSManagedRulesAntiDDoSRuleSet
+    Optional[AWSManagedRulesAISecurityRuleSet] AWSManagedRulesAISecurityRuleSet
 
 # no @derive(Json): member(s) ExcludedRules: list[ExcludedRule], ScopeDownStatement: Statement, ManagedRuleGroupConfigs: list[ManagedRuleGroupConfig], RuleActionOverrides: list[RuleActionOverride] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1977,11 +2269,12 @@ struct MobileSdkRelease:
     Optional[str] ReleaseNotes
     Optional[list[Tag]] Tags
 
-# no @derive(Json): member(s) CryptoConfig: CryptoConfig not derivable (list/map collections);
+# no @derive(Json): member(s) CryptoConfig: CryptoConfig, ConnectedAccountConfigs: list[ConnectedAccountConfig] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct MonetizationConfig:
     Optional[CryptoConfig] CryptoConfig
+    Optional[list[ConnectedAccountConfig]] ConnectedAccountConfigs
     Optional[CurrencyMode] CurrencyMode
 
 # no @derive(Json): member(s) Values: list[str] not derivable (list/map collections);
@@ -2241,6 +2534,17 @@ struct RegexPatternSetSummary:
     Optional[str] Description
     Optional[str] LockToken
     Optional[str] ARN
+
+# no @derive(Json): member(s) ApiPatterns: list[ApiPattern] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct RelatedEvent:
+    Optional[str] EventId
+    Optional[DateTime] StartTime
+    Optional[str] Label
+    Optional[str] Category
+    Optional[Confidence] Confidence
+    Optional[list[ApiPattern]] ApiPatterns
 
 @derive(Json)
 struct ReleaseSummary:
@@ -2621,6 +2925,7 @@ struct UpdateWebACLRequest:
     Optional[OnSourceDDoSProtectionConfig] OnSourceDDoSProtectionConfig
     Optional[ApplicationConfig] ApplicationConfig
     Optional[MonetizationConfig] MonetizationConfig
+    Optional[AnalyticsConfig] AnalyticsConfig
 
 @derive(Json)
 struct UpdateWebACLResponse:
@@ -2763,6 +3068,7 @@ struct WebACL:
     Optional[OnSourceDDoSProtectionConfig] OnSourceDDoSProtectionConfig
     Optional[ApplicationConfig] ApplicationConfig
     Optional[MonetizationConfig] MonetizationConfig
+    Optional[AnalyticsConfig] AnalyticsConfig
 
 @derive(Json)
 struct WebACLSummary:
@@ -3004,6 +3310,26 @@ def and_statement_to_json(AndStatement v) -> str:
     parts.append("\"Statements\":" + wafv2_json_arr(e0))
     return wafv2_json_obj(parts)
 
+# Serialize ApiPatternFilter to a compact JSON object (declaration order).
+def api_pattern_filter_to_json(ApiPatternFilter v) -> str:
+    list[str] parts = []
+    if v.Method.is_some():
+        auto u0 = v.Method.unwrap()
+        parts.append("\"Method\":" + wafv2_json_str(u0))
+    if v.PathPattern.is_some():
+        auto u1 = v.PathPattern.unwrap()
+        parts.append("\"PathPattern\":" + wafv2_json_str(u1))
+    if v.Port.is_some():
+        auto u2 = v.Port.unwrap()
+        parts.append("\"Port\":" + str(u2))
+    if v.Domains.is_some():
+        auto u3 = v.Domains.unwrap()
+        list[str] e4 = []
+        for x4 in u3:
+            e4.append(wafv2_json_str(x4))
+        parts.append("\"Domains\":" + wafv2_json_arr(e4))
+    return wafv2_json_obj(parts)
+
 # Serialize AsnMatchStatement to a compact JSON object (declaration order).
 def asn_match_statement_to_json(AsnMatchStatement v) -> str:
     list[str] parts = []
@@ -3087,6 +3413,26 @@ def client_side_action_to_json(ClientSideAction v) -> str:
 def client_side_action_config_to_json(ClientSideActionConfig v) -> str:
     list[str] parts = []
     parts.append("\"Challenge\":" + client_side_action_to_json(v.Challenge))
+    return wafv2_json_obj(parts)
+
+# Serialize ConnectedAccountChainConfig to a compact JSON object (declaration order).
+def connected_account_chain_config_to_json(ConnectedAccountChainConfig v) -> str:
+    list[str] parts = []
+    parts.append("\"Chain\":" + v.Chain.to_json())
+    list[str] e0 = []
+    for x0 in v.Prices:
+        e0.append(x0.to_json())
+    parts.append("\"Prices\":" + wafv2_json_arr(e0))
+    return wafv2_json_obj(parts)
+
+# Serialize ConnectedAccountConfig to a compact JSON object (declaration order).
+def connected_account_config_to_json(ConnectedAccountConfig v) -> str:
+    list[str] parts = []
+    parts.append("\"ConnectedAccountArn\":" + wafv2_json_str(v.ConnectedAccountArn))
+    list[str] e0 = []
+    for x0 in v.PaymentNetworks:
+        e0.append(connected_account_chain_config_to_json(x0))
+    parts.append("\"PaymentNetworks\":" + wafv2_json_arr(e0))
     return wafv2_json_obj(parts)
 
 # Serialize CookieMatchPattern to a compact JSON object (declaration order).
@@ -3240,6 +3586,16 @@ def custom_response_to_json(CustomResponse v) -> str:
         for x2 in u1:
             e2.append(x2.to_json())
         parts.append("\"ResponseHeaders\":" + wafv2_json_arr(e2))
+    return wafv2_json_obj(parts)
+
+# Serialize EventFilter to a compact JSON object (declaration order).
+def event_filter_to_json(EventFilter v) -> str:
+    list[str] parts = []
+    parts.append("\"Name\":" + v.Name.to_json())
+    list[str] e0 = []
+    for x0 in v.Values:
+        e0.append(wafv2_json_str(x0))
+    parts.append("\"Values\":" + wafv2_json_arr(e0))
     return wafv2_json_obj(parts)
 
 # Serialize FieldToMatch to a compact JSON object (declaration order).
@@ -3438,6 +3794,85 @@ def json_match_pattern_to_json(JsonMatchPattern v) -> str:
         parts.append("\"IncludedPaths\":" + wafv2_json_arr(e2))
     return wafv2_json_obj(parts)
 
+# Serialize ListEventsByWebACLRequest to a compact JSON object (declaration order).
+def list_events_by_web_acl_request_to_json(ListEventsByWebACLRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"Scope\":" + v.Scope.to_json())
+    parts.append("\"WebAclArn\":" + wafv2_json_str(v.WebAclArn))
+    if v.TimeWindow.is_some():
+        auto u0 = v.TimeWindow.unwrap()
+        parts.append("\"TimeWindow\":" + u0.to_json())
+    if v.Filters.is_some():
+        auto u1 = v.Filters.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(event_filter_to_json(x2))
+        parts.append("\"Filters\":" + wafv2_json_arr(e2))
+    if v.ApiPatternFilters.is_some():
+        auto u3 = v.ApiPatternFilters.unwrap()
+        list[str] e4 = []
+        for x4 in u3:
+            e4.append(api_pattern_filter_to_json(x4))
+        parts.append("\"ApiPatternFilters\":" + wafv2_json_arr(e4))
+    if v.Limit.is_some():
+        auto u5 = v.Limit.unwrap()
+        parts.append("\"Limit\":" + str(u5))
+    if v.NextMarker.is_some():
+        auto u6 = v.NextMarker.unwrap()
+        parts.append("\"NextMarker\":" + wafv2_json_str(u6))
+    if v.SortOrder.is_some():
+        auto u7 = v.SortOrder.unwrap()
+        parts.append("\"SortOrder\":" + u7.to_json())
+    if v.SortBy.is_some():
+        auto u8 = v.SortBy.unwrap()
+        parts.append("\"SortBy\":" + u8.to_json())
+    if v.Include.is_some():
+        auto u9 = v.Include.unwrap()
+        list[str] e10 = []
+        for x10 in u9:
+            e10.append(wafv2_json_str(x10))
+        parts.append("\"Include\":" + wafv2_json_arr(e10))
+    return wafv2_json_obj(parts)
+
+# Serialize ListEventsRequest to a compact JSON object (declaration order).
+def list_events_request_to_json(ListEventsRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"Scope\":" + v.Scope.to_json())
+    if v.TimeWindow.is_some():
+        auto u0 = v.TimeWindow.unwrap()
+        parts.append("\"TimeWindow\":" + u0.to_json())
+    if v.Filters.is_some():
+        auto u1 = v.Filters.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(event_filter_to_json(x2))
+        parts.append("\"Filters\":" + wafv2_json_arr(e2))
+    if v.ApiPatternFilters.is_some():
+        auto u3 = v.ApiPatternFilters.unwrap()
+        list[str] e4 = []
+        for x4 in u3:
+            e4.append(api_pattern_filter_to_json(x4))
+        parts.append("\"ApiPatternFilters\":" + wafv2_json_arr(e4))
+    if v.Limit.is_some():
+        auto u5 = v.Limit.unwrap()
+        parts.append("\"Limit\":" + str(u5))
+    if v.NextMarker.is_some():
+        auto u6 = v.NextMarker.unwrap()
+        parts.append("\"NextMarker\":" + wafv2_json_str(u6))
+    if v.SortOrder.is_some():
+        auto u7 = v.SortOrder.unwrap()
+        parts.append("\"SortOrder\":" + u7.to_json())
+    if v.SortBy.is_some():
+        auto u8 = v.SortBy.unwrap()
+        parts.append("\"SortBy\":" + u8.to_json())
+    if v.Include.is_some():
+        auto u9 = v.Include.unwrap()
+        list[str] e10 = []
+        for x10 in u9:
+            e10.append(wafv2_json_str(x10))
+        parts.append("\"Include\":" + wafv2_json_arr(e10))
+    return wafv2_json_obj(parts)
+
 # Serialize ListSettlementRecordsRequest to a compact JSON object (declaration order).
 def list_settlement_records_request_to_json(ListSettlementRecordsRequest v) -> str:
     list[str] parts = []
@@ -3529,6 +3964,9 @@ def managed_rule_group_config_to_json(ManagedRuleGroupConfig v) -> str:
     if v.AWSManagedRulesAntiDDoSRuleSet.is_some():
         auto u7 = v.AWSManagedRulesAntiDDoSRuleSet.unwrap()
         parts.append("\"AWSManagedRulesAntiDDoSRuleSet\":" + aws_managed_rules_anti_d_do_s_rule_set_to_json(u7))
+    if v.AWSManagedRulesAISecurityRuleSet.is_some():
+        auto u8 = v.AWSManagedRulesAISecurityRuleSet.unwrap()
+        parts.append("\"AWSManagedRulesAISecurityRuleSet\":" + u8.to_json())
     return wafv2_json_obj(parts)
 
 # Serialize ManagedRuleGroupStatement to a compact JSON object (declaration order).
@@ -3568,9 +4006,15 @@ def monetization_config_to_json(MonetizationConfig v) -> str:
     if v.CryptoConfig.is_some():
         auto u0 = v.CryptoConfig.unwrap()
         parts.append("\"CryptoConfig\":" + crypto_config_to_json(u0))
+    if v.ConnectedAccountConfigs.is_some():
+        auto u1 = v.ConnectedAccountConfigs.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(connected_account_config_to_json(x2))
+        parts.append("\"ConnectedAccountConfigs\":" + wafv2_json_arr(e2))
     if v.CurrencyMode.is_some():
-        auto u1 = v.CurrencyMode.unwrap()
-        parts.append("\"CurrencyMode\":" + u1.to_json())
+        auto u3 = v.CurrencyMode.unwrap()
+        parts.append("\"CurrencyMode\":" + u3.to_json())
     return wafv2_json_obj(parts)
 
 # Serialize MonetizationFilter to a compact JSON object (declaration order).
@@ -4273,6 +4717,18 @@ struct WAFV2Client:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(wafv2_protocol(), self.creds, self.region, "GetDecryptedAPIKey", body)
 
+    # GetEvent
+    # errors: WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException, WAFNonexistentItemException
+    def get_event(self, GetEventRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(wafv2_protocol(), self.creds, self.region, "GetEvent", body)
+
+    # GetEventActor
+    # errors: WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException, WAFNonexistentItemException
+    def get_event_actor(self, GetEventActorRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(wafv2_protocol(), self.creds, self.region, "GetEventActor", body)
+
     # GetIPSet
     # errors: WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException, WAFNonexistentItemException
     def get_ip_set(self, GetIPSetRequest input) -> str:
@@ -4380,6 +4836,24 @@ struct WAFV2Client:
     def list_available_managed_rule_groups(self, ListAvailableManagedRuleGroupsRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(wafv2_protocol(), self.creds, self.region, "ListAvailableManagedRuleGroups", body)
+
+    # ListEventActors
+    # errors: WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException
+    def list_event_actors(self, ListEventActorsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(wafv2_protocol(), self.creds, self.region, "ListEventActors", body)
+
+    # ListEvents
+    # errors: WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException
+    def list_events(self, ListEventsRequest input) -> str:
+        auto body = list_events_request_to_json(input)
+        return awsjson.awsjson_request_now(wafv2_protocol(), self.creds, self.region, "ListEvents", body)
+
+    # ListEventsByWebACL
+    # errors: WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException, WAFNonexistentItemException
+    def list_events_by_web_acl(self, ListEventsByWebACLRequest input) -> str:
+        auto body = list_events_by_web_acl_request_to_json(input)
+        return awsjson.awsjson_request_now(wafv2_protocol(), self.creds, self.region, "ListEventsByWebACL", body)
 
     # ListIPSets
     # errors: WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException

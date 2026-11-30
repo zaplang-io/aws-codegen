@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 31 operations — 31 with a generated method,
+# Coverage (rest-json): 32 operations — 32 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   90 structs (65 @derive(Json)), 12 enums, 32 error variants.
+#   93 structs (67 @derive(Json)), 13 enums, 32 error variants.
 #   5 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -66,6 +66,13 @@ enum LifeCycleState:
     deleting
     deleted
     error
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum NetworkOrigin:
+    AWS_NETWORK
+    EXTERNAL_NETWORK
     Unknown(str value)
 
 @derive(Json)
@@ -230,6 +237,21 @@ struct CreateFileSystemRequest:
     Optional[str] AvailabilityZoneName
     Optional[bool] Backup
     Optional[list[Tag]] Tags
+
+# rest-json request for CreateMountSessionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateMountSessionRequest:
+    str FileSystemId
+    Optional[str] PreferredAvailabilityZoneId
+    Optional[NetworkOrigin] NetworkOrigin
+
+# no @derive(Json): member(s) Endpoints: list[MountSessionEndpoint] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateMountSessionResponse:
+    Optional[str] FileSystemId
+    Optional[str] PreferredAvailabilityZoneId
+    Optional[list[MountSessionEndpoint]] Endpoints
 
 # rest-json request for CreateMountTargetRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -555,6 +577,15 @@ struct ModifyMountTargetSecurityGroupsRequest:
     Optional[list[str]] SecurityGroups
 
 @derive(Json)
+struct MountSessionEndpoint:
+    Optional[str] AvailabilityZoneId
+    Optional[str] Ipv4Address
+    Optional[str] Ipv6Address
+    Optional[int64] Port
+    Optional[str] MountToken
+    Optional[DateTime] IssuedAt
+
+@derive(Json)
 struct MountTargetConflict:
     str ErrorCode
     Optional[str] Message
@@ -572,6 +603,7 @@ struct MountTargetDescription:
     Optional[str] AvailabilityZoneId
     Optional[str] AvailabilityZoneName
     Optional[str] VpcId
+    Optional[str] StatusMessage
 
 @derive(Json)
 struct MountTargetNotFound:
@@ -933,10 +965,10 @@ def elasticfilesystem_error_name(EFSErrorKind k) -> str:
 # operation's input, serialized with @derive(Json)).
 
 @derive(Json)
-struct DescribeAccountPreferencesDocument:
-    # document members of DescribeAccountPreferences
-    Optional[str] NextToken
-    Optional[int64] MaxResults
+struct CreateMountSessionDocument:
+    # document members of CreateMountSession
+    Optional[str] PreferredAvailabilityZoneId
+    Optional[NetworkOrigin] NetworkOrigin
 
 @derive(Json)
 struct PutAccountPreferencesDocument:
@@ -1037,7 +1069,7 @@ struct EFSClient:
         return restjson.rest_json_request(self.creds, bp, elasticfilesystem_service(), self.region, host)
 
     # CreateFileSystem  POST /2015-02-01/file-systems
-    # errors: BadRequest, FileSystemAlreadyExists, FileSystemLimitExceeded, InsufficientThroughputCapacity, InternalServerError, ThroughputLimitExceeded, UnsupportedAvailabilityZone
+    # errors: BadRequest, FileSystemAlreadyExists, FileSystemLimitExceeded, InsufficientThroughputCapacity, InternalServerError, ThrottlingException, ThroughputLimitExceeded, UnsupportedAvailabilityZone
     def create_file_system(self, CreateFileSystemRequest input) -> str:
         auto host = endpoints.regional_host(elasticfilesystem_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/2015-02-01/file-systems", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
@@ -1073,8 +1105,19 @@ struct EFSClient:
         auto bp = restjson.rest_json_document(b, elasticfilesystem_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, elasticfilesystem_service(), self.region, host)
 
+    # CreateMountSession  POST /2015-02-01/file-systems/{FileSystemId}/mount-sessions
+    # errors: BadRequest, FileSystemNotFound, IncorrectFileSystemLifeCycleState, InternalServerError, ThrottlingException
+    def create_mount_session(self, CreateMountSessionRequest input) -> str:
+        auto host = endpoints.regional_host(elasticfilesystem_service(), self.region)
+        dict[str, str] labels = {}
+        labels["FileSystemId"] = input.FileSystemId
+        auto b = binding.HttpBinding(method="POST", path_template="/2015-02-01/file-systems/{FileSystemId}/mount-sessions", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = CreateMountSessionDocument(PreferredAvailabilityZoneId=input.PreferredAvailabilityZoneId, NetworkOrigin=input.NetworkOrigin)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, elasticfilesystem_service(), self.region, host)
+
     # CreateMountTarget  POST /2015-02-01/mount-targets
-    # errors: AvailabilityZonesMismatch, BadRequest, FileSystemNotFound, IncorrectFileSystemLifeCycleState, InternalServerError, IpAddressInUse, MountTargetConflict, NetworkInterfaceLimitExceeded, NoFreeAddressesInSubnet, SecurityGroupLimitExceeded, SecurityGroupNotFound, SubnetNotFound, UnsupportedAvailabilityZone
+    # errors: AvailabilityZonesMismatch, BadRequest, FileSystemNotFound, IncorrectFileSystemLifeCycleState, InternalServerError, IpAddressInUse, MountTargetConflict, NetworkInterfaceLimitExceeded, NoFreeAddressesInSubnet, SecurityGroupLimitExceeded, SecurityGroupNotFound, SubnetNotFound, ThrottlingException, UnsupportedAvailabilityZone
     def create_mount_target(self, CreateMountTargetRequest input) -> str:
         auto host = endpoints.regional_host(elasticfilesystem_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/2015-02-01/mount-targets", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
@@ -1157,7 +1200,7 @@ struct EFSClient:
         return restjson.rest_json_request(self.creds, b, elasticfilesystem_service(), self.region, host)
 
     # DeleteMountTarget  DELETE /2015-02-01/mount-targets/{MountTargetId}
-    # errors: BadRequest, DependencyTimeout, InternalServerError, MountTargetNotFound
+    # errors: BadRequest, DependencyTimeout, InternalServerError, MountTargetNotFound, ThrottlingException
     def delete_mount_target(self, DeleteMountTargetRequest input) -> str:
         auto host = endpoints.regional_host(elasticfilesystem_service(), self.region)
         dict[str, str] labels = {}
@@ -1166,7 +1209,7 @@ struct EFSClient:
         return restjson.rest_json_request(self.creds, b, elasticfilesystem_service(), self.region, host)
 
     # DeleteReplicationConfiguration  DELETE /2015-02-01/file-systems/{SourceFileSystemId}/replication-configuration
-    # errors: BadRequest, FileSystemNotFound, InternalServerError, ReplicationNotFound
+    # errors: BadRequest, FileSystemNotFound, InternalServerError, ReplicationNotFound, ThrottlingException
     def delete_replication_configuration(self, DeleteReplicationConfigurationRequest input) -> str:
         auto host = endpoints.regional_host(elasticfilesystem_service(), self.region)
         dict[str, str] labels = {}
@@ -1212,10 +1255,13 @@ struct EFSClient:
     # errors: InternalServerError
     def describe_account_preferences(self, DescribeAccountPreferencesRequest input) -> str:
         auto host = endpoints.regional_host(elasticfilesystem_service(), self.region)
-        auto b = binding.HttpBinding(method="GET", path_template="/2015-02-01/account-preferences", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto doc = DescribeAccountPreferencesDocument(NextToken=input.NextToken, MaxResults=input.MaxResults)
-        auto bp = restjson.rest_json_document(b, doc.to_json())
-        return restjson.rest_json_request(self.creds, bp, elasticfilesystem_service(), self.region, host)
+        dict[str, str] query = {}
+        if input.NextToken.is_some():
+            query["NextToken"] = input.NextToken.unwrap_or("")
+        if input.MaxResults.is_some():
+            query["MaxResults"] = str(input.MaxResults.unwrap_or(0))
+        auto b = binding.HttpBinding(method="GET", path_template="/2015-02-01/account-preferences", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, elasticfilesystem_service(), self.region, host)
 
     # DescribeBackupPolicy  GET /2015-02-01/file-systems/{FileSystemId}/backup-policy
     # errors: BadRequest, FileSystemNotFound, InternalServerError, PolicyNotFound, ValidationException
@@ -1330,7 +1376,7 @@ struct EFSClient:
         return restjson.rest_json_request(self.creds, b, elasticfilesystem_service(), self.region, host)
 
     # ModifyMountTargetSecurityGroups  PUT /2015-02-01/mount-targets/{MountTargetId}/security-groups
-    # errors: BadRequest, IncorrectMountTargetState, InternalServerError, MountTargetNotFound, SecurityGroupLimitExceeded, SecurityGroupNotFound
+    # errors: BadRequest, IncorrectMountTargetState, InternalServerError, MountTargetNotFound, SecurityGroupLimitExceeded, SecurityGroupNotFound, ThrottlingException
     def modify_mount_target_security_groups(self, ModifyMountTargetSecurityGroupsRequest input) -> str:
         auto host = endpoints.regional_host(elasticfilesystem_service(), self.region)
         dict[str, str] labels = {}

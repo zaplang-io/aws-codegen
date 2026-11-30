@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 123 operations — 121 with a generated method,
+# Coverage (rest-json): 126 operations — 124 with a generated method,
 #   2 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   1059 structs (646 @derive(Json)), 93 enums, 15 error variants.
-#   26 paginators generated (2 paginated ops skipped) from paginators-1.json.
+#   1077 structs (650 @derive(Json)), 97 enums, 15 error variants.
+#   28 paginators generated (2 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -121,6 +121,7 @@ enum BatchUpdateFindingsV2UnprocessedFindingErrorCode:
 enum CloudProviderName:
     Azure
     AWS
+    GCP
     Unknown(str value)
 
 @derive(Json)
@@ -138,6 +139,7 @@ enum ConfigurationPolicyAssociationStatus:
     PENDING
     SUCCESS
     FAILED
+    DISABLED
     Unknown(str value)
 
 @derive(Json)
@@ -160,6 +162,7 @@ enum ConnectorProviderName:
     JIRA_CLOUD
     SERVICENOW
     AZURE
+    GCP
     Unknown(str value)
 
 @derive(Json)
@@ -193,6 +196,15 @@ enum CriticalitySourceType:
     AutomationRule
     ResourceName
     TagInference
+    CloudWatchTelemetryInference
+    InstalledSoftwareAndPackageInference
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CspmConnectorProviderName:
+    AZURE
+    GCP
     Unknown(str value)
 
 @derive(Json)
@@ -440,6 +452,13 @@ enum FreeTrialStatusValue:
 enum FreeTrialType:
     SECURITY_HUB_V2
     SECURITY_HUB_V2_MULTI_CLOUD_AZURE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum GcpScopeType:
+    PROJECT
+    ORGANIZATION
     Unknown(str value)
 
 @derive(Json)
@@ -728,6 +747,7 @@ enum OrganizationConfigurationStatus:
     PENDING
     ENABLED
     FAILED
+    DISABLED
     Unknown(str value)
 
 @derive(Json)
@@ -954,6 +974,7 @@ enum ScopeType:
 enum SecurityControlsProvider:
     AWS
     Azure
+    GCP
     Unknown(str value)
 
 @derive(Json)
@@ -984,6 +1005,40 @@ enum SeverityRating:
 
 @derive(Json)
 @json(open)
+enum SoftwareGroupByField:
+    AccountId
+    PackageName
+    PackageVersion
+    PackageType
+    Region
+    ResourceRegion
+    ResourceType
+    ResourceId
+    ResourceProvider
+    ResourceOwnerAccountId
+    ResourceOwnerOrgId
+    ResourceCloudPartition
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SoftwareStringField:
+    AccountId
+    PackageName
+    PackageVersion
+    PackageType
+    Region
+    ResourceRegion
+    ResourceType
+    ResourceId
+    ResourceProvider
+    ResourceOwnerAccountId
+    ResourceOwnerOrgId
+    ResourceCloudPartition
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum SortOrder:
     asc
     desc
@@ -1001,6 +1056,7 @@ enum StandardsControlsUpdatable:
 enum StandardsProvider:
     AWS
     Azure
+    GCP
     Unknown(str value)
 
 @derive(Json)
@@ -6252,31 +6308,34 @@ struct CspmHealthCheck:
     DateTime LastCheckedAt
     Optional[list[HealthIssue]] Issues
 
-# no @derive(Json): member(s) Azure: AzureProviderConfiguration not derivable (list/map collections);
+# no @derive(Json): member(s) Azure: AzureProviderConfiguration, GCP: GcpProviderConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CspmProviderConfiguration:
     Optional[AzureProviderConfiguration] Azure
+    Optional[GcpProviderConfiguration] GCP
 
-# no @derive(Json): member(s) Azure: AzureDetail not derivable (list/map collections);
+# no @derive(Json): member(s) Azure: AzureDetail, GCP: GcpDetail not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CspmProviderDetail:
     Optional[AzureDetail] Azure
+    Optional[GcpDetail] GCP
 
 # no @derive(Json): member(s) ProviderConfiguration: CspmProviderDetail not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CspmProviderSummary:
-    Optional[str] ProviderName
+    Optional[CspmConnectorProviderName] ProviderName
     Optional[CspmConnectorStatus] ConnectorStatus
     Optional[CspmProviderDetail] ProviderConfiguration
 
-# no @derive(Json): member(s) Azure: AzureUpdateConfiguration not derivable (list/map collections);
+# no @derive(Json): member(s) Azure: AzureUpdateConfiguration, GCP: GcpUpdateConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CspmProviderUpdateConfiguration:
     Optional[AzureUpdateConfiguration] Azure
+    Optional[GcpUpdateConfiguration] GCP
 
 # no @derive(Json): member(s) Occurrences: Occurrences not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -6884,6 +6943,41 @@ struct FreeTrialStatus:
     @json(timestamp="iso8601")
     DateTime ExpiresAt
 
+# no @derive(Json): member(s) ScopeConfiguration: GcpScopeConfiguration, GCPRegions: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GcpDetail:
+    str AWSConfigConnectorArn
+    GcpScopeConfiguration ScopeConfiguration
+    list[str] GCPRegions
+
+# no @derive(Json): member(s) ScopeConfiguration: GcpScopeConfiguration, GCPRegions: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GcpProviderConfiguration:
+    str AWSConfigConnectorArn
+    GcpScopeConfiguration ScopeConfiguration
+    list[str] GCPRegions
+
+@derive(Json)
+struct GcpResourceDetails:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+# no @derive(Json): member(s) ScopeValues: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GcpScopeConfiguration:
+    GcpScopeType ScopeType
+    Optional[list[str]] ScopeValues
+
+# no @derive(Json): member(s) ScopeConfiguration: GcpScopeConfiguration, GCPRegions: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GcpUpdateConfiguration:
+    GcpScopeConfiguration ScopeConfiguration
+    list[str] GCPRegions
+
 # rest-json request for GenerateRecommendedPolicyV2Request: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GenerateRecommendedPolicyV2Request:
@@ -7304,6 +7398,55 @@ struct GetSecurityControlDefinitionRequest:
 struct GetSecurityControlDefinitionResponse:
     SecurityControlDefinition SecurityControlDefinition
 
+# rest-json request for GetSoftwareResourcesV2Request: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetSoftwareResourcesV2Request:
+    str PackageName
+    str PackageType
+    Optional[str] PackageVersion
+    Optional[SoftwareFilters] Filters
+    Optional[SoftwareScopes] Scopes
+    Optional[list[SortCriterion]] SortCriteria
+    Optional[str] NextToken
+    Optional[int64] MaxResults
+
+# no @derive(Json): member(s) SoftwareResources: list[SoftwareResourceResult] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetSoftwareResourcesV2Response:
+    list[SoftwareResourceResult] SoftwareResources
+    Optional[str] NextToken
+
+# rest-json request for GetSoftwareStatisticsV2Request: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetSoftwareStatisticsV2Request:
+    list[SoftwareGroupByRule] GroupByRules
+    Optional[SoftwareScopes] Scopes
+    Optional[SortOrder] SortOrder
+    Optional[int64] MaxStatisticResults
+
+# no @derive(Json): member(s) GroupByResults: list[GroupByResult] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetSoftwareStatisticsV2Response:
+    list[GroupByResult] GroupByResults
+
+# rest-json request for GetSoftwareV2Request: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetSoftwareV2Request:
+    Optional[SoftwareFilters] Filters
+    Optional[SoftwareScopes] Scopes
+    Optional[list[SortCriterion]] SortCriteria
+    Optional[str] NextToken
+    Optional[int64] MaxResults
+
+# no @derive(Json): member(s) Software: list[SoftwareResult] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetSoftwareV2Response:
+    list[SoftwareResult] Software
+    Optional[str] NextToken
+
 # no @derive(Json): member(s) GroupByValues: list[GroupByValue] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -7551,6 +7694,7 @@ struct ListConfigurationPolicyAssociationsResponse:
 struct ListConnectorsRequest:
     Optional[str] NextToken
     Optional[int64] MaxResults
+    # wire string of the CspmConnectorProviderName enum (querystring binding)
     Optional[str] ProviderName
     # wire string of the CspmConnectorStatus enum (querystring binding)
     Optional[str] ConnectorStatus
@@ -8054,21 +8198,23 @@ struct ProductV2:
 struct PropagatingVgwSetDetails:
     Optional[str] GatewayId
 
-# no @derive(Json): member(s) Azure: AzureProviderConfiguration not derivable (list/map collections);
+# no @derive(Json): member(s) Azure: AzureProviderConfiguration, GCP: GcpProviderConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ProviderConfiguration:
     Optional[JiraCloudProviderConfiguration] JiraCloud
     Optional[ServiceNowProviderConfiguration] ServiceNow
     Optional[AzureProviderConfiguration] Azure
+    Optional[GcpProviderConfiguration] GCP
 
-# no @derive(Json): member(s) Azure: AzureDetail not derivable (list/map collections);
+# no @derive(Json): member(s) Azure: AzureDetail, GCP: GcpDetail not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ProviderDetail:
     Optional[JiraCloudDetail] JiraCloud
     Optional[ServiceNowDetail] ServiceNow
     Optional[AzureDetail] Azure
+    Optional[GcpDetail] GCP
 
 # no @derive(Json): member(s) ProviderConfiguration: ProviderDetail not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -8078,13 +8224,14 @@ struct ProviderSummary:
     Optional[ConnectorStatus] ConnectorStatus
     Optional[ProviderDetail] ProviderConfiguration
 
-# no @derive(Json): member(s) Azure: AzureUpdateConfiguration not derivable (list/map collections);
+# no @derive(Json): member(s) Azure: AzureUpdateConfiguration, GCP: GcpUpdateConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ProviderUpdateConfiguration:
     Optional[JiraCloudUpdateConfiguration] JiraCloud
     Optional[ServiceNowUpdateConfiguration] ServiceNow
     Optional[AzureUpdateConfiguration] Azure
+    Optional[GcpUpdateConfiguration] GCP
 
 @derive(Json)
 struct Range:
@@ -8405,6 +8552,7 @@ struct ResourceDetails:
     Optional[AwsEc2ClientVpnEndpointDetails] AwsEc2ClientVpnEndpoint
     Optional[CodeRepositoryDetails] CodeRepository
     Optional[AzureResourceDetails] AzureResource
+    Optional[GcpResourceDetails] GcpResource
 
 @derive(Json)
 struct ResourceFindingsSummary:
@@ -8880,6 +9028,28 @@ struct Signal:
     Optional[list[str]] ActorIds
     Optional[list[str]] EndpointIds
 
+# no @derive(Json): member(s) StringFilters: list[SoftwareStringFilter], NestedCompositeFilters: list[SoftwareCompositeFilter] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SoftwareCompositeFilter:
+    Optional[list[SoftwareStringFilter]] StringFilters
+    Optional[list[SoftwareCompositeFilter]] NestedCompositeFilters
+    Optional[AllowedOperators] Operator
+
+# no @derive(Json): member(s) CompositeFilters: list[SoftwareCompositeFilter] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SoftwareFilters:
+    Optional[list[SoftwareCompositeFilter]] CompositeFilters
+    Optional[AllowedOperators] CompositeOperator
+
+# no @derive(Json): member(s) Filters: SoftwareFilters not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SoftwareGroupByRule:
+    SoftwareGroupByField GroupByField
+    Optional[SoftwareFilters] Filters
+
 @derive(Json)
 struct SoftwarePackage:
     Optional[str] Name
@@ -8893,6 +9063,36 @@ struct SoftwarePackage:
     Optional[str] Remediation
     Optional[str] SourceLayerHash
     Optional[str] SourceLayerArn
+
+@derive(Json)
+struct SoftwareResourceResult:
+    str AccountId
+    str ResourceType
+    str Region
+    str ResourceId
+    Optional[str] ResourceProvider
+    Optional[str] ResourceOwnerOrgId
+    Optional[str] ResourceOwnerAccountId
+    Optional[str] ResourceCloudPartition
+    Optional[str] ResourceRegion
+
+@derive(Json)
+struct SoftwareResult:
+    str PackageName
+    Optional[str] PackageVersion
+    str PackageType
+    int64 ResourceCount
+
+# no @derive(Json): member(s) AwsOrganizations: list[AwsOrganizationScope] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SoftwareScopes:
+    Optional[list[AwsOrganizationScope]] AwsOrganizations
+
+@derive(Json)
+struct SoftwareStringFilter:
+    Optional[SoftwareStringField] FieldName
+    Optional[StringFilter] Filter
 
 @derive(Json)
 struct SortCriterion:
@@ -16769,6 +16969,9 @@ def cspm_provider_configuration_to_json(CspmProviderConfiguration v) -> str:
     if v.Azure.is_some():
         auto u0 = v.Azure.unwrap()
         parts.append("\"Azure\":" + azure_provider_configuration_to_json(u0))
+    if v.GCP.is_some():
+        auto u1 = v.GCP.unwrap()
+        parts.append("\"GCP\":" + gcp_provider_configuration_to_json(u1))
     return securityhub_json_obj(parts)
 
 # Serialize CspmProviderUpdateConfiguration to a compact JSON object (declaration order).
@@ -16777,6 +16980,9 @@ def cspm_provider_update_configuration_to_json(CspmProviderUpdateConfiguration v
     if v.Azure.is_some():
         auto u0 = v.Azure.unwrap()
         parts.append("\"Azure\":" + azure_update_configuration_to_json(u0))
+    if v.GCP.is_some():
+        auto u1 = v.GCP.unwrap()
+        parts.append("\"GCP\":" + gcp_update_configuration_to_json(u1))
     return securityhub_json_obj(parts)
 
 # Serialize CustomDataIdentifiersDetections to a compact JSON object (declaration order).
@@ -17003,6 +17209,39 @@ def firewall_policy_stateless_custom_actions_details_to_json(FirewallPolicyState
         parts.append("\"ActionName\":" + securityhub_json_str(u1))
     return securityhub_json_obj(parts)
 
+# Serialize GcpProviderConfiguration to a compact JSON object (declaration order).
+def gcp_provider_configuration_to_json(GcpProviderConfiguration v) -> str:
+    list[str] parts = []
+    parts.append("\"AWSConfigConnectorArn\":" + securityhub_json_str(v.AWSConfigConnectorArn))
+    parts.append("\"ScopeConfiguration\":" + gcp_scope_configuration_to_json(v.ScopeConfiguration))
+    list[str] e0 = []
+    for x0 in v.GCPRegions:
+        e0.append(securityhub_json_str(x0))
+    parts.append("\"GCPRegions\":" + securityhub_json_arr(e0))
+    return securityhub_json_obj(parts)
+
+# Serialize GcpScopeConfiguration to a compact JSON object (declaration order).
+def gcp_scope_configuration_to_json(GcpScopeConfiguration v) -> str:
+    list[str] parts = []
+    parts.append("\"ScopeType\":" + v.ScopeType.to_json())
+    if v.ScopeValues.is_some():
+        auto u0 = v.ScopeValues.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(securityhub_json_str(x1))
+        parts.append("\"ScopeValues\":" + securityhub_json_arr(e1))
+    return securityhub_json_obj(parts)
+
+# Serialize GcpUpdateConfiguration to a compact JSON object (declaration order).
+def gcp_update_configuration_to_json(GcpUpdateConfiguration v) -> str:
+    list[str] parts = []
+    parts.append("\"ScopeConfiguration\":" + gcp_scope_configuration_to_json(v.ScopeConfiguration))
+    list[str] e0 = []
+    for x0 in v.GCPRegions:
+        e0.append(securityhub_json_str(x0))
+    parts.append("\"GCPRegions\":" + securityhub_json_arr(e0))
+    return securityhub_json_obj(parts)
+
 # Serialize GeneratorDetails to a compact JSON object (declaration order).
 def generator_details_to_json(GeneratorDetails v) -> str:
     list[str] parts = []
@@ -17227,6 +17466,9 @@ def provider_configuration_to_json(ProviderConfiguration v) -> str:
     if v.Azure.is_some():
         auto u2 = v.Azure.unwrap()
         parts.append("\"Azure\":" + azure_provider_configuration_to_json(u2))
+    if v.GCP.is_some():
+        auto u3 = v.GCP.unwrap()
+        parts.append("\"GCP\":" + gcp_provider_configuration_to_json(u3))
     return securityhub_json_obj(parts)
 
 # Serialize ProviderUpdateConfiguration to a compact JSON object (declaration order).
@@ -17241,6 +17483,9 @@ def provider_update_configuration_to_json(ProviderUpdateConfiguration v) -> str:
     if v.Azure.is_some():
         auto u2 = v.Azure.unwrap()
         parts.append("\"Azure\":" + azure_update_configuration_to_json(u2))
+    if v.GCP.is_some():
+        auto u3 = v.GCP.unwrap()
+        parts.append("\"GCP\":" + gcp_update_configuration_to_json(u3))
     return securityhub_json_obj(parts)
 
 # Serialize RemediationCompositeFilter to a compact JSON object (declaration order).
@@ -17614,6 +17859,9 @@ def resource_details_to_json(ResourceDetails v) -> str:
     if v.AzureResource.is_some():
         auto u101 = v.AzureResource.unwrap()
         parts.append("\"AzureResource\":" + u101.to_json())
+    if v.GcpResource.is_some():
+        auto u102 = v.GcpResource.unwrap()
+        parts.append("\"GcpResource\":" + u102.to_json())
     return securityhub_json_obj(parts)
 
 # Serialize ResourceGroupByRule to a compact JSON object (declaration order).
@@ -18139,6 +18387,60 @@ def signal_to_json(Signal v) -> str:
         for x18 in u17:
             e18.append(securityhub_json_str(x18))
         parts.append("\"EndpointIds\":" + securityhub_json_arr(e18))
+    return securityhub_json_obj(parts)
+
+# Serialize SoftwareCompositeFilter to a compact JSON object (declaration order).
+def software_composite_filter_to_json(SoftwareCompositeFilter v) -> str:
+    list[str] parts = []
+    if v.StringFilters.is_some():
+        auto u0 = v.StringFilters.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"StringFilters\":" + securityhub_json_arr(e1))
+    if v.NestedCompositeFilters.is_some():
+        auto u2 = v.NestedCompositeFilters.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(software_composite_filter_to_json(x3))
+        parts.append("\"NestedCompositeFilters\":" + securityhub_json_arr(e3))
+    if v.Operator.is_some():
+        auto u4 = v.Operator.unwrap()
+        parts.append("\"Operator\":" + u4.to_json())
+    return securityhub_json_obj(parts)
+
+# Serialize SoftwareFilters to a compact JSON object (declaration order).
+def software_filters_to_json(SoftwareFilters v) -> str:
+    list[str] parts = []
+    if v.CompositeFilters.is_some():
+        auto u0 = v.CompositeFilters.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(software_composite_filter_to_json(x1))
+        parts.append("\"CompositeFilters\":" + securityhub_json_arr(e1))
+    if v.CompositeOperator.is_some():
+        auto u2 = v.CompositeOperator.unwrap()
+        parts.append("\"CompositeOperator\":" + u2.to_json())
+    return securityhub_json_obj(parts)
+
+# Serialize SoftwareGroupByRule to a compact JSON object (declaration order).
+def software_group_by_rule_to_json(SoftwareGroupByRule v) -> str:
+    list[str] parts = []
+    parts.append("\"GroupByField\":" + v.GroupByField.to_json())
+    if v.Filters.is_some():
+        auto u0 = v.Filters.unwrap()
+        parts.append("\"Filters\":" + software_filters_to_json(u0))
+    return securityhub_json_obj(parts)
+
+# Serialize SoftwareScopes to a compact JSON object (declaration order).
+def software_scopes_to_json(SoftwareScopes v) -> str:
+    list[str] parts = []
+    if v.AwsOrganizations.is_some():
+        auto u0 = v.AwsOrganizations.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"AwsOrganizations\":" + securityhub_json_arr(e1))
     return securityhub_json_obj(parts)
 
 # Serialize StandardsSubscriptionRequest to a compact JSON object (declaration order).
@@ -19471,6 +19773,87 @@ struct SecurityHubClient:
         auto b = binding.HttpBinding(method="GET", path_template="/securityControl/definition", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, securityhub_service(), self.region, host)
 
+    # GetSoftwareResourcesV2  POST /softwarev2/resources
+    # errors: AccessDeniedException, ConflictException, InternalServerException, OrganizationNotFoundException, OrganizationalUnitNotFoundException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_software_resources_v2(self, GetSoftwareResourcesV2Request input) -> str:
+        auto host = endpoints.regional_host(securityhub_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/softwarev2/resources", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"PackageName\":" + securityhub_json_str(input.PackageName))
+        parts.append("\"PackageType\":" + securityhub_json_str(input.PackageType))
+        if input.PackageVersion.is_some():
+            auto u0 = input.PackageVersion.unwrap()
+            parts.append("\"PackageVersion\":" + securityhub_json_str(u0))
+        if input.Filters.is_some():
+            auto u1 = input.Filters.unwrap()
+            parts.append("\"Filters\":" + software_filters_to_json(u1))
+        if input.Scopes.is_some():
+            auto u2 = input.Scopes.unwrap()
+            parts.append("\"Scopes\":" + software_scopes_to_json(u2))
+        if input.SortCriteria.is_some():
+            auto u3 = input.SortCriteria.unwrap()
+            list[str] e4 = []
+            for x4 in u3:
+                e4.append(x4.to_json())
+            parts.append("\"SortCriteria\":" + securityhub_json_arr(e4))
+        if input.NextToken.is_some():
+            auto u5 = input.NextToken.unwrap()
+            parts.append("\"NextToken\":" + securityhub_json_str(u5))
+        if input.MaxResults.is_some():
+            auto u6 = input.MaxResults.unwrap()
+            parts.append("\"MaxResults\":" + str(u6))
+        auto bp = restjson.rest_json_document(b, securityhub_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, securityhub_service(), self.region, host)
+
+    # GetSoftwareStatisticsV2  POST /softwarev2/statistics
+    # errors: AccessDeniedException, ConflictException, InternalServerException, OrganizationNotFoundException, OrganizationalUnitNotFoundException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_software_statistics_v2(self, GetSoftwareStatisticsV2Request input) -> str:
+        auto host = endpoints.regional_host(securityhub_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/softwarev2/statistics", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        list[str] e0 = []
+        for x0 in input.GroupByRules:
+            e0.append(software_group_by_rule_to_json(x0))
+        parts.append("\"GroupByRules\":" + securityhub_json_arr(e0))
+        if input.Scopes.is_some():
+            auto u1 = input.Scopes.unwrap()
+            parts.append("\"Scopes\":" + software_scopes_to_json(u1))
+        if input.SortOrder.is_some():
+            auto u2 = input.SortOrder.unwrap()
+            parts.append("\"SortOrder\":" + u2.to_json())
+        if input.MaxStatisticResults.is_some():
+            auto u3 = input.MaxStatisticResults.unwrap()
+            parts.append("\"MaxStatisticResults\":" + str(u3))
+        auto bp = restjson.rest_json_document(b, securityhub_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, securityhub_service(), self.region, host)
+
+    # GetSoftwareV2  POST /softwarev2
+    # errors: AccessDeniedException, ConflictException, InternalServerException, OrganizationNotFoundException, OrganizationalUnitNotFoundException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_software_v2(self, GetSoftwareV2Request input) -> str:
+        auto host = endpoints.regional_host(securityhub_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/softwarev2", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.Filters.is_some():
+            auto u0 = input.Filters.unwrap()
+            parts.append("\"Filters\":" + software_filters_to_json(u0))
+        if input.Scopes.is_some():
+            auto u1 = input.Scopes.unwrap()
+            parts.append("\"Scopes\":" + software_scopes_to_json(u1))
+        if input.SortCriteria.is_some():
+            auto u2 = input.SortCriteria.unwrap()
+            list[str] e3 = []
+            for x3 in u2:
+                e3.append(x3.to_json())
+            parts.append("\"SortCriteria\":" + securityhub_json_arr(e3))
+        if input.NextToken.is_some():
+            auto u4 = input.NextToken.unwrap()
+            parts.append("\"NextToken\":" + securityhub_json_str(u4))
+        if input.MaxResults.is_some():
+            auto u5 = input.MaxResults.unwrap()
+            parts.append("\"MaxResults\":" + str(u5))
+        auto bp = restjson.rest_json_document(b, securityhub_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, securityhub_service(), self.region, host)
+
     # InviteMembers  POST /members/invite
     # errors: InternalException, InvalidAccessException, InvalidInputException, LimitExceededException, ResourceNotFoundException
     def invite_members(self, InviteMembersRequest input) -> str:
@@ -20181,6 +20564,32 @@ struct SecurityHubClient:
         auto host = endpoints.regional_host(securityhub_service(), self.region)
         while True:
             auto raw = self.get_resources_v2(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for GetSoftwareResourcesV2 — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: SoftwareResources).
+    def paginate_get_software_resources_v2(self, GetSoftwareResourcesV2Request input):
+        auto host = endpoints.regional_host(securityhub_service(), self.region)
+        while True:
+            auto raw = self.get_software_resources_v2(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for GetSoftwareV2 — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: Software).
+    def paginate_get_software_v2(self, GetSoftwareV2Request input):
+        auto host = endpoints.regional_host(securityhub_service(), self.region)
+        while True:
+            auto raw = self.get_software_v2(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")

@@ -17,8 +17,8 @@
 #
 # Coverage (rest-json): 3 operations — 3 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   33 structs (23 @derive(Json)), 5 enums, 6 error variants.
-#   1 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   36 structs (26 @derive(Json)), 7 enums, 6 error variants.
+#   2 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -52,12 +52,36 @@ enum BatchGetDiscoverableRegistryRecordErrorCode:
 
 @derive(Json)
 @json(open)
+enum BotCategory:
+    advertising
+    archiver
+    content_fetcher
+    email_client
+    http_library
+    link_checker
+    miscellaneous
+    monitoring
+    page_preview
+    scraping_framework
+    search_engine
+    security
+    seo
+    social_media
+    ai_training
+    ai_search
+    ai_assistant
+    ai_content_optimization
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum RecordType:
     MCP
     AGENT
     CUSTOM
     SKILL
     GATEWAY
+    WEB_BOT
     Unknown(str value)
 
 @derive(Json)
@@ -79,6 +103,16 @@ enum RegistryRecordStatus:
     UPDATING
     CREATE_FAILED
     UPDATE_FAILED
+    CREATE_PENDING_AUTH
+    UPDATE_PENDING_AUTH
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SearchType:
+    HYBRID
+    SEMANTIC
+    KEYWORD
     Unknown(str value)
 
 @derive(Json)
@@ -89,6 +123,7 @@ enum ValidationExceptionReason:
     IdempotentParameterMismatchException
     EventInOtherSession
     ResourceConflict
+    UnsupportedInRegion
     Unknown(str value)
 
 # --- shapes ----------------------------------------------------------------
@@ -167,6 +202,7 @@ struct Descriptors:
     Optional[CustomDescriptor] custom
     Optional[HttpDescriptor] http
     Optional[AgUiDescriptor] agui
+    Optional[SignatureAgentCardDescriptor] signatureAgentCard
 
 # no @derive(Json): member(s) descriptorTypes: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -229,6 +265,11 @@ struct MetadataFilterExpression:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
+@derive(Json)
+struct RegistryRecordArtifactDownload:
+    Optional[str] sha256
+    Optional[str] downloadUrl
+
 # no @derive(Json): member(s) values: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -253,6 +294,7 @@ struct RegistryRecordSummary:
     @json(timestamp="iso8601")
     DateTime updatedAt
     Optional[CustomMetadataDocument] customMetadata
+    Optional[RegistryRecordArtifactDownload] artifact
 
 # no @derive(Json): member(s) recordIds: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -272,12 +314,27 @@ struct SearchDiscoverableRegistryRecordsRequest:
     list[str] registryIds
     Optional[int64] maxResults
     Optional[MetadataFilterExpression] filters
+    Optional[SearchType] searchType
+    Optional[str] nextToken
 
 # no @derive(Json): member(s) registryRecords: list[RegistryRecordSummary] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct SearchDiscoverableRegistryRecordsResponse:
     list[RegistryRecordSummary] registryRecords
+    Optional[SearchType] searchType
+    Optional[str] nextToken
+
+@derive(Json)
+struct SignatureAgentCardAdditionalData:
+    Optional[BotCategory] category
+
+@derive(Json)
+struct SignatureAgentCardDescriptor:
+    Optional[str] data
+    Optional[str] dataSchemaVersion
+    Optional[DescriptorSource] source
+    Optional[SignatureAgentCardAdditionalData] additionalData
 
 @derive(Json)
 struct ThrottlingException:
@@ -472,6 +529,12 @@ struct Agent_RegistryClient:
         if input.filters.is_some():
             auto u2 = input.filters.unwrap()
             parts.append("\"filters\":" + u2.to_json())
+        if input.searchType.is_some():
+            auto u3 = input.searchType.unwrap()
+            parts.append("\"searchType\":" + u3.to_json())
+        if input.nextToken.is_some():
+            auto u4 = input.nextToken.unwrap()
+            parts.append("\"nextToken\":" + agent_registry_json_str(u4))
         auto bp = restjson.rest_json_document(b, agent_registry_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, agent_registry_service(), self.region, host)
 
@@ -481,6 +544,19 @@ struct Agent_RegistryClient:
         auto host = endpoints.regional_host(agent_registry_service(), self.region)
         while True:
             auto raw = self.list_discoverable_registry_records(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for SearchDiscoverableRegistryRecords — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: registryRecords).
+    def paginate_search_discoverable_registry_records(self, SearchDiscoverableRegistryRecordsRequest input):
+        auto host = endpoints.regional_host(agent_registry_service(), self.region)
+        while True:
+            auto raw = self.search_discoverable_registry_records(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "nextToken")

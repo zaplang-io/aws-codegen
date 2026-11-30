@@ -14,11 +14,11 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (v0, awsJson only): 23 operations — 23 with a generated method,
+# Coverage (v0, awsJson only): 42 operations — 42 with a generated method,
 #   0 skipped (input has a non-string-keyed map or free-form document member).
-#   86 structs (63 @derive(Json)), 4 enums, 24 error variants.
-#   4 paginators generated (0 paginated ops skipped) from paginators-1.json.
-#   0 waiters generated (0 skipped) from waiters-2.json.
+#   153 structs (102 @derive(Json)), 15 enums, 32 error variants.
+#   10 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   1 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
 # serialized by an explicit `<shape>_to_json` (zaplang-io/zap#424).
@@ -31,6 +31,7 @@ import aws_core.core
 import aws_core.errors
 import aws_core.endpoints
 import aws_core.awsjson
+import aws_core.waiters
 import base64
 
 # The ECR_PUBLIC awsJson protocol: version 1.1, API id "SpencerFrontendService".
@@ -38,6 +39,17 @@ def api_ecr_public_protocol() -> awsjson.AwsJson:
     return awsjson.awsjson_1_1("SpencerFrontendService", "api.ecr-public")
 
 # --- enums -----------------------------------------------------------------
+
+@derive(Json)
+@json(open)
+enum FindingSeverity:
+    INFORMATIONAL
+    LOW
+    MEDIUM
+    HIGH
+    CRITICAL
+    UNDEFINED
+    Unknown(str value)
 
 @derive(Json)
 @json(open)
@@ -49,6 +61,14 @@ enum ImageFailureCode:
     MissingDigestAndTag
     ImageReferencedByManifestList
     KmsError
+    ImageNotEligibleForDeletion
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ImageStatus:
+    ACTIVE
+    DEPRECATED
     Unknown(str value)
 
 @derive(Json)
@@ -67,13 +87,123 @@ enum LayerFailureCode:
 
 @derive(Json)
 @json(open)
+enum PublisherReportGranularity:
+    WEEKLY
+    MONTHLY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PublisherReportType:
+    SUMMARY
+    TRENDS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum RegistryAliasStatus:
     ACTIVE
     PENDING
     REJECTED
     Unknown(str value)
 
+@derive(Json)
+@json(open)
+enum RegistryPremiumStatus:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RepositoryArtifactType:
+    IMAGE
+    HELM
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RepositoryBadge:
+    FIPS
+    STIG
+    SIGNED
+    SBOM
+    CIS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RepositoryCategory:
+    BASE_IMAGES
+    APPLICATION_RUNTIMES
+    DATABASES
+    AI_ML
+    NETWORKING
+    SECURITY
+    MONITORING
+    CI_CD_TOOLS
+    KUBERNETES_EXTENSIONS
+    WEB_SERVERS
+    STREAMING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RepositoryState:
+    DRAFT
+    AVAILABLE
+    HIDDEN
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RepositoryType:
+    FREE
+    PREMIUM
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ScanStatus:
+    FAILED
+    UNSUPPORTED_IMAGE
+    ACTIVE
+    COMPLETE
+    PENDING
+    SCAN_ELIGIBILITY_EXPIRED
+    FINDINGS_UNAVAILABLE
+    Unknown(str value)
+
 # --- shapes ----------------------------------------------------------------
+
+@derive(Json)
+struct AssociateRepositoriesRequest:
+    Optional[str] registryId
+    str repositoryName
+    RepositoryType repositoryType
+    str associatedRepositoryName
+    RepositoryType associatedRepositoryType
+
+@derive(Json)
+struct AssociateRepositoriesResponse:
+    Optional[str] registryId
+    Optional[str] repositoryName
+    Optional[RepositoryType] repositoryType
+    Optional[str] associatedRepositoryName
+    Optional[RepositoryType] associatedRepositoryType
+
+@derive(Json)
+struct AssociatedRepository:
+    Optional[str] repositoryName
+    Optional[RepositoryType] repositoryType
+
+@derive(Json)
+struct AssociationAlreadyExistsException:
+    Optional[str] message
+
+@derive(Json)
+struct AssociationNotFoundException:
+    Optional[str] message
 
 @derive(Json)
 struct AuthorizationData:
@@ -86,6 +216,7 @@ struct AuthorizationData:
 struct BatchCheckLayerAvailabilityRequest:
     Optional[str] registryId
     str repositoryName
+    Optional[RepositoryType] repositoryType
     list[str] layerDigests
 
 # no @derive(Json): member(s) layers: list[Layer], failures: list[LayerFailure] not derivable (list/map collections);
@@ -101,6 +232,7 @@ struct BatchCheckLayerAvailabilityResponse:
 struct BatchDeleteImageRequest:
     Optional[str] registryId
     str repositoryName
+    Optional[RepositoryType] repositoryType
     list[ImageIdentifier] imageIds
 
 # no @derive(Json): member(s) imageIds: list[ImageIdentifier], failures: list[ImageFailure] not derivable (list/map collections);
@@ -116,6 +248,7 @@ struct BatchDeleteImageResponse:
 struct CompleteLayerUploadRequest:
     Optional[str] registryId
     str repositoryName
+    Optional[RepositoryType] repositoryType
     str uploadId
     list[str] layerDigests
 
@@ -123,8 +256,42 @@ struct CompleteLayerUploadRequest:
 struct CompleteLayerUploadResponse:
     Optional[str] registryId
     Optional[str] repositoryName
+    Optional[RepositoryType] repositoryType
     Optional[str] uploadId
     Optional[str] layerDigest
+
+@derive(Json)
+struct ConflictException:
+    Optional[str] message
+
+# no @derive(Json): member(s) imageTags: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ContainerImageDetails:
+    Optional[str] architecture
+    Optional[str] author
+    Optional[str] imageHash
+    Optional[list[str]] imageTags
+    Optional[str] platform
+    Optional[DateTime] pushedAt
+    Optional[str] registry
+    Optional[str] repositoryName
+
+# no @derive(Json): member(s) catalogData: RepositoryCatalogDataInput, marketplaceProducts: list[str], tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreatePremiumRepositoryRequest:
+    str repositoryName
+    Optional[RepositoryCatalogDataInput] catalogData
+    list[str] marketplaceProducts
+    Optional[list[Tag]] tags
+
+# no @derive(Json): member(s) premiumRepository: PremiumRepository, catalogData: RepositoryCatalogData not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreatePremiumRepositoryResponse:
+    Optional[PremiumRepository] premiumRepository
+    Optional[RepositoryCatalogData] catalogData
 
 # no @derive(Json): member(s) catalogData: RepositoryCatalogDataInput, tags: list[Tag] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -134,12 +301,56 @@ struct CreateRepositoryRequest:
     Optional[RepositoryCatalogDataInput] catalogData
     Optional[list[Tag]] tags
 
-# no @derive(Json): member(s) catalogData: RepositoryCatalogData not derivable (list/map collections);
+# no @derive(Json): member(s) repository: Repository, catalogData: RepositoryCatalogData not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CreateRepositoryResponse:
     Optional[Repository] repository
     Optional[RepositoryCatalogData] catalogData
+
+@derive(Json)
+struct CvssScore:
+    Optional[float64] baseScore
+    Optional[str] scoringVector
+    Optional[str] source
+    Optional[str] version
+
+@derive(Json)
+struct CvssScoreAdjustment:
+    Optional[str] metric
+    Optional[str] reason
+
+# no @derive(Json): member(s) adjustments: list[CvssScoreAdjustment] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CvssScoreDetails:
+    Optional[list[CvssScoreAdjustment]] adjustments
+    Optional[float64] score
+    Optional[str] scoreSource
+    Optional[str] scoringVector
+    Optional[str] version
+
+@derive(Json)
+struct DeletePremiumRepositoryPolicyRequest:
+    Optional[str] registryId
+    str repositoryName
+
+@derive(Json)
+struct DeletePremiumRepositoryPolicyResponse:
+    Optional[str] registryId
+    Optional[str] repositoryName
+    Optional[str] policyText
+
+@derive(Json)
+struct DeletePremiumRepositoryRequest:
+    Optional[str] registryId
+    str repositoryName
+
+# no @derive(Json): member(s) premiumRepository: PremiumRepository not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DeletePremiumRepositoryResponse:
+    Optional[PremiumRepository] premiumRepository
 
 @derive(Json)
 struct DeleteRepositoryPolicyRequest:
@@ -158,14 +369,88 @@ struct DeleteRepositoryRequest:
     str repositoryName
     Optional[bool] force
 
-@derive(Json)
+# no @derive(Json): member(s) repository: Repository not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct DeleteRepositoryResponse:
     Optional[Repository] repository
+
+@derive(Json)
+struct DeletionNotAllowedException:
+    Optional[str] message
+
+@derive(Json)
+struct DescribeEntitledImageTagsRequest:
+    str repositoryName
+    str registryAlias
+    Optional[str] nextToken
+    Optional[int64] maxResults
+
+# no @derive(Json): member(s) imageTagDetails: list[EntitledImageTagDetail] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeEntitledImageTagsResponse:
+    Optional[str] repositoryName
+    Optional[str] registryAlias
+    list[EntitledImageTagDetail] imageTagDetails
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) imageIds: list[ImageIdentifier] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeEntitledImagesRequest:
+    str repositoryName
+    str registryAlias
+    Optional[list[ImageIdentifier]] imageIds
+    Optional[str] nextToken
+    Optional[int64] maxResults
+
+# no @derive(Json): member(s) imageDetails: list[EntitledImageDetail] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeEntitledImagesResponse:
+    Optional[str] repositoryName
+    Optional[str] registryAlias
+    list[EntitledImageDetail] imageDetails
+    Optional[str] nextToken
+
+@derive(Json)
+struct DescribeEntitledRepositoriesRequest:
+    Optional[str] nextToken
+    Optional[int64] maxResults
+
+# no @derive(Json): member(s) repositories: list[EntitledRepository] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeEntitledRepositoriesResponse:
+    list[EntitledRepository] repositories
+    Optional[str] nextToken
+
+@derive(Json)
+struct DescribeImageScanFindingsRequest:
+    Optional[str] registryId
+    str repositoryName
+    Optional[RepositoryType] repositoryType
+    ImageIdentifier imageId
+    Optional[str] nextToken
+    Optional[int64] maxResults
+
+# no @derive(Json): member(s) imageScanFindings: ImageScanFindings not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeImageScanFindingsResponse:
+    Optional[str] registryId
+    Optional[str] repositoryName
+    Optional[ImageIdentifier] imageId
+    ImageScanStatus imageScanStatus
+    Optional[ImageScanFindings] imageScanFindings
+    Optional[str] nextToken
 
 @derive(Json)
 struct DescribeImageTagsRequest:
     Optional[str] registryId
     str repositoryName
+    Optional[RepositoryType] repositoryType
     Optional[str] nextToken
     Optional[int64] maxResults
 
@@ -182,6 +467,7 @@ struct DescribeImageTagsResponse:
 struct DescribeImagesRequest:
     Optional[str] registryId
     str repositoryName
+    Optional[RepositoryType] repositoryType
     Optional[list[ImageIdentifier]] imageIds
     Optional[str] nextToken
     Optional[int64] maxResults
@@ -191,6 +477,22 @@ struct DescribeImagesRequest:
 # (zaplang-io/zap#424).
 struct DescribeImagesResponse:
     Optional[list[ImageDetail]] imageDetails
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) repositoryNames: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribePremiumRepositoriesRequest:
+    Optional[str] registryId
+    Optional[list[str]] repositoryNames
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) repositories: list[PremiumRepository] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribePremiumRepositoriesResponse:
+    list[PremiumRepository] repositories
     Optional[str] nextToken
 
 @derive(Json)
@@ -222,7 +524,57 @@ struct DescribeRepositoriesResponse:
     Optional[str] nextToken
 
 @derive(Json)
+struct DisassociateRepositoriesRequest:
+    Optional[str] registryId
+    str repositoryName
+    RepositoryType repositoryType
+    str associatedRepositoryName
+    RepositoryType associatedRepositoryType
+
+@derive(Json)
+struct DisassociateRepositoriesResponse:
+    Optional[str] registryId
+    Optional[str] repositoryName
+    Optional[RepositoryType] repositoryType
+    Optional[str] associatedRepositoryName
+    Optional[RepositoryType] associatedRepositoryType
+
+@derive(Json)
 struct EmptyUploadException:
+    Optional[str] message
+
+# no @derive(Json): member(s) imageTags: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct EntitledImageDetail:
+    Optional[str] repositoryName
+    Optional[str] imageDigest
+    Optional[list[str]] imageTags
+    Optional[int64] imageSizeInBytes
+    Optional[DateTime] imagePushedAt
+    Optional[str] imageManifestMediaType
+    Optional[str] artifactMediaType
+    Optional[ImageStatus] imageStatus
+    Optional[DateTime] scheduledDeletionAt
+
+@derive(Json)
+struct EntitledImageTagDetail:
+    Optional[str] imageTag
+    Optional[DateTime] createdAt
+    Optional[ReferencedImageDetail] imageDetail
+
+@derive(Json)
+struct EntitledRepository:
+    Optional[str] registryAlias
+    Optional[str] repositoryName
+    Optional[str] repositoryArn
+    Optional[str] repositoryUri
+    Optional[RepositoryState] state
+    Optional[str] entitledViaProductId
+    Optional[str] registryDisplayName
+
+@derive(Json)
+struct EntitlementNotFoundException:
     Optional[str] message
 
 @derive(Json)
@@ -233,6 +585,39 @@ struct GetAuthorizationTokenRequest:
 @derive(Json)
 struct GetAuthorizationTokenResponse:
     Optional[AuthorizationData] authorizationData
+
+@derive(Json)
+struct GetDownloadUrlForPublisherReportRequest:
+    str reportId
+
+@derive(Json)
+struct GetDownloadUrlForPublisherReportResponse:
+    str reportId
+    str downloadUrl
+
+@derive(Json)
+struct GetPremiumRepositoryCatalogDataRequest:
+    Optional[str] registryId
+    str repositoryName
+
+# no @derive(Json): member(s) catalogData: RepositoryCatalogData not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetPremiumRepositoryCatalogDataResponse:
+    Optional[str] registryId
+    Optional[str] repositoryName
+    Optional[RepositoryCatalogData] catalogData
+
+@derive(Json)
+struct GetPremiumRepositoryPolicyRequest:
+    Optional[str] registryId
+    str repositoryName
+
+@derive(Json)
+struct GetPremiumRepositoryPolicyResponse:
+    Optional[str] registryId
+    Optional[str] repositoryName
+    Optional[str] policyText
 
 @derive(Json)
 struct GetRegistryCatalogDataRequest:
@@ -269,9 +654,11 @@ struct GetRepositoryPolicyResponse:
 struct Image:
     Optional[str] registryId
     Optional[str] repositoryName
+    Optional[RepositoryType] repositoryType
     Optional[ImageIdentifier] imageId
     Optional[str] imageManifest
     Optional[str] imageManifestMediaType
+    Optional[str] subjectManifestDigest
 
 @derive(Json)
 struct ImageAlreadyExistsException:
@@ -283,12 +670,16 @@ struct ImageAlreadyExistsException:
 struct ImageDetail:
     Optional[str] registryId
     Optional[str] repositoryName
+    Optional[RepositoryType] repositoryType
     Optional[str] imageDigest
     Optional[list[str]] imageTags
     Optional[int64] imageSizeInBytes
     Optional[DateTime] imagePushedAt
     Optional[str] imageManifestMediaType
     Optional[str] artifactMediaType
+    Optional[str] subjectManifestDigest
+    Optional[ImageStatus] imageStatus
+    Optional[DateTime] scheduledDeletionAt
 
 @derive(Json)
 struct ImageDigestDoesNotMatchException:
@@ -309,6 +700,42 @@ struct ImageIdentifier:
 struct ImageNotFoundException:
     Optional[str] message
 
+# no @derive(Json): member(s) packageVulnerabilityDetails: PackageVulnerabilityDetails, resources: list[Resource], scoreDetails: ScoreDetails not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ImageScanFinding:
+    Optional[str] awsAccountId
+    Optional[str] findingId
+    Optional[str] description
+    Optional[DateTime] firstObservedAt
+    Optional[DateTime] lastObservedAt
+    Optional[PackageVulnerabilityDetails] packageVulnerabilityDetails
+    Optional[Remediation] remediation
+    Optional[list[Resource]] resources
+    Optional[float64] score
+    Optional[ScoreDetails] scoreDetails
+    Optional[str] severity
+    Optional[str] status
+    Optional[str] title
+    Optional[str] type
+    Optional[DateTime] updatedAt
+    Optional[str] fixAvailable
+    Optional[str] exploitAvailable
+
+# no @derive(Json): member(s) findingSeverityCounts: dict[FindingSeverity, int64], findings: list[ImageScanFinding] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ImageScanFindings:
+    Optional[DateTime] imageScanCompletedAt
+    Optional[DateTime] vulnerabilitySourceUpdatedAt
+    Optional[dict[FindingSeverity, int64]] findingSeverityCounts
+    Optional[list[ImageScanFinding]] findings
+
+@derive(Json)
+struct ImageScanStatus:
+    Optional[ScanStatus] status
+    Optional[str] description
+
 @derive(Json)
 struct ImageTagAlreadyExistsException:
     Optional[str] message
@@ -323,6 +750,7 @@ struct ImageTagDetail:
 struct InitiateLayerUploadRequest:
     Optional[str] registryId
     str repositoryName
+    Optional[RepositoryType] repositoryType
 
 @derive(Json)
 struct InitiateLayerUploadResponse:
@@ -379,6 +807,20 @@ struct LimitExceededException:
     Optional[str] message
 
 @derive(Json)
+struct ListPublisherReportsRequest:
+    Optional[PublisherReportType] reportType
+    Optional[PublisherReportGranularity] granularity
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) reports: list[PublisherReport] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListPublisherReportsResponse:
+    list[PublisherReport] reports
+    Optional[str] nextToken
+
+@derive(Json)
 struct ListTagsForResourceRequest:
     str resourceArn
 
@@ -388,10 +830,57 @@ struct ListTagsForResourceRequest:
 struct ListTagsForResourceResponse:
     Optional[list[Tag]] tags
 
+# no @derive(Json): member(s) cvss: list[CvssScore], referenceUrls: list[str], relatedVulnerabilities: list[str], vulnerablePackages: list[VulnerablePackage] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PackageVulnerabilityDetails:
+    Optional[list[CvssScore]] cvss
+    Optional[list[str]] referenceUrls
+    Optional[list[str]] relatedVulnerabilities
+    Optional[str] source
+    Optional[str] sourceUrl
+    Optional[DateTime] vendorCreatedAt
+    Optional[str] vendorSeverity
+    Optional[DateTime] vendorUpdatedAt
+    Optional[str] vulnerabilityId
+    Optional[list[VulnerablePackage]] vulnerablePackages
+
+# no @derive(Json): member(s) marketplaceProducts: list[str], associatedRepositories: list[AssociatedRepository] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PremiumRepository:
+    Optional[str] repositoryArn
+    Optional[str] registryId
+    Optional[str] repositoryName
+    Optional[str] repositoryUri
+    Optional[DateTime] createdAt
+    Optional[list[str]] marketplaceProducts
+    Optional[list[AssociatedRepository]] associatedRepositories
+    Optional[RepositoryState] state
+
+@derive(Json)
+struct PublisherReport:
+    str reportId
+    PublisherReportType reportType
+    PublisherReportGranularity granularity
+    PublisherReportPeriod period
+    int64 sizeInBytes
+    DateTime createdAt
+
+@derive(Json)
+struct PublisherReportNotFoundException:
+    Optional[str] message
+
+@derive(Json)
+struct PublisherReportPeriod:
+    str startDate
+    str endDate
+
 @derive(Json)
 struct PutImageRequest:
     Optional[str] registryId
     str repositoryName
+    Optional[RepositoryType] repositoryType
     str imageManifest
     Optional[str] imageManifestMediaType
     Optional[str] imageTag
@@ -401,9 +890,43 @@ struct PutImageRequest:
 struct PutImageResponse:
     Optional[Image] image
 
+# no @derive(Json): member(s) catalogData: RepositoryCatalogDataInput not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PutPremiumRepositoryCatalogDataRequest:
+    Optional[str] registryId
+    str repositoryName
+    RepositoryCatalogDataInput catalogData
+
+# no @derive(Json): member(s) catalogData: RepositoryCatalogData not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PutPremiumRepositoryCatalogDataResponse:
+    Optional[str] registryId
+    Optional[str] repositoryName
+    Optional[RepositoryCatalogData] catalogData
+
+# no @derive(Json): member(s) marketplaceProducts: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PutPremiumRepositoryProductsRequest:
+    Optional[str] registryId
+    str repositoryName
+    list[str] marketplaceProducts
+
+# no @derive(Json): member(s) marketplaceProducts: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PutPremiumRepositoryProductsResponse:
+    Optional[str] registryId
+    Optional[str] repositoryName
+    Optional[list[str]] marketplaceProducts
+
 @derive(Json)
 struct PutRegistryCatalogDataRequest:
     Optional[str] displayName
+    Optional[str] description
+    Optional[bytes] logoImageBlob
 
 @derive(Json)
 struct PutRegistryCatalogDataResponse:
@@ -424,12 +947,19 @@ struct PutRepositoryCatalogDataResponse:
     Optional[RepositoryCatalogData] catalogData
 
 @derive(Json)
+struct Recommendation:
+    Optional[str] url
+    Optional[str] text
+
+@derive(Json)
 struct ReferencedImageDetail:
     Optional[str] imageDigest
     Optional[int64] imageSizeInBytes
     Optional[DateTime] imagePushedAt
     Optional[str] imageManifestMediaType
     Optional[str] artifactMediaType
+    Optional[ImageStatus] imageStatus
+    Optional[DateTime] scheduledDeletionAt
 
 @derive(Json)
 struct ReferencedImagesNotFoundException:
@@ -444,6 +974,8 @@ struct Registry:
     str registryUri
     bool verified
     list[RegistryAlias] aliases
+    Optional[RegistryPremiumStatus] premiumStatus
+    Optional[str] premiumRegistryUri
 
 @derive(Json)
 struct RegistryAlias:
@@ -455,24 +987,33 @@ struct RegistryAlias:
 @derive(Json)
 struct RegistryCatalogData:
     Optional[str] displayName
+    Optional[str] description
+    Optional[str] logoUrl
 
 @derive(Json)
 struct RegistryNotFoundException:
     Optional[str] message
 
 @derive(Json)
+struct Remediation:
+    Optional[Recommendation] recommendation
+
+# no @derive(Json): member(s) associatedRepositories: list[AssociatedRepository] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct Repository:
     Optional[str] repositoryArn
     Optional[str] registryId
     Optional[str] repositoryName
     Optional[str] repositoryUri
     Optional[DateTime] createdAt
+    Optional[list[AssociatedRepository]] associatedRepositories
 
 @derive(Json)
 struct RepositoryAlreadyExistsException:
     Optional[str] message
 
-# no @derive(Json): member(s) architectures: list[str], operatingSystems: list[str] not derivable (list/map collections);
+# no @derive(Json): member(s) architectures: list[str], operatingSystems: list[str], categories: list[RepositoryCategory], badges: list[RepositoryBadge], artifactTypes: list[RepositoryArtifactType] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct RepositoryCatalogData:
@@ -483,8 +1024,11 @@ struct RepositoryCatalogData:
     Optional[str] aboutText
     Optional[str] usageText
     Optional[bool] marketplaceCertified
+    Optional[list[RepositoryCategory]] categories
+    Optional[list[RepositoryBadge]] badges
+    Optional[list[RepositoryArtifactType]] artifactTypes
 
-# no @derive(Json): member(s) architectures: list[str], operatingSystems: list[str] not derivable (list/map collections);
+# no @derive(Json): member(s) architectures: list[str], operatingSystems: list[str], categories: list[RepositoryCategory] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct RepositoryCatalogDataInput:
@@ -494,6 +1038,7 @@ struct RepositoryCatalogDataInput:
     Optional[bytes] logoImageBlob
     Optional[str] aboutText
     Optional[str] usageText
+    Optional[list[RepositoryCategory]] categories
 
 @derive(Json)
 struct RepositoryCatalogDataNotFoundException:
@@ -511,9 +1056,62 @@ struct RepositoryNotFoundException:
 struct RepositoryPolicyNotFoundException:
     Optional[str] message
 
+# no @derive(Json): member(s) details: ResourceDetails not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct Resource:
+    Optional[ResourceDetails] details
+    Optional[str] type
+
+# no @derive(Json): member(s) containerImage: ContainerImageDetails not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ResourceDetails:
+    Optional[ContainerImageDetails] containerImage
+
+@derive(Json)
+struct ScanNotFoundException:
+    Optional[str] message
+
+# no @derive(Json): member(s) cvss: CvssScoreDetails not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ScoreDetails:
+    Optional[CvssScoreDetails] cvss
+
 @derive(Json)
 struct ServerException:
     Optional[str] message
+
+@derive(Json)
+struct SetImageStatusRequest:
+    Optional[str] registryId
+    str repositoryName
+    RepositoryType repositoryType
+    ImageIdentifier imageId
+    ImageStatus status
+    Optional[int64] deprecationPeriodDays
+
+@derive(Json)
+struct SetImageStatusResponse:
+    Optional[str] repositoryName
+    Optional[RepositoryType] repositoryType
+    Optional[ImageIdentifier] imageId
+    Optional[ImageStatus] status
+    Optional[DateTime] scheduledDeletionAt
+
+@derive(Json)
+struct SetPremiumRepositoryPolicyRequest:
+    Optional[str] registryId
+    str repositoryName
+    str policyText
+    Optional[bool] force
+
+@derive(Json)
+struct SetPremiumRepositoryPolicyResponse:
+    Optional[str] registryId
+    Optional[str] repositoryName
+    Optional[str] policyText
 
 @derive(Json)
 struct SetRepositoryPolicyRequest:
@@ -527,6 +1125,20 @@ struct SetRepositoryPolicyResponse:
     Optional[str] registryId
     Optional[str] repositoryName
     Optional[str] policyText
+
+@derive(Json)
+struct SetRepositoryStateRequest:
+    Optional[str] registryId
+    str repositoryName
+    RepositoryType repositoryType
+    RepositoryState state
+
+@derive(Json)
+struct SetRepositoryStateResponse:
+    Optional[str] registryId
+    Optional[str] repositoryName
+    Optional[RepositoryType] repositoryType
+    Optional[RepositoryState] state
 
 @derive(Json)
 struct Tag:
@@ -569,6 +1181,7 @@ struct UntagResourceResponse:
 struct UploadLayerPartRequest:
     Optional[str] registryId
     str repositoryName
+    Optional[RepositoryType] repositoryType
     str uploadId
     int64 partFirstByte
     int64 partLastByte
@@ -578,12 +1191,29 @@ struct UploadLayerPartRequest:
 struct UploadLayerPartResponse:
     Optional[str] registryId
     Optional[str] repositoryName
+    Optional[RepositoryType] repositoryType
     Optional[str] uploadId
     Optional[int64] lastByteReceived
 
 @derive(Json)
 struct UploadNotFoundException:
     Optional[str] message
+
+@derive(Json)
+struct ValidationException:
+    Optional[str] message
+
+@derive(Json)
+struct VulnerablePackage:
+    Optional[str] arch
+    Optional[int64] epoch
+    Optional[str] filePath
+    Optional[str] name
+    Optional[str] packageManager
+    Optional[str] release
+    Optional[str] sourceLayerHash
+    Optional[str] version
+    Optional[str] fixedInVersion
 
 # --- errors ----------------------------------------------------------------
 
@@ -597,7 +1227,12 @@ struct UploadNotFoundException:
 # the base carrier, the X-Amzn-ErrorType fallback and the raise/check bridge
 # are inherited from `aws_core.errors` and not re-emitted here.
 enum ECR_PUBLICErrorKind:
+    AssociationAlreadyExistsException
+    AssociationNotFoundException
+    ConflictException
+    DeletionNotAllowedException
     EmptyUploadException
+    EntitlementNotFoundException
     ImageAlreadyExistsException
     ImageDigestDoesNotMatchException
     ImageNotFoundException
@@ -610,6 +1245,7 @@ enum ECR_PUBLICErrorKind:
     LayerPartTooSmallException
     LayersNotFoundException
     LimitExceededException
+    PublisherReportNotFoundException
     ReferencedImagesNotFoundException
     RegistryNotFoundException
     RepositoryAlreadyExistsException
@@ -617,10 +1253,12 @@ enum ECR_PUBLICErrorKind:
     RepositoryNotEmptyException
     RepositoryNotFoundException
     RepositoryPolicyNotFoundException
+    ScanNotFoundException
     ServerException
     TooManyTagsException
     UnsupportedCommandException
     UploadNotFoundException
+    ValidationException
     Unknown(str code)
 
 # Classify an AWS error code into `ECR_PUBLICErrorKind`,
@@ -628,8 +1266,18 @@ enum ECR_PUBLICErrorKind:
 # matching by name; an unmodeled code becomes `Unknown(name)`, carrying it.
 def api_ecr_public_error_kind(str code) -> ECR_PUBLICErrorKind:
     auto name = errors.error_code(code)
+    if name == "AssociationAlreadyExistsException":
+        return ECR_PUBLICErrorKind.AssociationAlreadyExistsException
+    if name == "AssociationNotFoundException":
+        return ECR_PUBLICErrorKind.AssociationNotFoundException
+    if name == "ConflictException":
+        return ECR_PUBLICErrorKind.ConflictException
+    if name == "DeletionNotAllowedException":
+        return ECR_PUBLICErrorKind.DeletionNotAllowedException
     if name == "EmptyUploadException":
         return ECR_PUBLICErrorKind.EmptyUploadException
+    if name == "EntitlementNotFoundException":
+        return ECR_PUBLICErrorKind.EntitlementNotFoundException
     if name == "ImageAlreadyExistsException":
         return ECR_PUBLICErrorKind.ImageAlreadyExistsException
     if name == "ImageDigestDoesNotMatchException":
@@ -654,6 +1302,8 @@ def api_ecr_public_error_kind(str code) -> ECR_PUBLICErrorKind:
         return ECR_PUBLICErrorKind.LayersNotFoundException
     if name == "LimitExceededException":
         return ECR_PUBLICErrorKind.LimitExceededException
+    if name == "PublisherReportNotFoundException":
+        return ECR_PUBLICErrorKind.PublisherReportNotFoundException
     if name == "ReferencedImagesNotFoundException":
         return ECR_PUBLICErrorKind.ReferencedImagesNotFoundException
     if name == "RegistryNotFoundException":
@@ -668,6 +1318,8 @@ def api_ecr_public_error_kind(str code) -> ECR_PUBLICErrorKind:
         return ECR_PUBLICErrorKind.RepositoryNotFoundException
     if name == "RepositoryPolicyNotFoundException":
         return ECR_PUBLICErrorKind.RepositoryPolicyNotFoundException
+    if name == "ScanNotFoundException":
+        return ECR_PUBLICErrorKind.ScanNotFoundException
     if name == "ServerException":
         return ECR_PUBLICErrorKind.ServerException
     if name == "TooManyTagsException":
@@ -676,6 +1328,8 @@ def api_ecr_public_error_kind(str code) -> ECR_PUBLICErrorKind:
         return ECR_PUBLICErrorKind.UnsupportedCommandException
     if name == "UploadNotFoundException":
         return ECR_PUBLICErrorKind.UploadNotFoundException
+    if name == "ValidationException":
+        return ECR_PUBLICErrorKind.ValidationException
     return ECR_PUBLICErrorKind.Unknown(name)
 
 # The canonical name of a classified error. This `match` is exhaustive over
@@ -686,8 +1340,18 @@ def api_ecr_public_error_kind(str code) -> ECR_PUBLICErrorKind:
 # caller's own `match` (DECISIONS.md D-0006). `Unknown` carries its code.
 def api_ecr_public_error_name(ECR_PUBLICErrorKind k) -> str:
     match k:
+        case ECR_PUBLICErrorKind.AssociationAlreadyExistsException:
+            return "AssociationAlreadyExistsException"
+        case ECR_PUBLICErrorKind.AssociationNotFoundException:
+            return "AssociationNotFoundException"
+        case ECR_PUBLICErrorKind.ConflictException:
+            return "ConflictException"
+        case ECR_PUBLICErrorKind.DeletionNotAllowedException:
+            return "DeletionNotAllowedException"
         case ECR_PUBLICErrorKind.EmptyUploadException:
             return "EmptyUploadException"
+        case ECR_PUBLICErrorKind.EntitlementNotFoundException:
+            return "EntitlementNotFoundException"
         case ECR_PUBLICErrorKind.ImageAlreadyExistsException:
             return "ImageAlreadyExistsException"
         case ECR_PUBLICErrorKind.ImageDigestDoesNotMatchException:
@@ -712,6 +1376,8 @@ def api_ecr_public_error_name(ECR_PUBLICErrorKind k) -> str:
             return "LayersNotFoundException"
         case ECR_PUBLICErrorKind.LimitExceededException:
             return "LimitExceededException"
+        case ECR_PUBLICErrorKind.PublisherReportNotFoundException:
+            return "PublisherReportNotFoundException"
         case ECR_PUBLICErrorKind.ReferencedImagesNotFoundException:
             return "ReferencedImagesNotFoundException"
         case ECR_PUBLICErrorKind.RegistryNotFoundException:
@@ -726,6 +1392,8 @@ def api_ecr_public_error_name(ECR_PUBLICErrorKind k) -> str:
             return "RepositoryNotFoundException"
         case ECR_PUBLICErrorKind.RepositoryPolicyNotFoundException:
             return "RepositoryPolicyNotFoundException"
+        case ECR_PUBLICErrorKind.ScanNotFoundException:
+            return "ScanNotFoundException"
         case ECR_PUBLICErrorKind.ServerException:
             return "ServerException"
         case ECR_PUBLICErrorKind.TooManyTagsException:
@@ -734,6 +1402,8 @@ def api_ecr_public_error_name(ECR_PUBLICErrorKind k) -> str:
             return "UnsupportedCommandException"
         case ECR_PUBLICErrorKind.UploadNotFoundException:
             return "UploadNotFoundException"
+        case ECR_PUBLICErrorKind.ValidationException:
+            return "ValidationException"
         case ECR_PUBLICErrorKind.Unknown(c):
             return "Unknown(" + c + ")"
 
@@ -776,10 +1446,13 @@ def batch_check_layer_availability_request_to_json(BatchCheckLayerAvailabilityRe
         auto u0 = v.registryId.unwrap()
         parts.append("\"registryId\":" + api_ecr_public_json_str(u0))
     parts.append("\"repositoryName\":" + api_ecr_public_json_str(v.repositoryName))
-    list[str] e1 = []
-    for x1 in v.layerDigests:
-        e1.append(api_ecr_public_json_str(x1))
-    parts.append("\"layerDigests\":" + api_ecr_public_json_arr(e1))
+    if v.repositoryType.is_some():
+        auto u1 = v.repositoryType.unwrap()
+        parts.append("\"repositoryType\":" + u1.to_json())
+    list[str] e2 = []
+    for x2 in v.layerDigests:
+        e2.append(api_ecr_public_json_str(x2))
+    parts.append("\"layerDigests\":" + api_ecr_public_json_arr(e2))
     return api_ecr_public_json_obj(parts)
 
 # Serialize BatchDeleteImageRequest to a compact JSON object (declaration order).
@@ -789,10 +1462,13 @@ def batch_delete_image_request_to_json(BatchDeleteImageRequest v) -> str:
         auto u0 = v.registryId.unwrap()
         parts.append("\"registryId\":" + api_ecr_public_json_str(u0))
     parts.append("\"repositoryName\":" + api_ecr_public_json_str(v.repositoryName))
-    list[str] e1 = []
-    for x1 in v.imageIds:
-        e1.append(x1.to_json())
-    parts.append("\"imageIds\":" + api_ecr_public_json_arr(e1))
+    if v.repositoryType.is_some():
+        auto u1 = v.repositoryType.unwrap()
+        parts.append("\"repositoryType\":" + u1.to_json())
+    list[str] e2 = []
+    for x2 in v.imageIds:
+        e2.append(x2.to_json())
+    parts.append("\"imageIds\":" + api_ecr_public_json_arr(e2))
     return api_ecr_public_json_obj(parts)
 
 # Serialize CompleteLayerUploadRequest to a compact JSON object (declaration order).
@@ -802,11 +1478,33 @@ def complete_layer_upload_request_to_json(CompleteLayerUploadRequest v) -> str:
         auto u0 = v.registryId.unwrap()
         parts.append("\"registryId\":" + api_ecr_public_json_str(u0))
     parts.append("\"repositoryName\":" + api_ecr_public_json_str(v.repositoryName))
+    if v.repositoryType.is_some():
+        auto u1 = v.repositoryType.unwrap()
+        parts.append("\"repositoryType\":" + u1.to_json())
     parts.append("\"uploadId\":" + api_ecr_public_json_str(v.uploadId))
+    list[str] e2 = []
+    for x2 in v.layerDigests:
+        e2.append(api_ecr_public_json_str(x2))
+    parts.append("\"layerDigests\":" + api_ecr_public_json_arr(e2))
+    return api_ecr_public_json_obj(parts)
+
+# Serialize CreatePremiumRepositoryRequest to a compact JSON object (declaration order).
+def create_premium_repository_request_to_json(CreatePremiumRepositoryRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"repositoryName\":" + api_ecr_public_json_str(v.repositoryName))
+    if v.catalogData.is_some():
+        auto u0 = v.catalogData.unwrap()
+        parts.append("\"catalogData\":" + repository_catalog_data_input_to_json(u0))
     list[str] e1 = []
-    for x1 in v.layerDigests:
+    for x1 in v.marketplaceProducts:
         e1.append(api_ecr_public_json_str(x1))
-    parts.append("\"layerDigests\":" + api_ecr_public_json_arr(e1))
+    parts.append("\"marketplaceProducts\":" + api_ecr_public_json_arr(e1))
+    if v.tags.is_some():
+        auto u2 = v.tags.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(x3.to_json())
+        parts.append("\"tags\":" + api_ecr_public_json_arr(e3))
     return api_ecr_public_json_obj(parts)
 
 # Serialize CreateRepositoryRequest to a compact JSON object (declaration order).
@@ -824,6 +1522,25 @@ def create_repository_request_to_json(CreateRepositoryRequest v) -> str:
         parts.append("\"tags\":" + api_ecr_public_json_arr(e2))
     return api_ecr_public_json_obj(parts)
 
+# Serialize DescribeEntitledImagesRequest to a compact JSON object (declaration order).
+def describe_entitled_images_request_to_json(DescribeEntitledImagesRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"repositoryName\":" + api_ecr_public_json_str(v.repositoryName))
+    parts.append("\"registryAlias\":" + api_ecr_public_json_str(v.registryAlias))
+    if v.imageIds.is_some():
+        auto u0 = v.imageIds.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"imageIds\":" + api_ecr_public_json_arr(e1))
+    if v.nextToken.is_some():
+        auto u2 = v.nextToken.unwrap()
+        parts.append("\"nextToken\":" + api_ecr_public_json_str(u2))
+    if v.maxResults.is_some():
+        auto u3 = v.maxResults.unwrap()
+        parts.append("\"maxResults\":" + str(u3))
+    return api_ecr_public_json_obj(parts)
+
 # Serialize DescribeImagesRequest to a compact JSON object (declaration order).
 def describe_images_request_to_json(DescribeImagesRequest v) -> str:
     list[str] parts = []
@@ -831,18 +1548,41 @@ def describe_images_request_to_json(DescribeImagesRequest v) -> str:
         auto u0 = v.registryId.unwrap()
         parts.append("\"registryId\":" + api_ecr_public_json_str(u0))
     parts.append("\"repositoryName\":" + api_ecr_public_json_str(v.repositoryName))
+    if v.repositoryType.is_some():
+        auto u1 = v.repositoryType.unwrap()
+        parts.append("\"repositoryType\":" + u1.to_json())
     if v.imageIds.is_some():
-        auto u1 = v.imageIds.unwrap()
+        auto u2 = v.imageIds.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(x3.to_json())
+        parts.append("\"imageIds\":" + api_ecr_public_json_arr(e3))
+    if v.nextToken.is_some():
+        auto u4 = v.nextToken.unwrap()
+        parts.append("\"nextToken\":" + api_ecr_public_json_str(u4))
+    if v.maxResults.is_some():
+        auto u5 = v.maxResults.unwrap()
+        parts.append("\"maxResults\":" + str(u5))
+    return api_ecr_public_json_obj(parts)
+
+# Serialize DescribePremiumRepositoriesRequest to a compact JSON object (declaration order).
+def describe_premium_repositories_request_to_json(DescribePremiumRepositoriesRequest v) -> str:
+    list[str] parts = []
+    if v.registryId.is_some():
+        auto u0 = v.registryId.unwrap()
+        parts.append("\"registryId\":" + api_ecr_public_json_str(u0))
+    if v.repositoryNames.is_some():
+        auto u1 = v.repositoryNames.unwrap()
         list[str] e2 = []
         for x2 in u1:
-            e2.append(x2.to_json())
-        parts.append("\"imageIds\":" + api_ecr_public_json_arr(e2))
-    if v.nextToken.is_some():
-        auto u3 = v.nextToken.unwrap()
-        parts.append("\"nextToken\":" + api_ecr_public_json_str(u3))
+            e2.append(api_ecr_public_json_str(x2))
+        parts.append("\"repositoryNames\":" + api_ecr_public_json_arr(e2))
     if v.maxResults.is_some():
-        auto u4 = v.maxResults.unwrap()
-        parts.append("\"maxResults\":" + str(u4))
+        auto u3 = v.maxResults.unwrap()
+        parts.append("\"maxResults\":" + str(u3))
+    if v.nextToken.is_some():
+        auto u4 = v.nextToken.unwrap()
+        parts.append("\"nextToken\":" + api_ecr_public_json_str(u4))
     return api_ecr_public_json_obj(parts)
 
 # Serialize DescribeRepositoriesRequest to a compact JSON object (declaration order).
@@ -863,6 +1603,29 @@ def describe_repositories_request_to_json(DescribeRepositoriesRequest v) -> str:
     if v.maxResults.is_some():
         auto u4 = v.maxResults.unwrap()
         parts.append("\"maxResults\":" + str(u4))
+    return api_ecr_public_json_obj(parts)
+
+# Serialize PutPremiumRepositoryCatalogDataRequest to a compact JSON object (declaration order).
+def put_premium_repository_catalog_data_request_to_json(PutPremiumRepositoryCatalogDataRequest v) -> str:
+    list[str] parts = []
+    if v.registryId.is_some():
+        auto u0 = v.registryId.unwrap()
+        parts.append("\"registryId\":" + api_ecr_public_json_str(u0))
+    parts.append("\"repositoryName\":" + api_ecr_public_json_str(v.repositoryName))
+    parts.append("\"catalogData\":" + repository_catalog_data_input_to_json(v.catalogData))
+    return api_ecr_public_json_obj(parts)
+
+# Serialize PutPremiumRepositoryProductsRequest to a compact JSON object (declaration order).
+def put_premium_repository_products_request_to_json(PutPremiumRepositoryProductsRequest v) -> str:
+    list[str] parts = []
+    if v.registryId.is_some():
+        auto u0 = v.registryId.unwrap()
+        parts.append("\"registryId\":" + api_ecr_public_json_str(u0))
+    parts.append("\"repositoryName\":" + api_ecr_public_json_str(v.repositoryName))
+    list[str] e1 = []
+    for x1 in v.marketplaceProducts:
+        e1.append(api_ecr_public_json_str(x1))
+    parts.append("\"marketplaceProducts\":" + api_ecr_public_json_arr(e1))
     return api_ecr_public_json_obj(parts)
 
 # Serialize PutRepositoryCatalogDataRequest to a compact JSON object (declaration order).
@@ -902,6 +1665,12 @@ def repository_catalog_data_input_to_json(RepositoryCatalogDataInput v) -> str:
     if v.usageText.is_some():
         auto u7 = v.usageText.unwrap()
         parts.append("\"usageText\":" + api_ecr_public_json_str(u7))
+    if v.categories.is_some():
+        auto u8 = v.categories.unwrap()
+        list[str] e9 = []
+        for x9 in u8:
+            e9.append(x9.to_json())
+        parts.append("\"categories\":" + api_ecr_public_json_arr(e9))
     return api_ecr_public_json_obj(parts)
 
 # Serialize TagResourceRequest to a compact JSON object (declaration order).
@@ -929,6 +1698,12 @@ struct ECR_PUBLICClient:
     core.Credentials creds
     str region
 
+    # AssociateRepositories
+    # errors: AssociationAlreadyExistsException, InvalidParameterException, LimitExceededException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
+    def associate_repositories(self, AssociateRepositoriesRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "AssociateRepositories", body)
+
     # BatchCheckLayerAvailability
     # errors: InvalidParameterException, RegistryNotFoundException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
     def batch_check_layer_availability(self, BatchCheckLayerAvailabilityRequest input) -> str:
@@ -936,7 +1711,7 @@ struct ECR_PUBLICClient:
         return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "BatchCheckLayerAvailability", body)
 
     # BatchDeleteImage
-    # errors: InvalidParameterException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
+    # errors: DeletionNotAllowedException, InvalidParameterException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
     def batch_delete_image(self, BatchDeleteImageRequest input) -> str:
         auto body = batch_delete_image_request_to_json(input)
         return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "BatchDeleteImage", body)
@@ -947,11 +1722,29 @@ struct ECR_PUBLICClient:
         auto body = complete_layer_upload_request_to_json(input)
         return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "CompleteLayerUpload", body)
 
+    # CreatePremiumRepository
+    # errors: InvalidParameterException, InvalidTagParameterException, LimitExceededException, RepositoryAlreadyExistsException, ServerException, TooManyTagsException, UnsupportedCommandException, ValidationException
+    def create_premium_repository(self, CreatePremiumRepositoryRequest input) -> str:
+        auto body = create_premium_repository_request_to_json(input)
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "CreatePremiumRepository", body)
+
     # CreateRepository
     # errors: InvalidParameterException, InvalidTagParameterException, LimitExceededException, RepositoryAlreadyExistsException, ServerException, TooManyTagsException, UnsupportedCommandException
     def create_repository(self, CreateRepositoryRequest input) -> str:
         auto body = create_repository_request_to_json(input)
         return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "CreateRepository", body)
+
+    # DeletePremiumRepository
+    # errors: InvalidParameterException, LimitExceededException, RepositoryNotEmptyException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
+    def delete_premium_repository(self, DeletePremiumRepositoryRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DeletePremiumRepository", body)
+
+    # DeletePremiumRepositoryPolicy
+    # errors: InvalidParameterException, LimitExceededException, RepositoryNotFoundException, RepositoryPolicyNotFoundException, ServerException, UnsupportedCommandException
+    def delete_premium_repository_policy(self, DeletePremiumRepositoryPolicyRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DeletePremiumRepositoryPolicy", body)
 
     # DeleteRepository
     # errors: InvalidParameterException, RepositoryNotEmptyException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
@@ -965,6 +1758,30 @@ struct ECR_PUBLICClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DeleteRepositoryPolicy", body)
 
+    # DescribeEntitledImageTags
+    # errors: EntitlementNotFoundException, InvalidParameterException, LimitExceededException, ServerException, UnsupportedCommandException
+    def describe_entitled_image_tags(self, DescribeEntitledImageTagsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DescribeEntitledImageTags", body)
+
+    # DescribeEntitledImages
+    # errors: EntitlementNotFoundException, ImageNotFoundException, InvalidParameterException, LimitExceededException, ServerException, UnsupportedCommandException
+    def describe_entitled_images(self, DescribeEntitledImagesRequest input) -> str:
+        auto body = describe_entitled_images_request_to_json(input)
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DescribeEntitledImages", body)
+
+    # DescribeEntitledRepositories
+    # errors: InvalidParameterException, LimitExceededException, ServerException, UnsupportedCommandException
+    def describe_entitled_repositories(self, DescribeEntitledRepositoriesRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DescribeEntitledRepositories", body)
+
+    # DescribeImageScanFindings
+    # errors: ImageNotFoundException, InvalidParameterException, RepositoryNotFoundException, ScanNotFoundException, ServerException, ValidationException
+    def describe_image_scan_findings(self, DescribeImageScanFindingsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DescribeImageScanFindings", body)
+
     # DescribeImageTags
     # errors: InvalidParameterException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
     def describe_image_tags(self, DescribeImageTagsRequest input) -> str:
@@ -976,6 +1793,12 @@ struct ECR_PUBLICClient:
     def describe_images(self, DescribeImagesRequest input) -> str:
         auto body = describe_images_request_to_json(input)
         return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DescribeImages", body)
+
+    # DescribePremiumRepositories
+    # errors: InvalidParameterException, LimitExceededException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
+    def describe_premium_repositories(self, DescribePremiumRepositoriesRequest input) -> str:
+        auto body = describe_premium_repositories_request_to_json(input)
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DescribePremiumRepositories", body)
 
     # DescribeRegistries
     # errors: InvalidParameterException, ServerException, UnsupportedCommandException
@@ -989,11 +1812,35 @@ struct ECR_PUBLICClient:
         auto body = describe_repositories_request_to_json(input)
         return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DescribeRepositories", body)
 
+    # DisassociateRepositories
+    # errors: AssociationNotFoundException, InvalidParameterException, LimitExceededException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
+    def disassociate_repositories(self, DisassociateRepositoriesRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DisassociateRepositories", body)
+
     # GetAuthorizationToken
     # errors: InvalidParameterException, ServerException, UnsupportedCommandException
     def get_authorization_token(self) -> str:
         auto body = "{}"
         return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "GetAuthorizationToken", body)
+
+    # GetDownloadUrlForPublisherReport
+    # errors: InvalidParameterException, LimitExceededException, PublisherReportNotFoundException, ServerException, UnsupportedCommandException
+    def get_download_url_for_publisher_report(self, GetDownloadUrlForPublisherReportRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "GetDownloadUrlForPublisherReport", body)
+
+    # GetPremiumRepositoryCatalogData
+    # errors: InvalidParameterException, LimitExceededException, RepositoryCatalogDataNotFoundException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
+    def get_premium_repository_catalog_data(self, GetPremiumRepositoryCatalogDataRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "GetPremiumRepositoryCatalogData", body)
+
+    # GetPremiumRepositoryPolicy
+    # errors: InvalidParameterException, LimitExceededException, RepositoryNotFoundException, RepositoryPolicyNotFoundException, ServerException, UnsupportedCommandException
+    def get_premium_repository_policy(self, GetPremiumRepositoryPolicyRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "GetPremiumRepositoryPolicy", body)
 
     # GetRegistryCatalogData
     # errors: ServerException, UnsupportedCommandException
@@ -1019,6 +1866,12 @@ struct ECR_PUBLICClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "InitiateLayerUpload", body)
 
+    # ListPublisherReports
+    # errors: InvalidParameterException, LimitExceededException, ServerException, UnsupportedCommandException
+    def list_publisher_reports(self, ListPublisherReportsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "ListPublisherReports", body)
+
     # ListTagsForResource
     # errors: InvalidParameterException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
     def list_tags_for_resource(self, ListTagsForResourceRequest input) -> str:
@@ -1026,10 +1879,22 @@ struct ECR_PUBLICClient:
         return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "ListTagsForResource", body)
 
     # PutImage
-    # errors: ImageAlreadyExistsException, ImageDigestDoesNotMatchException, ImageTagAlreadyExistsException, InvalidParameterException, LayersNotFoundException, LimitExceededException, ReferencedImagesNotFoundException, RegistryNotFoundException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
+    # errors: ConflictException, ImageAlreadyExistsException, ImageDigestDoesNotMatchException, ImageTagAlreadyExistsException, InvalidParameterException, LayersNotFoundException, LimitExceededException, ReferencedImagesNotFoundException, RegistryNotFoundException, RepositoryNotFoundException, ServerException, UnsupportedCommandException, ValidationException
     def put_image(self, PutImageRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "PutImage", body)
+
+    # PutPremiumRepositoryCatalogData
+    # errors: InvalidParameterException, LimitExceededException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
+    def put_premium_repository_catalog_data(self, PutPremiumRepositoryCatalogDataRequest input) -> str:
+        auto body = put_premium_repository_catalog_data_request_to_json(input)
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "PutPremiumRepositoryCatalogData", body)
+
+    # PutPremiumRepositoryProducts
+    # errors: InvalidParameterException, LimitExceededException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
+    def put_premium_repository_products(self, PutPremiumRepositoryProductsRequest input) -> str:
+        auto body = put_premium_repository_products_request_to_json(input)
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "PutPremiumRepositoryProducts", body)
 
     # PutRegistryCatalogData
     # errors: InvalidParameterException, ServerException, UnsupportedCommandException
@@ -1043,11 +1908,29 @@ struct ECR_PUBLICClient:
         auto body = put_repository_catalog_data_request_to_json(input)
         return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "PutRepositoryCatalogData", body)
 
+    # SetImageStatus
+    # errors: ConflictException, ImageNotFoundException, InvalidParameterException, RepositoryNotFoundException, ServerException, UnsupportedCommandException, ValidationException
+    def set_image_status(self, SetImageStatusRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "SetImageStatus", body)
+
+    # SetPremiumRepositoryPolicy
+    # errors: InvalidParameterException, LimitExceededException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
+    def set_premium_repository_policy(self, SetPremiumRepositoryPolicyRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "SetPremiumRepositoryPolicy", body)
+
     # SetRepositoryPolicy
     # errors: InvalidParameterException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
     def set_repository_policy(self, SetRepositoryPolicyRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "SetRepositoryPolicy", body)
+
+    # SetRepositoryState
+    # errors: InvalidParameterException, LimitExceededException, RepositoryNotFoundException, ServerException, UnsupportedCommandException
+    def set_repository_state(self, SetRepositoryStateRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "SetRepositoryState", body)
 
     # TagResource
     # errors: InvalidParameterException, InvalidTagParameterException, RepositoryNotFoundException, ServerException, TooManyTagsException, UnsupportedCommandException
@@ -1066,6 +1949,62 @@ struct ECR_PUBLICClient:
     def upload_layer_part(self, UploadLayerPartRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "UploadLayerPart", body)
+
+    # Paginator for DescribeEntitledImageTags — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until the output token is absent (result key: imageTagDetails).
+    def paginate_describe_entitled_image_tags(self, DescribeEntitledImageTagsRequest input):
+        auto host = endpoints.regional_host(api_ecr_public_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DescribeEntitledImageTags", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for DescribeEntitledImages — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until the output token is absent (result key: imageDetails).
+    def paginate_describe_entitled_images(self, DescribeEntitledImagesRequest input):
+        auto host = endpoints.regional_host(api_ecr_public_protocol().service, self.region)
+        while True:
+            auto body = describe_entitled_images_request_to_json(input)
+            auto raw = awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DescribeEntitledImages", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for DescribeEntitledRepositories — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until the output token is absent (result key: repositories).
+    def paginate_describe_entitled_repositories(self, DescribeEntitledRepositoriesRequest input):
+        auto host = endpoints.regional_host(api_ecr_public_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DescribeEntitledRepositories", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for DescribeImageScanFindings — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until the output token is absent (result key: imageScanFindings.findings).
+    def paginate_describe_image_scan_findings(self, DescribeImageScanFindingsRequest input):
+        auto host = endpoints.regional_host(api_ecr_public_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DescribeImageScanFindings", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
 
     # Paginator for DescribeImageTags — yields each Response page, threading the
     # nextToken -> nextToken continuation token until the output token is absent (result key: imageTagDetails).
@@ -1088,6 +2027,20 @@ struct ECR_PUBLICClient:
         while True:
             auto body = describe_images_request_to_json(input)
             auto raw = awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DescribeImages", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for DescribePremiumRepositories — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until the output token is absent (result key: repositories).
+    def paginate_describe_premium_repositories(self, DescribePremiumRepositoriesRequest input):
+        auto host = endpoints.regional_host(api_ecr_public_protocol().service, self.region)
+        while True:
+            auto body = describe_premium_repositories_request_to_json(input)
+            auto raw = awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "DescribePremiumRepositories", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "nextToken")
@@ -1122,6 +2075,48 @@ struct ECR_PUBLICClient:
             if not np.has_more:
                 break
             input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListPublisherReports — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until the output token is absent (result key: reports).
+    def paginate_list_publisher_reports(self, ListPublisherReportsRequest input):
+        auto host = endpoints.regional_host(api_ecr_public_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(api_ecr_public_protocol(), self.creds, self.region, "ListPublisherReports", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # One poll of DescribeImageScanFindings for its waiter(s): send the signed operation request
+    # and parse the response body into the matcher DOM.
+    def _waiter_poll_describe_image_scan_findings(self, DescribeImageScanFindingsRequest input) -> waiters.Poll:
+        auto host = endpoints.regional_host(api_ecr_public_protocol().service, self.region)
+        auto resp = core.send(host, self.describe_image_scan_findings(input))
+        return waiters.Poll(response=resp, parsed=waiters.parse_body(resp))
+
+    # Waiter ImageScanComplete — polls DescribeImageScanFindings until a success acceptor fires (delay 10s,
+    # max 30 attempts), then returns; raises on a failure acceptor or timeout.
+    # boto3: wait_image_scan_complete.
+    def wait_image_scan_complete(self, DescribeImageScanFindingsRequest input):
+        auto cfg = waiters.WaiterConfig(
+            name="ImageScanComplete",
+            delay=10,
+            max_attempts=30,
+            acceptors=[
+                waiters.acceptor_path(waiters.state_success(), "imageScanStatus.status", "COMPLETE"),
+                waiters.acceptor_path(waiters.state_success(), "imageScanStatus.status", "ACTIVE"),
+                waiters.acceptor_error(waiters.state_retry(), "ScanNotFoundException"),
+                waiters.acceptor_path(waiters.state_failure(), "imageScanStatus.status", "FAILED"),
+                waiters.acceptor_path(waiters.state_failure(), "imageScanStatus.status", "UNSUPPORTED_IMAGE"),
+                waiters.acceptor_path(waiters.state_failure(), "imageScanStatus.status", "SCAN_ELIGIBILITY_EXPIRED"),
+                waiters.acceptor_path(waiters.state_failure(), "imageScanStatus.status", "FINDINGS_UNAVAILABLE")
+            ],
+        )
+        fn() -> waiters.Poll poll = lambda: self._waiter_poll_describe_image_scan_findings(input)
+        waiters.waiter(cfg, poll).wait_or_raise()
 
 # Construct a ECR_PUBLICClient bound to credentials + region.
 def api_ecr_public_client(core.Credentials creds, str region) -> ECR_PUBLICClient:

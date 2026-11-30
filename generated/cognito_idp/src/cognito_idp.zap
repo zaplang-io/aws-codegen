@@ -14,10 +14,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (v0, awsJson only): 132 operations — 132 with a generated method,
+# Coverage (v0, awsJson only): 153 operations — 153 with a generated method,
 #   0 skipped (input has a non-string-keyed map or free-form document member).
-#   406 structs (286 @derive(Json)), 54 enums, 59 error variants.
-#   9 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   460 structs (321 @derive(Json)), 63 enums, 60 error variants.
+#   11 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -134,6 +134,13 @@ enum AuthFlowType:
 
 @derive(Json)
 @json(open)
+enum CIMDCacheActionType:
+    REFRESH
+    INVALIDATE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ChallengeName:
     Password
     Mfa
@@ -165,6 +172,13 @@ enum ChallengeNameType:
 enum ChallengeResponse:
     Success
     Failure
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ClientTypeType:
+    REGULAR
+    DCR
     Unknown(str value)
 
 @derive(Json)
@@ -279,6 +293,8 @@ enum ExplicitAuthFlowsType:
     ALLOW_USER_SRP_AUTH
     ALLOW_REFRESH_TOKEN_AUTH
     ALLOW_USER_AUTH
+    ALLOW_TOKEN_EXCHANGE_DELEGATION
+    ALLOW_TOKEN_EXCHANGE_IMPERSONATION
     Unknown(str value)
 
 @derive(Json)
@@ -308,6 +324,13 @@ enum IdentityProviderTypeType:
 
 @derive(Json)
 @json(open)
+enum IssuedTokenTypeIdentifierType:
+    ACCESS_TOKEN
+    ID_TOKEN
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum IssuerType:
     ORIGINAL
     UPDATED
@@ -333,6 +356,13 @@ enum OAuthFlowType:
     code
     implicit
     client_credentials
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum OAuthTokenTypeType:
+    Bearer
+    N_A
     Unknown(str value)
 
 @derive(Json)
@@ -385,6 +415,27 @@ enum ReplicaStatusType:
 
 @derive(Json)
 @json(open)
+enum RestoreStatusType:
+    PREVIEW_GENERATING
+    PREVIEW_GENERATED
+    PREVIEW_CANCELLED
+    PREVIEW_GENERATION_FAILED
+    PREVIEW_EXPIRED
+    RESTORING
+    RESTORE_COMPLETED
+    TEMPORARY_INTERNAL_ERROR_SEE_SUPPORT_CASE
+    AWS_ABORTED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RevokeAssociatedSessionsType:
+    NONE
+    LINKED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum RiskDecisionType:
     NoRisk
     AccountTakeover
@@ -409,6 +460,13 @@ enum SecurityPolicyType:
 
 @derive(Json)
 @json(open)
+enum SessionTypeType:
+    TOKEN
+    SSO
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum StatusType:
     Enabled
     Disabled
@@ -421,6 +479,14 @@ enum TimeUnitsType:
     minutes
     hours
     days
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TokenTypeIdentifierType:
+    ACCESS_TOKEN
+    ID_TOKEN
+    SAML2
     Unknown(str value)
 
 @derive(Json)
@@ -457,6 +523,13 @@ enum UserPoolTierType:
     LITE
     ESSENTIALS
     PLUS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum UserSessionTrackingType:
+    ENABLED
+    DISABLED
     Unknown(str value)
 
 @derive(Json)
@@ -792,6 +865,19 @@ struct AdminListUserAuthEventsResponse:
     Optional[str] NextToken
 
 @derive(Json)
+struct AdminListUserSessionsRequest:
+    str UserPoolId
+    str Username
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Sessions: list[SessionDescriptionType] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AdminListUserSessionsResponse:
+    Optional[list[SessionDescriptionType]] Sessions
+    Optional[str] NextToken
+
+@derive(Json)
 struct AdminRemoveUserFromGroupRequest:
     str UserPoolId
     str Username
@@ -832,6 +918,18 @@ struct AdminRespondToAuthChallengeResponse:
     Optional[dict[str, str]] ChallengeParameters
     Optional[AuthenticationResultType] AuthenticationResult
     Optional[list[ChallengeNameType]] AvailableChallenges
+
+@derive(Json)
+struct AdminRevokeUserSessionRequest:
+    str UserPoolId
+    str Username
+    str SessionId
+    Optional[RevokeAssociatedSessionsType] RevokeAssociatedSessions
+
+@derive(Json)
+struct AdminRevokeUserSessionResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 @derive(Json)
 struct AdminSetUserMFAPreferenceRequest:
@@ -986,6 +1084,43 @@ struct AuthenticationResultType:
     Optional[NewDeviceMetadataType] NewDeviceMetadata
 
 @derive(Json)
+struct CIMDPolicySummaryType:
+    str CIMDPolicyId
+    Optional[str] ClientId
+    str PolicyName
+    Optional[int64] CacheDuration
+    Optional[DateTime] CreationDate
+    Optional[DateTime] LastModifiedDate
+
+# no @derive(Json): member(s) URLPatterns: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CIMDPolicyType:
+    str UserPoolId
+    str CIMDPolicyId
+    Optional[str] ClientId
+    str PolicyName
+    Optional[int64] CacheDuration
+    Optional[list[str]] URLPatterns
+    Optional[DateTime] CreationDate
+    Optional[DateTime] LastModifiedDate
+
+@derive(Json)
+struct CachedCIMDURLDoesNotExistException:
+    Optional[str] message
+
+@derive(Json)
+struct CancelPointInTimeRecoveryRequest:
+    str UserPoolId
+    str RestoreId
+
+# no @derive(Json): member(s) Restoration: RestorationType not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CancelPointInTimeRecoveryResponse:
+    Optional[RestorationType] Restoration
+
+@derive(Json)
 struct ChallengeResponseType:
     Optional[ChallengeName] ChallengeName
     Optional[ChallengeResponse] ChallengeResponse
@@ -1006,6 +1141,16 @@ struct ClientAuthenticationResultType:
     Optional[str] AccessToken
     Optional[int64] ExpiresIn
     Optional[str] TokenType
+
+@derive(Json)
+struct ClientMetadataURLType:
+    str URL
+    Optional[DateTime] CachedDate
+    Optional[DateTime] ExpirationDate
+
+@derive(Json)
+struct ClientSSOSessionConfigType:
+    int64 MaxValidityMinutes
 
 @derive(Json)
 struct ClientSecretDescriptorType:
@@ -1112,6 +1257,22 @@ struct ContextDataType:
     str ServerPath
     list[HttpHeader] HttpHeaders
     Optional[str] EncodedData
+
+# no @derive(Json): member(s) URLPatterns: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateCIMDPolicyRequest:
+    str UserPoolId
+    str ClientId
+    str PolicyName
+    Optional[int64] CacheDuration
+    list[str] URLPatterns
+
+# no @derive(Json): member(s) CIMDPolicy: CIMDPolicyType not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateCIMDPolicyResponse:
+    CIMDPolicyType CIMDPolicy
 
 @derive(Json)
 struct CreateGroupRequest:
@@ -1230,6 +1391,7 @@ struct CreateUserPoolClientRequest:
     Optional[bool] EnablePropagateAdditionalUserContextData
     Optional[int64] AuthSessionValidity
     Optional[RefreshTokenRotationType] RefreshTokenRotation
+    Optional[bool] PublishSecretsInAWSSecretsManager
 
 # no @derive(Json): member(s) UserPoolClient: UserPoolClientType not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1263,7 +1425,7 @@ struct CreateUserPoolReplicaRequest:
 struct CreateUserPoolReplicaResponse:
     Optional[UserPoolReplicaType] UserPoolReplica
 
-# no @derive(Json): member(s) Policies: UserPoolPolicyType, AutoVerifiedAttributes: list[VerifiedAttributeType], AliasAttributes: list[AliasAttributeType], UsernameAttributes: list[UsernameAttributeType], UserAttributeUpdateSettings: UserAttributeUpdateSettingsType, UserPoolTags: dict[str, str], Schema: list[SchemaAttributeType], AccountRecoverySetting: AccountRecoverySettingType, AcrConfiguration: dict[str, AcrLevelConfigType] not derivable (list/map collections);
+# no @derive(Json): member(s) Policies: UserPoolPolicyType, AutoVerifiedAttributes: list[VerifiedAttributeType], AliasAttributes: list[AliasAttributeType], UsernameAttributes: list[UsernameAttributeType], UserAttributeUpdateSettings: UserAttributeUpdateSettingsType, UserPoolTags: dict[str, str], Schema: list[SchemaAttributeType], DcrConfiguration: DcrConfigurationType, AccountRecoverySetting: AccountRecoverySettingType, AcrConfiguration: dict[str, AcrLevelConfigType] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CreateUserPoolRequest:
@@ -1288,6 +1450,7 @@ struct CreateUserPoolRequest:
     Optional[AdminCreateUserConfigType] AdminCreateUserConfig
     Optional[list[SchemaAttributeType]] Schema
     Optional[UserPoolAddOnsType] UserPoolAddOns
+    Optional[DcrConfigurationType] DcrConfiguration
     Optional[UsernameConfigurationType] UsernameConfiguration
     Optional[AccountRecoverySettingType] AccountRecoverySetting
     Optional[UserPoolTierType] UserPoolTier
@@ -1315,6 +1478,26 @@ struct CustomEmailLambdaVersionConfigType:
 struct CustomSMSLambdaVersionConfigType:
     str LambdaVersion
     str LambdaArn
+
+# no @derive(Json): member(s) AuthenticatedGrantTypes: list[OAuthFlowType], OpenDcrGrantTypes: list[OAuthFlowType], AllowedScopes: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DcrConfigurationType:
+    Optional[StatusType] EnableStatus
+    Optional[bool] OpenDcrEnabled
+    Optional[list[OAuthFlowType]] AuthenticatedGrantTypes
+    Optional[list[OAuthFlowType]] OpenDcrGrantTypes
+    Optional[list[str]] AllowedScopes
+
+@derive(Json)
+struct DeleteCIMDPolicyRequest:
+    str UserPoolId
+    str CIMDPolicyId
+
+@derive(Json)
+struct DeleteCIMDPolicyResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 @derive(Json)
 struct DeleteGroupRequest:
@@ -1407,6 +1590,17 @@ struct DeleteWebAuthnCredentialResponse:
     Optional[str] reserved
 
 @derive(Json)
+struct DescribeCIMDPolicyRequest:
+    str UserPoolId
+    str CIMDPolicyId
+
+# no @derive(Json): member(s) CIMDPolicy: CIMDPolicyType not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeCIMDPolicyResponse:
+    CIMDPolicyType CIMDPolicy
+
+@derive(Json)
 struct DescribeIdentityProviderRequest:
     str UserPoolId
     str ProviderName
@@ -1440,6 +1634,17 @@ struct DescribeManagedLoginBrandingRequest:
 # (zaplang-io/zap#424).
 struct DescribeManagedLoginBrandingResponse:
     Optional[ManagedLoginBrandingType] ManagedLoginBranding
+
+@derive(Json)
+struct DescribePointInTimeRecoveryRequest:
+    str UserPoolId
+    str RestoreId
+
+# no @derive(Json): member(s) Restoration: RestorationType not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribePointInTimeRecoveryResponse:
+    Optional[RestorationType] Restoration
 
 @derive(Json)
 struct DescribeResourceServerRequest:
@@ -1687,6 +1892,33 @@ struct GetClientTokenRequest:
 struct GetClientTokenResponse:
     Optional[ClientAuthenticationResultType] ClientAuthenticationResult
 
+# no @derive(Json): member(s) Scopes: list[str], Audiences: list[str], Resources: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetDerivedTokenRequest:
+    str ClientId
+    Optional[str] ClientSecret
+    str SubjectToken
+    TokenTypeIdentifierType SubjectTokenType
+    Optional[str] SubjectTokenProviderName
+    Optional[str] ActorToken
+    Optional[TokenTypeIdentifierType] ActorTokenType
+    Optional[str] ActorTokenProviderName
+    Optional[list[str]] Scopes
+    Optional[list[str]] Audiences
+    Optional[list[str]] Resources
+    Optional[IssuedTokenTypeIdentifierType] RequestedTokenType
+
+# no @derive(Json): member(s) Scopes: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetDerivedTokenResponse:
+    str IssuedToken
+    IssuedTokenTypeIdentifierType IssuedTokenType
+    OAuthTokenTypeType TokenType
+    Optional[int64] ExpiresIn
+    Optional[list[str]] Scopes
+
 @derive(Json)
 struct GetDeviceRequest:
     str DeviceKey
@@ -1797,6 +2029,17 @@ struct GetUserAuthFactorsResponse:
     Optional[list[AuthFactorType]] ConfiguredUserAuthFactors
 
 @derive(Json)
+struct GetUserPoolClientSessionConfigurationRequest:
+    str UserPoolId
+    str ClientId
+
+@derive(Json)
+struct GetUserPoolClientSessionConfigurationResponse:
+    Optional[str] UserPoolId
+    Optional[str] ClientId
+    Optional[ClientSSOSessionConfigType] SSOSession
+
+@derive(Json)
 struct GetUserPoolMfaConfigRequest:
     str UserPoolId
 
@@ -1807,6 +2050,16 @@ struct GetUserPoolMfaConfigResponse:
     Optional[EmailMfaConfigType] EmailMfaConfiguration
     Optional[UserPoolMfaType] MfaConfiguration
     Optional[WebAuthnConfigurationType] WebAuthnConfiguration
+
+@derive(Json)
+struct GetUserPoolSessionConfigurationRequest:
+    str UserPoolId
+
+@derive(Json)
+struct GetUserPoolSessionConfigurationResponse:
+    Optional[str] UserPoolId
+    Optional[UserSessionTrackingType] UserSessionTracking
+    Optional[UserPoolTokenSessionConfigType] TokenSession
 
 @derive(Json)
 struct GetUserRequest:
@@ -1890,6 +2143,17 @@ struct InitiateAuthResponse:
     Optional[dict[str, str]] ChallengeParameters
     Optional[AuthenticationResultType] AuthenticationResult
     Optional[list[ChallengeNameType]] AvailableChallenges
+
+@derive(Json)
+struct InitiatePointInTimeRecoveryRequest:
+    str UserPoolId
+    DateTime RestoreTimestamp
+
+# no @derive(Json): member(s) Restoration: RestorationType not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct InitiatePointInTimeRecoveryResponse:
+    Optional[RestorationType] Restoration
 
 @derive(Json)
 struct InternalErrorException:
@@ -1979,6 +2243,33 @@ struct LimitType:
     int64 FreeLimitValue
 
 @derive(Json)
+struct ListCIMDPoliciesRequest:
+    str UserPoolId
+    Optional[str] NextToken
+    Optional[int64] MaxResults
+
+# no @derive(Json): member(s) CIMDPolicies: list[CIMDPolicySummaryType] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListCIMDPoliciesResponse:
+    Optional[str] NextToken
+    list[CIMDPolicySummaryType] CIMDPolicies
+
+@derive(Json)
+struct ListClientMetadataURLsRequest:
+    str UserPoolId
+    str CIMDPolicyId
+    Optional[str] NextToken
+    Optional[int64] MaxResults
+
+# no @derive(Json): member(s) ClientMetadataURLs: list[ClientMetadataURLType] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListClientMetadataURLsResponse:
+    Optional[str] NextToken
+    list[ClientMetadataURLType] ClientMetadataURLs
+
+@derive(Json)
 struct ListDevicesRequest:
     str AccessToken
     Optional[int64] Limit
@@ -2015,6 +2306,19 @@ struct ListIdentityProvidersRequest:
 # (zaplang-io/zap#424).
 struct ListIdentityProvidersResponse:
     list[ProviderDescription] Providers
+    Optional[str] NextToken
+
+@derive(Json)
+struct ListPointInTimeRecoveriesRequest:
+    str UserPoolId
+    Optional[str] NextToken
+    Optional[int64] MaxResults
+
+# no @derive(Json): member(s) Restorations: list[RestorationDescriptionType] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListPointInTimeRecoveriesResponse:
+    Optional[list[RestorationDescriptionType]] Restorations
     Optional[str] NextToken
 
 @derive(Json)
@@ -2084,6 +2388,7 @@ struct ListUserPoolClientsRequest:
     str UserPoolId
     Optional[int64] MaxResults
     Optional[str] NextToken
+    Optional[ClientTypeType] ClientType
 
 # no @derive(Json): member(s) UserPoolClients: list[UserPoolClientDescription] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2114,6 +2419,18 @@ struct ListUserPoolsRequest:
 # (zaplang-io/zap#424).
 struct ListUserPoolsResponse:
     Optional[list[UserPoolDescriptionType]] UserPools
+    Optional[str] NextToken
+
+@derive(Json)
+struct ListUserSessionsRequest:
+    str AccessToken
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Sessions: list[SessionDescriptionType] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListUserSessionsResponse:
+    Optional[list[SessionDescriptionType]] Sessions
     Optional[str] NextToken
 
 @derive(Json)
@@ -2325,6 +2642,7 @@ struct ResourceServerType:
     Optional[str] Identifier
     Optional[str] Name
     Optional[list[ResourceServerScopeType]] Scopes
+    Optional[str] ManagedBy
 
 # no @derive(Json): member(s) ChallengeResponses: dict[str, str], ClientMetadata: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2349,13 +2667,48 @@ struct RespondToAuthChallengeResponse:
     Optional[list[ChallengeNameType]] AvailableChallenges
 
 @derive(Json)
+struct RestorationDescriptionType:
+    Optional[str] RestoreId
+    Optional[RestoreStatusType] RestoreStatus
+    Optional[DateTime] RestoreTimestamp
+
+# no @derive(Json): member(s) RestorePreview: list[RestorePreviewType] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct RestorationType:
+    Optional[str] RestoreId
+    Optional[RestoreStatusType] RestoreStatus
+    Optional[DateTime] RestoreTimestamp
+    Optional[DateTime] TriggerTimestamp
+    Optional[list[RestorePreviewType]] RestorePreview
+
+@derive(Json)
+struct RestorePreviewType:
+    Optional[str] Entity
+    Optional[int64] CreateCount
+    Optional[int64] UpdateCount
+    Optional[int64] DeleteCount
+
+@derive(Json)
 struct RevokeTokenRequest:
     str Token
     str ClientId
     Optional[str] ClientSecret
+    Optional[RevokeAssociatedSessionsType] RevokeAssociatedSessions
 
 @derive(Json)
 struct RevokeTokenResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
+struct RevokeUserSessionRequest:
+    str AccessToken
+    str SessionId
+    Optional[RevokeAssociatedSessionsType] RevokeAssociatedSessions
+
+@derive(Json)
+struct RevokeUserSessionResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
@@ -2407,6 +2760,24 @@ struct ScopeDoesNotExistException:
 @derive(Json)
 struct ServiceQuotaExceededException:
     Optional[str] message
+
+@derive(Json)
+struct SessionDescriptionType:
+    Optional[str] SessionId
+    Optional[SessionTypeType] SessionType
+    Optional[str] ClientId
+    Optional[DateTime] CreateDate
+    Optional[DateTime] LastActiveDate
+    Optional[str] DeviceType
+    Optional[str] LastIPAddress
+    Optional[SessionLocationType] LastLocation
+    Optional[str] OriginSessionId
+    Optional[bool] IsCurrentSession
+
+@derive(Json)
+struct SessionLocationType:
+    Optional[str] City
+    Optional[str] Country
 
 # no @derive(Json): member(s) LogConfigurations: list[LogConfigurationType] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2462,6 +2833,18 @@ struct SetUserMFAPreferenceResponse:
     Optional[str] reserved
 
 @derive(Json)
+struct SetUserPoolClientSessionConfigurationRequest:
+    str UserPoolId
+    str ClientId
+    ClientSSOSessionConfigType SSOSession
+
+@derive(Json)
+struct SetUserPoolClientSessionConfigurationResponse:
+    Optional[str] UserPoolId
+    Optional[str] ClientId
+    Optional[ClientSSOSessionConfigType] SSOSession
+
+@derive(Json)
 struct SetUserPoolMfaConfigRequest:
     str UserPoolId
     Optional[SmsMfaConfigType] SmsMfaConfiguration
@@ -2477,6 +2860,18 @@ struct SetUserPoolMfaConfigResponse:
     Optional[EmailMfaConfigType] EmailMfaConfiguration
     Optional[UserPoolMfaType] MfaConfiguration
     Optional[WebAuthnConfigurationType] WebAuthnConfiguration
+
+@derive(Json)
+struct SetUserPoolSessionConfigurationRequest:
+    str UserPoolId
+    UserSessionTrackingType UserSessionTracking
+    UserPoolTokenSessionConfigType TokenSession
+
+@derive(Json)
+struct SetUserPoolSessionConfigurationResponse:
+    Optional[str] UserPoolId
+    Optional[UserSessionTrackingType] UserSessionTracking
+    Optional[UserPoolTokenSessionConfigType] TokenSession
 
 # no @derive(Json): member(s) MFAOptions: list[MFAOptionType] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2541,6 +2936,17 @@ struct SoftwareTokenMfaConfigType:
 struct SoftwareTokenMfaSettingsType:
     Optional[bool] Enabled
     Optional[bool] PreferredMfa
+
+@derive(Json)
+struct StartPointInTimeRecoveryRequest:
+    str UserPoolId
+    str RestoreId
+
+# no @derive(Json): member(s) Restoration: RestorationType not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct StartPointInTimeRecoveryResponse:
+    Optional[RestorationType] Restoration
 
 @derive(Json)
 struct StartUserImportJobRequest:
@@ -2688,6 +3094,35 @@ struct UpdateAuthEventFeedbackResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
+# no @derive(Json): member(s) URLPatterns: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateCIMDPolicyRequest:
+    str UserPoolId
+    str CIMDPolicyId
+    str ClientId
+    Optional[str] PolicyName
+    Optional[int64] CacheDuration
+    list[str] URLPatterns
+
+# no @derive(Json): member(s) CIMDPolicy: CIMDPolicyType not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateCIMDPolicyResponse:
+    CIMDPolicyType CIMDPolicy
+
+@derive(Json)
+struct UpdateClientMetadataURLStateRequest:
+    str UserPoolId
+    str CIMDPolicyId
+    str URL
+    CIMDCacheActionType Action
+
+@derive(Json)
+struct UpdateClientMetadataURLStateResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
 @derive(Json)
 struct UpdateDeviceStatusRequest:
     str AccessToken
@@ -2830,6 +3265,7 @@ struct UpdateUserPoolClientRequest:
     Optional[bool] EnablePropagateAdditionalUserContextData
     Optional[int64] AuthSessionValidity
     Optional[RefreshTokenRotationType] RefreshTokenRotation
+    Optional[bool] PublishSecretsInAWSSecretsManager
 
 # no @derive(Json): member(s) UserPoolClient: UserPoolClientType not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2861,7 +3297,7 @@ struct UpdateUserPoolReplicaRequest:
 struct UpdateUserPoolReplicaResponse:
     Optional[UserPoolReplicaType] UserPoolReplica
 
-# no @derive(Json): member(s) Policies: UserPoolPolicyType, AutoVerifiedAttributes: list[VerifiedAttributeType], UserAttributeUpdateSettings: UserAttributeUpdateSettingsType, UserPoolTags: dict[str, str], AccountRecoverySetting: AccountRecoverySettingType, AcrConfiguration: dict[str, AcrLevelConfigType] not derivable (list/map collections);
+# no @derive(Json): member(s) Policies: UserPoolPolicyType, AutoVerifiedAttributes: list[VerifiedAttributeType], UserAttributeUpdateSettings: UserAttributeUpdateSettingsType, UserPoolTags: dict[str, str], DcrConfiguration: DcrConfigurationType, AccountRecoverySetting: AccountRecoverySettingType, AcrConfiguration: dict[str, AcrLevelConfigType] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct UpdateUserPoolRequest:
@@ -2883,6 +3319,7 @@ struct UpdateUserPoolRequest:
     Optional[dict[str, str]] UserPoolTags
     Optional[AdminCreateUserConfigType] AdminCreateUserConfig
     Optional[UserPoolAddOnsType] UserPoolAddOns
+    Optional[DcrConfigurationType] DcrConfiguration
     Optional[AccountRecoverySettingType] AccountRecoverySetting
     Optional[str] PoolName
     Optional[UserPoolTierType] UserPoolTier
@@ -2962,6 +3399,7 @@ struct UserPoolClientType:
     Optional[str] ClientName
     Optional[str] ClientId
     Optional[str] ClientSecret
+    Optional[str] ClientSecretArn
     Optional[DateTime] LastModifiedDate
     Optional[DateTime] CreationDate
     Optional[int64] RefreshTokenValidity
@@ -2984,6 +3422,7 @@ struct UserPoolClientType:
     Optional[bool] EnablePropagateAdditionalUserContextData
     Optional[int64] AuthSessionValidity
     Optional[RefreshTokenRotationType] RefreshTokenRotation
+    Optional[ClientTypeType] ClientType
 
 # no @derive(Json): member(s) ReplicaRegions: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -3015,7 +3454,11 @@ struct UserPoolReplicaType:
 struct UserPoolTaggingException:
     Optional[str] message
 
-# no @derive(Json): member(s) Policies: UserPoolPolicyType, SchemaAttributes: list[SchemaAttributeType], AutoVerifiedAttributes: list[VerifiedAttributeType], AliasAttributes: list[AliasAttributeType], UsernameAttributes: list[UsernameAttributeType], UserAttributeUpdateSettings: UserAttributeUpdateSettingsType, UserPoolTags: dict[str, str], AccountRecoverySetting: AccountRecoverySettingType, AcrConfiguration: dict[str, AcrLevelConfigType] not derivable (list/map collections);
+@derive(Json)
+struct UserPoolTokenSessionConfigType:
+    int64 MaxPerUser
+
+# no @derive(Json): member(s) Policies: UserPoolPolicyType, SchemaAttributes: list[SchemaAttributeType], AutoVerifiedAttributes: list[VerifiedAttributeType], AliasAttributes: list[AliasAttributeType], UsernameAttributes: list[UsernameAttributeType], UserAttributeUpdateSettings: UserAttributeUpdateSettingsType, UserPoolTags: dict[str, str], DcrConfiguration: DcrConfigurationType, AccountRecoverySetting: AccountRecoverySettingType, AcrConfiguration: dict[str, AcrLevelConfigType] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct UserPoolType:
@@ -3049,6 +3492,7 @@ struct UserPoolType:
     Optional[str] CustomDomain
     Optional[AdminCreateUserConfigType] AdminCreateUserConfig
     Optional[UserPoolAddOnsType] UserPoolAddOns
+    Optional[DcrConfigurationType] DcrConfiguration
     Optional[UsernameConfigurationType] UsernameConfiguration
     Optional[str] Arn
     Optional[AccountRecoverySettingType] AccountRecoverySetting
@@ -3172,6 +3616,7 @@ struct WebAuthnRelyingPartyMismatchException:
 enum Cognito_Identity_ProviderErrorKind:
     AccessDeniedException
     AliasExistsException
+    CachedCIMDURLDoesNotExistException
     CodeDeliveryFailureException
     CodeMismatchException
     ConcurrentModificationException
@@ -3240,6 +3685,8 @@ def cognito_idp_error_kind(str code) -> Cognito_Identity_ProviderErrorKind:
         return Cognito_Identity_ProviderErrorKind.AccessDeniedException
     if name == "AliasExistsException":
         return Cognito_Identity_ProviderErrorKind.AliasExistsException
+    if name == "CachedCIMDURLDoesNotExistException":
+        return Cognito_Identity_ProviderErrorKind.CachedCIMDURLDoesNotExistException
     if name == "CodeDeliveryFailureException":
         return Cognito_Identity_ProviderErrorKind.CodeDeliveryFailureException
     if name == "CodeMismatchException":
@@ -3368,6 +3815,8 @@ def cognito_idp_error_name(Cognito_Identity_ProviderErrorKind k) -> str:
             return "AccessDeniedException"
         case Cognito_Identity_ProviderErrorKind.AliasExistsException:
             return "AliasExistsException"
+        case Cognito_Identity_ProviderErrorKind.CachedCIMDURLDoesNotExistException:
+            return "CachedCIMDURLDoesNotExistException"
         case Cognito_Identity_ProviderErrorKind.CodeDeliveryFailureException:
             return "CodeDeliveryFailureException"
         case Cognito_Identity_ProviderErrorKind.CodeMismatchException:
@@ -3781,6 +4230,21 @@ def context_data_type_to_json(ContextDataType v) -> str:
         parts.append("\"EncodedData\":" + cognito_idp_json_str(u1))
     return cognito_idp_json_obj(parts)
 
+# Serialize CreateCIMDPolicyRequest to a compact JSON object (declaration order).
+def create_cimd_policy_request_to_json(CreateCIMDPolicyRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"UserPoolId\":" + cognito_idp_json_str(v.UserPoolId))
+    parts.append("\"ClientId\":" + cognito_idp_json_str(v.ClientId))
+    parts.append("\"PolicyName\":" + cognito_idp_json_str(v.PolicyName))
+    if v.CacheDuration.is_some():
+        auto u0 = v.CacheDuration.unwrap()
+        parts.append("\"CacheDuration\":" + str(u0))
+    list[str] e1 = []
+    for x1 in v.URLPatterns:
+        e1.append(cognito_idp_json_str(x1))
+    parts.append("\"URLPatterns\":" + cognito_idp_json_arr(e1))
+    return cognito_idp_json_obj(parts)
+
 # Serialize CreateIdentityProviderRequest to a compact JSON object (declaration order).
 def create_identity_provider_request_to_json(CreateIdentityProviderRequest v) -> str:
     list[str] parts = []
@@ -3955,6 +4419,9 @@ def create_user_pool_client_request_to_json(CreateUserPoolClientRequest v) -> st
     if v.RefreshTokenRotation.is_some():
         auto u29 = v.RefreshTokenRotation.unwrap()
         parts.append("\"RefreshTokenRotation\":" + u29.to_json())
+    if v.PublishSecretsInAWSSecretsManager.is_some():
+        auto u30 = v.PublishSecretsInAWSSecretsManager.unwrap()
+        parts.append("\"PublishSecretsInAWSSecretsManager\":" + json.dumps(JsonValue.Bool(u30)))
     return cognito_idp_json_obj(parts)
 
 # Serialize CreateUserPoolReplicaRequest to a compact JSON object (declaration order).
@@ -4049,27 +4516,59 @@ def create_user_pool_request_to_json(CreateUserPoolRequest v) -> str:
     if v.UserPoolAddOns.is_some():
         auto u24 = v.UserPoolAddOns.unwrap()
         parts.append("\"UserPoolAddOns\":" + u24.to_json())
+    if v.DcrConfiguration.is_some():
+        auto u25 = v.DcrConfiguration.unwrap()
+        parts.append("\"DcrConfiguration\":" + dcr_configuration_type_to_json(u25))
     if v.UsernameConfiguration.is_some():
-        auto u25 = v.UsernameConfiguration.unwrap()
-        parts.append("\"UsernameConfiguration\":" + u25.to_json())
+        auto u26 = v.UsernameConfiguration.unwrap()
+        parts.append("\"UsernameConfiguration\":" + u26.to_json())
     if v.AccountRecoverySetting.is_some():
-        auto u26 = v.AccountRecoverySetting.unwrap()
-        parts.append("\"AccountRecoverySetting\":" + account_recovery_setting_type_to_json(u26))
+        auto u27 = v.AccountRecoverySetting.unwrap()
+        parts.append("\"AccountRecoverySetting\":" + account_recovery_setting_type_to_json(u27))
     if v.UserPoolTier.is_some():
-        auto u27 = v.UserPoolTier.unwrap()
-        parts.append("\"UserPoolTier\":" + u27.to_json())
+        auto u28 = v.UserPoolTier.unwrap()
+        parts.append("\"UserPoolTier\":" + u28.to_json())
     if v.KeyConfiguration.is_some():
-        auto u28 = v.KeyConfiguration.unwrap()
-        parts.append("\"KeyConfiguration\":" + u28.to_json())
+        auto u29 = v.KeyConfiguration.unwrap()
+        parts.append("\"KeyConfiguration\":" + u29.to_json())
     if v.IssuerConfiguration.is_some():
-        auto u29 = v.IssuerConfiguration.unwrap()
-        parts.append("\"IssuerConfiguration\":" + u29.to_json())
+        auto u30 = v.IssuerConfiguration.unwrap()
+        parts.append("\"IssuerConfiguration\":" + u30.to_json())
     if v.AcrConfiguration.is_some():
-        auto u30 = v.AcrConfiguration.unwrap()
-        list[str] m31 = []
-        for k31 in sorted(u30.keys()):
-            m31.append(cognito_idp_json_str(k31) + ":" + u30[k31].to_json())
-        parts.append("\"AcrConfiguration\":" + cognito_idp_json_obj(m31))
+        auto u31 = v.AcrConfiguration.unwrap()
+        list[str] m32 = []
+        for k32 in sorted(u31.keys()):
+            m32.append(cognito_idp_json_str(k32) + ":" + u31[k32].to_json())
+        parts.append("\"AcrConfiguration\":" + cognito_idp_json_obj(m32))
+    return cognito_idp_json_obj(parts)
+
+# Serialize DcrConfigurationType to a compact JSON object (declaration order).
+def dcr_configuration_type_to_json(DcrConfigurationType v) -> str:
+    list[str] parts = []
+    if v.EnableStatus.is_some():
+        auto u0 = v.EnableStatus.unwrap()
+        parts.append("\"EnableStatus\":" + u0.to_json())
+    if v.OpenDcrEnabled.is_some():
+        auto u1 = v.OpenDcrEnabled.unwrap()
+        parts.append("\"OpenDcrEnabled\":" + json.dumps(JsonValue.Bool(u1)))
+    if v.AuthenticatedGrantTypes.is_some():
+        auto u2 = v.AuthenticatedGrantTypes.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(x3.to_json())
+        parts.append("\"AuthenticatedGrantTypes\":" + cognito_idp_json_arr(e3))
+    if v.OpenDcrGrantTypes.is_some():
+        auto u4 = v.OpenDcrGrantTypes.unwrap()
+        list[str] e5 = []
+        for x5 in u4:
+            e5.append(x5.to_json())
+        parts.append("\"OpenDcrGrantTypes\":" + cognito_idp_json_arr(e5))
+    if v.AllowedScopes.is_some():
+        auto u6 = v.AllowedScopes.unwrap()
+        list[str] e7 = []
+        for x7 in u6:
+            e7.append(cognito_idp_json_str(x7))
+        parts.append("\"AllowedScopes\":" + cognito_idp_json_arr(e7))
     return cognito_idp_json_obj(parts)
 
 # Serialize DeleteUserAttributesRequest to a compact JSON object (declaration order).
@@ -4121,6 +4620,50 @@ def get_client_token_request_to_json(GetClientTokenRequest v) -> str:
         for k3 in sorted(u2.keys()):
             m3.append(cognito_idp_json_str(k3) + ":" + cognito_idp_json_str(u2[k3]))
         parts.append("\"ClientMetadata\":" + cognito_idp_json_obj(m3))
+    return cognito_idp_json_obj(parts)
+
+# Serialize GetDerivedTokenRequest to a compact JSON object (declaration order).
+def get_derived_token_request_to_json(GetDerivedTokenRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"ClientId\":" + cognito_idp_json_str(v.ClientId))
+    if v.ClientSecret.is_some():
+        auto u0 = v.ClientSecret.unwrap()
+        parts.append("\"ClientSecret\":" + cognito_idp_json_str(u0))
+    parts.append("\"SubjectToken\":" + cognito_idp_json_str(v.SubjectToken))
+    parts.append("\"SubjectTokenType\":" + v.SubjectTokenType.to_json())
+    if v.SubjectTokenProviderName.is_some():
+        auto u1 = v.SubjectTokenProviderName.unwrap()
+        parts.append("\"SubjectTokenProviderName\":" + cognito_idp_json_str(u1))
+    if v.ActorToken.is_some():
+        auto u2 = v.ActorToken.unwrap()
+        parts.append("\"ActorToken\":" + cognito_idp_json_str(u2))
+    if v.ActorTokenType.is_some():
+        auto u3 = v.ActorTokenType.unwrap()
+        parts.append("\"ActorTokenType\":" + u3.to_json())
+    if v.ActorTokenProviderName.is_some():
+        auto u4 = v.ActorTokenProviderName.unwrap()
+        parts.append("\"ActorTokenProviderName\":" + cognito_idp_json_str(u4))
+    if v.Scopes.is_some():
+        auto u5 = v.Scopes.unwrap()
+        list[str] e6 = []
+        for x6 in u5:
+            e6.append(cognito_idp_json_str(x6))
+        parts.append("\"Scopes\":" + cognito_idp_json_arr(e6))
+    if v.Audiences.is_some():
+        auto u7 = v.Audiences.unwrap()
+        list[str] e8 = []
+        for x8 in u7:
+            e8.append(cognito_idp_json_str(x8))
+        parts.append("\"Audiences\":" + cognito_idp_json_arr(e8))
+    if v.Resources.is_some():
+        auto u9 = v.Resources.unwrap()
+        list[str] e10 = []
+        for x10 in u9:
+            e10.append(cognito_idp_json_str(x10))
+        parts.append("\"Resources\":" + cognito_idp_json_arr(e10))
+    if v.RequestedTokenType.is_some():
+        auto u11 = v.RequestedTokenType.unwrap()
+        parts.append("\"RequestedTokenType\":" + u11.to_json())
     return cognito_idp_json_obj(parts)
 
 # Serialize GetProvisionedLimitRequest to a compact JSON object (declaration order).
@@ -4393,6 +4936,24 @@ def untag_resource_request_to_json(UntagResourceRequest v) -> str:
     parts.append("\"TagKeys\":" + cognito_idp_json_arr(e0))
     return cognito_idp_json_obj(parts)
 
+# Serialize UpdateCIMDPolicyRequest to a compact JSON object (declaration order).
+def update_cimd_policy_request_to_json(UpdateCIMDPolicyRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"UserPoolId\":" + cognito_idp_json_str(v.UserPoolId))
+    parts.append("\"CIMDPolicyId\":" + cognito_idp_json_str(v.CIMDPolicyId))
+    parts.append("\"ClientId\":" + cognito_idp_json_str(v.ClientId))
+    if v.PolicyName.is_some():
+        auto u0 = v.PolicyName.unwrap()
+        parts.append("\"PolicyName\":" + cognito_idp_json_str(u0))
+    if v.CacheDuration.is_some():
+        auto u1 = v.CacheDuration.unwrap()
+        parts.append("\"CacheDuration\":" + str(u1))
+    list[str] e2 = []
+    for x2 in v.URLPatterns:
+        e2.append(cognito_idp_json_str(x2))
+    parts.append("\"URLPatterns\":" + cognito_idp_json_arr(e2))
+    return cognito_idp_json_obj(parts)
+
 # Serialize UpdateIdentityProviderRequest to a compact JSON object (declaration order).
 def update_identity_provider_request_to_json(UpdateIdentityProviderRequest v) -> str:
     list[str] parts = []
@@ -4598,6 +5159,9 @@ def update_user_pool_client_request_to_json(UpdateUserPoolClientRequest v) -> st
     if v.RefreshTokenRotation.is_some():
         auto u28 = v.RefreshTokenRotation.unwrap()
         parts.append("\"RefreshTokenRotation\":" + u28.to_json())
+    if v.PublishSecretsInAWSSecretsManager.is_some():
+        auto u29 = v.PublishSecretsInAWSSecretsManager.unwrap()
+        parts.append("\"PublishSecretsInAWSSecretsManager\":" + json.dumps(JsonValue.Bool(u29)))
     return cognito_idp_json_obj(parts)
 
 # Serialize UpdateUserPoolRequest to a compact JSON object (declaration order).
@@ -4661,27 +5225,30 @@ def update_user_pool_request_to_json(UpdateUserPoolRequest v) -> str:
     if v.UserPoolAddOns.is_some():
         auto u18 = v.UserPoolAddOns.unwrap()
         parts.append("\"UserPoolAddOns\":" + u18.to_json())
+    if v.DcrConfiguration.is_some():
+        auto u19 = v.DcrConfiguration.unwrap()
+        parts.append("\"DcrConfiguration\":" + dcr_configuration_type_to_json(u19))
     if v.AccountRecoverySetting.is_some():
-        auto u19 = v.AccountRecoverySetting.unwrap()
-        parts.append("\"AccountRecoverySetting\":" + account_recovery_setting_type_to_json(u19))
+        auto u20 = v.AccountRecoverySetting.unwrap()
+        parts.append("\"AccountRecoverySetting\":" + account_recovery_setting_type_to_json(u20))
     if v.PoolName.is_some():
-        auto u20 = v.PoolName.unwrap()
-        parts.append("\"PoolName\":" + cognito_idp_json_str(u20))
+        auto u21 = v.PoolName.unwrap()
+        parts.append("\"PoolName\":" + cognito_idp_json_str(u21))
     if v.UserPoolTier.is_some():
-        auto u21 = v.UserPoolTier.unwrap()
-        parts.append("\"UserPoolTier\":" + u21.to_json())
+        auto u22 = v.UserPoolTier.unwrap()
+        parts.append("\"UserPoolTier\":" + u22.to_json())
     if v.KeyConfiguration.is_some():
-        auto u22 = v.KeyConfiguration.unwrap()
-        parts.append("\"KeyConfiguration\":" + u22.to_json())
+        auto u23 = v.KeyConfiguration.unwrap()
+        parts.append("\"KeyConfiguration\":" + u23.to_json())
     if v.IssuerConfiguration.is_some():
-        auto u23 = v.IssuerConfiguration.unwrap()
-        parts.append("\"IssuerConfiguration\":" + u23.to_json())
+        auto u24 = v.IssuerConfiguration.unwrap()
+        parts.append("\"IssuerConfiguration\":" + u24.to_json())
     if v.AcrConfiguration.is_some():
-        auto u24 = v.AcrConfiguration.unwrap()
-        list[str] m25 = []
-        for k25 in sorted(u24.keys()):
-            m25.append(cognito_idp_json_str(k25) + ":" + u24[k25].to_json())
-        parts.append("\"AcrConfiguration\":" + cognito_idp_json_obj(m25))
+        auto u25 = v.AcrConfiguration.unwrap()
+        list[str] m26 = []
+        for k26 in sorted(u25.keys()):
+            m26.append(cognito_idp_json_str(k26) + ":" + u25[k26].to_json())
+        parts.append("\"AcrConfiguration\":" + cognito_idp_json_obj(m26))
     return cognito_idp_json_obj(parts)
 
 # Serialize UserAttributeUpdateSettingsType to a compact JSON object (declaration order).
@@ -4831,6 +5398,12 @@ struct Cognito_Identity_ProviderClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "AdminListUserAuthEvents", body)
 
+    # AdminListUserSessions
+    # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException, UserNotFoundException
+    def admin_list_user_sessions(self, AdminListUserSessionsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "AdminListUserSessions", body)
+
     # AdminRemoveUserFromGroup
     # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException, UserNotFoundException
     def admin_remove_user_from_group(self, AdminRemoveUserFromGroupRequest input) -> str:
@@ -4848,6 +5421,12 @@ struct Cognito_Identity_ProviderClient:
     def admin_respond_to_auth_challenge(self, AdminRespondToAuthChallengeRequest input) -> str:
         auto body = admin_respond_to_auth_challenge_request_to_json(input)
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "AdminRespondToAuthChallenge", body)
+
+    # AdminRevokeUserSession
+    # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException, UserNotFoundException
+    def admin_revoke_user_session(self, AdminRevokeUserSessionRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "AdminRevokeUserSession", body)
 
     # AdminSetUserMFAPreference
     # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, PasswordResetRequiredException, ResourceNotFoundException, UserNotConfirmedException, UserNotFoundException
@@ -4897,6 +5476,12 @@ struct Cognito_Identity_ProviderClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "AssociateSoftwareToken", body)
 
+    # CancelPointInTimeRecovery
+    # errors: ConcurrentModificationException, FeatureUnavailableInTierException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
+    def cancel_point_in_time_recovery(self, CancelPointInTimeRecoveryRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "CancelPointInTimeRecovery", body)
+
     # ChangePassword
     # errors: ForbiddenException, InternalErrorException, InvalidParameterException, InvalidPasswordException, LimitExceededException, NotAuthorizedException, OperationNotEnabledException, PasswordHistoryPolicyViolationException, PasswordResetRequiredException, ResourceNotFoundException, TooManyRequestsException, UserNotConfirmedException, UserNotFoundException
     def change_password(self, ChangePasswordRequest input) -> str:
@@ -4926,6 +5511,12 @@ struct Cognito_Identity_ProviderClient:
     def confirm_sign_up(self, ConfirmSignUpRequest input) -> str:
         auto body = confirm_sign_up_request_to_json(input)
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "ConfirmSignUp", body)
+
+    # CreateCIMDPolicy
+    # errors: ConcurrentModificationException, FeatureUnavailableInTierException, InternalErrorException, InvalidParameterException, LimitExceededException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
+    def create_cimd_policy(self, CreateCIMDPolicyRequest input) -> str:
+        auto body = create_cimd_policy_request_to_json(input)
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "CreateCIMDPolicy", body)
 
     # CreateGroup
     # errors: GroupExistsException, InternalErrorException, InvalidParameterException, LimitExceededException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
@@ -4986,6 +5577,12 @@ struct Cognito_Identity_ProviderClient:
     def create_user_pool_replica(self, CreateUserPoolReplicaRequest input) -> str:
         auto body = create_user_pool_replica_request_to_json(input)
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "CreateUserPoolReplica", body)
+
+    # DeleteCIMDPolicy
+    # errors: ConcurrentModificationException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
+    def delete_cimd_policy(self, DeleteCIMDPolicyRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "DeleteCIMDPolicy", body)
 
     # DeleteGroup
     # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
@@ -5065,6 +5662,12 @@ struct Cognito_Identity_ProviderClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "DeleteWebAuthnCredential", body)
 
+    # DescribeCIMDPolicy
+    # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, ResourceNotFoundException, TooManyRequestsException
+    def describe_cimd_policy(self, DescribeCIMDPolicyRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "DescribeCIMDPolicy", body)
+
     # DescribeIdentityProvider
     # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, ResourceNotFoundException, TooManyRequestsException
     def describe_identity_provider(self, DescribeIdentityProviderRequest input) -> str:
@@ -5082,6 +5685,12 @@ struct Cognito_Identity_ProviderClient:
     def describe_managed_login_branding_by_client(self, DescribeManagedLoginBrandingByClientRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "DescribeManagedLoginBrandingByClient", body)
+
+    # DescribePointInTimeRecovery
+    # errors: FeatureUnavailableInTierException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
+    def describe_point_in_time_recovery(self, DescribePointInTimeRecoveryRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "DescribePointInTimeRecovery", body)
 
     # DescribeResourceServer
     # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
@@ -5155,6 +5764,12 @@ struct Cognito_Identity_ProviderClient:
         auto body = get_client_token_request_to_json(input)
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "GetClientToken", body)
 
+    # GetDerivedToken
+    # errors: ForbiddenException, InternalErrorException, InvalidLambdaResponseException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException, UnexpectedLambdaException, UserLambdaValidationException, UserNotFoundException
+    def get_derived_token(self, GetDerivedTokenRequest input) -> str:
+        auto body = get_derived_token_request_to_json(input)
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "GetDerivedToken", body)
+
     # GetDevice
     # errors: ForbiddenException, InternalErrorException, InvalidParameterException, InvalidUserPoolConfigurationException, NotAuthorizedException, OperationNotEnabledException, PasswordResetRequiredException, ResourceNotFoundException, TooManyRequestsException, UserNotConfirmedException, UserNotFoundException
     def get_device(self, GetDeviceRequest input) -> str:
@@ -5221,11 +5836,23 @@ struct Cognito_Identity_ProviderClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "GetUserAuthFactors", body)
 
+    # GetUserPoolClientSessionConfiguration
+    # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
+    def get_user_pool_client_session_configuration(self, GetUserPoolClientSessionConfigurationRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "GetUserPoolClientSessionConfiguration", body)
+
     # GetUserPoolMfaConfig
     # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, ResourceNotFoundException, TooManyRequestsException
     def get_user_pool_mfa_config(self, GetUserPoolMfaConfigRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "GetUserPoolMfaConfig", body)
+
+    # GetUserPoolSessionConfiguration
+    # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
+    def get_user_pool_session_configuration(self, GetUserPoolSessionConfigurationRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "GetUserPoolSessionConfiguration", body)
 
     # GlobalSignOut
     # errors: ForbiddenException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, PasswordResetRequiredException, ResourceNotFoundException, TooManyRequestsException, UserNotConfirmedException
@@ -5238,6 +5865,24 @@ struct Cognito_Identity_ProviderClient:
     def initiate_auth(self, InitiateAuthRequest input) -> str:
         auto body = initiate_auth_request_to_json(input)
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "InitiateAuth", body)
+
+    # InitiatePointInTimeRecovery
+    # errors: ConcurrentModificationException, FeatureUnavailableInTierException, InternalErrorException, InvalidParameterException, LimitExceededException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
+    def initiate_point_in_time_recovery(self, InitiatePointInTimeRecoveryRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "InitiatePointInTimeRecovery", body)
+
+    # ListCIMDPolicies
+    # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, ResourceNotFoundException, TooManyRequestsException
+    def list_cimd_policies(self, ListCIMDPoliciesRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "ListCIMDPolicies", body)
+
+    # ListClientMetadataURLs
+    # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, ResourceNotFoundException, TooManyRequestsException
+    def list_client_metadata_ur_ls(self, ListClientMetadataURLsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "ListClientMetadataURLs", body)
 
     # ListDevices
     # errors: ForbiddenException, InternalErrorException, InvalidParameterException, InvalidUserPoolConfigurationException, NotAuthorizedException, OperationNotEnabledException, PasswordResetRequiredException, ResourceNotFoundException, TooManyRequestsException, UserNotConfirmedException, UserNotFoundException
@@ -5256,6 +5901,12 @@ struct Cognito_Identity_ProviderClient:
     def list_identity_providers(self, ListIdentityProvidersRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "ListIdentityProviders", body)
+
+    # ListPointInTimeRecoveries
+    # errors: FeatureUnavailableInTierException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
+    def list_point_in_time_recoveries(self, ListPointInTimeRecoveriesRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "ListPointInTimeRecoveries", body)
 
     # ListResourceServers
     # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
@@ -5305,6 +5956,12 @@ struct Cognito_Identity_ProviderClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "ListUserPools", body)
 
+    # ListUserSessions
+    # errors: ForbiddenException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, PasswordResetRequiredException, ResourceNotFoundException, TooManyRequestsException, UserNotConfirmedException, UserNotFoundException
+    def list_user_sessions(self, ListUserSessionsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "ListUserSessions", body)
+
     # ListUsers
     # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
     def list_users(self, ListUsersRequest input) -> str:
@@ -5341,6 +5998,12 @@ struct Cognito_Identity_ProviderClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "RevokeToken", body)
 
+    # RevokeUserSession
+    # errors: ForbiddenException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, PasswordResetRequiredException, ResourceNotFoundException, TooManyRequestsException, UserNotConfirmedException, UserNotFoundException
+    def revoke_user_session(self, RevokeUserSessionRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "RevokeUserSession", body)
+
     # SetLogDeliveryConfiguration
     # errors: FeatureUnavailableInTierException, InternalErrorException, InvalidParameterException, NotAuthorizedException, ResourceNotFoundException, TooManyRequestsException
     def set_log_delivery_configuration(self, SetLogDeliveryConfigurationRequest input) -> str:
@@ -5365,11 +6028,23 @@ struct Cognito_Identity_ProviderClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "SetUserMFAPreference", body)
 
+    # SetUserPoolClientSessionConfiguration
+    # errors: ConcurrentModificationException, FeatureUnavailableInTierException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
+    def set_user_pool_client_session_configuration(self, SetUserPoolClientSessionConfigurationRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "SetUserPoolClientSessionConfiguration", body)
+
     # SetUserPoolMfaConfig
     # errors: ConcurrentModificationException, FeatureUnavailableInTierException, InternalErrorException, InvalidParameterException, InvalidSmsRoleAccessPolicyException, InvalidSmsRoleTrustRelationshipException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
     def set_user_pool_mfa_config(self, SetUserPoolMfaConfigRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "SetUserPoolMfaConfig", body)
+
+    # SetUserPoolSessionConfiguration
+    # errors: ConcurrentModificationException, FeatureUnavailableInTierException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
+    def set_user_pool_session_configuration(self, SetUserPoolSessionConfigurationRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "SetUserPoolSessionConfiguration", body)
 
     # SetUserSettings
     # errors: ForbiddenException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, PasswordResetRequiredException, ResourceNotFoundException, UserNotConfirmedException, UserNotFoundException
@@ -5382,6 +6057,12 @@ struct Cognito_Identity_ProviderClient:
     def sign_up(self, SignUpRequest input) -> str:
         auto body = sign_up_request_to_json(input)
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "SignUp", body)
+
+    # StartPointInTimeRecovery
+    # errors: ConcurrentModificationException, FeatureUnavailableInTierException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
+    def start_point_in_time_recovery(self, StartPointInTimeRecoveryRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "StartPointInTimeRecovery", body)
 
     # StartUserImportJob
     # errors: InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, PreconditionNotMetException, ResourceNotFoundException, TooManyRequestsException
@@ -5418,6 +6099,18 @@ struct Cognito_Identity_ProviderClient:
     def update_auth_event_feedback(self, UpdateAuthEventFeedbackRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "UpdateAuthEventFeedback", body)
+
+    # UpdateCIMDPolicy
+    # errors: ConcurrentModificationException, FeatureUnavailableInTierException, InternalErrorException, InvalidParameterException, LimitExceededException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
+    def update_cimd_policy(self, UpdateCIMDPolicyRequest input) -> str:
+        auto body = update_cimd_policy_request_to_json(input)
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "UpdateCIMDPolicy", body)
+
+    # UpdateClientMetadataURLState
+    # errors: CachedCIMDURLDoesNotExistException, FeatureUnavailableInTierException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException
+    def update_client_metadata_url_state(self, UpdateClientMetadataURLStateRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "UpdateClientMetadataURLState", body)
 
     # UpdateDeviceStatus
     # errors: ForbiddenException, InternalErrorException, InvalidParameterException, InvalidUserPoolConfigurationException, NotAuthorizedException, OperationNotEnabledException, PasswordResetRequiredException, ResourceNotFoundException, TooManyRequestsException, UserNotConfirmedException, UserNotFoundException
@@ -5524,6 +6217,34 @@ struct Cognito_Identity_ProviderClient:
         while True:
             auto body = input.to_json()
             auto raw = awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "AdminListUserAuthEvents", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListCIMDPolicies — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: CIMDPolicies).
+    def paginate_list_cimd_policies(self, ListCIMDPoliciesRequest input):
+        auto host = endpoints.regional_host(cognito_idp_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "ListCIMDPolicies", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListClientMetadataURLs — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: ClientMetadataURLs).
+    def paginate_list_client_metadata_ur_ls(self, ListClientMetadataURLsRequest input):
+        auto host = endpoints.regional_host(cognito_idp_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(cognito_idp_protocol(), self.creds, self.region, "ListClientMetadataURLs", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")

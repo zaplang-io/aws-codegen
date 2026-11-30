@@ -2212,7 +2212,8 @@
     "VIDEO",
     "CUSTOMER_ARTIFACT",
     "CUSTOMER_ARTIFACT_LOG",
-    "TESTSPEC_OUTPUT"
+    "TESTSPEC_OUTPUT",
+    "DEVICE_CONNECT_COMMAND_LOG"
    ]
   },
   "Artifacts": {
@@ -2798,6 +2799,9 @@
     "platform": {
      "shape": "DevicePlatform"
     },
+    "type": {
+     "shape": "DeviceType"
+    },
     "os": {
      "shape": "String"
     },
@@ -2851,6 +2855,7 @@
     "ARN",
     "PLATFORM",
     "FORM_FACTOR",
+    "DEVICE_TYPE",
     "MANUFACTURER",
     "REMOTE_ACCESS_ENABLED",
     "REMOTE_DEBUG_ENABLED",
@@ -2906,6 +2911,7 @@
     "MODEL",
     "AVAILABILITY",
     "FORM_FACTOR",
+    "DEVICE_TYPE",
     "MANUFACTURER",
     "REMOTE_ACCESS_ENABLED",
     "REMOTE_DEBUG_ENABLED",
@@ -3100,6 +3106,13 @@
      "shape": "Integer"
     }
    }
+  },
+  "DeviceType": {
+   "type": "string",
+   "enum": [
+    "PHYSICAL",
+    "VIRTUAL"
+   ]
   },
   "Devices": {
    "type": "list",
@@ -3593,7 +3606,8 @@
   "InsightsType": {
    "type": "string",
    "enum": [
-    "TEST_REPORT"
+    "TEST_REPORT",
+    "NONE"
    ]
   },
   "InsightsTypes": {
@@ -5165,6 +5179,9 @@
      "shape": "SkipAppResign"
     },
     "testSpecArn": {
+     "shape": "AmazonResourceName"
+    },
+    "testPackageArn": {
      "shape": "AmazonResourceName"
     },
     "deviceSelectionResult": {

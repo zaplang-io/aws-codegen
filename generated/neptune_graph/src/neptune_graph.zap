@@ -17,7 +17,7 @@
 #
 # Coverage (rest-json): 34 operations — 34 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   93 structs (65 @derive(Json)), 15 enums, 8 error variants.
+#   96 structs (68 @derive(Json)), 15 enums, 8 error variants.
 #   5 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   11 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -234,6 +234,11 @@ struct CancelQueryInput:
     str queryId
 
 @derive(Json)
+struct ComputeConfiguration:
+    Optional[ProvisionedGraphConfiguration] provisionedGraph
+    Optional[GraphSessionConfiguration] graphSession
+
+@derive(Json)
 struct ConflictException:
     str message
     Optional[str] reason
@@ -248,7 +253,8 @@ struct CreateGraphInput:
     Optional[VectorSearchConfiguration] vectorSearchConfiguration
     Optional[int64] replicaCount
     Optional[bool] deletionProtection
-    int64 provisionedMemory
+    Optional[int64] provisionedMemory
+    Optional[ComputeConfiguration] computeConfiguration
 
 @derive(Json)
 struct CreateGraphOutput:
@@ -259,6 +265,7 @@ struct CreateGraphOutput:
     Optional[str] statusReason
     Optional[DateTime] createTime
     Optional[int64] provisionedMemory
+    Optional[ComputeConfiguration] computeConfiguration
     Optional[str] endpoint
     Optional[bool] publicConnectivity
     Optional[VectorSearchConfiguration] vectorSearchConfiguration
@@ -348,6 +355,7 @@ struct DeleteGraphOutput:
     Optional[str] statusReason
     Optional[DateTime] createTime
     Optional[int64] provisionedMemory
+    Optional[ComputeConfiguration] computeConfiguration
     Optional[str] endpoint
     Optional[bool] publicConnectivity
     Optional[VectorSearchConfiguration] vectorSearchConfiguration
@@ -488,6 +496,7 @@ struct GetGraphOutput:
     Optional[str] statusReason
     Optional[DateTime] createTime
     Optional[int64] provisionedMemory
+    Optional[ComputeConfiguration] computeConfiguration
     Optional[str] endpoint
     Optional[bool] publicConnectivity
     Optional[VectorSearchConfiguration] vectorSearchConfiguration
@@ -595,6 +604,10 @@ struct GraphDataSummary:
     Optional[list[EdgeStructure]] edgeStructures
 
 @derive(Json)
+struct GraphSessionConfiguration:
+    Optional[int64] minMemory
+
+@derive(Json)
 struct GraphSnapshotSummary:
     str id
     str name
@@ -616,6 +629,7 @@ struct GraphSummary:
     Optional[int64] replicaCount
     Optional[str] kmsKeyIdentifier
     Optional[bool] deletionProtection
+    Optional[ComputeConfiguration] computeConfiguration
 
 @derive(Json)
 struct ImportOptions:
@@ -765,6 +779,10 @@ struct PrivateGraphEndpointSummary:
     Optional[str] vpcEndpointId
 
 @derive(Json)
+struct ProvisionedGraphConfiguration:
+    int64 memory
+
+@derive(Json)
 struct QuerySummary:
     Optional[str] id
     Optional[str] queryString
@@ -787,6 +805,7 @@ struct ResetGraphOutput:
     Optional[str] statusReason
     Optional[DateTime] createTime
     Optional[int64] provisionedMemory
+    Optional[ComputeConfiguration] computeConfiguration
     Optional[str] endpoint
     Optional[bool] publicConnectivity
     Optional[VectorSearchConfiguration] vectorSearchConfiguration
@@ -806,6 +825,7 @@ struct RestoreGraphFromSnapshotInput:
     str snapshotIdentifier
     str graphName
     Optional[int64] provisionedMemory
+    Optional[ComputeConfiguration] computeConfiguration
     Optional[bool] deletionProtection
     Optional[dict[str, str]] tags
     Optional[int64] replicaCount
@@ -820,6 +840,7 @@ struct RestoreGraphFromSnapshotOutput:
     Optional[str] statusReason
     Optional[DateTime] createTime
     Optional[int64] provisionedMemory
+    Optional[ComputeConfiguration] computeConfiguration
     Optional[str] endpoint
     Optional[bool] publicConnectivity
     Optional[VectorSearchConfiguration] vectorSearchConfiguration
@@ -878,6 +899,7 @@ struct StartGraphOutput:
     Optional[str] statusReason
     Optional[DateTime] createTime
     Optional[int64] provisionedMemory
+    Optional[ComputeConfiguration] computeConfiguration
     Optional[str] endpoint
     Optional[bool] publicConnectivity
     Optional[VectorSearchConfiguration] vectorSearchConfiguration
@@ -924,6 +946,7 @@ struct StopGraphOutput:
     Optional[str] statusReason
     Optional[DateTime] createTime
     Optional[int64] provisionedMemory
+    Optional[ComputeConfiguration] computeConfiguration
     Optional[str] endpoint
     Optional[bool] publicConnectivity
     Optional[VectorSearchConfiguration] vectorSearchConfiguration
@@ -970,6 +993,7 @@ struct UpdateGraphInput:
     str graphIdentifier
     Optional[bool] publicConnectivity
     Optional[int64] provisionedMemory
+    Optional[ComputeConfiguration] computeConfiguration
     Optional[bool] deletionProtection
 
 @derive(Json)
@@ -981,6 +1005,7 @@ struct UpdateGraphOutput:
     Optional[str] statusReason
     Optional[DateTime] createTime
     Optional[int64] provisionedMemory
+    Optional[ComputeConfiguration] computeConfiguration
     Optional[str] endpoint
     Optional[bool] publicConnectivity
     Optional[VectorSearchConfiguration] vectorSearchConfiguration
@@ -1097,6 +1122,7 @@ struct UpdateGraphDocument:
     # document members of UpdateGraph
     Optional[bool] publicConnectivity
     Optional[int64] provisionedMemory
+    Optional[ComputeConfiguration] computeConfiguration
     Optional[bool] deletionProtection
 
 # JSON body helpers (compact, declaration-order objects): the collection
@@ -1225,7 +1251,12 @@ struct Neptune_GraphClient:
         if input.deletionProtection.is_some():
             auto u6 = input.deletionProtection.unwrap()
             parts.append("\"deletionProtection\":" + json.dumps(JsonValue.Bool(u6)))
-        parts.append("\"provisionedMemory\":" + str(input.provisionedMemory))
+        if input.provisionedMemory.is_some():
+            auto u7 = input.provisionedMemory.unwrap()
+            parts.append("\"provisionedMemory\":" + str(u7))
+        if input.computeConfiguration.is_some():
+            auto u8 = input.computeConfiguration.unwrap()
+            parts.append("\"computeConfiguration\":" + u8.to_json())
         auto bp = restjson.rest_json_document(b, neptune_graph_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, neptune_graph_service(), self.region, host)
 
@@ -1566,21 +1597,24 @@ struct Neptune_GraphClient:
         if input.provisionedMemory.is_some():
             auto u0 = input.provisionedMemory.unwrap()
             parts.append("\"provisionedMemory\":" + str(u0))
+        if input.computeConfiguration.is_some():
+            auto u1 = input.computeConfiguration.unwrap()
+            parts.append("\"computeConfiguration\":" + u1.to_json())
         if input.deletionProtection.is_some():
-            auto u1 = input.deletionProtection.unwrap()
-            parts.append("\"deletionProtection\":" + json.dumps(JsonValue.Bool(u1)))
+            auto u2 = input.deletionProtection.unwrap()
+            parts.append("\"deletionProtection\":" + json.dumps(JsonValue.Bool(u2)))
         if input.tags.is_some():
-            auto u2 = input.tags.unwrap()
-            list[str] m3 = []
-            for k3 in sorted(u2.keys()):
-                m3.append(neptune_graph_json_str(k3) + ":" + neptune_graph_json_str(u2[k3]))
-            parts.append("\"tags\":" + neptune_graph_json_obj(m3))
+            auto u3 = input.tags.unwrap()
+            list[str] m4 = []
+            for k4 in sorted(u3.keys()):
+                m4.append(neptune_graph_json_str(k4) + ":" + neptune_graph_json_str(u3[k4]))
+            parts.append("\"tags\":" + neptune_graph_json_obj(m4))
         if input.replicaCount.is_some():
-            auto u4 = input.replicaCount.unwrap()
-            parts.append("\"replicaCount\":" + str(u4))
+            auto u5 = input.replicaCount.unwrap()
+            parts.append("\"replicaCount\":" + str(u5))
         if input.publicConnectivity.is_some():
-            auto u5 = input.publicConnectivity.unwrap()
-            parts.append("\"publicConnectivity\":" + json.dumps(JsonValue.Bool(u5)))
+            auto u6 = input.publicConnectivity.unwrap()
+            parts.append("\"publicConnectivity\":" + json.dumps(JsonValue.Bool(u6)))
         auto bp = restjson.rest_json_document(b, neptune_graph_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, neptune_graph_service(), self.region, host)
 
@@ -1672,7 +1706,7 @@ struct Neptune_GraphClient:
         dict[str, str] labels = {}
         labels["graphIdentifier"] = input.graphIdentifier
         auto b = binding.HttpBinding(method="PATCH", path_template="/graphs/{graphIdentifier}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto doc = UpdateGraphDocument(publicConnectivity=input.publicConnectivity, provisionedMemory=input.provisionedMemory, deletionProtection=input.deletionProtection)
+        auto doc = UpdateGraphDocument(publicConnectivity=input.publicConnectivity, provisionedMemory=input.provisionedMemory, computeConfiguration=input.computeConfiguration, deletionProtection=input.deletionProtection)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, neptune_graph_service(), self.region, host)
 

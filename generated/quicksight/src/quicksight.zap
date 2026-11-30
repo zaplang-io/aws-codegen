@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 299 operations — 297 with a generated method,
+# Coverage (rest-json): 327 operations — 325 with a generated method,
 #   2 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   1772 structs (1078 @derive(Json)), 287 enums, 23 error variants.
-#   49 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   1872 structs (1138 @derive(Json)), 297 enums, 24 error variants.
+#   54 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -42,6 +42,13 @@ def quicksight_service() -> str:
     return "quicksight"
 
 # --- enums -----------------------------------------------------------------
+
+@derive(Json)
+@json(open)
+enum AccessControlApplicationStatus:
+    ENABLED
+    DISABLED
+    Unknown(str value)
 
 @derive(Json)
 @json(open)
@@ -281,6 +288,7 @@ enum AssetType:
     AGENT
     SPACE
     KNOWLEDGE_BASE
+    FLOW
     Unknown(str value)
 
 @derive(Json)
@@ -1172,6 +1180,13 @@ enum GeospatialSelectedPointStyle:
 
 @derive(Json)
 @json(open)
+enum GovernedAction:
+    SHARE
+    PUBLISH
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum HierarchyFilterMatchOperator:
     INCLUDE
     EXCLUDE
@@ -1234,6 +1249,15 @@ enum IdentityType:
 
 @derive(Json)
 @json(open)
+enum IdpAuthorizingType:
+    EXTERNAL_IDP_PUBLIC_AUTH_CODE
+    EXTERNAL_IDP_CONFIDENTIAL_AUTH_CODE
+    QUICK_MANAGED_AUTH_CODE
+    IDC_AUTH_CODE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ImageCustomActionTrigger:
     CLICK
     MENU
@@ -1242,6 +1266,13 @@ enum ImageCustomActionTrigger:
 @derive(Json)
 @json(open)
 enum ImageExtractionStatus:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InboundConnectorStatus:
     ENABLED
     DISABLED
     Unknown(str value)
@@ -1399,6 +1430,18 @@ enum KPIVisualStandardLayoutType:
 
 @derive(Json)
 @json(open)
+enum KbDayOfWeek:
+    SUNDAY
+    MONDAY
+    TUESDAY
+    WEDNESDAY
+    THURSDAY
+    FRIDAY
+    SATURDAY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum KbIngestionStatus:
     QUEUED
     RUNNING
@@ -1408,6 +1451,15 @@ enum KbIngestionStatus:
     CANCELLED
     CANCELLING
     TIMEOUT
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum KbRefreshInterval:
+    DAILY
+    WEEKLY
+    MONTHLY
+    HOURLY
     Unknown(str value)
 
 @derive(Json)
@@ -1794,10 +1846,25 @@ enum PluginVisualAxisName:
 
 @derive(Json)
 @json(open)
+enum PolicyType:
+    LIMITS_PROFILE
+    CUSTOM_PERMISSIONS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum PrimaryValueDisplayType:
     HIDDEN
     COMPARISON
     ACTUAL
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PrincipalType:
+    USER
+    GROUP
+    ACCOUNT
     Unknown(str value)
 
 @derive(Json)
@@ -2013,6 +2080,13 @@ enum RowLevelPermissionPolicy:
 
 @derive(Json)
 @json(open)
+enum ScheduleState:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum SearchAppsFilterName:
     APP_ID
     APP_NAME
@@ -2070,11 +2144,19 @@ enum SelfUpgradeStatus:
 
 @derive(Json)
 @json(open)
+enum ServiceRoleType:
+    QUICKSIGHT_MANAGED
+    CUSTOMER_MANAGED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ServiceType:
     REDSHIFT
     QBUSINESS
     ATHENA
     GLUE_DATA_CATALOG
+    KIRO
     Unknown(str value)
 
 @derive(Json)
@@ -2705,6 +2787,41 @@ struct APIKeyConnectionMetadata:
     str ApiKey
     Optional[str] Email
 
+# no @derive(Json): member(s) IdpAuthorizingConfiguration: IdpAuthorizingConfig, QuickAuthenticationConfiguration: QuickAuthenticationConfig not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AccessControlApplication:
+    str ApplicationId
+    str Arn
+    str Name
+    str Namespace
+    str AuthenticationType
+    AccessControlApplicationStatus Status
+    DateTime CreatedTime
+    DateTime LastUpdatedTime
+    str TenantUrl
+    Optional[str] Description
+    Optional[str] IdcApplicationArn
+    Optional[IdpAuthorizingConfig] IdpAuthorizingConfiguration
+    Optional[QuickAuthenticationConfig] QuickAuthenticationConfiguration
+
+# no @derive(Json): member(s) QuickAuthenticationConfiguration: QuickAuthenticationConfig not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AccessControlApplicationSummary:
+    str ApplicationId
+    str Arn
+    str Name
+    str Namespace
+    str AuthenticationType
+    AccessControlApplicationStatus Status
+    DateTime CreatedTime
+    DateTime LastUpdatedTime
+    str TenantUrl
+    Optional[IdpAuthorizingConfigSummary] IdpAuthorizingConfiguration
+    Optional[QuickAuthenticationConfig] QuickAuthenticationConfiguration
+    Optional[str] Description
+
 @derive(Json)
 struct AccessControlConfiguration:
     Optional[bool] isACLEnabled
@@ -3053,7 +3170,7 @@ struct ApplicationTheme:
     Optional[ContextualAccentPalette] ContextualAccentPalette
     Optional[BrandElementStyle] BrandElementStyle
 
-# no @derive(Json): member(s) Actions: list[str], AssetTypes: list[AssetType], ApplicableTo: ApplicableTo, ApprovalGroups: list[str] not derivable (list/map collections);
+# no @derive(Json): member(s) Actions: list[GovernedAction], AssetTypes: list[AssetType], ApplicableTo: ApplicableTo, ApprovalGroups: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ApprovalPolicy:
@@ -3061,7 +3178,7 @@ struct ApprovalPolicy:
     str PolicyArn
     str Name
     Optional[str] Description
-    list[str] Actions
+    list[GovernedAction] Actions
     list[AssetType] AssetTypes
     ApplicableTo ApplicableTo
     list[str] ApprovalGroups
@@ -3730,6 +3847,31 @@ struct BatchDeleteKnowledgeBaseSuccess:
     str KnowledgeBaseId
     str KnowledgeBaseArn
 
+# rest-json request for BatchDeletePolicyAssignmentByPolicyRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct BatchDeletePolicyAssignmentByPolicyRequest:
+    str AccountId
+    str PolicyArn
+    list[str] PrincipalArns
+
+# no @derive(Json): member(s) Success: list[BatchDeletePolicyAssignmentSuccess], Errors: list[BatchDeletePolicyAssignmentError] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct BatchDeletePolicyAssignmentByPolicyResponse:
+    str PolicyArn
+    list[BatchDeletePolicyAssignmentSuccess] Success
+    list[BatchDeletePolicyAssignmentError] Errors
+
+@derive(Json)
+struct BatchDeletePolicyAssignmentError:
+    str PrincipalArn
+    str ErrorCode
+    str ErrorMessage
+
+@derive(Json)
+struct BatchDeletePolicyAssignmentSuccess:
+    str PrincipalArn
+
 # rest-json request for BatchDeleteTopicReviewedAnswerRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct BatchDeleteTopicReviewedAnswerRequest:
@@ -3769,6 +3911,33 @@ struct BatchDescribeUserLimitsRequest:
 struct BatchDescribeUserLimitsResponse:
     list[UserLimits] userLimits
     list[BatchDescribeUserLimitsError] errors
+
+# rest-json request for BatchPutPolicyAssignmentByPolicyRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct BatchPutPolicyAssignmentByPolicyRequest:
+    str AccountId
+    str PolicyArn
+    list[PutAssignmentEntry] Assignments
+
+# no @derive(Json): member(s) Success: list[BatchPutPolicyAssignmentSuccess], Errors: list[BatchPutPolicyAssignmentError] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct BatchPutPolicyAssignmentByPolicyResponse:
+    str PolicyArn
+    list[BatchPutPolicyAssignmentSuccess] Success
+    list[BatchPutPolicyAssignmentError] Errors
+
+@derive(Json)
+struct BatchPutPolicyAssignmentError:
+    str PrincipalArn
+    str ErrorCode
+    str ErrorMessage
+
+@derive(Json)
+struct BatchPutPolicyAssignmentSuccess:
+    str PrincipalArn
+    Optional[str] ReplacedPolicyArn
+    int64 Revision
 
 @derive(Json)
 struct BigQueryParameters:
@@ -4188,6 +4357,9 @@ struct Capabilities:
     Optional[CapabilityState] CreateAndUpdateMCPAction
     Optional[CapabilityState] ShareMCPAction
     Optional[CapabilityState] UseMCPAction
+    Optional[CapabilityState] LocalMCPAction
+    Optional[CapabilityState] CreateAndUpdateLocalMCPAction
+    Optional[CapabilityState] UseLocalMCPAction
     Optional[CapabilityState] OpenAPIAction
     Optional[CapabilityState] CreateAndUpdateOpenAPIAction
     Optional[CapabilityState] ShareOpenAPIAction
@@ -4675,6 +4847,19 @@ struct ClientCredentialsGrantMetadata:
     Optional[str] ClientCredentialsSource
     Optional[ClientCredentialsDetails] ClientCredentialsDetails
 
+# no @derive(Json): member(s) ClientSecretConfigurationDetail: ClientSecretConfigurationDetail not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ClientSecretConfiguration:
+    str ClientSecretSourceType
+    Optional[ClientSecretConfigurationDetail] ClientSecretConfigurationDetail
+
+# no @derive(Json): member(s) Idp: IdpClientSecretInput not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ClientSecretConfigurationDetail:
+    Optional[IdpClientSecretInput] Idp
+
 @derive(Json)
 struct ClusterMarker:
     Optional[SimpleClusterMarker] SimpleClusterMarker
@@ -5019,6 +5204,48 @@ struct Coordinate:
     float64 Latitude
     float64 Longitude
 
+# rest-json request for CreateAccessControlApplicationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateAccessControlApplicationRequest:
+    str AwsAccountId
+    str ApplicationId
+    str Name
+    Optional[str] Description
+    str Namespace
+    str AuthenticationType
+    IdpAuthorizingConfigInput IdpAuthorizingConfiguration
+    QuickAuthenticationConfigInput QuickAuthenticationConfiguration
+    Optional[list[Tag]] Tags
+
+# no @derive(Json): member(s) QuickAuthenticationConfiguration: QuickAuthenticationConfigCreateOutput not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateAccessControlApplicationResponse:
+    int64 Status
+    str RequestId
+    str ApplicationId
+    str Arn
+    AccessControlApplicationStatus AccessControlApplicationStatus
+    DateTime CreatedTime
+    str TenantUrl
+    Optional[str] IdcApplicationArn
+    Optional[QuickAuthenticationConfigCreateOutput] QuickAuthenticationConfiguration
+
+# rest-json request for CreateAccessControlApplicationSecretRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateAccessControlApplicationSecretRequest:
+    str AwsAccountId
+    str ApplicationId
+    Optional[str] Description
+    ClientSecretConfiguration ClientSecretConfiguration
+
+@derive(Json)
+struct CreateAccessControlApplicationSecretResponse:
+    int64 Status
+    str RequestId
+    str ClientSecretId
+    DateTime CreatedAt
+
 # rest-json request for CreateAccountCustomizationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct CreateAccountCustomizationRequest:
@@ -5138,7 +5365,7 @@ struct CreateApprovalPolicyRequest:
     str PolicyId
     str Name
     Optional[str] Description
-    list[str] Actions
+    list[GovernedAction] Actions
     list[AssetType] AssetTypes
     ApplicableTo ApplicableTo
     list[str] ApprovalGroups
@@ -5239,6 +5466,7 @@ struct CreateDataSetRequest:
     Optional[str] UseAs
     Optional[DataPrepConfiguration] DataPrepConfiguration
     Optional[SemanticModelConfiguration] SemanticModelConfiguration
+    Optional[list[UnmaterializedCalculatedColumn]] UnmaterializedCalculatedColumns
 
 @derive(Json)
 struct CreateDataSetResponse:
@@ -5391,6 +5619,26 @@ struct CreateIAMPolicyAssignmentResponse:
     Optional[str] RequestId
     Optional[int64] Status
 
+# rest-json request for CreateInboundConnectorRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateInboundConnectorRequest:
+    str AwsAccountId
+    str InboundConnectorId
+    str Name
+    Optional[str] Description
+    InboundConnectorConfig InboundConnectorConfiguration
+    Optional[list[Tag]] Tags
+
+@derive(Json)
+struct CreateInboundConnectorResponse:
+    int64 Status
+    str RequestId
+    str InboundConnectorId
+    str Arn
+    str TenantUrl
+    InboundConnectorStatus InboundConnectorStatus
+    DateTime CreatedTime
+
 # rest-json request for CreateIngestionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct CreateIngestionRequest:
@@ -5404,6 +5652,23 @@ struct CreateIngestionResponse:
     Optional[str] Arn
     Optional[str] IngestionId
     Optional[IngestionStatus] IngestionStatus
+    Optional[str] RequestId
+    Optional[int64] Status
+
+# rest-json request for CreateKnowledgeBaseRefreshScheduleRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateKnowledgeBaseRefreshScheduleRequest:
+    str AwsAccountId
+    str KnowledgeBaseId
+    str ScheduleId
+    KnowledgeBaseRefreshFrequency ScheduleFrequency
+    Optional[DateTime] StartTime
+    Optional[ScheduleState] State
+
+@derive(Json)
+struct CreateKnowledgeBaseRefreshScheduleResponse:
+    str ScheduleId
+    str KnowledgeBaseArn
     Optional[str] RequestId
     Optional[int64] Status
 
@@ -6133,7 +6398,7 @@ struct DataQAEnabledOption:
 struct DataQnAConfigurations:
     bool Enabled
 
-# no @derive(Json): member(s) PhysicalTableMap: dict[str, PhysicalTable], LogicalTableMap: dict[str, LogicalTable], OutputColumns: list[OutputColumn], ColumnGroups: list[ColumnGroup], FieldFolders: dict[str, FieldFolder], RowLevelPermissionTagConfiguration: RowLevelPermissionTagConfiguration, ColumnLevelPermissionRules: list[ColumnLevelPermissionRule], DatasetParameters: list[DatasetParameter], PerformanceConfiguration: PerformanceConfiguration, DataPrepConfiguration: DataPrepConfiguration, SemanticModelConfiguration: SemanticModelConfiguration not derivable (list/map collections);
+# no @derive(Json): member(s) PhysicalTableMap: dict[str, PhysicalTable], LogicalTableMap: dict[str, LogicalTable], OutputColumns: list[OutputColumn], ColumnGroups: list[ColumnGroup], FieldFolders: dict[str, FieldFolder], RowLevelPermissionTagConfiguration: RowLevelPermissionTagConfiguration, ColumnLevelPermissionRules: list[ColumnLevelPermissionRule], DatasetParameters: list[DatasetParameter], PerformanceConfiguration: PerformanceConfiguration, DataPrepConfiguration: DataPrepConfiguration, SemanticModelConfiguration: SemanticModelConfiguration, UnmaterializedCalculatedColumns: list[UnmaterializedCalculatedColumn] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct DataSet:
@@ -6158,6 +6423,7 @@ struct DataSet:
     Optional[str] UseAs
     Optional[DataPrepConfiguration] DataPrepConfiguration
     Optional[SemanticModelConfiguration] SemanticModelConfiguration
+    Optional[list[UnmaterializedCalculatedColumn]] UnmaterializedCalculatedColumns
 
 @derive(Json)
 struct DataSetColumnIdMapping:
@@ -6708,6 +6974,31 @@ struct DefaultTextAreaControlOptions:
 struct DefaultTextFieldControlOptions:
     Optional[TextFieldControlDisplayOptions] DisplayOptions
 
+# rest-json request for DeleteAccessControlApplicationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteAccessControlApplicationRequest:
+    str AwsAccountId
+    Optional[str] ApplicationId
+    Optional[str] IdcApplicationArn
+
+@derive(Json)
+struct DeleteAccessControlApplicationResponse:
+    int64 Status
+    str RequestId
+    Optional[str] ApplicationId
+
+# rest-json request for DeleteAccessControlApplicationSecretRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteAccessControlApplicationSecretRequest:
+    str AwsAccountId
+    str ApplicationId
+    str ClientSecretId
+
+@derive(Json)
+struct DeleteAccessControlApplicationSecretResponse:
+    int64 Status
+    str RequestId
+
 # rest-json request for DeleteAccountCustomPermissionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct DeleteAccountCustomPermissionRequest:
@@ -6991,6 +7282,32 @@ struct DeleteIdentityPropagationConfigResponse:
     Optional[str] RequestId
     Optional[int64] Status
 
+# rest-json request for DeleteInboundConnectorRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteInboundConnectorRequest:
+    str AwsAccountId
+    str InboundConnectorId
+
+@derive(Json)
+struct DeleteInboundConnectorResponse:
+    int64 Status
+    str RequestId
+    str InboundConnectorId
+
+# rest-json request for DeleteKnowledgeBaseRefreshScheduleRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteKnowledgeBaseRefreshScheduleRequest:
+    str AwsAccountId
+    str KnowledgeBaseId
+    str ScheduleId
+
+@derive(Json)
+struct DeleteKnowledgeBaseRefreshScheduleResponse:
+    str ScheduleId
+    str KnowledgeBaseArn
+    Optional[str] RequestId
+    Optional[int64] Status
+
 # rest-json request for DeleteKnowledgeBaseRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct DeleteKnowledgeBaseRequest:
@@ -7037,6 +7354,19 @@ struct DeleteOAuthClientApplicationResponse:
     Optional[str] OAuthClientApplicationId
     Optional[str] RequestId
     Optional[int64] Status
+
+# rest-json request for DeletePolicyAssignmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeletePolicyAssignmentRequest:
+    str AccountId
+    str PolicyArn
+    str PrincipalArn
+    Optional[int64] Revision
+
+@derive(Json)
+struct DeletePolicyAssignmentResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 # rest-json request for DeleteRefreshScheduleRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -7240,6 +7570,20 @@ struct DeleteVPCConnectionResponse:
     Optional[VPCConnectionAvailabilityStatus] AvailabilityStatus
     Optional[str] RequestId
     Optional[int64] Status
+
+# rest-json request for DescribeAccessControlApplicationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DescribeAccessControlApplicationRequest:
+    str AwsAccountId
+    str ApplicationId
+
+# no @derive(Json): member(s) AccessControlApplication: AccessControlApplication not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeAccessControlApplicationResponse:
+    int64 Status
+    str RequestId
+    AccessControlApplication AccessControlApplication
 
 # rest-json request for DescribeAccountCustomPermissionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -7883,6 +8227,18 @@ struct DescribeIAMPolicyAssignmentResponse:
     Optional[str] RequestId
     Optional[int64] Status
 
+# rest-json request for DescribeInboundConnectorRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DescribeInboundConnectorRequest:
+    str AwsAccountId
+    str InboundConnectorId
+
+@derive(Json)
+struct DescribeInboundConnectorResponse:
+    int64 Status
+    str RequestId
+    InboundConnector InboundConnector
+
 # rest-json request for DescribeIngestionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct DescribeIngestionRequest:
@@ -7942,6 +8298,20 @@ struct DescribeKnowledgeBasePermissionsResponse:
     str KnowledgeBaseArn
     str KnowledgeBaseId
     Optional[list[ResourcePermission]] Permissions
+    Optional[str] RequestId
+    Optional[int64] Status
+
+# rest-json request for DescribeKnowledgeBaseRefreshScheduleRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DescribeKnowledgeBaseRefreshScheduleRequest:
+    str AwsAccountId
+    str KnowledgeBaseId
+    str ScheduleId
+
+@derive(Json)
+struct DescribeKnowledgeBaseRefreshScheduleResponse:
+    KnowledgeBaseRefreshScheduleSummary Schedule
+    str KnowledgeBaseArn
     Optional[str] RequestId
     Optional[int64] Status
 
@@ -8028,6 +8398,18 @@ struct DescribeRefreshScheduleResponse:
     Optional[int64] Status
     Optional[str] RequestId
     Optional[str] Arn
+
+# rest-json request for DescribeResourcePermissionsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DescribeResourcePermissionsRequest:
+    str AwsAccountId
+
+@derive(Json)
+struct DescribeResourcePermissionsResponse:
+    Optional[ServiceRoleType] RoleType
+    Optional[str] CustomerManagedRoleArn
+    Optional[str] RequestId
+    Optional[int64] Status
 
 # rest-json request for DescribeRoleCustomPermissionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -8482,6 +8864,47 @@ struct ExportToCSVOption:
 @derive(Json)
 struct ExportWithHiddenFieldsOption:
     Optional[DashboardBehavior] AvailabilityStatus
+
+# no @derive(Json): member(s) ClientSecrets: list[ExternalIdpConfidentialClientSecret] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ExternalIdpConfidentialAuthCodeAuthorizingConfig:
+    str ClientId
+    str IssuerUrl
+    Optional[list[ExternalIdpConfidentialClientSecret]] ClientSecrets
+
+# no @derive(Json): member(s) ClientSecret: IdpClientSecretInput not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ExternalIdpConfidentialAuthCodeAuthorizingConfigInput:
+    str ClientId
+    str IssuerUrl
+    IdpClientSecretInput ClientSecret
+
+@derive(Json)
+struct ExternalIdpConfidentialAuthCodeAuthorizingConfigSummary:
+    str ClientId
+    str IssuerUrl
+
+@derive(Json)
+struct ExternalIdpConfidentialAuthCodeAuthorizingConfigUpdateInput:
+    str ClientId
+    str IssuerUrl
+
+# no @derive(Json): member(s) RegionalSecretManagerArns: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ExternalIdpConfidentialClientSecret:
+    str ClientSecretId
+    Optional[dict[str, str]] RegionalSecretManagerArns
+    DateTime CreatedAt
+    Optional[DateTime] UpdatedAt
+    Optional[str] Description
+
+@derive(Json)
+struct ExternalIdpPublicAuthCodeAuthorizingConfig:
+    str ClientId
+    str IssuerUrl
 
 # no @derive(Json): member(s) LinkedDataSourceIds: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -9538,6 +9961,21 @@ struct GetIdentityContextResponse:
     str RequestId
     Optional[str] Context
 
+# rest-json request for GetPolicyAssignmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetPolicyAssignmentRequest:
+    str AccountId
+    # wire string of the PolicyType enum (querystring binding)
+    str PolicyType
+    str PrincipalArn
+
+@derive(Json)
+struct GetPolicyAssignmentResponse:
+    Optional[str] PolicyArn
+    Optional[str] PolicyName
+    Optional[DateTime] UpdatedAt
+    Optional[int64] Revision
+
 # rest-json request for GetSessionEmbedUrlRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetSessionEmbedUrlRequest:
@@ -9841,6 +10279,10 @@ struct IAMPolicyAssignmentSummary:
     Optional[AssignmentStatus] AssignmentStatus
 
 @derive(Json)
+struct IdcTrustedTokenIssuerConfig:
+    str IdcTrustedTokenIssuerArn
+
+@derive(Json)
 struct Identifier:
     str Identity
 
@@ -9852,6 +10294,64 @@ struct IdentityCenterConfiguration:
 struct IdentityTypeNotSupportedException:
     Optional[str] Message
     Optional[str] RequestId
+
+# no @derive(Json): member(s) IdpAuthorizingConfigurationDetail: IdpAuthorizingConfigurationDetail not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct IdpAuthorizingConfig:
+    IdpAuthorizingType IdpAuthorizingType
+    Optional[IdpAuthorizingConfigurationDetail] IdpAuthorizingConfigurationDetail
+    Optional[IdcTrustedTokenIssuerConfig] IdcTrustedTokenIssuerConfiguration
+
+# no @derive(Json): member(s) IdpAuthorizingConfigurationDetailInput: IdpAuthorizingConfigurationDetailInput not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct IdpAuthorizingConfigInput:
+    IdpAuthorizingType IdpAuthorizingType
+    Optional[IdpAuthorizingConfigurationDetailInput] IdpAuthorizingConfigurationDetailInput
+    Optional[IdcTrustedTokenIssuerConfig] IdcTrustedTokenIssuerConfiguration
+
+@derive(Json)
+struct IdpAuthorizingConfigSummary:
+    IdpAuthorizingType IdpAuthorizingType
+    Optional[IdpAuthorizingConfigurationSummaryDetail] IdpAuthorizingConfigurationSummaryDetail
+    Optional[IdcTrustedTokenIssuerConfig] IdcTrustedTokenIssuerConfiguration
+
+@derive(Json)
+struct IdpAuthorizingConfigUpdateInput:
+    IdpAuthorizingType IdpAuthorizingType
+    Optional[IdpAuthorizingConfigurationDetailUpdateInput] IdpAuthorizingConfigurationDetailInput
+    Optional[IdcTrustedTokenIssuerConfig] IdcTrustedTokenIssuerConfiguration
+
+# no @derive(Json): member(s) ExternalIdpConfidentialAuthCode: ExternalIdpConfidentialAuthCodeAuthorizingConfig not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct IdpAuthorizingConfigurationDetail:
+    Optional[ExternalIdpPublicAuthCodeAuthorizingConfig] ExternalIdpPublicAuthCode
+    Optional[ExternalIdpConfidentialAuthCodeAuthorizingConfig] ExternalIdpConfidentialAuthCode
+
+# no @derive(Json): member(s) ExternalIdpConfidentialAuthCode: ExternalIdpConfidentialAuthCodeAuthorizingConfigInput not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct IdpAuthorizingConfigurationDetailInput:
+    Optional[ExternalIdpPublicAuthCodeAuthorizingConfig] ExternalIdpPublicAuthCode
+    Optional[ExternalIdpConfidentialAuthCodeAuthorizingConfigInput] ExternalIdpConfidentialAuthCode
+
+@derive(Json)
+struct IdpAuthorizingConfigurationDetailUpdateInput:
+    Optional[ExternalIdpPublicAuthCodeAuthorizingConfig] ExternalIdpPublicAuthCode
+    Optional[ExternalIdpConfidentialAuthCodeAuthorizingConfigUpdateInput] ExternalIdpConfidentialAuthCode
+
+@derive(Json)
+struct IdpAuthorizingConfigurationSummaryDetail:
+    Optional[ExternalIdpPublicAuthCodeAuthorizingConfig] ExternalIdpPublicAuthCode
+    Optional[ExternalIdpConfidentialAuthCodeAuthorizingConfigSummary] ExternalIdpConfidentialAuthCode
+
+# no @derive(Json): member(s) RegionalSecretManagerArns: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct IdpClientSecretInput:
+    dict[str, str] RegionalSecretManagerArns
 
 @derive(Json)
 struct Image:
@@ -9932,6 +10432,39 @@ struct ImportTableOperation:
 struct ImportTableOperationSource:
     str SourceTableId
     Optional[list[DataSetColumnIdMapping]] ColumnIdMappings
+
+@derive(Json)
+struct InboundConnector:
+    str InboundConnectorId
+    str Arn
+    str Name
+    InboundConnectorStatus Status
+    str TenantUrl
+    DateTime CreatedTime
+    DateTime LastUpdatedTime
+    InboundConnectorConfig InboundConnectorConfiguration
+    Optional[str] Description
+
+@derive(Json)
+struct InboundConnectorApplicationAssociationSummary:
+    str AccessControlApplicationArn
+    DateTime CreatedTime
+
+@derive(Json)
+struct InboundConnectorConfig:
+    str InboundConnectorType
+
+@derive(Json)
+struct InboundConnectorSummary:
+    str InboundConnectorId
+    str Arn
+    str Name
+    InboundConnectorStatus Status
+    DateTime CreatedTime
+    DateTime LastUpdatedTime
+    str TenantUrl
+    InboundConnectorConfig InboundConnectorConfiguration
+    Optional[str] Description
 
 @derive(Json)
 struct IncrementalRefresh:
@@ -10268,6 +10801,23 @@ struct KnowledgeBaseIngestionSummary:
     Optional[DateTime] EndTime
 
 @derive(Json)
+struct KnowledgeBaseRefreshFrequency:
+    KbRefreshInterval Interval
+    Optional[KnowledgeBaseScheduleRefreshOnEntity] RefreshOnDay
+
+@derive(Json)
+struct KnowledgeBaseRefreshScheduleSummary:
+    str ScheduleId
+    KnowledgeBaseRefreshFrequency ScheduleFrequency
+    Optional[DateTime] StartTime
+    Optional[ScheduleState] State
+
+@derive(Json)
+struct KnowledgeBaseScheduleRefreshOnEntity:
+    Optional[KbDayOfWeek] DayOfWeek
+    Optional[str] DayOfMonth
+
+@derive(Json)
 struct KnowledgeBaseSearchFilter:
     KnowledgeBaseSearchFilterName name
     KnowledgeBaseSearchOperator operator
@@ -10480,6 +11030,23 @@ struct LineSeriesAxisDisplayOptions:
 # (zaplang-io/zap#424).
 struct LinkSharingConfiguration:
     Optional[list[ResourcePermission]] Permissions
+
+# rest-json request for ListAccessControlApplicationsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListAccessControlApplicationsRequest:
+    str AwsAccountId
+    Optional[str] Namespace
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) AccessControlApplications: list[AccessControlApplicationSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListAccessControlApplicationsResponse:
+    int64 Status
+    str RequestId
+    list[AccessControlApplicationSummary] AccessControlApplications
+    Optional[str] NextToken
 
 # rest-json request for ListActionConnectorsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -10867,6 +11434,40 @@ struct ListIdentityPropagationConfigsResponse:
     Optional[int64] Status
     Optional[str] RequestId
 
+# rest-json request for ListInboundConnectorApplicationAssociationsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListInboundConnectorApplicationAssociationsRequest:
+    str AwsAccountId
+    str InboundConnectorId
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) ApplicationAssociations: list[InboundConnectorApplicationAssociationSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListInboundConnectorApplicationAssociationsResponse:
+    int64 Status
+    str RequestId
+    list[InboundConnectorApplicationAssociationSummary] ApplicationAssociations
+    Optional[str] NextToken
+
+# rest-json request for ListInboundConnectorsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListInboundConnectorsRequest:
+    str AwsAccountId
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+    Optional[list[str]] Type
+
+# no @derive(Json): member(s) InboundConnectorSummaries: list[InboundConnectorSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListInboundConnectorsResponse:
+    int64 Status
+    str RequestId
+    list[InboundConnectorSummary] InboundConnectorSummaries
+    Optional[str] NextToken
+
 # rest-json request for ListIngestionsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct ListIngestionsRequest:
@@ -10880,6 +11481,24 @@ struct ListIngestionsRequest:
 # (zaplang-io/zap#424).
 struct ListIngestionsResponse:
     Optional[list[Ingestion]] Ingestions
+    Optional[str] NextToken
+    Optional[str] RequestId
+    Optional[int64] Status
+
+# rest-json request for ListKnowledgeBaseRefreshSchedulesRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListKnowledgeBaseRefreshSchedulesRequest:
+    str AwsAccountId
+    str KnowledgeBaseId
+    Optional[str] NextToken
+    Optional[int64] MaxResults
+
+# no @derive(Json): member(s) ScheduleSummaries: list[KnowledgeBaseRefreshScheduleSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListKnowledgeBaseRefreshSchedulesResponse:
+    list[KnowledgeBaseRefreshScheduleSummary] ScheduleSummaries
+    str KnowledgeBaseArn
     Optional[str] NextToken
     Optional[str] RequestId
     Optional[int64] Status
@@ -10947,6 +11566,23 @@ struct ListOAuthClientApplicationsResponse:
     Optional[str] NextToken
     Optional[str] RequestId
     Optional[int64] Status
+
+# rest-json request for ListPrincipalsForPolicyRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListPrincipalsForPolicyRequest:
+    str AccountId
+    str PolicyArn
+    # wire string of the PrincipalType enum (querystring binding)
+    Optional[str] PrincipalType
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Principals: list[PolicyPrincipal] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListPrincipalsForPolicyResponse:
+    list[PolicyPrincipal] Principals
+    Optional[str] NextToken
 
 # rest-json request for ListRefreshSchedulesRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -12175,6 +12811,13 @@ struct PluginVisualTableQuerySort:
     Optional[PluginVisualItemsLimitConfiguration] ItemsLimitConfiguration
 
 @derive(Json)
+struct PolicyPrincipal:
+    str PrincipalArn
+    Optional[PrincipalType] PrincipalType
+    Optional[DateTime] UpdatedAt
+    Optional[int64] Revision
+
+@derive(Json)
 struct PostgreSqlParameters:
     str Host
     int64 Port
@@ -12240,6 +12883,12 @@ struct ProjectOperation:
 struct ProviderConfig:
     Optional[MicrosoftPurviewProviderConfig] MicrosoftPurview
 
+@derive(Json)
+struct PutAssignmentEntry:
+    str PrincipalArn
+    Optional[str] ExistingPolicyArn
+    Optional[int64] Revision
+
 # rest-json request for PutDataSetRefreshPropertiesRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct PutDataSetRefreshPropertiesRequest:
@@ -12251,6 +12900,21 @@ struct PutDataSetRefreshPropertiesRequest:
 struct PutDataSetRefreshPropertiesResponse:
     Optional[str] RequestId
     Optional[int64] Status
+
+# rest-json request for PutPolicyAssignmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutPolicyAssignmentRequest:
+    str AccountId
+    str PolicyArn
+    str PrincipalArn
+    Optional[str] ExistingPolicyArn
+    Optional[int64] Revision
+
+@derive(Json)
+struct PutPolicyAssignmentResponse:
+    str PolicyArn
+    Optional[str] ReplacedPolicyArn
+    int64 Revision
 
 @derive(Json)
 struct QAResult:
@@ -12275,6 +12939,58 @@ struct QueryExecutionOptions:
 struct QueueInfo:
     str WaitingOnIngestion
     str QueuedIngestion
+
+# no @derive(Json): member(s) QuickAuthenticationConfigurationDetail: QuickAuthenticationConfigurationDetail not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct QuickAuthenticationConfig:
+    str QuickAuthenticationType
+    Optional[QuickAuthenticationConfigurationDetail] QuickAuthenticationConfigurationDetail
+
+# no @derive(Json): member(s) QuickAuthenticationConfigurationDetailCreateOutput: QuickAuthenticationConfigurationDetailCreateOutput not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct QuickAuthenticationConfigCreateOutput:
+    str QuickAuthenticationType
+    Optional[QuickAuthenticationConfigurationDetailCreateOutput] QuickAuthenticationConfigurationDetailCreateOutput
+
+# no @derive(Json): member(s) QuickAuthenticationConfigurationDetailInput: QuickAuthenticationConfigurationDetailInput not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct QuickAuthenticationConfigInput:
+    str QuickAuthenticationType
+    Optional[QuickAuthenticationConfigurationDetailInput] QuickAuthenticationConfigurationDetailInput
+
+# no @derive(Json): member(s) QuickManagedPublicAuthCode: QuickManagedPublicAuthCodeQuickAuthenticationConfig not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct QuickAuthenticationConfigurationDetail:
+    Optional[QuickManagedPublicAuthCodeQuickAuthenticationConfig] QuickManagedPublicAuthCode
+
+# no @derive(Json): member(s) QuickManagedPublicAuthCode: QuickManagedPublicAuthCodeQuickAuthenticationConfig not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct QuickAuthenticationConfigurationDetailCreateOutput:
+    Optional[QuickManagedPublicAuthCodeQuickAuthenticationConfig] QuickManagedPublicAuthCode
+
+# no @derive(Json): member(s) QuickManagedPublicAuthCode: QuickManagedAuthCodeQuickAuthenticationConfigInput not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct QuickAuthenticationConfigurationDetailInput:
+    Optional[QuickManagedAuthCodeQuickAuthenticationConfigInput] QuickManagedPublicAuthCode
+
+# no @derive(Json): member(s) RedirectUris: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct QuickManagedAuthCodeQuickAuthenticationConfigInput:
+    list[str] RedirectUris
+
+# no @derive(Json): member(s) RedirectUris: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct QuickManagedPublicAuthCodeQuickAuthenticationConfig:
+    list[str] RedirectUris
+    str ClientId
 
 @derive(Json)
 struct QuickSightUserNotFoundException:
@@ -12448,6 +13164,7 @@ struct RedshiftParameters:
     Optional[str] Host
     Optional[int64] Port
     str Database
+    Optional[str] FederatedCatalog
     Optional[str] ClusterId
     Optional[RedshiftIAMParameters] IAMParameters
     Optional[IdentityCenterConfiguration] IdentityCenterConfiguration
@@ -14995,6 +15712,14 @@ struct UniqueValuesComputation:
     Optional[str] Name
     Optional[DimensionField] Category
 
+@derive(Json)
+struct UnmaterializedCalculatedColumn:
+    str ColumnId
+    str ColumnName
+    str Expression
+    Optional[ColumnDataType] Type
+    Optional[ColumnDataSubType] SubType
+
 # no @derive(Json): member(s) Source: TransformOperationSource, ColumnsToUnpivot: list[ColumnToUnpivot] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -15034,6 +15759,45 @@ struct UntagResourceRequest:
 struct UntagResourceResponse:
     Optional[str] RequestId
     Optional[int64] Status
+
+# rest-json request for UpdateAccessControlApplicationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateAccessControlApplicationRequest:
+    str AwsAccountId
+    str ApplicationId
+    Optional[str] Name
+    Optional[str] Description
+    Optional[IdpAuthorizingConfigUpdateInput] IdpAuthorizingConfiguration
+    Optional[QuickAuthenticationConfigInput] QuickAuthenticationConfiguration
+    Optional[AccessControlApplicationStatus] Status
+
+@derive(Json)
+struct UpdateAccessControlApplicationResponse:
+    int64 Status
+    str RequestId
+    str ApplicationId
+    str Arn
+    AccessControlApplicationStatus AccessControlApplicationStatus
+    DateTime LastUpdatedTime
+
+# rest-json request for UpdateAccessControlApplicationSecretRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateAccessControlApplicationSecretRequest:
+    str AwsAccountId
+    str ApplicationId
+    str ClientSecretId
+    Optional[dict[str, str]] UpdateRegionalSecretManagerArns
+    Optional[list[str]] RemoveRegionalSecretManagerArns
+
+# no @derive(Json): member(s) RegionalSecretManagerArns: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateAccessControlApplicationSecretResponse:
+    int64 Status
+    str RequestId
+    str ClientSecretId
+    DateTime UpdatedAt
+    dict[str, str] RegionalSecretManagerArns
 
 # rest-json request for UpdateAccountCustomPermissionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -15231,7 +15995,7 @@ struct UpdateApprovalPolicyRequest:
     str PolicyId
     Optional[str] Name
     Optional[str] Description
-    Optional[list[str]] Actions
+    Optional[list[GovernedAction]] Actions
     Optional[list[AssetType]] AssetTypes
     Optional[ApplicableTo] ApplicableTo
     Optional[list[str]] ApprovalGroups
@@ -15414,6 +16178,7 @@ struct UpdateDataSetRequest:
     Optional[PerformanceConfiguration] PerformanceConfiguration
     Optional[DataPrepConfiguration] DataPrepConfiguration
     Optional[SemanticModelConfiguration] SemanticModelConfiguration
+    Optional[list[UnmaterializedCalculatedColumn]] UnmaterializedCalculatedColumns
 
 @derive(Json)
 struct UpdateDataSetResponse:
@@ -15603,6 +16368,38 @@ struct UpdateIdentityPropagationConfigResponse:
     Optional[str] RequestId
     Optional[int64] Status
 
+# rest-json request for UpdateInboundConnectorApplicationAssociationsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateInboundConnectorApplicationAssociationsRequest:
+    str AwsAccountId
+    str InboundConnectorId
+    Optional[list[str]] AssociateAccessControlApplications
+    Optional[list[str]] DisassociateAccessControlApplications
+
+@derive(Json)
+struct UpdateInboundConnectorApplicationAssociationsResponse:
+    int64 Status
+    str RequestId
+
+# rest-json request for UpdateInboundConnectorRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateInboundConnectorRequest:
+    str AwsAccountId
+    str InboundConnectorId
+    Optional[str] Name
+    Optional[str] Description
+    Optional[InboundConnectorConfig] InboundConnectorConfiguration
+    Optional[InboundConnectorStatus] InboundConnectorStatus
+
+@derive(Json)
+struct UpdateInboundConnectorResponse:
+    int64 Status
+    str RequestId
+    str InboundConnectorId
+    str Arn
+    InboundConnectorStatus InboundConnectorStatus
+    DateTime LastUpdatedTime
+
 # rest-json request for UpdateIpRestrictionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct UpdateIpRestrictionRequest:
@@ -15647,6 +16444,23 @@ struct UpdateKnowledgeBasePermissionsResponse:
     str KnowledgeBaseArn
     str KnowledgeBaseId
     Optional[list[ResourcePermission]] Permissions
+    Optional[str] RequestId
+    Optional[int64] Status
+
+# rest-json request for UpdateKnowledgeBaseRefreshScheduleRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateKnowledgeBaseRefreshScheduleRequest:
+    str AwsAccountId
+    str KnowledgeBaseId
+    str ScheduleId
+    Optional[KnowledgeBaseRefreshFrequency] ScheduleFrequency
+    Optional[DateTime] StartTime
+    Optional[ScheduleState] State
+
+@derive(Json)
+struct UpdateKnowledgeBaseRefreshScheduleResponse:
+    str ScheduleId
+    str KnowledgeBaseArn
     Optional[str] RequestId
     Optional[int64] Status
 
@@ -15752,6 +16566,20 @@ struct UpdateRefreshScheduleResponse:
     Optional[str] RequestId
     Optional[str] ScheduleId
     Optional[str] Arn
+
+# rest-json request for UpdateResourcePermissionsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateResourcePermissionsRequest:
+    str AwsAccountId
+    ServiceRoleType RoleType
+    str CustomerManagedRoleArn
+
+@derive(Json)
+struct UpdateResourcePermissionsResponse:
+    Optional[ServiceRoleType] RoleType
+    Optional[str] CustomerManagedRoleArn
+    Optional[str] RequestId
+    Optional[int64] Status
 
 # rest-json request for UpdateRoleCustomPermissionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -16193,6 +17021,19 @@ struct VPCConnectionSummary:
     Optional[DateTime] CreatedTime
     Optional[DateTime] LastUpdatedTime
 
+# no @derive(Json): member(s) FieldList: list[ValidationExceptionField] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ValidationException:
+    str Message
+    Optional[str] RequestId
+    Optional[list[ValidationExceptionField]] FieldList
+
+@derive(Json)
+struct ValidationExceptionField:
+    str Name
+    str Message
+
 @derive(Json)
 struct ValidationStrategy:
     ValidationStrategyMode Mode
@@ -16520,6 +17361,7 @@ enum QuickSightErrorKind:
     ThrottlingException
     UnsupportedPricingPlanException
     UnsupportedUserEditionException
+    ValidationException
     Unknown(str code)
 
 # Classify an AWS error code into `QuickSightErrorKind`,
@@ -16573,6 +17415,8 @@ def quicksight_error_kind(str code) -> QuickSightErrorKind:
         return QuickSightErrorKind.UnsupportedPricingPlanException
     if name == "UnsupportedUserEditionException":
         return QuickSightErrorKind.UnsupportedUserEditionException
+    if name == "ValidationException":
+        return QuickSightErrorKind.ValidationException
     return QuickSightErrorKind.Unknown(name)
 
 # The canonical name of a classified error. This `match` is exhaustive over
@@ -16629,6 +17473,8 @@ def quicksight_error_name(QuickSightErrorKind k) -> str:
             return "UnsupportedPricingPlanException"
         case QuickSightErrorKind.UnsupportedUserEditionException:
             return "UnsupportedUserEditionException"
+        case QuickSightErrorKind.ValidationException:
+            return "ValidationException"
         case QuickSightErrorKind.Unknown(c):
             return "Unknown(" + c + ")"
 
@@ -16653,6 +17499,14 @@ struct CreateGroupDocument:
 struct CreateIngestionDocument:
     # document members of CreateIngestion
     Optional[IngestionType] IngestionType
+
+@derive(Json)
+struct CreateKnowledgeBaseRefreshScheduleDocument:
+    # document members of CreateKnowledgeBaseRefreshSchedule
+    str ScheduleId
+    KnowledgeBaseRefreshFrequency ScheduleFrequency
+    Optional[DateTime] StartTime
+    Optional[ScheduleState] State
 
 @derive(Json)
 struct CreateRefreshScheduleDocument:
@@ -16703,6 +17557,14 @@ struct PredictQAResultsDocument:
 struct PutDataSetRefreshPropertiesDocument:
     # document members of PutDataSetRefreshProperties
     DataSetRefreshProperties DataSetRefreshProperties
+
+@derive(Json)
+struct PutPolicyAssignmentDocument:
+    # document members of PutPolicyAssignment
+    str PolicyArn
+    str PrincipalArn
+    Optional[str] ExistingPolicyArn
+    Optional[int64] Revision
 
 @derive(Json)
 struct StartAutomationJobDocument:
@@ -16778,6 +17640,14 @@ struct UpdateGroupDocument:
     Optional[str] Description
 
 @derive(Json)
+struct UpdateInboundConnectorDocument:
+    # document members of UpdateInboundConnector
+    Optional[str] Name
+    Optional[str] Description
+    Optional[InboundConnectorConfig] InboundConnectorConfiguration
+    Optional[InboundConnectorStatus] InboundConnectorStatus
+
+@derive(Json)
 struct UpdateKnowledgeBaseDocument:
     # document members of UpdateKnowledgeBase
     Optional[str] Name
@@ -16786,6 +17656,13 @@ struct UpdateKnowledgeBaseDocument:
     Optional[MediaExtractionConfiguration] MediaExtractionConfiguration
     Optional[bool] IsEmailNotificationOptedForIngestionFailures
     Optional[AccessControlConfiguration] AccessControlConfiguration
+
+@derive(Json)
+struct UpdateKnowledgeBaseRefreshScheduleDocument:
+    # document members of UpdateKnowledgeBaseRefreshSchedule
+    Optional[KnowledgeBaseRefreshFrequency] ScheduleFrequency
+    Optional[DateTime] StartTime
+    Optional[ScheduleState] State
 
 @derive(Json)
 struct UpdateOAuthClientApplicationDocument:
@@ -16818,6 +17695,12 @@ struct UpdateQuickSightQSearchConfigurationDocument:
 struct UpdateRefreshScheduleDocument:
     # document members of UpdateRefreshSchedule
     RefreshSchedule Schedule
+
+@derive(Json)
+struct UpdateResourcePermissionsDocument:
+    # document members of UpdateResourcePermissions
+    ServiceRoleType RoleType
+    str CustomerManagedRoleArn
 
 @derive(Json)
 struct UpdateRoleCustomPermissionDocument:
@@ -18159,6 +19042,23 @@ def chart_axis_label_options_to_json(ChartAxisLabelOptions v) -> str:
         parts.append("\"AxisLabelOptions\":" + quicksight_json_arr(e3))
     return quicksight_json_obj(parts)
 
+# Serialize ClientSecretConfiguration to a compact JSON object (declaration order).
+def client_secret_configuration_to_json(ClientSecretConfiguration v) -> str:
+    list[str] parts = []
+    parts.append("\"ClientSecretSourceType\":" + quicksight_json_str(v.ClientSecretSourceType))
+    if v.ClientSecretConfigurationDetail.is_some():
+        auto u0 = v.ClientSecretConfigurationDetail.unwrap()
+        parts.append("\"ClientSecretConfigurationDetail\":" + client_secret_configuration_detail_to_json(u0))
+    return quicksight_json_obj(parts)
+
+# Serialize ClientSecretConfigurationDetail to a compact JSON object (declaration order).
+def client_secret_configuration_detail_to_json(ClientSecretConfigurationDetail v) -> str:
+    list[str] parts = []
+    if v.Idp.is_some():
+        auto u0 = v.Idp.unwrap()
+        parts.append("\"Idp\":" + idp_client_secret_input_to_json(u0))
+    return quicksight_json_obj(parts)
+
 # Serialize CollectiveConstant to a compact JSON object (declaration order).
 def collective_constant_to_json(CollectiveConstant v) -> str:
     list[str] parts = []
@@ -19461,6 +20361,14 @@ def explicit_hierarchy_to_json(ExplicitHierarchy v) -> str:
         for x2 in u1:
             e2.append(drill_down_filter_to_json(x2))
         parts.append("\"DrillDownFilters\":" + quicksight_json_arr(e2))
+    return quicksight_json_obj(parts)
+
+# Serialize ExternalIdpConfidentialAuthCodeAuthorizingConfigInput to a compact JSON object (declaration order).
+def external_idp_confidential_auth_code_authorizing_config_input_to_json(ExternalIdpConfidentialAuthCodeAuthorizingConfigInput v) -> str:
+    list[str] parts = []
+    parts.append("\"ClientId\":" + quicksight_json_str(v.ClientId))
+    parts.append("\"IssuerUrl\":" + quicksight_json_str(v.IssuerUrl))
+    parts.append("\"ClientSecret\":" + idp_client_secret_input_to_json(v.ClientSecret))
     return quicksight_json_obj(parts)
 
 # Serialize FMKBParameters to a compact JSON object (declaration order).
@@ -20884,6 +21792,38 @@ def histogram_visual_to_json(HistogramVisual v) -> str:
     if v.VisualContentAltText.is_some():
         auto u5 = v.VisualContentAltText.unwrap()
         parts.append("\"VisualContentAltText\":" + quicksight_json_str(u5))
+    return quicksight_json_obj(parts)
+
+# Serialize IdpAuthorizingConfigInput to a compact JSON object (declaration order).
+def idp_authorizing_config_input_to_json(IdpAuthorizingConfigInput v) -> str:
+    list[str] parts = []
+    parts.append("\"IdpAuthorizingType\":" + v.IdpAuthorizingType.to_json())
+    if v.IdpAuthorizingConfigurationDetailInput.is_some():
+        auto u0 = v.IdpAuthorizingConfigurationDetailInput.unwrap()
+        parts.append("\"IdpAuthorizingConfigurationDetailInput\":" + idp_authorizing_configuration_detail_input_to_json(u0))
+    if v.IdcTrustedTokenIssuerConfiguration.is_some():
+        auto u1 = v.IdcTrustedTokenIssuerConfiguration.unwrap()
+        parts.append("\"IdcTrustedTokenIssuerConfiguration\":" + u1.to_json())
+    return quicksight_json_obj(parts)
+
+# Serialize IdpAuthorizingConfigurationDetailInput to a compact JSON object (declaration order).
+def idp_authorizing_configuration_detail_input_to_json(IdpAuthorizingConfigurationDetailInput v) -> str:
+    list[str] parts = []
+    if v.ExternalIdpPublicAuthCode.is_some():
+        auto u0 = v.ExternalIdpPublicAuthCode.unwrap()
+        parts.append("\"ExternalIdpPublicAuthCode\":" + u0.to_json())
+    if v.ExternalIdpConfidentialAuthCode.is_some():
+        auto u1 = v.ExternalIdpConfidentialAuthCode.unwrap()
+        parts.append("\"ExternalIdpConfidentialAuthCode\":" + external_idp_confidential_auth_code_authorizing_config_input_to_json(u1))
+    return quicksight_json_obj(parts)
+
+# Serialize IdpClientSecretInput to a compact JSON object (declaration order).
+def idp_client_secret_input_to_json(IdpClientSecretInput v) -> str:
+    list[str] parts = []
+    list[str] m0 = []
+    for k0 in sorted(v.RegionalSecretManagerArns.keys()):
+        m0.append(quicksight_json_str(k0) + ":" + quicksight_json_str(v.RegionalSecretManagerArns[k0]))
+    parts.append("\"RegionalSecretManagerArns\":" + quicksight_json_obj(m0))
     return quicksight_json_obj(parts)
 
 # Serialize ImageCustomAction to a compact JSON object (declaration order).
@@ -22480,6 +23420,32 @@ def provider_config_to_json(ProviderConfig v) -> str:
         parts.append("\"MicrosoftPurview\":" + microsoft_purview_provider_config_to_json(u0))
     return quicksight_json_obj(parts)
 
+# Serialize QuickAuthenticationConfigInput to a compact JSON object (declaration order).
+def quick_authentication_config_input_to_json(QuickAuthenticationConfigInput v) -> str:
+    list[str] parts = []
+    parts.append("\"QuickAuthenticationType\":" + quicksight_json_str(v.QuickAuthenticationType))
+    if v.QuickAuthenticationConfigurationDetailInput.is_some():
+        auto u0 = v.QuickAuthenticationConfigurationDetailInput.unwrap()
+        parts.append("\"QuickAuthenticationConfigurationDetailInput\":" + quick_authentication_configuration_detail_input_to_json(u0))
+    return quicksight_json_obj(parts)
+
+# Serialize QuickAuthenticationConfigurationDetailInput to a compact JSON object (declaration order).
+def quick_authentication_configuration_detail_input_to_json(QuickAuthenticationConfigurationDetailInput v) -> str:
+    list[str] parts = []
+    if v.QuickManagedPublicAuthCode.is_some():
+        auto u0 = v.QuickManagedPublicAuthCode.unwrap()
+        parts.append("\"QuickManagedPublicAuthCode\":" + quick_managed_auth_code_quick_authentication_config_input_to_json(u0))
+    return quicksight_json_obj(parts)
+
+# Serialize QuickManagedAuthCodeQuickAuthenticationConfigInput to a compact JSON object (declaration order).
+def quick_managed_auth_code_quick_authentication_config_input_to_json(QuickManagedAuthCodeQuickAuthenticationConfigInput v) -> str:
+    list[str] parts = []
+    list[str] e0 = []
+    for x0 in v.RedirectUris:
+        e0.append(quicksight_json_str(x0))
+    parts.append("\"RedirectUris\":" + quicksight_json_arr(e0))
+    return quicksight_json_obj(parts)
+
 # Serialize RadarChartAggregatedFieldWells to a compact JSON object (declaration order).
 def radar_chart_aggregated_field_wells_to_json(RadarChartAggregatedFieldWells v) -> str:
     list[str] parts = []
@@ -22645,15 +23611,18 @@ def redshift_parameters_to_json(RedshiftParameters v) -> str:
         auto u1 = v.Port.unwrap()
         parts.append("\"Port\":" + str(u1))
     parts.append("\"Database\":" + quicksight_json_str(v.Database))
+    if v.FederatedCatalog.is_some():
+        auto u2 = v.FederatedCatalog.unwrap()
+        parts.append("\"FederatedCatalog\":" + quicksight_json_str(u2))
     if v.ClusterId.is_some():
-        auto u2 = v.ClusterId.unwrap()
-        parts.append("\"ClusterId\":" + quicksight_json_str(u2))
+        auto u3 = v.ClusterId.unwrap()
+        parts.append("\"ClusterId\":" + quicksight_json_str(u3))
     if v.IAMParameters.is_some():
-        auto u3 = v.IAMParameters.unwrap()
-        parts.append("\"IAMParameters\":" + redshift_iam_parameters_to_json(u3))
+        auto u4 = v.IAMParameters.unwrap()
+        parts.append("\"IAMParameters\":" + redshift_iam_parameters_to_json(u4))
     if v.IdentityCenterConfiguration.is_some():
-        auto u4 = v.IdentityCenterConfiguration.unwrap()
-        parts.append("\"IdentityCenterConfiguration\":" + u4.to_json())
+        auto u5 = v.IdentityCenterConfiguration.unwrap()
+        parts.append("\"IdentityCenterConfiguration\":" + u5.to_json())
     return quicksight_json_obj(parts)
 
 # Serialize RelationalTable to a compact JSON object (declaration order).
@@ -25201,6 +26170,22 @@ struct QuickSightClient:
         auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
 
+    # BatchDeletePolicyAssignmentByPolicy  POST /governance-policy-mgmt/accounts/{AccountId}/policy-assignments/batch-delete
+    # errors: AccessDeniedException, InternalFailureException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def batch_delete_policy_assignment_by_policy(self, BatchDeletePolicyAssignmentByPolicyRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AccountId"] = input.AccountId
+        auto b = binding.HttpBinding(method="POST", path_template="/governance-policy-mgmt/accounts/{AccountId}/policy-assignments/batch-delete", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"PolicyArn\":" + quicksight_json_str(input.PolicyArn))
+        list[str] e0 = []
+        for x0 in input.PrincipalArns:
+            e0.append(quicksight_json_str(x0))
+        parts.append("\"PrincipalArns\":" + quicksight_json_arr(e0))
+        auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
+
     # BatchDeleteTopicReviewedAnswer  POST /accounts/{AwsAccountId}/topics/{TopicId}/batch-delete-reviewed-answers
     # errors: AccessDeniedException, ConflictException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
     def batch_delete_topic_reviewed_answer(self, BatchDeleteTopicReviewedAnswerRequest input) -> str:
@@ -25242,6 +26227,22 @@ struct QuickSightClient:
         auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
 
+    # BatchPutPolicyAssignmentByPolicy  POST /governance-policy-mgmt/accounts/{AccountId}/policy-assignments/batch-put
+    # errors: AccessDeniedException, InternalFailureException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def batch_put_policy_assignment_by_policy(self, BatchPutPolicyAssignmentByPolicyRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AccountId"] = input.AccountId
+        auto b = binding.HttpBinding(method="POST", path_template="/governance-policy-mgmt/accounts/{AccountId}/policy-assignments/batch-put", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"PolicyArn\":" + quicksight_json_str(input.PolicyArn))
+        list[str] e0 = []
+        for x0 in input.Assignments:
+            e0.append(x0.to_json())
+        parts.append("\"Assignments\":" + quicksight_json_arr(e0))
+        auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
+
     # CancelIngestion  DELETE /accounts/{AwsAccountId}/data-sets/{DataSetId}/ingestions/{IngestionId}
     # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, ResourceExistsException, ResourceNotFoundException, ThrottlingException
     def cancel_ingestion(self, CancelIngestionRequest input) -> str:
@@ -25252,6 +26253,48 @@ struct QuickSightClient:
         labels["IngestionId"] = input.IngestionId
         auto b = binding.HttpBinding(method="DELETE", path_template="/accounts/{AwsAccountId}/data-sets/{DataSetId}/ingestions/{IngestionId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
+    # CreateAccessControlApplication  POST /accounts/{AwsAccountId}/access-control-applications
+    # errors: AccessDeniedException, ConflictException, InternalFailureException, InvalidParameterValueException, LimitExceededException, ResourceNotFoundException, ThrottlingException
+    def create_access_control_application(self, CreateAccessControlApplicationRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        auto b = binding.HttpBinding(method="POST", path_template="/accounts/{AwsAccountId}/access-control-applications", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"ApplicationId\":" + quicksight_json_str(input.ApplicationId))
+        parts.append("\"Name\":" + quicksight_json_str(input.Name))
+        if input.Description.is_some():
+            auto u0 = input.Description.unwrap()
+            parts.append("\"Description\":" + quicksight_json_str(u0))
+        parts.append("\"Namespace\":" + quicksight_json_str(input.Namespace))
+        parts.append("\"AuthenticationType\":" + quicksight_json_str(input.AuthenticationType))
+        parts.append("\"IdpAuthorizingConfiguration\":" + idp_authorizing_config_input_to_json(input.IdpAuthorizingConfiguration))
+        parts.append("\"QuickAuthenticationConfiguration\":" + quick_authentication_config_input_to_json(input.QuickAuthenticationConfiguration))
+        if input.Tags.is_some():
+            auto u1 = input.Tags.unwrap()
+            list[str] e2 = []
+            for x2 in u1:
+                e2.append(x2.to_json())
+            parts.append("\"Tags\":" + quicksight_json_arr(e2))
+        auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
+
+    # CreateAccessControlApplicationSecret  POST /accounts/{AwsAccountId}/access-control-applications/{ApplicationId}/client-secrets
+    # errors: AccessDeniedException, ConflictException, InternalFailureException, InvalidParameterValueException, LimitExceededException, ResourceNotFoundException, ThrottlingException
+    def create_access_control_application_secret(self, CreateAccessControlApplicationSecretRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        labels["ApplicationId"] = input.ApplicationId
+        auto b = binding.HttpBinding(method="POST", path_template="/accounts/{AwsAccountId}/access-control-applications/{ApplicationId}/client-secrets", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.Description.is_some():
+            auto u0 = input.Description.unwrap()
+            parts.append("\"Description\":" + quicksight_json_str(u0))
+        parts.append("\"ClientSecretConfiguration\":" + client_secret_configuration_to_json(input.ClientSecretConfiguration))
+        auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
 
     # CreateAccountCustomization  POST /accounts/{AwsAccountId}/customizations
     # errors: AccessDeniedException, ConflictException, InternalFailureException, InvalidParameterValueException, ResourceExistsException, ResourceNotFoundException, ResourceUnavailableException, ThrottlingException
@@ -25489,7 +26532,7 @@ struct QuickSightClient:
             parts.append("\"Description\":" + quicksight_json_str(u0))
         list[str] e1 = []
         for x1 in input.Actions:
-            e1.append(quicksight_json_str(x1))
+            e1.append(x1.to_json())
         parts.append("\"Actions\":" + quicksight_json_arr(e1))
         list[str] e2 = []
         for x2 in input.AssetTypes:
@@ -25693,6 +26736,12 @@ struct QuickSightClient:
         if input.SemanticModelConfiguration.is_some():
             auto u23 = input.SemanticModelConfiguration.unwrap()
             parts.append("\"SemanticModelConfiguration\":" + semantic_model_configuration_to_json(u23))
+        if input.UnmaterializedCalculatedColumns.is_some():
+            auto u24 = input.UnmaterializedCalculatedColumns.unwrap()
+            list[str] e25 = []
+            for x25 in u24:
+                e25.append(x25.to_json())
+            parts.append("\"UnmaterializedCalculatedColumns\":" + quicksight_json_arr(e25))
         auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
 
@@ -25886,6 +26935,29 @@ struct QuickSightClient:
         auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
 
+    # CreateInboundConnector  POST /accounts/{AwsAccountId}/inbound-connectors
+    # errors: AccessDeniedException, ConflictException, InternalFailureException, InvalidParameterValueException, LimitExceededException, ResourceNotFoundException, ThrottlingException
+    def create_inbound_connector(self, CreateInboundConnectorRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        auto b = binding.HttpBinding(method="POST", path_template="/accounts/{AwsAccountId}/inbound-connectors", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"InboundConnectorId\":" + quicksight_json_str(input.InboundConnectorId))
+        parts.append("\"Name\":" + quicksight_json_str(input.Name))
+        if input.Description.is_some():
+            auto u0 = input.Description.unwrap()
+            parts.append("\"Description\":" + quicksight_json_str(u0))
+        parts.append("\"InboundConnectorConfiguration\":" + input.InboundConnectorConfiguration.to_json())
+        if input.Tags.is_some():
+            auto u1 = input.Tags.unwrap()
+            list[str] e2 = []
+            for x2 in u1:
+                e2.append(x2.to_json())
+            parts.append("\"Tags\":" + quicksight_json_arr(e2))
+        auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
+
     # CreateIngestion  PUT /accounts/{AwsAccountId}/data-sets/{DataSetId}/ingestions/{IngestionId}
     # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, LimitExceededException, ResourceExistsException, ResourceNotFoundException, ThrottlingException
     def create_ingestion(self, CreateIngestionRequest input) -> str:
@@ -25936,6 +27008,18 @@ struct QuickSightClient:
                 e7.append(x7.to_json())
             parts.append("\"Tags\":" + quicksight_json_arr(e7))
         auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
+
+    # CreateKnowledgeBaseRefreshSchedule  POST /v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/kb-refresh-schedules
+    # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, InvalidRequestException, LimitExceededException, PreconditionNotMetException, ResourceExistsException, ResourceNotFoundException, ThrottlingException
+    def create_knowledge_base_refresh_schedule(self, CreateKnowledgeBaseRefreshScheduleRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        labels["KnowledgeBaseId"] = input.KnowledgeBaseId
+        auto b = binding.HttpBinding(method="POST", path_template="/v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/kb-refresh-schedules", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = CreateKnowledgeBaseRefreshScheduleDocument(ScheduleId=input.ScheduleId, ScheduleFrequency=input.ScheduleFrequency, StartTime=input.StartTime, State=input.State)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
 
     # CreateNamespace  POST /accounts/{AwsAccountId}
@@ -26224,6 +27308,31 @@ struct QuickSightClient:
         auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
 
+    # DeleteAccessControlApplication  DELETE /accounts/{AwsAccountId}/access-control-applications
+    # errors: AccessDeniedException, ConflictException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
+    def delete_access_control_application(self, DeleteAccessControlApplicationRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        dict[str, str] query = {}
+        if input.ApplicationId.is_some():
+            query["ApplicationId"] = input.ApplicationId.unwrap_or("")
+        if input.IdcApplicationArn.is_some():
+            query["IdcApplicationArn"] = input.IdcApplicationArn.unwrap_or("")
+        auto b = binding.HttpBinding(method="DELETE", path_template="/accounts/{AwsAccountId}/access-control-applications", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
+    # DeleteAccessControlApplicationSecret  DELETE /accounts/{AwsAccountId}/access-control-applications/{ApplicationId}/client-secrets/{ClientSecretId}
+    # errors: AccessDeniedException, ConflictException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
+    def delete_access_control_application_secret(self, DeleteAccessControlApplicationSecretRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        labels["ApplicationId"] = input.ApplicationId
+        labels["ClientSecretId"] = input.ClientSecretId
+        auto b = binding.HttpBinding(method="DELETE", path_template="/accounts/{AwsAccountId}/access-control-applications/{ApplicationId}/client-secrets/{ClientSecretId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
     # DeleteAccountCustomPermission  DELETE /accounts/{AwsAccountId}/custom-permission
     # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
     def delete_account_custom_permission(self, DeleteAccountCustomPermissionRequest input) -> str:
@@ -26480,6 +27589,16 @@ struct QuickSightClient:
         auto b = binding.HttpBinding(method="DELETE", path_template="/accounts/{AwsAccountId}/identity-propagation-config/{Service}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
 
+    # DeleteInboundConnector  DELETE /accounts/{AwsAccountId}/inbound-connectors/{InboundConnectorId}
+    # errors: AccessDeniedException, ConflictException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
+    def delete_inbound_connector(self, DeleteInboundConnectorRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        labels["InboundConnectorId"] = input.InboundConnectorId
+        auto b = binding.HttpBinding(method="DELETE", path_template="/accounts/{AwsAccountId}/inbound-connectors/{InboundConnectorId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
     # DeleteKnowledgeBase  DELETE /v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}
     # errors: AccessDeniedException, ConflictException, InternalFailureException, InvalidParameterValueException, InvalidRequestException, LimitExceededException, PreconditionNotMetException, ResourceNotFoundException, ThrottlingException
     def delete_knowledge_base(self, DeleteKnowledgeBaseRequest input) -> str:
@@ -26488,6 +27607,17 @@ struct QuickSightClient:
         labels["AwsAccountId"] = input.AwsAccountId
         labels["KnowledgeBaseId"] = input.KnowledgeBaseId
         auto b = binding.HttpBinding(method="DELETE", path_template="/v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
+    # DeleteKnowledgeBaseRefreshSchedule  DELETE /v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/kb-refresh-schedules/{ScheduleId}
+    # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, LimitExceededException, PreconditionNotMetException, ResourceNotFoundException, ThrottlingException
+    def delete_knowledge_base_refresh_schedule(self, DeleteKnowledgeBaseRefreshScheduleRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        labels["KnowledgeBaseId"] = input.KnowledgeBaseId
+        labels["ScheduleId"] = input.ScheduleId
+        auto b = binding.HttpBinding(method="DELETE", path_template="/v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/kb-refresh-schedules/{ScheduleId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
 
     # DeleteLimitsProfile  DELETE /governance/limits/accounts/{accountId}/profiles/{profileId}
@@ -26518,6 +27648,20 @@ struct QuickSightClient:
         labels["AwsAccountId"] = input.AwsAccountId
         labels["OAuthClientApplicationId"] = input.OAuthClientApplicationId
         auto b = binding.HttpBinding(method="DELETE", path_template="/accounts/{AwsAccountId}/oauth-client-applications/{OAuthClientApplicationId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
+    # DeletePolicyAssignment  DELETE /governance-policy-mgmt/accounts/{AccountId}/policy-assignments
+    # errors: AccessDeniedException, ConflictException, InternalFailureException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_policy_assignment(self, DeletePolicyAssignmentRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AccountId"] = input.AccountId
+        dict[str, str] query = {}
+        query["PolicyArn"] = input.PolicyArn
+        query["PrincipalArn"] = input.PrincipalArn
+        if input.Revision.is_some():
+            query["Revision"] = str(input.Revision.unwrap_or(0))
+        auto b = binding.HttpBinding(method="DELETE", path_template="/governance-policy-mgmt/accounts/{AccountId}/policy-assignments", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
 
     # DeleteRefreshSchedule  DELETE /accounts/{AwsAccountId}/data-sets/{DataSetId}/refresh-schedules/{ScheduleId}
@@ -26684,6 +27828,16 @@ struct QuickSightClient:
         labels["AwsAccountId"] = input.AwsAccountId
         labels["VPCConnectionId"] = input.VPCConnectionId
         auto b = binding.HttpBinding(method="DELETE", path_template="/accounts/{AwsAccountId}/vpc-connections/{VPCConnectionId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
+    # DescribeAccessControlApplication  GET /accounts/{AwsAccountId}/access-control-applications/{ApplicationId}
+    # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
+    def describe_access_control_application(self, DescribeAccessControlApplicationRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        labels["ApplicationId"] = input.ApplicationId
+        auto b = binding.HttpBinding(method="GET", path_template="/accounts/{AwsAccountId}/access-control-applications/{ApplicationId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
 
     # DescribeAccountCustomPermission  GET /accounts/{AwsAccountId}/custom-permission
@@ -27140,6 +28294,16 @@ struct QuickSightClient:
         auto b = binding.HttpBinding(method="GET", path_template="/accounts/{AwsAccountId}/namespaces/{Namespace}/iam-policy-assignments/{AssignmentName}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
 
+    # DescribeInboundConnector  GET /accounts/{AwsAccountId}/inbound-connectors/{InboundConnectorId}
+    # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
+    def describe_inbound_connector(self, DescribeInboundConnectorRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        labels["InboundConnectorId"] = input.InboundConnectorId
+        auto b = binding.HttpBinding(method="GET", path_template="/accounts/{AwsAccountId}/inbound-connectors/{InboundConnectorId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
     # DescribeIngestion  GET /accounts/{AwsAccountId}/data-sets/{DataSetId}/ingestions/{IngestionId}
     # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, ResourceExistsException, ResourceNotFoundException, ThrottlingException
     def describe_ingestion(self, DescribeIngestionRequest input) -> str:
@@ -27191,6 +28355,17 @@ struct QuickSightClient:
         labels["AwsAccountId"] = input.AwsAccountId
         labels["KnowledgeBaseId"] = input.KnowledgeBaseId
         auto b = binding.HttpBinding(method="GET", path_template="/v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/permissions", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
+    # DescribeKnowledgeBaseRefreshSchedule  GET /v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/kb-refresh-schedules/{ScheduleId}
+    # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, InvalidRequestException, LimitExceededException, PreconditionNotMetException, ResourceNotFoundException, ThrottlingException
+    def describe_knowledge_base_refresh_schedule(self, DescribeKnowledgeBaseRefreshScheduleRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        labels["KnowledgeBaseId"] = input.KnowledgeBaseId
+        labels["ScheduleId"] = input.ScheduleId
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/kb-refresh-schedules/{ScheduleId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
 
     # DescribeLimitsProfile  GET /governance/limits/accounts/{accountId}/profiles/{profileId}
@@ -27250,6 +28425,15 @@ struct QuickSightClient:
         labels["DataSetId"] = input.DataSetId
         labels["ScheduleId"] = input.ScheduleId
         auto b = binding.HttpBinding(method="GET", path_template="/accounts/{AwsAccountId}/data-sets/{DataSetId}/refresh-schedules/{ScheduleId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
+    # DescribeResourcePermissions  GET /accounts/{AwsAccountId}/account-resource-permissions
+    # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
+    def describe_resource_permissions(self, DescribeResourcePermissionsRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        auto b = binding.HttpBinding(method="GET", path_template="/accounts/{AwsAccountId}/account-resource-permissions", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
 
     # DescribeRoleCustomPermission  GET /accounts/{AwsAccountId}/namespaces/{Namespace}/roles/{Role}/custom-permission
@@ -27602,6 +28786,18 @@ struct QuickSightClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
 
+    # GetPolicyAssignment  GET /governance-policy-mgmt/accounts/{AccountId}/policy-assignments
+    # errors: AccessDeniedException, InternalFailureException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_policy_assignment(self, GetPolicyAssignmentRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AccountId"] = input.AccountId
+        dict[str, str] query = {}
+        query["PolicyType"] = input.PolicyType
+        query["PrincipalArn"] = input.PrincipalArn
+        auto b = binding.HttpBinding(method="GET", path_template="/governance-policy-mgmt/accounts/{AccountId}/policy-assignments", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
     # GetSessionEmbedUrl  GET /accounts/{AwsAccountId}/session-embed-url
     # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, QuickSightUserNotFoundException, ResourceExistsException, ResourceNotFoundException, SessionLifetimeInMinutesInvalidException, ThrottlingException, UnsupportedUserEditionException
     def get_session_embed_url(self, GetSessionEmbedUrlRequest input) -> str:
@@ -27616,6 +28812,22 @@ struct QuickSightClient:
         if input.UserArn.is_some():
             query["user-arn"] = input.UserArn.unwrap_or("")
         auto b = binding.HttpBinding(method="GET", path_template="/accounts/{AwsAccountId}/session-embed-url", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
+    # ListAccessControlApplications  GET /accounts/{AwsAccountId}/access-control-applications
+    # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
+    def list_access_control_applications(self, ListAccessControlApplicationsRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        dict[str, str] query = {}
+        if input.Namespace.is_some():
+            query["namespace"] = input.Namespace.unwrap_or("")
+        if input.MaxResults.is_some():
+            query["max-results"] = str(input.MaxResults.unwrap_or(0))
+        if input.NextToken.is_some():
+            query["next-token"] = input.NextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/accounts/{AwsAccountId}/access-control-applications", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
 
     # ListActionConnectors  GET /accounts/{AwsAccountId}/action-connectors
@@ -27949,6 +29161,38 @@ struct QuickSightClient:
         auto b = binding.HttpBinding(method="GET", path_template="/accounts/{AwsAccountId}/identity-propagation-config", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
 
+    # ListInboundConnectorApplicationAssociations  GET /accounts/{AwsAccountId}/inbound-connectors/{InboundConnectorId}/associations
+    # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
+    def list_inbound_connector_application_associations(self, ListInboundConnectorApplicationAssociationsRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        labels["InboundConnectorId"] = input.InboundConnectorId
+        dict[str, str] query = {}
+        if input.MaxResults.is_some():
+            query["max-results"] = str(input.MaxResults.unwrap_or(0))
+        if input.NextToken.is_some():
+            query["next-token"] = input.NextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/accounts/{AwsAccountId}/inbound-connectors/{InboundConnectorId}/associations", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
+    # ListInboundConnectors  GET /accounts/{AwsAccountId}/inbound-connectors
+    # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
+    def list_inbound_connectors(self, ListInboundConnectorsRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        dict[str, str] query = {}
+        if input.MaxResults.is_some():
+            query["max-results"] = str(input.MaxResults.unwrap_or(0))
+        if input.NextToken.is_some():
+            query["next-token"] = input.NextToken.unwrap_or("")
+        dict[str, list[str]] multi_query = {}
+        if input.Type.is_some():
+            multi_query["type"] = input.Type.unwrap()
+        auto b = binding.HttpBinding(method="GET", path_template="/accounts/{AwsAccountId}/inbound-connectors", labels=labels, greedy_labels={}, query=query, multi_query=multi_query, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
     # ListIngestions  GET /accounts/{AwsAccountId}/data-sets/{DataSetId}/ingestions
     # errors: AccessDeniedException, InternalFailureException, InvalidNextTokenException, InvalidParameterValueException, ResourceExistsException, ResourceNotFoundException, ThrottlingException
     def list_ingestions(self, ListIngestionsRequest input) -> str:
@@ -27962,6 +29206,21 @@ struct QuickSightClient:
         if input.MaxResults.is_some():
             query["max-results"] = str(input.MaxResults.unwrap_or(0))
         auto b = binding.HttpBinding(method="GET", path_template="/accounts/{AwsAccountId}/data-sets/{DataSetId}/ingestions", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
+    # ListKnowledgeBaseRefreshSchedules  GET /v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/kb-refresh-schedules
+    # errors: AccessDeniedException, InternalFailureException, InvalidNextTokenException, InvalidParameterValueException, LimitExceededException, PreconditionNotMetException, ResourceNotFoundException, ThrottlingException
+    def list_knowledge_base_refresh_schedules(self, ListKnowledgeBaseRefreshSchedulesRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        labels["KnowledgeBaseId"] = input.KnowledgeBaseId
+        dict[str, str] query = {}
+        if input.NextToken.is_some():
+            query["next-token"] = input.NextToken.unwrap_or("")
+        if input.MaxResults.is_some():
+            query["max-results"] = str(input.MaxResults.unwrap_or(0))
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/kb-refresh-schedules", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
 
     # ListKnowledgeBases  GET /v1/accounts/{AwsAccountId}/knowledge-bases/
@@ -28020,6 +29279,23 @@ struct QuickSightClient:
         if input.MaxResults.is_some():
             query["max-results"] = str(input.MaxResults.unwrap_or(0))
         auto b = binding.HttpBinding(method="GET", path_template="/accounts/{AwsAccountId}/oauth-client-applications", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
+
+    # ListPrincipalsForPolicy  GET /governance-policy-mgmt/accounts/{AccountId}/policy-assignments/by-policy
+    # errors: AccessDeniedException, InternalFailureException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_principals_for_policy(self, ListPrincipalsForPolicyRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AccountId"] = input.AccountId
+        dict[str, str] query = {}
+        query["PolicyArn"] = input.PolicyArn
+        if input.PrincipalType.is_some():
+            query["PrincipalType"] = input.PrincipalType.unwrap_or("")
+        if input.MaxResults.is_some():
+            query["MaxResults"] = str(input.MaxResults.unwrap_or(0))
+        if input.NextToken.is_some():
+            query["NextToken"] = input.NextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/governance-policy-mgmt/accounts/{AccountId}/policy-assignments/by-policy", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
 
     # ListRefreshSchedules  GET /accounts/{AwsAccountId}/data-sets/{DataSetId}/refresh-schedules
@@ -28331,6 +29607,17 @@ struct QuickSightClient:
         labels["DataSetId"] = input.DataSetId
         auto b = binding.HttpBinding(method="PUT", path_template="/accounts/{AwsAccountId}/data-sets/{DataSetId}/refresh-properties", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = PutDataSetRefreshPropertiesDocument(DataSetRefreshProperties=input.DataSetRefreshProperties)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
+
+    # PutPolicyAssignment  PUT /governance-policy-mgmt/accounts/{AccountId}/policy-assignments
+    # errors: AccessDeniedException, ConflictException, InternalFailureException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def put_policy_assignment(self, PutPolicyAssignmentRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AccountId"] = input.AccountId
+        auto b = binding.HttpBinding(method="PUT", path_template="/governance-policy-mgmt/accounts/{AccountId}/policy-assignments", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = PutPolicyAssignmentDocument(PolicyArn=input.PolicyArn, PrincipalArn=input.PrincipalArn, ExistingPolicyArn=input.ExistingPolicyArn, Revision=input.Revision)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
 
@@ -28820,6 +30107,58 @@ struct QuickSightClient:
         auto b = binding.HttpBinding(method="DELETE", path_template="/resources/{ResourceArn}/tags", labels=labels, greedy_labels={}, query={}, multi_query=multi_query, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, quicksight_service(), self.region, host)
 
+    # UpdateAccessControlApplication  PATCH /accounts/{AwsAccountId}/access-control-applications/{ApplicationId}
+    # errors: AccessDeniedException, ConflictException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
+    def update_access_control_application(self, UpdateAccessControlApplicationRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        labels["ApplicationId"] = input.ApplicationId
+        auto b = binding.HttpBinding(method="PATCH", path_template="/accounts/{AwsAccountId}/access-control-applications/{ApplicationId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.Name.is_some():
+            auto u0 = input.Name.unwrap()
+            parts.append("\"Name\":" + quicksight_json_str(u0))
+        if input.Description.is_some():
+            auto u1 = input.Description.unwrap()
+            parts.append("\"Description\":" + quicksight_json_str(u1))
+        if input.IdpAuthorizingConfiguration.is_some():
+            auto u2 = input.IdpAuthorizingConfiguration.unwrap()
+            parts.append("\"IdpAuthorizingConfiguration\":" + u2.to_json())
+        if input.QuickAuthenticationConfiguration.is_some():
+            auto u3 = input.QuickAuthenticationConfiguration.unwrap()
+            parts.append("\"QuickAuthenticationConfiguration\":" + quick_authentication_config_input_to_json(u3))
+        if input.Status.is_some():
+            auto u4 = input.Status.unwrap()
+            parts.append("\"Status\":" + u4.to_json())
+        auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
+
+    # UpdateAccessControlApplicationSecret  PUT /accounts/{AwsAccountId}/access-control-applications/{ApplicationId}/client-secrets/{ClientSecretId}
+    # errors: AccessDeniedException, ConflictException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
+    def update_access_control_application_secret(self, UpdateAccessControlApplicationSecretRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        labels["ApplicationId"] = input.ApplicationId
+        labels["ClientSecretId"] = input.ClientSecretId
+        auto b = binding.HttpBinding(method="PUT", path_template="/accounts/{AwsAccountId}/access-control-applications/{ApplicationId}/client-secrets/{ClientSecretId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.UpdateRegionalSecretManagerArns.is_some():
+            auto u0 = input.UpdateRegionalSecretManagerArns.unwrap()
+            list[str] m1 = []
+            for k1 in sorted(u0.keys()):
+                m1.append(quicksight_json_str(k1) + ":" + quicksight_json_str(u0[k1]))
+            parts.append("\"UpdateRegionalSecretManagerArns\":" + quicksight_json_obj(m1))
+        if input.RemoveRegionalSecretManagerArns.is_some():
+            auto u2 = input.RemoveRegionalSecretManagerArns.unwrap()
+            list[str] e3 = []
+            for x3 in u2:
+                e3.append(quicksight_json_str(x3))
+            parts.append("\"RemoveRegionalSecretManagerArns\":" + quicksight_json_arr(e3))
+        auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
+
     # UpdateAccountCustomPermission  PUT /accounts/{AwsAccountId}/custom-permission
     # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
     def update_account_custom_permission(self, UpdateAccountCustomPermissionRequest input) -> str:
@@ -29079,7 +30418,7 @@ struct QuickSightClient:
             auto u2 = input.Actions.unwrap()
             list[str] e3 = []
             for x3 in u2:
-                e3.append(quicksight_json_str(x3))
+                e3.append(x3.to_json())
             parts.append("\"Actions\":" + quicksight_json_arr(e3))
         if input.AssetTypes.is_some():
             auto u4 = input.AssetTypes.unwrap()
@@ -29323,6 +30662,12 @@ struct QuickSightClient:
         if input.SemanticModelConfiguration.is_some():
             auto u16 = input.SemanticModelConfiguration.unwrap()
             parts.append("\"SemanticModelConfiguration\":" + semantic_model_configuration_to_json(u16))
+        if input.UnmaterializedCalculatedColumns.is_some():
+            auto u17 = input.UnmaterializedCalculatedColumns.unwrap()
+            list[str] e18 = []
+            for x18 in u17:
+                e18.append(x18.to_json())
+            parts.append("\"UnmaterializedCalculatedColumns\":" + quicksight_json_arr(e18))
         auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
 
@@ -29571,6 +30916,42 @@ struct QuickSightClient:
         auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
 
+    # UpdateInboundConnector  PATCH /accounts/{AwsAccountId}/inbound-connectors/{InboundConnectorId}
+    # errors: AccessDeniedException, ConflictException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
+    def update_inbound_connector(self, UpdateInboundConnectorRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        labels["InboundConnectorId"] = input.InboundConnectorId
+        auto b = binding.HttpBinding(method="PATCH", path_template="/accounts/{AwsAccountId}/inbound-connectors/{InboundConnectorId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = UpdateInboundConnectorDocument(Name=input.Name, Description=input.Description, InboundConnectorConfiguration=input.InboundConnectorConfiguration, InboundConnectorStatus=input.InboundConnectorStatus)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
+
+    # UpdateInboundConnectorApplicationAssociations  PUT /accounts/{AwsAccountId}/inbound-connectors/{InboundConnectorId}/associations
+    # errors: AccessDeniedException, ConflictException, InternalFailureException, InvalidParameterValueException, LimitExceededException, ResourceNotFoundException, ThrottlingException
+    def update_inbound_connector_application_associations(self, UpdateInboundConnectorApplicationAssociationsRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        labels["InboundConnectorId"] = input.InboundConnectorId
+        auto b = binding.HttpBinding(method="PUT", path_template="/accounts/{AwsAccountId}/inbound-connectors/{InboundConnectorId}/associations", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.AssociateAccessControlApplications.is_some():
+            auto u0 = input.AssociateAccessControlApplications.unwrap()
+            list[str] e1 = []
+            for x1 in u0:
+                e1.append(quicksight_json_str(x1))
+            parts.append("\"AssociateAccessControlApplications\":" + quicksight_json_arr(e1))
+        if input.DisassociateAccessControlApplications.is_some():
+            auto u2 = input.DisassociateAccessControlApplications.unwrap()
+            list[str] e3 = []
+            for x3 in u2:
+                e3.append(quicksight_json_str(x3))
+            parts.append("\"DisassociateAccessControlApplications\":" + quicksight_json_arr(e3))
+        auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
+
     # UpdateIpRestriction  POST /accounts/{AwsAccountId}/ip-restriction
     # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, LimitExceededException, ResourceNotFoundException, ThrottlingException
     def update_ip_restriction(self, UpdateIpRestrictionRequest input) -> str:
@@ -29654,6 +31035,19 @@ struct QuickSightClient:
         auto bp = restjson.rest_json_document(b, quicksight_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
 
+    # UpdateKnowledgeBaseRefreshSchedule  PUT /v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/kb-refresh-schedules/{ScheduleId}
+    # errors: AccessDeniedException, ConflictException, InternalFailureException, InvalidParameterValueException, LimitExceededException, PreconditionNotMetException, ResourceNotFoundException, ThrottlingException
+    def update_knowledge_base_refresh_schedule(self, UpdateKnowledgeBaseRefreshScheduleRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        labels["KnowledgeBaseId"] = input.KnowledgeBaseId
+        labels["ScheduleId"] = input.ScheduleId
+        auto b = binding.HttpBinding(method="PUT", path_template="/v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/kb-refresh-schedules/{ScheduleId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = UpdateKnowledgeBaseRefreshScheduleDocument(ScheduleFrequency=input.ScheduleFrequency, StartTime=input.StartTime, State=input.State)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
+
     # UpdateOAuthClientApplication  PUT /accounts/{AwsAccountId}/oauth-client-applications/{OAuthClientApplicationId}
     # errors: AccessDeniedException, ConflictException, InternalFailureException, InvalidParameterValueException, LimitExceededException, ResourceNotFoundException, ThrottlingException
     def update_o_auth_client_application(self, UpdateOAuthClientApplicationRequest input) -> str:
@@ -29708,6 +31102,17 @@ struct QuickSightClient:
         labels["AwsAccountId"] = input.AwsAccountId
         auto b = binding.HttpBinding(method="PUT", path_template="/accounts/{AwsAccountId}/data-sets/{DataSetId}/refresh-schedules", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = UpdateRefreshScheduleDocument(Schedule=input.Schedule)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
+
+    # UpdateResourcePermissions  PUT /accounts/{AwsAccountId}/account-resource-permissions
+    # errors: AccessDeniedException, InternalFailureException, InvalidParameterValueException, ResourceNotFoundException, ThrottlingException
+    def update_resource_permissions(self, UpdateResourcePermissionsRequest input) -> str:
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        dict[str, str] labels = {}
+        labels["AwsAccountId"] = input.AwsAccountId
+        auto b = binding.HttpBinding(method="PUT", path_template="/accounts/{AwsAccountId}/account-resource-permissions", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = UpdateResourcePermissionsDocument(RoleType=input.RoleType, CustomerManagedRoleArn=input.CustomerManagedRoleArn)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, quicksight_service(), self.region, host)
 
@@ -30118,6 +31523,19 @@ struct QuickSightClient:
                 break
             input.NextToken = Optional.Some(np.token)
 
+    # Paginator for ListAccessControlApplications — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: AccessControlApplications).
+    def paginate_list_access_control_applications(self, ListAccessControlApplicationsRequest input):
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        while True:
+            auto raw = self.list_access_control_applications(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
     # Paginator for ListActionConnectors — yields each Response page, threading the
     # NextToken -> NextToken continuation token until it is absent (result key: ActionConnectorSummaries).
     def paginate_list_action_connectors(self, ListActionConnectorsRequest input):
@@ -30391,12 +31809,51 @@ struct QuickSightClient:
                 break
             input.NextToken = Optional.Some(np.token)
 
+    # Paginator for ListInboundConnectorApplicationAssociations — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: ApplicationAssociations).
+    def paginate_list_inbound_connector_application_associations(self, ListInboundConnectorApplicationAssociationsRequest input):
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        while True:
+            auto raw = self.list_inbound_connector_application_associations(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListInboundConnectors — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: InboundConnectorSummaries).
+    def paginate_list_inbound_connectors(self, ListInboundConnectorsRequest input):
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        while True:
+            auto raw = self.list_inbound_connectors(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
     # Paginator for ListIngestions — yields each Response page, threading the
     # NextToken -> NextToken continuation token until it is absent (result key: Ingestions).
     def paginate_list_ingestions(self, ListIngestionsRequest input):
         auto host = endpoints.regional_host(quicksight_service(), self.region)
         while True:
             auto raw = self.list_ingestions(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListKnowledgeBaseRefreshSchedules — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: ScheduleSummaries).
+    def paginate_list_knowledge_base_refresh_schedules(self, ListKnowledgeBaseRefreshSchedulesRequest input):
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        while True:
+            auto raw = self.list_knowledge_base_refresh_schedules(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")
@@ -30449,6 +31906,19 @@ struct QuickSightClient:
         auto host = endpoints.regional_host(quicksight_service(), self.region)
         while True:
             auto raw = self.list_o_auth_client_applications(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListPrincipalsForPolicy — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until it is absent (result key: Principals).
+    def paginate_list_principals_for_policy(self, ListPrincipalsForPolicyRequest input):
+        auto host = endpoints.regional_host(quicksight_service(), self.region)
+        while True:
+            auto raw = self.list_principals_for_policy(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")

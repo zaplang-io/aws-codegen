@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (query): 145 operations — 145 with a generated method,
+# Coverage (query): 146 operations — 146 with a generated method,
 #   0 skipped (a member type is not yet serializable (nesting/map)).
-#   488 structs (plain carriers), 37 enums, 145 error variants.
+#   496 structs (plain carriers), 38 enums, 145 error variants.
 #   0 paginators generated (38 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (4 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
@@ -112,6 +112,14 @@ enum DescribeIntegrationsFilterName:
     source_arn
     source_types
     status
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum IdentityFederationValue:
+    DEFAULT
+    FEDERATED
+    FEDERATED_WITH_GROUPS
     Unknown(str value)
 
 @derive(Json)
@@ -366,6 +374,17 @@ struct AccountAttribute:
 
 struct AccountAttributeList:
     Optional[list[AccountAttribute]] AccountAttributes
+    Optional[AccountIdentityConfiguration] IdentityConfiguration
+
+struct AccountIdentityConfiguration:
+    Optional[AccountIdentityFederation] IdentityFederation
+    Optional[AccountSystemRolesFederation] SystemRolesFederation
+
+struct AccountIdentityFederation:
+    str Mode
+
+struct AccountSystemRolesFederation:
+    Optional[list[str]] Roles
 
 struct AccountWithRestoreAccess:
     Optional[str] AccountId
@@ -491,6 +510,7 @@ struct CertificateAssociation:
 
 struct Cluster:
     Optional[str] ClusterIdentifier
+    Optional[IdentityConfiguration] IdentityConfiguration
     Optional[str] NodeType
     Optional[str] ClusterStatus
     Optional[str] ClusterAvailabilityStatus
@@ -802,6 +822,7 @@ struct CreateClusterMessage:
     Optional[str] RedshiftIdcApplicationArn
     Optional[str] CatalogName
     Optional[bool] ExtraComputeForAutomaticOptimization
+    Optional[IdentityConfiguration] IdentityConfiguration
 
 struct CreateClusterParameterGroupMessage:
     str ParameterGroupName
@@ -1679,6 +1700,14 @@ struct IPRange:
     Optional[str] CIDRIP
     Optional[list[Tag]] Tags
 
+struct IdentityConfiguration:
+    Optional[IdentityFederationSetting] IdentityFederation
+    Optional[SystemRolesFederationSetting] SystemRolesFederation
+
+struct IdentityFederationSetting:
+    Optional[str] Mode
+    Optional[bool] Inherited
+
 struct InProgressTableRestoreQuotaExceededFault:
     # empty shape in the model; reserved field keeps it valid
     Optional[str] reserved
@@ -1929,6 +1958,12 @@ struct MaintenanceTrack:
     Optional[str] DatabaseVersion
     Optional[list[UpdateTarget]] UpdateTargets
 
+struct ModifyAccountAttributesMessage:
+    Optional[AccountIdentityConfiguration] IdentityConfiguration
+
+struct ModifyAccountAttributesResult:
+    Optional[AccountIdentityConfiguration] IdentityConfiguration
+
 struct ModifyAquaInputMessage:
     str ClusterIdentifier
     Optional[str] AquaConfigurationStatus
@@ -2002,6 +2037,7 @@ struct ModifyClusterMessage:
     Optional[str] IpAddressType
     Optional[bool] MultiAZ
     Optional[bool] ExtraComputeForAutomaticOptimization
+    Optional[IdentityConfiguration] IdentityConfiguration
 
 struct ModifyClusterParameterGroupMessage:
     str ParameterGroupName
@@ -2492,6 +2528,7 @@ struct RestoreFromClusterSnapshotMessage:
     Optional[bool] MultiAZ
     Optional[str] CatalogName
     Optional[str] RedshiftIdcApplicationArn
+    Optional[IdentityConfiguration] IdentityConfiguration
 
 struct RestoreFromClusterSnapshotResult:
     Optional[Cluster] Cluster
@@ -2787,6 +2824,10 @@ struct SupportedOperation:
 
 struct SupportedPlatform:
     Optional[str] Name
+
+struct SystemRolesFederationSetting:
+    Optional[list[str]] Roles
+    Optional[bool] Inherited
 
 struct TableLimitExceededFault:
     # empty shape in the model; reserved field keeps it valid
@@ -3711,6 +3752,27 @@ def redshift_error_name(RedshiftErrorKind k) -> str:
 # Serializers for nested structures reached from a request body (#426): each
 # appends its members to the form parameter list under the caller's key prefix.
 
+# Serialize AccountIdentityConfiguration into the query form parameters under `prefix`.
+def account_identity_configuration_to_query(list[query.QueryPair] p, str prefix, AccountIdentityConfiguration v) -> list[query.QueryPair]:
+    if v.IdentityFederation.is_some():
+        auto t0 = v.IdentityFederation.unwrap()
+        p = account_identity_federation_to_query(p, query.query_key(prefix, "IdentityFederation"), t0)
+    if v.SystemRolesFederation.is_some():
+        auto t1 = v.SystemRolesFederation.unwrap()
+        p = account_system_roles_federation_to_query(p, query.query_key(prefix, "SystemRolesFederation"), t1)
+    return p
+
+# Serialize AccountIdentityFederation into the query form parameters under `prefix`.
+def account_identity_federation_to_query(list[query.QueryPair] p, str prefix, AccountIdentityFederation v) -> list[query.QueryPair]:
+    p = query.query_scalar(p, query.query_key(prefix, "Mode"), v.Mode)
+    return p
+
+# Serialize AccountSystemRolesFederation into the query form parameters under `prefix`.
+def account_system_roles_federation_to_query(list[query.QueryPair] p, str prefix, AccountSystemRolesFederation v) -> list[query.QueryPair]:
+    auto t0 = v.Roles.unwrap_or([])
+    p = query.query_list(p, query.query_key(prefix, "Roles"), "SystemRoleName", t0)
+    return p
+
 # Serialize AuthorizedTokenIssuer into the query form parameters under `prefix`.
 def authorized_token_issuer_to_query(list[query.QueryPair] p, str prefix, AuthorizedTokenIssuer v) -> list[query.QueryPair]:
     if v.TrustedTokenIssuerArn.is_some():
@@ -3738,6 +3800,25 @@ def delete_cluster_snapshot_message_to_query(list[query.QueryPair] p, str prefix
 def describe_integrations_filter_to_query(list[query.QueryPair] p, str prefix, DescribeIntegrationsFilter v) -> list[query.QueryPair]:
     p = query.query_scalar(p, query.query_key(prefix, "Name"), v.Name)
     p = query.query_list(p, query.query_key(prefix, "Values"), "Value", v.Values)
+    return p
+
+# Serialize IdentityConfiguration into the query form parameters under `prefix`.
+def identity_configuration_to_query(list[query.QueryPair] p, str prefix, IdentityConfiguration v) -> list[query.QueryPair]:
+    if v.IdentityFederation.is_some():
+        auto t0 = v.IdentityFederation.unwrap()
+        p = identity_federation_setting_to_query(p, query.query_key(prefix, "IdentityFederation"), t0)
+    if v.SystemRolesFederation.is_some():
+        auto t1 = v.SystemRolesFederation.unwrap()
+        p = system_roles_federation_setting_to_query(p, query.query_key(prefix, "SystemRolesFederation"), t1)
+    return p
+
+# Serialize IdentityFederationSetting into the query form parameters under `prefix`.
+def identity_federation_setting_to_query(list[query.QueryPair] p, str prefix, IdentityFederationSetting v) -> list[query.QueryPair]:
+    if v.Mode.is_some():
+        p = query.query_scalar(p, query.query_key(prefix, "Mode"), v.Mode.unwrap())
+    if v.Inherited.is_some():
+        auto t0 = query.query_bool(v.Inherited.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "Inherited"), t0)
     return p
 
 # Serialize LakeFormationQuery into the query form parameters under `prefix`.
@@ -3915,6 +3996,15 @@ def snapshot_sorting_entity_to_query(list[query.QueryPair] p, str prefix, Snapsh
     if v.SortOrder.is_some():
         auto t0 = v.SortOrder.unwrap()
         p = query.query_scalar(p, query.query_key(prefix, "SortOrder"), t0)
+    return p
+
+# Serialize SystemRolesFederationSetting into the query form parameters under `prefix`.
+def system_roles_federation_setting_to_query(list[query.QueryPair] p, str prefix, SystemRolesFederationSetting v) -> list[query.QueryPair]:
+    auto t0 = v.Roles.unwrap_or([])
+    p = query.query_list(p, query.query_key(prefix, "Roles"), "SystemRoleName", t0)
+    if v.Inherited.is_some():
+        auto t1 = query.query_bool(v.Inherited.unwrap())
+        p = query.query_scalar(p, query.query_key(prefix, "Inherited"), t1)
     return p
 
 # Serialize Tag into the query form parameters under `prefix`.
@@ -4185,6 +4275,9 @@ struct RedshiftClient:
         if input.ExtraComputeForAutomaticOptimization.is_some():
             auto t27 = query.query_bool(input.ExtraComputeForAutomaticOptimization.unwrap())
             p = query.query_scalar(p, "ExtraComputeForAutomaticOptimization", t27)
+        if input.IdentityConfiguration.is_some():
+            auto t28 = input.IdentityConfiguration.unwrap()
+            p = identity_configuration_to_query(p, "IdentityConfiguration", t28)
         return query.query_request(self.creds, redshift_service(), self.region, p)
 
     # CreateClusterParameterGroup
@@ -5457,6 +5550,15 @@ struct RedshiftClient:
             p = query.query_scalar(p, "Marker", input.Marker.unwrap())
         return query.query_request(self.creds, redshift_service(), self.region, p)
 
+    # ModifyAccountAttributes
+    # errors: UnauthorizedOperation, UnsupportedOperationFault
+    def modify_account_attributes(self, ModifyAccountAttributesMessage input) -> str:
+        auto p = query.query_params("ModifyAccountAttributes", "2012-12-01")
+        if input.IdentityConfiguration.is_some():
+            auto t0 = input.IdentityConfiguration.unwrap()
+            p = account_identity_configuration_to_query(p, "IdentityConfiguration", t0)
+        return query.query_request(self.creds, redshift_service(), self.region, p)
+
     # ModifyAquaConfiguration
     # errors: ClusterNotFoundFault, InvalidClusterStateFault, UnsupportedOperationFault
     def modify_aqua_configuration(self, ModifyAquaInputMessage input) -> str:
@@ -5560,6 +5662,9 @@ struct RedshiftClient:
         if input.ExtraComputeForAutomaticOptimization.is_some():
             auto t21 = query.query_bool(input.ExtraComputeForAutomaticOptimization.unwrap())
             p = query.query_scalar(p, "ExtraComputeForAutomaticOptimization", t21)
+        if input.IdentityConfiguration.is_some():
+            auto t22 = input.IdentityConfiguration.unwrap()
+            p = identity_configuration_to_query(p, "IdentityConfiguration", t22)
         return query.query_request(self.creds, redshift_service(), self.region, p)
 
     # ModifyClusterDbRevision
@@ -6001,6 +6106,9 @@ struct RedshiftClient:
         if input.RedshiftIdcApplicationArn.is_some():
             auto t26 = input.RedshiftIdcApplicationArn.unwrap()
             p = query.query_scalar(p, "RedshiftIdcApplicationArn", t26)
+        if input.IdentityConfiguration.is_some():
+            auto t27 = input.IdentityConfiguration.unwrap()
+            p = identity_configuration_to_query(p, "IdentityConfiguration", t27)
         return query.query_request(self.creds, redshift_service(), self.region, p)
 
     # RestoreTableFromClusterSnapshot

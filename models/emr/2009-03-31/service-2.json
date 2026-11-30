@@ -595,6 +595,33 @@
     }
    ]
   },
+  "GetSystemTablesConfiguration": {
+   "name": "GetSystemTablesConfiguration",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "GetSystemTablesConfigurationInput"
+   },
+   "output": {
+    "shape": "GetSystemTablesConfigurationOutput"
+   },
+   "errors": [
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ]
+  },
   "ListBootstrapActions": {
    "name": "ListBootstrapActions",
    "http": {
@@ -982,6 +1009,36 @@
     "shape": "PutManagedScalingPolicyOutput"
    }
   },
+  "PutSystemTablesConfiguration": {
+   "name": "PutSystemTablesConfiguration",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "PutSystemTablesConfigurationInput"
+   },
+   "output": {
+    "shape": "PutSystemTablesConfigurationOutput"
+   },
+   "errors": [
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ]
+  },
   "RemoveAutoScalingPolicy": {
    "name": "RemoveAutoScalingPolicy",
    "http": {
@@ -1254,6 +1311,15 @@
   }
  },
  "shapes": {
+  "AccessDeniedException": {
+   "type": "structure",
+   "members": {
+    "Message": {
+     "shape": "ErrorMessage"
+    }
+   },
+   "exception": true
+  },
   "ActionOnFailure": {
    "type": "string",
    "enum": [
@@ -1982,6 +2048,15 @@
    "member": {
     "shape": "Configuration"
    }
+  },
+  "ConflictException": {
+   "type": "structure",
+   "members": {
+    "Message": {
+     "shape": "ErrorMessage"
+    }
+   },
+   "exception": true
   },
   "CreatePersistentAppUIInput": {
    "type": "structure",
@@ -2834,6 +2909,25 @@
    "members": {
     "SessionMapping": {
      "shape": "SessionMappingDetail"
+    }
+   }
+  },
+  "GetSystemTablesConfigurationInput": {
+   "type": "structure",
+   "members": {
+    "Platform": {
+     "shape": "SystemTablesPlatform"
+    }
+   }
+  },
+  "GetSystemTablesConfigurationOutput": {
+   "type": "structure",
+   "required": [
+    "Configurations"
+   ],
+   "members": {
+    "Configurations": {
+     "shape": "SystemTablesConfigurationSummaryList"
     }
    }
   },
@@ -3912,6 +4006,11 @@
     "shape": "KeyValue"
    }
   },
+  "KmsKeyArn": {
+   "type": "string",
+   "max": 2048,
+   "min": 1
+  },
   "ListBootstrapActionsInput": {
    "type": "structure",
    "required": [
@@ -4874,6 +4973,28 @@
    "type": "structure",
    "members": {}
   },
+  "PutSystemTablesConfigurationInput": {
+   "type": "structure",
+   "required": [
+    "Platforms"
+   ],
+   "members": {
+    "Platforms": {
+     "shape": "SystemTablesConfigurationList"
+    }
+   }
+  },
+  "PutSystemTablesConfigurationOutput": {
+   "type": "structure",
+   "required": [
+    "Configurations"
+   ],
+   "members": {
+    "Configurations": {
+     "shape": "SystemTablesConfigurationSummaryList"
+    }
+   }
+  },
   "ReconfigurationType": {
    "type": "string",
    "enum": [
@@ -5753,6 +5874,20 @@
     },
     "EncryptionKeyArn": {
      "shape": "String"
+    },
+    "AdditionalInfo": {
+     "shape": "StepAdditionalInfo"
+    }
+   }
+  },
+  "StepAdditionalInfo": {
+   "type": "structure",
+   "members": {
+    "ResourceManagerApplicationIds": {
+     "shape": "StringList"
+    },
+    "ResourceManager": {
+     "shape": "String"
     }
    }
   },
@@ -5939,6 +6074,9 @@
     },
     "EncryptionKeyArn": {
      "shape": "String"
+    },
+    "AdditionalInfo": {
+     "shape": "StepAdditionalInfo"
     }
    }
   },
@@ -6158,6 +6296,143 @@
     "shape": "XmlStringMaxLen256"
    }
   },
+  "SystemTable": {
+   "type": "structure",
+   "required": [
+    "TableType",
+    "Status"
+   ],
+   "members": {
+    "TableType": {
+     "shape": "SystemTableType"
+    },
+    "Status": {
+     "shape": "SystemTableStatus"
+    },
+    "StatusReason": {
+     "shape": "SystemTableStatusReason"
+    }
+   }
+  },
+  "SystemTableList": {
+   "type": "list",
+   "member": {
+    "shape": "SystemTable"
+   },
+   "max": 10
+  },
+  "SystemTableStatus": {
+   "type": "string",
+   "enum": [
+    "DISABLED",
+    "PROVISIONING",
+    "ACTIVE",
+    "FAILED"
+   ]
+  },
+  "SystemTableStatusReason": {
+   "type": "string",
+   "max": 1024,
+   "min": 1
+  },
+  "SystemTableType": {
+   "type": "string",
+   "enum": [
+    "JOB_RUNS",
+    "JOB_LIFECYCLE",
+    "SESSIONS",
+    "SESSION_LIFECYCLE"
+   ]
+  },
+  "SystemTablesConfiguration": {
+   "type": "structure",
+   "required": [
+    "Platform",
+    "SystemTables"
+   ],
+   "members": {
+    "Platform": {
+     "shape": "SystemTablesPlatform"
+    },
+    "SystemTables": {
+     "shape": "SystemTablesSelection"
+    },
+    "EncryptionConfiguration": {
+     "shape": "SystemTablesEncryptionConfiguration"
+    }
+   }
+  },
+  "SystemTablesConfigurationList": {
+   "type": "list",
+   "member": {
+    "shape": "SystemTablesConfiguration"
+   },
+   "max": 4,
+   "min": 1
+  },
+  "SystemTablesConfigurationSummary": {
+   "type": "structure",
+   "required": [
+    "Platform",
+    "SystemTables",
+    "Tables"
+   ],
+   "members": {
+    "Platform": {
+     "shape": "SystemTablesPlatform"
+    },
+    "SystemTables": {
+     "shape": "SystemTablesSelection"
+    },
+    "EncryptionConfiguration": {
+     "shape": "SystemTablesEncryptionConfiguration"
+    },
+    "Tables": {
+     "shape": "SystemTableList"
+    }
+   }
+  },
+  "SystemTablesConfigurationSummaryList": {
+   "type": "list",
+   "member": {
+    "shape": "SystemTablesConfigurationSummary"
+   },
+   "max": 4
+  },
+  "SystemTablesEncryptionConfiguration": {
+   "type": "structure",
+   "members": {
+    "KmsKeyArn": {
+     "shape": "KmsKeyArn"
+    }
+   }
+  },
+  "SystemTablesMode": {
+   "type": "string",
+   "enum": [
+    "ALL",
+    "NONE"
+   ]
+  },
+  "SystemTablesPlatform": {
+   "type": "string",
+   "enum": [
+    "EMR_EC2",
+    "EMR_SERVERLESS",
+    "EMR_EKS"
+   ]
+  },
+  "SystemTablesSelection": {
+   "type": "structure",
+   "required": [
+    "Mode"
+   ],
+   "members": {
+    "Mode": {
+     "shape": "SystemTablesMode"
+    }
+   }
+  },
   "Tag": {
    "type": "structure",
    "members": {
@@ -6219,6 +6494,15 @@
      "shape": "SessionState"
     }
    }
+  },
+  "ThrottlingException": {
+   "type": "structure",
+   "members": {
+    "Message": {
+     "shape": "ErrorMessage"
+    }
+   },
+   "exception": true
   },
   "ThroughputVal": {
    "type": "integer",
@@ -6329,6 +6613,15 @@
    "type": "integer",
    "max": 100,
    "min": 1
+  },
+  "ValidationException": {
+   "type": "structure",
+   "members": {
+    "Message": {
+     "shape": "ErrorMessage"
+    }
+   },
+   "exception": true
   },
   "VolumeSpecification": {
    "type": "structure",

@@ -15,11 +15,11 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 95 operations — 95 with a generated method,
+# Coverage (rest-json): 112 operations — 112 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   267 structs (143 @derive(Json)), 52 enums, 7 error variants.
-#   6 paginators generated (0 paginated ops skipped) from paginators-1.json.
-#   0 waiters generated (0 skipped) from waiters-2.json.
+#   316 structs (176 @derive(Json)), 58 enums, 7 error variants.
+#   7 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   1 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
 # serialized by an explicit `<shape>_to_json` (zaplang-io/zap#424).
@@ -33,6 +33,7 @@ import aws_core.errors
 import aws_core.endpoints
 import aws_core.binding
 import aws_core.restjson
+import aws_core.waiters
 
 # The WellArchitected rest-json protocol: SigV4 service "wellarchitected" (also the endpoint
 # prefix for host resolution). Each operation binds its input members to the
@@ -171,6 +172,14 @@ enum GenerationStatus:
 
 @derive(Json)
 @json(open)
+enum GenerationType:
+    ONDEMAND
+    SCHEDULED
+    BASIC
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ImpactCategory:
     HIGH
     MEDIUM
@@ -241,6 +250,26 @@ enum OrganizationSharingStatus:
 
 @derive(Json)
 @json(open)
+enum OrganizationalReportFormat:
+    CSV
+    JSON
+    PARQUET
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum OrganizationalReportState:
+    DISCOVERING
+    SNAPSHOTTING
+    AGGREGATING
+    COMPRESSING
+    COMPLETED
+    FAILED
+    DELETING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum PermissionType:
     READONLY
     CONTRIBUTOR
@@ -254,6 +283,21 @@ enum Pillar:
     RESILIENCE
     PERFORMANCE
     OPERATIONAL_EXCELLENCE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PreferenceState:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PreferenceStatus:
+    ENABLED
+    DISABLED
+    FAILED
     Unknown(str value)
 
 @derive(Json)
@@ -276,6 +320,14 @@ enum ProfileNotificationType:
 enum ProfileOwnerType:
     SELF
     SHARED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ProfileType:
+    STANDARD
+    BASIC
+    ORGANIZATIONAL
     Unknown(str value)
 
 @derive(Json)
@@ -496,7 +548,7 @@ struct AdditionalResources:
     Optional[AdditionalResourceType] Type
     Optional[list[ChoiceContent]] Content
 
-# no @derive(Json): member(s) pillars: list[Pillar], aggregationConfiguration: list[AggregationConfiguration], fieldErrors: dict[str, str], tags: list[Tag] not derivable (list/map collections);
+# no @derive(Json): member(s) pillars: list[Pillar], aggregationConfiguration: list[AggregationConfiguration], fieldErrors: dict[str, str], organizationalAggregationConfiguration: OrganizationalAggregationConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct AgentProfileSummary:
@@ -504,34 +556,39 @@ struct AgentProfileSummary:
     Optional[str] displayName
     Optional[str] description
     Optional[str] businessOverview
-    list[Pillar] pillars
+    Optional[list[Pillar]] pillars
     Optional[bool] deletionProtection
-    str executionRoleArn
-    list[AggregationConfiguration] aggregationConfiguration
+    Optional[ProfileType] profileType
+    Optional[str] executionRoleArn
+    Optional[list[AggregationConfiguration]] aggregationConfiguration
     str arn
     Optional[bool] eligibleForScheduledGeneration
     Optional[bool] eligibleForArchitectureGeneration
     Optional[dict[str, str]] fieldErrors
-    Optional[list[Tag]] tags
     str createdBy
     DateTime createdAt
     Optional[str] lastModifiedBy
     Optional[DateTime] lastModifiedAt
+    Optional[OrganizationalAggregationConfiguration] organizationalAggregationConfiguration
 
-@derive(Json)
+# no @derive(Json): member(s) generationRecommendationTypes: list[RecommendationType] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct AgentRecommendationGenerationSummary:
     str id
     str profileArn
     Optional[str] name
     GenerationStatus status
-    @json(timestamp="iso8601")
     Optional[DateTime] estimatedCompletionTime
     str createdBy
-    @json(timestamp="iso8601")
     DateTime createdAt
     Optional[str] lastModifiedBy
-    @json(timestamp="iso8601")
     Optional[DateTime] lastModifiedAt
+    Optional[GenerationType] generationType
+    Optional[list[RecommendationType]] generationRecommendationTypes
+    Optional[DateTime] startedAt
+    Optional[DateTime] endedAt
+    Optional[ErrorDetails] errorDetails
 
 @derive(Json)
 struct AgentRecommendationItemSummary:
@@ -545,6 +602,7 @@ struct AgentRecommendationItemSummary:
     Optional[str] lastModifiedBy
     @json(timestamp="iso8601")
     Optional[DateTime] lastModifiedAt
+    Optional[AutoRemediation] autoRemediation
 
 # no @derive(Json): member(s) steps: list[RemediationStep], resourceLinks: list[ResourceLink] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -643,6 +701,11 @@ struct AssociateProfilesInput:
     list[str] ProfileArns
 
 @derive(Json)
+struct AutoRemediation:
+    Optional[str] deepLink
+    Optional[str] cliCommand
+
+@derive(Json)
 struct BestPractice:
     Optional[str] ChoiceId
     Optional[str] ChoiceTitle
@@ -739,7 +802,7 @@ struct ConsolidatedReportMetric:
     Optional[list[LensMetric]] Lenses
     Optional[int64] LensesAppliedCount
 
-# no @derive(Json): member(s) accountIds: list[str], regions: list[str], awsServices: list[str], resourceTypes: list[str], resourceTags: list[ContextResourceTag] not derivable (list/map collections);
+# no @derive(Json): member(s) accountIds: list[str], regions: list[str], awsServices: list[str], resourceTypes: list[str], resourceTags: list[ContextResourceTag], organizationalUnitIds: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ContextContent:
@@ -748,6 +811,7 @@ struct ContextContent:
     Optional[list[str]] awsServices
     Optional[list[str]] resourceTypes
     Optional[list[ContextResourceTag]] resourceTags
+    Optional[list[str]] organizationalUnitIds
     Optional[str] applicationOverview
     Optional[str] industry
     Optional[ApplicationType] applicationType
@@ -775,6 +839,36 @@ struct ContextSummary:
     DateTime createdAt
     Optional[str] lastModifiedBy
     Optional[DateTime] lastModifiedAt
+
+# no @derive(Json): member(s) recommendationCountByPillar: list[PillarCount], recommendationCountByPriority: list[PriorityCount], failedAccounts: list[FailedAccount], failedOrganizationalUnits: list[FailedOrganizationalUnit] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CoverageSummary:
+    int64 totalAccountsInScope
+    int64 accountsWithProfile
+    int64 accountsWithoutProfile
+    int64 failedAccountCount
+    int64 totalProfiles
+    int64 totalRecommendations
+    Optional[list[PillarCount]] recommendationCountByPillar
+    Optional[list[PriorityCount]] recommendationCountByPriority
+    Optional[list[FailedAccount]] failedAccounts
+    Optional[list[FailedOrganizationalUnit]] failedOrganizationalUnits
+
+# rest-json request for CreateAgentBasicProfileRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateAgentBasicProfileRequest:
+    Optional[list[Tag]] tags
+
+@derive(Json)
+struct CreateAgentBasicProfileResponse:
+    str createdBy
+    @json(timestamp="iso8601")
+    DateTime createdAt
+    Optional[str] lastModifiedBy
+    @json(timestamp="iso8601")
+    Optional[DateTime] lastModifiedAt
+    str arn
 
 # rest-json request for CreateAgentContextRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -805,6 +899,53 @@ struct CreateAgentGoalRequest:
 # (zaplang-io/zap#424).
 struct CreateAgentGoalResponse:
     GoalSummary goal
+
+# rest-json request for CreateAgentOrganizationalProfileRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateAgentOrganizationalProfileRequest:
+    str name
+    Optional[str] displayName
+    Optional[str] description
+    Optional[str] businessOverview
+    list[Pillar] pillars
+    Optional[bool] deletionProtection
+    Optional[str] clientToken
+    Optional[OrganizationalAggregationConfiguration] organizationalAggregationConfiguration
+    Optional[list[Tag]] tags
+
+# no @derive(Json): member(s) pillars: list[Pillar], organizationalAggregationConfiguration: OrganizationalAggregationConfiguration, fieldErrors: dict[str, str], tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateAgentOrganizationalProfileResponse:
+    str name
+    Optional[str] displayName
+    Optional[str] description
+    Optional[str] businessOverview
+    list[Pillar] pillars
+    Optional[bool] deletionProtection
+    str organizationId
+    Optional[OrganizationalAggregationConfiguration] organizationalAggregationConfiguration
+    str arn
+    Optional[bool] eligibleForScheduledGeneration
+    Optional[bool] eligibleForArchitectureGeneration
+    Optional[dict[str, str]] fieldErrors
+    Optional[list[Tag]] tags
+    str createdBy
+    DateTime createdAt
+    Optional[str] lastModifiedBy
+    Optional[DateTime] lastModifiedAt
+
+# rest-json request for CreateAgentOrganizationalReportRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateAgentOrganizationalReportRequest:
+    Optional[str] clientToken
+    Optional[str] label
+    Optional[OrganizationalReportFilters] filters
+
+@derive(Json)
+struct CreateAgentOrganizationalReportResponse:
+    str reportId
+    OrganizationalReportState state
 
 # rest-json request for CreateAgentProfileRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1001,6 +1142,26 @@ struct DeleteAgentGoalResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
+# rest-json request for DeleteAgentOrganizationalReportRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteAgentOrganizationalReportRequest:
+    str reportId
+
+@derive(Json)
+struct DeleteAgentOrganizationalReportResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+# rest-json request for DeleteAgentProfilePolicyRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteAgentProfilePolicyRequest:
+    str profileArn
+
+@derive(Json)
+struct DeleteAgentProfilePolicyResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
 # rest-json request for DeleteAgentProfileRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct DeleteAgentProfileRequest:
@@ -1008,6 +1169,16 @@ struct DeleteAgentProfileRequest:
 
 @derive(Json)
 struct DeleteAgentProfileResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+# rest-json request for DeleteAgentRecommendationPolicyRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteAgentRecommendationPolicyRequest:
+    str recommendationArn
+
+@derive(Json)
+struct DeleteAgentRecommendationPolicyResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
@@ -1097,6 +1268,16 @@ struct ExportLensInput:
 struct ExportLensOutput:
     Optional[str] LensJSON
 
+@derive(Json)
+struct FailedAccount:
+    str accountId
+    str reason
+
+@derive(Json)
+struct FailedOrganizationalUnit:
+    str organizationalUnitId
+    str reason
+
 # rest-json request for GetAgentContextRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetAgentContextRequest:
@@ -1121,12 +1302,65 @@ struct GetAgentGoalRequest:
 struct GetAgentGoalResponse:
     GoalSummary goal
 
+# rest-json request for GetAgentOrganizationalReportDataRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetAgentOrganizationalReportDataRequest:
+    str reportId
+    # wire string of the OrganizationalReportFormat enum (querystring binding)
+    str format
+
+@derive(Json)
+struct GetAgentOrganizationalReportDataResponse:
+    str downloadUrl
+    @json(timestamp="iso8601")
+    DateTime expiresAt
+
+# rest-json request for GetAgentOrganizationalReportRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetAgentOrganizationalReportRequest:
+    str reportId
+
+# no @derive(Json): member(s) filters: OrganizationalReportFilters, coverageSummary: CoverageSummary not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetAgentOrganizationalReportResponse:
+    str reportId
+    str ownerAccountId
+    str organizationId
+    Optional[str] label
+    OrganizationalReportState state
+    DateTime createdAt
+    Optional[OrganizationalReportFilters] filters
+    Optional[CoverageSummary] coverageSummary
+
+# rest-json request for GetAgentPreferencesRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetAgentPreferencesRequest:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
+
+# no @derive(Json): member(s) preferences: list[PreferenceEntry] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetAgentPreferencesResponse:
+    list[PreferenceEntry] preferences
+
+# rest-json request for GetAgentProfilePolicyRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetAgentProfilePolicyRequest:
+    str profileArn
+
+@derive(Json)
+struct GetAgentProfilePolicyResponse:
+    str profileArn
+    str policy
+
 # rest-json request for GetAgentProfileRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetAgentProfileRequest:
     str profileArn
 
-# no @derive(Json): member(s) pillars: list[Pillar], aggregationConfiguration: list[AggregationConfiguration], fieldErrors: dict[str, str], tags: list[Tag] not derivable (list/map collections);
+# no @derive(Json): member(s) pillars: list[Pillar], aggregationConfiguration: list[AggregationConfiguration], fieldErrors: dict[str, str], tags: list[Tag], organizationalAggregationConfiguration: OrganizationalAggregationConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetAgentProfileResponse:
@@ -1134,10 +1368,11 @@ struct GetAgentProfileResponse:
     Optional[str] displayName
     Optional[str] description
     Optional[str] businessOverview
-    list[Pillar] pillars
+    Optional[list[Pillar]] pillars
     Optional[bool] deletionProtection
-    str executionRoleArn
-    list[AggregationConfiguration] aggregationConfiguration
+    Optional[ProfileType] profileType
+    Optional[str] executionRoleArn
+    Optional[list[AggregationConfiguration]] aggregationConfiguration
     str arn
     Optional[bool] eligibleForScheduledGeneration
     Optional[bool] eligibleForArchitectureGeneration
@@ -1147,6 +1382,7 @@ struct GetAgentProfileResponse:
     DateTime createdAt
     Optional[str] lastModifiedBy
     Optional[DateTime] lastModifiedAt
+    Optional[OrganizationalAggregationConfiguration] organizationalAggregationConfiguration
 
 # rest-json request for GetAgentRecommendationGenerationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1154,7 +1390,7 @@ struct GetAgentRecommendationGenerationRequest:
     str profileArn
     str generationId
 
-# no @derive(Json): member(s) scope: Scope not derivable (list/map collections);
+# no @derive(Json): member(s) generationRecommendationTypes: list[RecommendationType], scope: Scope not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetAgentRecommendationGenerationResponse:
@@ -1167,13 +1403,25 @@ struct GetAgentRecommendationGenerationResponse:
     DateTime createdAt
     Optional[str] lastModifiedBy
     Optional[DateTime] lastModifiedAt
-    Optional[Document] additionalContext
-    # wire name "scope" differs from field; derive rename is a #346 follow-up
-    Optional[Scope] scope_
+    Optional[GenerationType] generationType
+    Optional[list[RecommendationType]] generationRecommendationTypes
     Optional[DateTime] startedAt
     Optional[DateTime] endedAt
-    Optional[Progress] progress
     Optional[ErrorDetails] errorDetails
+    Optional[SensitiveDocument] additionalContext
+    # wire name "scope" differs from field; derive rename is a #346 follow-up
+    Optional[Scope] scope_
+    Optional[Progress] progress
+
+# rest-json request for GetAgentRecommendationPolicyRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetAgentRecommendationPolicyRequest:
+    str recommendationArn
+
+@derive(Json)
+struct GetAgentRecommendationPolicyResponse:
+    str recommendationArn
+    str policy
 
 # rest-json request for GetAgentRecommendationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1579,6 +1827,21 @@ struct ListAgentGoalsRequest:
 # (zaplang-io/zap#424).
 struct ListAgentGoalsResponse:
     list[GoalSummary] items
+    Optional[str] nextToken
+
+# rest-json request for ListAgentOrganizationalReportsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListAgentOrganizationalReportsRequest:
+    Optional[int64] maxResults
+    Optional[str] nextToken
+    # wire string of the OrganizationalReportState enum (querystring binding)
+    Optional[str] state
+
+# no @derive(Json): member(s) items: list[OrganizationalReportSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListAgentOrganizationalReportsResponse:
+    list[OrganizationalReportSummary] items
     Optional[str] nextToken
 
 # rest-json request for ListAgentProfilesRequest: members bind to the URI/query/headers or the
@@ -1989,6 +2252,55 @@ struct NotificationSummary:
     Optional[NotificationType] Type
     Optional[LensUpgradeSummary] LensUpgradeSummary
 
+# no @derive(Json): member(s) regions: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct OrganizationalAccountEntry:
+    str accountId
+    list[str] regions
+
+# no @derive(Json): member(s) organizationalUnits: list[OrganizationalUnitEntry], accounts: list[OrganizationalAccountEntry] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct OrganizationalAggregationConfiguration:
+    Optional[list[OrganizationalUnitEntry]] organizationalUnits
+    Optional[list[OrganizationalAccountEntry]] accounts
+
+# no @derive(Json): member(s) accountIds: list[str], organizationalUnitIds: list[str], pillars: list[Pillar], recommendationTypes: list[RecommendationType], statuses: list[RecommendationStatus], priorities: list[Priority] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct OrganizationalReportFilters:
+    Optional[list[str]] accountIds
+    Optional[list[str]] organizationalUnitIds
+    Optional[list[Pillar]] pillars
+    Optional[list[RecommendationType]] recommendationTypes
+    Optional[list[RecommendationStatus]] statuses
+    Optional[list[Priority]] priorities
+    Optional[TimeWindow] createdAtRange
+    Optional[TimeWindow] updatedAtRange
+
+@derive(Json)
+struct OrganizationalReportSummary:
+    str reportId
+    str ownerAccountId
+    str organizationId
+    Optional[str] label
+    OrganizationalReportState state
+    @json(timestamp="iso8601")
+    DateTime createdAt
+
+# no @derive(Json): member(s) regions: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct OrganizationalUnitEntry:
+    str organizationalUnitId
+    list[str] regions
+
+@derive(Json)
+struct PillarCount:
+    Pillar pillar
+    int64 count
+
 # no @derive(Json): member(s) QuestionDifferences: list[QuestionDifference] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -2022,6 +2334,22 @@ struct PillarReviewSummary:
     Optional[str] Notes
     Optional[dict[Risk, int64]] RiskCounts
     Optional[dict[Risk, int64]] PrioritizedRiskCounts
+
+@derive(Json)
+struct PreferenceEntry:
+    str key
+    PreferenceStatus status
+    Optional[str] detail
+
+@derive(Json)
+struct PreferenceUpdate:
+    str key
+    PreferenceState state
+
+@derive(Json)
+struct PriorityCount:
+    Priority priority
+    int64 count
 
 # no @derive(Json): member(s) ProfileQuestions: list[ProfileQuestion], Tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2122,6 +2450,27 @@ struct Progress:
     int64 totalSteps
     float64 completionPercentage
 
+# rest-json request for PutAgentPreferencesRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutAgentPreferencesRequest:
+    list[PreferenceUpdate] preferences
+
+@derive(Json)
+struct PutAgentPreferencesResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+# rest-json request for PutAgentProfilePolicyRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutAgentProfilePolicyRequest:
+    str profileArn
+    str policy
+
+@derive(Json)
+struct PutAgentProfilePolicyResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
 # rest-json request for PutAgentRecommendationFeedbackRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct PutAgentRecommendationFeedbackRequest:
@@ -2132,6 +2481,17 @@ struct PutAgentRecommendationFeedbackRequest:
 
 @derive(Json)
 struct PutAgentRecommendationFeedbackResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+# rest-json request for PutAgentRecommendationPolicyRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct PutAgentRecommendationPolicyRequest:
+    str recommendationArn
+    str policy
+
+@derive(Json)
+struct PutAgentRecommendationPolicyResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
@@ -2282,6 +2642,23 @@ struct SelectedPillar:
     Optional[str] PillarId
     Optional[list[str]] SelectedQuestionIds
 
+# rest-json request for SendAgentOrganizationalReportDataToS3Request: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct SendAgentOrganizationalReportDataToS3Request:
+    str reportId
+    OrganizationalReportFormat format
+    str bucketArn
+    str objectKey
+
+@derive(Json)
+struct SendAgentOrganizationalReportDataToS3Response:
+    str deliveredTo
+
+@derive(Json)
+struct SensitiveDocument:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
 @derive(Json)
 struct ServiceQuotaExceededException:
     str Message
@@ -2322,9 +2699,9 @@ struct StartAgentRecommendationGenerationRequest:
     str profileArn
     list[RecommendationType] types
     Optional[str] name
-    Optional[Document] additionalContext
+    Optional[SensitiveDocument] additionalContext
     # wire name "scope" differs from field; derive rename is a #346 follow-up
-    Scope scope_
+    Optional[Scope] scope_
 
 @derive(Json)
 struct StartAgentRecommendationGenerationResponse:
@@ -2369,6 +2746,13 @@ struct ThrottlingException:
     str Message
     Optional[str] QuotaCode
     Optional[str] ServiceCode
+
+@derive(Json)
+struct TimeWindow:
+    @json(timestamp="iso8601")
+    Optional[DateTime] from
+    @json(timestamp="iso8601")
+    Optional[DateTime] to
 
 @derive(Json)
 struct TradeOff:
@@ -2421,6 +2805,39 @@ struct UpdateAgentGoalRequest:
 struct UpdateAgentGoalResponse:
     GoalSummary goal
 
+# rest-json request for UpdateAgentOrganizationalProfileRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateAgentOrganizationalProfileRequest:
+    Optional[str] clientToken
+    str profileArn
+    Optional[str] displayName
+    Optional[str] description
+    Optional[str] businessOverview
+    Optional[list[Pillar]] pillars
+    Optional[bool] deletionProtection
+    Optional[OrganizationalAggregationConfiguration] organizationalAggregationConfiguration
+
+# no @derive(Json): member(s) pillars: list[Pillar], organizationalAggregationConfiguration: OrganizationalAggregationConfiguration, fieldErrors: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateAgentOrganizationalProfileResponse:
+    str name
+    Optional[str] displayName
+    Optional[str] description
+    Optional[str] businessOverview
+    list[Pillar] pillars
+    Optional[bool] deletionProtection
+    str organizationId
+    Optional[OrganizationalAggregationConfiguration] organizationalAggregationConfiguration
+    str arn
+    Optional[bool] eligibleForScheduledGeneration
+    Optional[bool] eligibleForArchitectureGeneration
+    Optional[dict[str, str]] fieldErrors
+    str createdBy
+    DateTime createdAt
+    Optional[str] lastModifiedBy
+    Optional[DateTime] lastModifiedAt
+
 # rest-json request for UpdateAgentProfileRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct UpdateAgentProfileRequest:
@@ -2434,7 +2851,7 @@ struct UpdateAgentProfileRequest:
     Optional[list[Pillar]] pillars
     Optional[bool] deletionProtection
 
-# no @derive(Json): member(s) pillars: list[Pillar], aggregationConfiguration: list[AggregationConfiguration], fieldErrors: dict[str, str], tags: list[Tag] not derivable (list/map collections);
+# no @derive(Json): member(s) pillars: list[Pillar], aggregationConfiguration: list[AggregationConfiguration], fieldErrors: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct UpdateAgentProfileResponse:
@@ -2450,7 +2867,6 @@ struct UpdateAgentProfileResponse:
     Optional[bool] eligibleForScheduledGeneration
     Optional[bool] eligibleForArchitectureGeneration
     Optional[dict[str, str]] fieldErrors
-    Optional[list[Tag]] tags
     str createdBy
     DateTime createdAt
     Optional[str] lastModifiedBy
@@ -2918,11 +3334,28 @@ struct ListWorkloadsDocument:
     Optional[int64] MaxResults
 
 @derive(Json)
+struct PutAgentProfilePolicyDocument:
+    # document members of PutAgentProfilePolicy
+    str policy
+
+@derive(Json)
 struct PutAgentRecommendationFeedbackDocument:
     # document members of PutAgentRecommendationFeedback
     RecommendationFeedbackType type
     Optional[FeedbackCategory] feedbackCategory
     Optional[str] comments
+
+@derive(Json)
+struct PutAgentRecommendationPolicyDocument:
+    # document members of PutAgentRecommendationPolicy
+    str policy
+
+@derive(Json)
+struct SendAgentOrganizationalReportDataToS3Document:
+    # document members of SendAgentOrganizationalReportDataToS3
+    OrganizationalReportFormat format
+    str bucketArn
+    str objectKey
 
 @derive(Json)
 struct UpdateAgentRecommendationStatusDocument:
@@ -3044,24 +3477,30 @@ def context_content_to_json(ContextContent v) -> str:
         for x9 in u8:
             e9.append(x9.to_json())
         parts.append("\"resourceTags\":" + wellarchitected_json_arr(e9))
+    if v.organizationalUnitIds.is_some():
+        auto u10 = v.organizationalUnitIds.unwrap()
+        list[str] e11 = []
+        for x11 in u10:
+            e11.append(wellarchitected_json_str(x11))
+        parts.append("\"organizationalUnitIds\":" + wellarchitected_json_arr(e11))
     if v.applicationOverview.is_some():
-        auto u10 = v.applicationOverview.unwrap()
-        parts.append("\"applicationOverview\":" + wellarchitected_json_str(u10))
+        auto u12 = v.applicationOverview.unwrap()
+        parts.append("\"applicationOverview\":" + wellarchitected_json_str(u12))
     if v.industry.is_some():
-        auto u11 = v.industry.unwrap()
-        parts.append("\"industry\":" + wellarchitected_json_str(u11))
+        auto u13 = v.industry.unwrap()
+        parts.append("\"industry\":" + wellarchitected_json_str(u13))
     if v.applicationType.is_some():
-        auto u12 = v.applicationType.unwrap()
-        parts.append("\"applicationType\":" + u12.to_json())
+        auto u14 = v.applicationType.unwrap()
+        parts.append("\"applicationType\":" + u14.to_json())
     if v.criticality.is_some():
-        auto u13 = v.criticality.unwrap()
-        parts.append("\"criticality\":" + u13.to_json())
+        auto u15 = v.criticality.unwrap()
+        parts.append("\"criticality\":" + u15.to_json())
     if v.architectureOverview.is_some():
-        auto u14 = v.architectureOverview.unwrap()
-        parts.append("\"architectureOverview\":" + wellarchitected_json_str(u14))
+        auto u16 = v.architectureOverview.unwrap()
+        parts.append("\"architectureOverview\":" + wellarchitected_json_str(u16))
     if v.additionalContext.is_some():
-        auto u15 = v.additionalContext.unwrap()
-        parts.append("\"additionalContext\":" + wellarchitected_json_str(u15))
+        auto u17 = v.additionalContext.unwrap()
+        parts.append("\"additionalContext\":" + wellarchitected_json_str(u17))
     return wellarchitected_json_obj(parts)
 
 # Serialize JiraSelectedQuestionConfiguration to a compact JSON object (declaration order).
@@ -3073,6 +3512,90 @@ def jira_selected_question_configuration_to_json(JiraSelectedQuestionConfigurati
         for x1 in u0:
             e1.append(selected_pillar_to_json(x1))
         parts.append("\"SelectedPillars\":" + wellarchitected_json_arr(e1))
+    return wellarchitected_json_obj(parts)
+
+# Serialize OrganizationalAccountEntry to a compact JSON object (declaration order).
+def organizational_account_entry_to_json(OrganizationalAccountEntry v) -> str:
+    list[str] parts = []
+    parts.append("\"accountId\":" + wellarchitected_json_str(v.accountId))
+    list[str] e0 = []
+    for x0 in v.regions:
+        e0.append(wellarchitected_json_str(x0))
+    parts.append("\"regions\":" + wellarchitected_json_arr(e0))
+    return wellarchitected_json_obj(parts)
+
+# Serialize OrganizationalAggregationConfiguration to a compact JSON object (declaration order).
+def organizational_aggregation_configuration_to_json(OrganizationalAggregationConfiguration v) -> str:
+    list[str] parts = []
+    if v.organizationalUnits.is_some():
+        auto u0 = v.organizationalUnits.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(organizational_unit_entry_to_json(x1))
+        parts.append("\"organizationalUnits\":" + wellarchitected_json_arr(e1))
+    if v.accounts.is_some():
+        auto u2 = v.accounts.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(organizational_account_entry_to_json(x3))
+        parts.append("\"accounts\":" + wellarchitected_json_arr(e3))
+    return wellarchitected_json_obj(parts)
+
+# Serialize OrganizationalReportFilters to a compact JSON object (declaration order).
+def organizational_report_filters_to_json(OrganizationalReportFilters v) -> str:
+    list[str] parts = []
+    if v.accountIds.is_some():
+        auto u0 = v.accountIds.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(wellarchitected_json_str(x1))
+        parts.append("\"accountIds\":" + wellarchitected_json_arr(e1))
+    if v.organizationalUnitIds.is_some():
+        auto u2 = v.organizationalUnitIds.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(wellarchitected_json_str(x3))
+        parts.append("\"organizationalUnitIds\":" + wellarchitected_json_arr(e3))
+    if v.pillars.is_some():
+        auto u4 = v.pillars.unwrap()
+        list[str] e5 = []
+        for x5 in u4:
+            e5.append(x5.to_json())
+        parts.append("\"pillars\":" + wellarchitected_json_arr(e5))
+    if v.recommendationTypes.is_some():
+        auto u6 = v.recommendationTypes.unwrap()
+        list[str] e7 = []
+        for x7 in u6:
+            e7.append(x7.to_json())
+        parts.append("\"recommendationTypes\":" + wellarchitected_json_arr(e7))
+    if v.statuses.is_some():
+        auto u8 = v.statuses.unwrap()
+        list[str] e9 = []
+        for x9 in u8:
+            e9.append(x9.to_json())
+        parts.append("\"statuses\":" + wellarchitected_json_arr(e9))
+    if v.priorities.is_some():
+        auto u10 = v.priorities.unwrap()
+        list[str] e11 = []
+        for x11 in u10:
+            e11.append(x11.to_json())
+        parts.append("\"priorities\":" + wellarchitected_json_arr(e11))
+    if v.createdAtRange.is_some():
+        auto u12 = v.createdAtRange.unwrap()
+        parts.append("\"createdAtRange\":" + u12.to_json())
+    if v.updatedAtRange.is_some():
+        auto u13 = v.updatedAtRange.unwrap()
+        parts.append("\"updatedAtRange\":" + u13.to_json())
+    return wellarchitected_json_obj(parts)
+
+# Serialize OrganizationalUnitEntry to a compact JSON object (declaration order).
+def organizational_unit_entry_to_json(OrganizationalUnitEntry v) -> str:
+    list[str] parts = []
+    parts.append("\"organizationalUnitId\":" + wellarchitected_json_str(v.organizationalUnitId))
+    list[str] e0 = []
+    for x0 in v.regions:
+        e0.append(wellarchitected_json_str(x0))
+    parts.append("\"regions\":" + wellarchitected_json_arr(e0))
     return wellarchitected_json_obj(parts)
 
 # Serialize PillarItem to a compact JSON object (declaration order).
@@ -3189,6 +3712,21 @@ struct WellArchitectedClient:
         auto bp = restjson.rest_json_document(b, wellarchitected_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, wellarchitected_service(), self.region, host)
 
+    # CreateAgentBasicProfile  POST /api/v1/agent-basic-profile
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_agent_basic_profile(self, CreateAgentBasicProfileRequest input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/api/v1/agent-basic-profile", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.tags.is_some():
+            auto u0 = input.tags.unwrap()
+            list[str] e1 = []
+            for x1 in u0:
+                e1.append(x1.to_json())
+            parts.append("\"tags\":" + wellarchitected_json_arr(e1))
+        auto bp = restjson.rest_json_document(b, wellarchitected_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, wellarchitected_service(), self.region, host)
+
     # CreateAgentContext  POST /api/v1/agent-profiles/{profileArn}/contexts
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def create_agent_context(self, CreateAgentContextRequest input) -> str:
@@ -3225,6 +3763,62 @@ struct WellArchitectedClient:
         if input.description.is_some():
             auto u2 = input.description.unwrap()
             parts.append("\"description\":" + wellarchitected_json_str(u2))
+        auto bp = restjson.rest_json_document(b, wellarchitected_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, wellarchitected_service(), self.region, host)
+
+    # CreateAgentOrganizationalProfile  POST /api/v1/agent-organizational-profiles
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_agent_organizational_profile(self, CreateAgentOrganizationalProfileRequest input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/api/v1/agent-organizational-profiles", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"name\":" + wellarchitected_json_str(input.name))
+        if input.displayName.is_some():
+            auto u0 = input.displayName.unwrap()
+            parts.append("\"displayName\":" + wellarchitected_json_str(u0))
+        if input.description.is_some():
+            auto u1 = input.description.unwrap()
+            parts.append("\"description\":" + wellarchitected_json_str(u1))
+        if input.businessOverview.is_some():
+            auto u2 = input.businessOverview.unwrap()
+            parts.append("\"businessOverview\":" + wellarchitected_json_str(u2))
+        list[str] e3 = []
+        for x3 in input.pillars:
+            e3.append(x3.to_json())
+        parts.append("\"pillars\":" + wellarchitected_json_arr(e3))
+        if input.deletionProtection.is_some():
+            auto u4 = input.deletionProtection.unwrap()
+            parts.append("\"deletionProtection\":" + json.dumps(JsonValue.Bool(u4)))
+        if input.clientToken.is_some():
+            auto u5 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + wellarchitected_json_str(u5))
+        if input.organizationalAggregationConfiguration.is_some():
+            auto u6 = input.organizationalAggregationConfiguration.unwrap()
+            parts.append("\"organizationalAggregationConfiguration\":" + organizational_aggregation_configuration_to_json(u6))
+        if input.tags.is_some():
+            auto u7 = input.tags.unwrap()
+            list[str] e8 = []
+            for x8 in u7:
+                e8.append(x8.to_json())
+            parts.append("\"tags\":" + wellarchitected_json_arr(e8))
+        auto bp = restjson.rest_json_document(b, wellarchitected_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, wellarchitected_service(), self.region, host)
+
+    # CreateAgentOrganizationalReport  POST /api/v1/agent-organizational-reports
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_agent_organizational_report(self, CreateAgentOrganizationalReportRequest input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/api/v1/agent-organizational-reports", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.clientToken.is_some():
+            auto u0 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + wellarchitected_json_str(u0))
+        if input.label.is_some():
+            auto u1 = input.label.unwrap()
+            parts.append("\"label\":" + wellarchitected_json_str(u1))
+        if input.filters.is_some():
+            auto u2 = input.filters.unwrap()
+            parts.append("\"filters\":" + organizational_report_filters_to_json(u2))
         auto bp = restjson.rest_json_document(b, wellarchitected_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, wellarchitected_service(), self.region, host)
 
@@ -3487,6 +4081,15 @@ struct WellArchitectedClient:
         auto b = binding.HttpBinding(method="DELETE", path_template="/api/v1/agent-profiles/{profileArn}/goals/{id}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, wellarchitected_service(), self.region, host)
 
+    # DeleteAgentOrganizationalReport  DELETE /api/v1/agent-organizational-reports/{reportId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_agent_organizational_report(self, DeleteAgentOrganizationalReportRequest input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        dict[str, str] labels = {}
+        labels["reportId"] = input.reportId
+        auto b = binding.HttpBinding(method="DELETE", path_template="/api/v1/agent-organizational-reports/{reportId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, wellarchitected_service(), self.region, host)
+
     # DeleteAgentProfile  DELETE /api/v1/agent-profiles/{profileArn}
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def delete_agent_profile(self, DeleteAgentProfileRequest input) -> str:
@@ -3494,6 +4097,24 @@ struct WellArchitectedClient:
         dict[str, str] labels = {}
         labels["profileArn"] = input.profileArn
         auto b = binding.HttpBinding(method="DELETE", path_template="/api/v1/agent-profiles/{profileArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, wellarchitected_service(), self.region, host)
+
+    # DeleteAgentProfilePolicy  DELETE /api/v1/agent-profiles/{profileArn}/policy
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_agent_profile_policy(self, DeleteAgentProfilePolicyRequest input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        dict[str, str] labels = {}
+        labels["profileArn"] = input.profileArn
+        auto b = binding.HttpBinding(method="DELETE", path_template="/api/v1/agent-profiles/{profileArn}/policy", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, wellarchitected_service(), self.region, host)
+
+    # DeleteAgentRecommendationPolicy  DELETE /api/v1/agent-recommendations/{recommendationArn}/policy
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_agent_recommendation_policy(self, DeleteAgentRecommendationPolicyRequest input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        dict[str, str] labels = {}
+        labels["recommendationArn"] = input.recommendationArn
+        auto b = binding.HttpBinding(method="DELETE", path_template="/api/v1/agent-recommendations/{recommendationArn}/policy", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, wellarchitected_service(), self.region, host)
 
     # DeleteLens  DELETE /lenses/{LensAlias}
@@ -3651,6 +4272,33 @@ struct WellArchitectedClient:
         auto b = binding.HttpBinding(method="GET", path_template="/api/v1/agent-profiles/{profileArn}/goals/{id}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, wellarchitected_service(), self.region, host)
 
+    # GetAgentOrganizationalReport  GET /api/v1/agent-organizational-reports/{reportId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_agent_organizational_report(self, GetAgentOrganizationalReportRequest input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        dict[str, str] labels = {}
+        labels["reportId"] = input.reportId
+        auto b = binding.HttpBinding(method="GET", path_template="/api/v1/agent-organizational-reports/{reportId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, wellarchitected_service(), self.region, host)
+
+    # GetAgentOrganizationalReportData  GET /api/v1/agent-organizational-reports/{reportId}/data
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_agent_organizational_report_data(self, GetAgentOrganizationalReportDataRequest input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        dict[str, str] labels = {}
+        labels["reportId"] = input.reportId
+        dict[str, str] query = {}
+        query["format"] = input.format
+        auto b = binding.HttpBinding(method="GET", path_template="/api/v1/agent-organizational-reports/{reportId}/data", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, wellarchitected_service(), self.region, host)
+
+    # GetAgentPreferences  GET /api/v1/agent-preferences
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def get_agent_preferences(self) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        auto b = binding.HttpBinding(method="GET", path_template="/api/v1/agent-preferences", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, wellarchitected_service(), self.region, host)
+
     # GetAgentProfile  GET /api/v1/agent-profiles/{profileArn}
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def get_agent_profile(self, GetAgentProfileRequest input) -> str:
@@ -3658,6 +4306,15 @@ struct WellArchitectedClient:
         dict[str, str] labels = {}
         labels["profileArn"] = input.profileArn
         auto b = binding.HttpBinding(method="GET", path_template="/api/v1/agent-profiles/{profileArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, wellarchitected_service(), self.region, host)
+
+    # GetAgentProfilePolicy  GET /api/v1/agent-profiles/{profileArn}/policy
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_agent_profile_policy(self, GetAgentProfilePolicyRequest input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        dict[str, str] labels = {}
+        labels["profileArn"] = input.profileArn
+        auto b = binding.HttpBinding(method="GET", path_template="/api/v1/agent-profiles/{profileArn}/policy", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, wellarchitected_service(), self.region, host)
 
     # GetAgentRecommendation  GET /api/v1/agent-recommendations/{recommendationArn}
@@ -3680,6 +4337,15 @@ struct WellArchitectedClient:
         labels["profileArn"] = input.profileArn
         labels["generationId"] = input.generationId
         auto b = binding.HttpBinding(method="GET", path_template="/api/v1/agent-profiles/{profileArn}/generations/{generationId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, wellarchitected_service(), self.region, host)
+
+    # GetAgentRecommendationPolicy  GET /api/v1/agent-recommendations/{recommendationArn}/policy
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_agent_recommendation_policy(self, GetAgentRecommendationPolicyRequest input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        dict[str, str] labels = {}
+        labels["recommendationArn"] = input.recommendationArn
+        auto b = binding.HttpBinding(method="GET", path_template="/api/v1/agent-recommendations/{recommendationArn}/policy", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, wellarchitected_service(), self.region, host)
 
     # GetAnswer  GET /workloads/{WorkloadId}/lensReviews/{LensAlias}/answers/{QuestionId}
@@ -3885,6 +4551,20 @@ struct WellArchitectedClient:
         if input.nextToken.is_some():
             query["nextToken"] = input.nextToken.unwrap_or("")
         auto b = binding.HttpBinding(method="GET", path_template="/api/v1/agent-profiles/{profileArn}/goals", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, wellarchitected_service(), self.region, host)
+
+    # ListAgentOrganizationalReports  GET /api/v1/agent-organizational-reports
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_agent_organizational_reports(self, ListAgentOrganizationalReportsRequest input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        dict[str, str] query = {}
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        if input.state.is_some():
+            query["state"] = input.state.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/api/v1/agent-organizational-reports", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, wellarchitected_service(), self.region, host)
 
     # ListAgentProfiles  GET /api/v1/agent-profiles
@@ -4238,6 +4918,30 @@ struct WellArchitectedClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, wellarchitected_service(), self.region, host)
 
+    # PutAgentPreferences  PUT /api/v1/agent-preferences
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ThrottlingException, ValidationException
+    def put_agent_preferences(self, PutAgentPreferencesRequest input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        auto b = binding.HttpBinding(method="PUT", path_template="/api/v1/agent-preferences", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        list[str] e0 = []
+        for x0 in input.preferences:
+            e0.append(x0.to_json())
+        parts.append("\"preferences\":" + wellarchitected_json_arr(e0))
+        auto bp = restjson.rest_json_document(b, wellarchitected_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, wellarchitected_service(), self.region, host)
+
+    # PutAgentProfilePolicy  PUT /api/v1/agent-profiles/{profileArn}/policy
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def put_agent_profile_policy(self, PutAgentProfilePolicyRequest input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        dict[str, str] labels = {}
+        labels["profileArn"] = input.profileArn
+        auto b = binding.HttpBinding(method="PUT", path_template="/api/v1/agent-profiles/{profileArn}/policy", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = PutAgentProfilePolicyDocument(policy=input.policy)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, wellarchitected_service(), self.region, host)
+
     # PutAgentRecommendationFeedback  PUT /api/v1/agent-recommendations/{recommendationArn}/feedback
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def put_agent_recommendation_feedback(self, PutAgentRecommendationFeedbackRequest input) -> str:
@@ -4246,6 +4950,28 @@ struct WellArchitectedClient:
         labels["recommendationArn"] = input.recommendationArn
         auto b = binding.HttpBinding(method="PUT", path_template="/api/v1/agent-recommendations/{recommendationArn}/feedback", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = PutAgentRecommendationFeedbackDocument(type=input.type, feedbackCategory=input.feedbackCategory, comments=input.comments)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, wellarchitected_service(), self.region, host)
+
+    # PutAgentRecommendationPolicy  PUT /api/v1/agent-recommendations/{recommendationArn}/policy
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def put_agent_recommendation_policy(self, PutAgentRecommendationPolicyRequest input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        dict[str, str] labels = {}
+        labels["recommendationArn"] = input.recommendationArn
+        auto b = binding.HttpBinding(method="PUT", path_template="/api/v1/agent-recommendations/{recommendationArn}/policy", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = PutAgentRecommendationPolicyDocument(policy=input.policy)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, wellarchitected_service(), self.region, host)
+
+    # SendAgentOrganizationalReportDataToS3  POST /api/v1/agent-organizational-reports/{reportId}/send-to-s3
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def send_agent_organizational_report_data_to_s3(self, SendAgentOrganizationalReportDataToS3Request input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        dict[str, str] labels = {}
+        labels["reportId"] = input.reportId
+        auto b = binding.HttpBinding(method="POST", path_template="/api/v1/agent-organizational-reports/{reportId}/send-to-s3", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = SendAgentOrganizationalReportDataToS3Document(format=input.format, bucketArn=input.bucketArn, objectKey=input.objectKey)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, wellarchitected_service(), self.region, host)
 
@@ -4267,7 +4993,9 @@ struct WellArchitectedClient:
         if input.additionalContext.is_some():
             auto u2 = input.additionalContext.unwrap()
             parts.append("\"additionalContext\":" + u2.to_json())
-        parts.append("\"scope\":" + scope__to_json(input.scope_))
+        if input.scope_.is_some():
+            auto u3 = input.scope_.unwrap()
+            parts.append("\"scope\":" + scope__to_json(u3))
         auto bp = restjson.rest_json_document(b, wellarchitected_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, wellarchitected_service(), self.region, host)
 
@@ -4345,8 +5073,43 @@ struct WellArchitectedClient:
         auto bp = restjson.rest_json_document(b, wellarchitected_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, wellarchitected_service(), self.region, host)
 
-    # UpdateAgentProfile  PUT /api/v1/agent-profiles/{profileArn}
+    # UpdateAgentOrganizationalProfile  PUT /api/v1/agent-organizational-profiles/{profileArn}
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def update_agent_organizational_profile(self, UpdateAgentOrganizationalProfileRequest input) -> str:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        dict[str, str] labels = {}
+        labels["profileArn"] = input.profileArn
+        auto b = binding.HttpBinding(method="PUT", path_template="/api/v1/agent-organizational-profiles/{profileArn}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.clientToken.is_some():
+            auto u0 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + wellarchitected_json_str(u0))
+        if input.displayName.is_some():
+            auto u1 = input.displayName.unwrap()
+            parts.append("\"displayName\":" + wellarchitected_json_str(u1))
+        if input.description.is_some():
+            auto u2 = input.description.unwrap()
+            parts.append("\"description\":" + wellarchitected_json_str(u2))
+        if input.businessOverview.is_some():
+            auto u3 = input.businessOverview.unwrap()
+            parts.append("\"businessOverview\":" + wellarchitected_json_str(u3))
+        if input.pillars.is_some():
+            auto u4 = input.pillars.unwrap()
+            list[str] e5 = []
+            for x5 in u4:
+                e5.append(x5.to_json())
+            parts.append("\"pillars\":" + wellarchitected_json_arr(e5))
+        if input.deletionProtection.is_some():
+            auto u6 = input.deletionProtection.unwrap()
+            parts.append("\"deletionProtection\":" + json.dumps(JsonValue.Bool(u6)))
+        if input.organizationalAggregationConfiguration.is_some():
+            auto u7 = input.organizationalAggregationConfiguration.unwrap()
+            parts.append("\"organizationalAggregationConfiguration\":" + organizational_aggregation_configuration_to_json(u7))
+        auto bp = restjson.rest_json_document(b, wellarchitected_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, wellarchitected_service(), self.region, host)
+
+    # UpdateAgentProfile  PUT /api/v1/agent-profiles/{profileArn}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def update_agent_profile(self, UpdateAgentProfileRequest input) -> str:
         auto host = endpoints.regional_host(wellarchitected_service(), self.region)
         dict[str, str] labels = {}
@@ -4744,6 +5507,19 @@ struct WellArchitectedClient:
                 break
             input.nextToken = Optional.Some(np.token)
 
+    # Paginator for ListAgentOrganizationalReports — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: items).
+    def paginate_list_agent_organizational_reports(self, ListAgentOrganizationalReportsRequest input):
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        while True:
+            auto raw = self.list_agent_organizational_reports(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
     # Paginator for ListAgentProfiles — yields each Response page, threading the
     # nextToken -> nextToken continuation token until it is absent (result key: items).
     def paginate_list_agent_profiles(self, ListAgentProfilesRequest input):
@@ -4795,6 +5571,30 @@ struct WellArchitectedClient:
             if not np.has_more:
                 break
             input.nextToken = Optional.Some(np.token)
+
+    # One poll of GetAgentOrganizationalReport for its waiter(s): send the signed operation request
+    # and parse the response body into the matcher DOM.
+    def _waiter_poll_get_agent_organizational_report(self, GetAgentOrganizationalReportRequest input) -> waiters.Poll:
+        auto host = endpoints.regional_host(wellarchitected_service(), self.region)
+        auto resp = core.send(host, self.get_agent_organizational_report(input))
+        return waiters.Poll(response=resp, parsed=waiters.parse_body(resp))
+
+    # Waiter AgentOrganizationalReportCompleted — polls GetAgentOrganizationalReport until a success acceptor fires (delay 15s,
+    # max 40 attempts), then returns; raises on a failure acceptor or timeout.
+    # boto3: wait_agent_organizational_report_completed.
+    def wait_agent_organizational_report_completed(self, GetAgentOrganizationalReportRequest input):
+        auto cfg = waiters.WaiterConfig(
+            name="AgentOrganizationalReportCompleted",
+            delay=15,
+            max_attempts=40,
+            acceptors=[
+                waiters.acceptor_path(waiters.state_success(), "state", "COMPLETED"),
+                waiters.acceptor_path(waiters.state_failure(), "state", "FAILED"),
+                waiters.acceptor_path(waiters.state_failure(), "state", "DELETING")
+            ],
+        )
+        fn() -> waiters.Poll poll = lambda: self._waiter_poll_get_agent_organizational_report(input)
+        waiters.waiter(cfg, poll).wait_or_raise()
 
 # Construct a WellArchitectedClient bound to credentials + region.
 def wellarchitected_client(core.Credentials creds, str region) -> WellArchitectedClient:

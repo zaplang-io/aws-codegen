@@ -2693,7 +2693,7 @@
    "type": "string",
    "max": 64,
    "min": 1,
-   "pattern": "[a-zA-Z0-9\\-\\_\\.]+"
+   "pattern": "[a-zA-Z0-9\\-\\_]+"
   },
   "ConfirmRemoveSelfBucketAccess": {
    "type": "boolean"
@@ -4757,6 +4757,11 @@
      "shape": "AuditContext",
      "location": "querystring",
      "locationName": "auditContext"
+    },
+    "InstanceScope": {
+     "shape": "InstanceScope",
+     "location": "querystring",
+     "locationName": "instanceScope"
     }
    }
   },
@@ -4771,6 +4776,9 @@
     },
     "Grantee": {
      "shape": "Grantee"
+    },
+    "MatchedInstanceArn": {
+     "shape": "AccessGrantsInstanceArn"
     }
    }
   },
@@ -5087,7 +5095,8 @@
    "enum": [
     "DIRECTORY_USER",
     "DIRECTORY_GROUP",
-    "IAM"
+    "IAM",
+    "ATTRIBUTE"
    ]
   },
   "IAMRoleArn": {
@@ -5128,6 +5137,21 @@
     },
     "Regions": {
      "shape": "Regions"
+    }
+   }
+  },
+  "InstanceScope": {
+   "type": "string",
+   "enum": [
+    "SELF",
+    "ALL"
+   ]
+  },
+  "IntAccessTiers": {
+   "type": "structure",
+   "members": {
+    "IsEnabled": {
+     "shape": "IsEnabled"
     }
    }
   },
@@ -6120,6 +6144,9 @@
     },
     "ApplicationArn": {
      "shape": "IdentityCenterApplicationArn"
+    },
+    "AccessGrantsInstanceArn": {
+     "shape": "AccessGrantsInstanceArn"
     }
    }
   },
@@ -6157,6 +6184,11 @@
      "shape": "Boolean",
      "location": "querystring",
      "locationName": "allowedByApplication"
+    },
+    "InstanceScope": {
+     "shape": "InstanceScope",
+     "location": "querystring",
+     "locationName": "instanceScope"
     }
    }
   },
@@ -8749,6 +8781,9 @@
     "ExpandedPrefixesDataExport": {
      "shape": "StorageLensExpandedPrefixesDataExport"
     },
+    "CostAndUsageReportsPublish": {
+     "shape": "StorageLensCostAndUsageReportsPublish"
+    },
     "IsEnabled": {
      "shape": "IsEnabled"
     },
@@ -8760,6 +8795,9 @@
     },
     "PrefixDelimiter": {
      "shape": "StorageLensPrefixLevelDelimiter"
+    },
+    "IntAccessTiers": {
+     "shape": "IntAccessTiers"
     }
    }
   },
@@ -8770,6 +8808,51 @@
     "locationName": "StorageLensConfiguration"
    },
    "flattened": true
+  },
+  "StorageLensCostAndUsageReportsMaxDepth": {
+   "type": "integer",
+   "box": true,
+   "max": 15,
+   "min": 1
+  },
+  "StorageLensCostAndUsageReportsMinDepth": {
+   "type": "integer",
+   "box": true,
+   "max": 15,
+   "min": 1
+  },
+  "StorageLensCostAndUsageReportsPrefixLevel": {
+   "type": "structure",
+   "required": [
+    "IsEnabled"
+   ],
+   "members": {
+    "IsEnabled": {
+     "shape": "IsEnabled"
+    },
+    "SelectionCriteria": {
+     "shape": "StorageLensCostAndUsageReportsSelectionCriteria"
+    }
+   }
+  },
+  "StorageLensCostAndUsageReportsPublish": {
+   "type": "structure",
+   "members": {
+    "PrefixLevel": {
+     "shape": "StorageLensCostAndUsageReportsPrefixLevel"
+    }
+   }
+  },
+  "StorageLensCostAndUsageReportsSelectionCriteria": {
+   "type": "structure",
+   "members": {
+    "MinDepth": {
+     "shape": "StorageLensCostAndUsageReportsMinDepth"
+    },
+    "MaxDepth": {
+     "shape": "StorageLensCostAndUsageReportsMaxDepth"
+    }
+   }
   },
   "StorageLensDataExport": {
    "type": "structure",

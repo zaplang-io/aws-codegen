@@ -14,10 +14,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (v0, awsJson only): 48 operations — 48 with a generated method,
+# Coverage (v0, awsJson only): 68 operations — 68 with a generated method,
 #   0 skipped (input has a non-string-keyed map or free-form document member).
-#   254 structs (115 @derive(Json)), 60 enums, 40 error variants.
-#   7 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   327 structs (150 @derive(Json)), 80 enums, 45 error variants.
+#   12 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -66,6 +66,7 @@ enum AdministrativeActionType:
     VOLUME_UPDATE_WITH_SNAPSHOT
     VOLUME_INITIALIZE_WITH_SNAPSHOT
     DOWNLOAD_DATA_FROM_BACKUP
+    VOLUME_CLONE_SPLIT
     Unknown(str value)
 
 @derive(Json)
@@ -76,6 +77,14 @@ enum AliasLifecycle:
     DELETING
     CREATE_FAILED
     DELETE_FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AllowedSvmMode:
+    ALL
+    NONE
+    SPECIFIED
     Unknown(str value)
 
 @derive(Json)
@@ -116,6 +125,15 @@ enum BackupType:
     AUTOMATIC
     USER_INITIATED
     AWS_BACKUP
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ClusterPeerLifecycle:
+    CREATING
+    CREATED
+    DELETING
+    FAILED
     Unknown(str value)
 
 @derive(Json)
@@ -299,6 +317,8 @@ enum OntapDeploymentType:
     SINGLE_AZ_1
     SINGLE_AZ_2
     MULTI_AZ_2
+    SINGLE_AZ_3
+    MULTI_AZ_3
     Unknown(str value)
 
 @derive(Json)
@@ -450,6 +470,63 @@ enum SnaplockType:
 
 @derive(Json)
 @json(open)
+enum SnapmirrorPolicyFilterName:
+    file_system_id
+    storage_virtual_machine_id
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SnapmirrorPolicyLifecycle:
+    CREATING
+    CREATED
+    DELETING
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SnapmirrorPolicyScope:
+    FILESYSTEM
+    SVM
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SnapmirrorPolicySnapshotCopyMode:
+    COPY_ALL_SOURCE_SNAPSHOTS
+    COPY_LATEST_SOURCE_SNAPSHOT
+    NO_CREATE_SNAPSHOT_ON_SOURCE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SnapmirrorRelationshipFilterName:
+    file_system_id
+    destination_volume_id
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SnapmirrorRelationshipLifecycle:
+    CREATING
+    CREATED
+    DELETING
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SnapmirrorRelationshipState:
+    UNINITIALIZED
+    TRANSFERRING
+    SNAPMIRRORED
+    PAUSED
+    BROKEN_OFF
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum SnapshotFilterName:
     file_system_id
     volume_id
@@ -462,6 +539,49 @@ enum SnapshotLifecycle:
     CREATING
     DELETING
     AVAILABLE
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SnapshotPolicyFilterName:
+    file_system_id
+    storage_virtual_machine_id
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SnapshotPolicyLifecycle:
+    CREATING
+    CREATED
+    DELETING
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SnapshotPolicyRetentionPeriodType:
+    SECONDS
+    MINUTES
+    HOURS
+    DAYS
+    MONTHS
+    YEARS
+    INFINITE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SnapshotPolicyScope:
+    FILESYSTEM
+    SVM
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum SnapshotType:
+    ONTAP
+    OPENZFS
     Unknown(str value)
 
 @derive(Json)
@@ -498,6 +618,50 @@ enum StorageVirtualMachineLifecycle:
 
 @derive(Json)
 @json(open)
+enum StorageVirtualMachinePeerApplication:
+    SNAPMIRROR
+    FILE_COPY
+    LUN_COPY
+    FLEXCACHE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum StorageVirtualMachinePeerFilterName:
+    file_system_id
+    storage_virtual_machine_id
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum StorageVirtualMachinePeerLifecycle:
+    CREATING
+    CREATED
+    DELETING
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum StorageVirtualMachinePeerState:
+    PEERED
+    REJECTED
+    SUSPENDED
+    INITIATED
+    PENDING
+    INITIALIZING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum StorageVirtualMachinePeerUpdateState:
+    PEERED
+    REJECTED
+    SUSPENDED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum StorageVirtualMachineRootVolumeSecurityStyle:
     UNIX
     NTFS
@@ -520,6 +684,14 @@ enum TieringPolicyName:
     AUTO
     ALL
     NONE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum UpdatableSnapmirrorRelationshipState:
+    SNAPMIRRORED
+    PAUSED
+    BROKEN_OFF
     Unknown(str value)
 
 @derive(Json)
@@ -720,6 +892,46 @@ struct CancelDataRepositoryTaskResponse:
     Optional[str] TaskId
 
 @derive(Json)
+struct CloneConfiguration:
+    Optional[str] ParentVolumeId
+    Optional[str] SnapshotId
+
+# no @derive(Json): member(s) Tags: list[Tag], PeerAddresses: list[str], AllowedSvmIds: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ClusterPeer:
+    Optional[str] ResourceARN
+    Optional[str] ClusterPeerId
+    Optional[str] FileSystemId
+    Optional[ClusterPeerLifecycle] Lifecycle
+    Optional[LifecycleTransitionReason] LifecycleTransitionReason
+    Optional[list[Tag]] Tags
+    Optional[list[str]] PeerAddresses
+    Optional[str] PeerClusterName
+    Optional[str] PassphraseSecretArn
+    Optional[AllowedSvmMode] AllowedSvmMode
+    Optional[list[str]] AllowedSvmIds
+    Optional[str] Status
+    Optional[str] UUID
+    Optional[ClusterPeerAuthenticationStatus] AuthenticationStatus
+
+@derive(Json)
+struct ClusterPeerAuthenticationStatus:
+    Optional[str] State
+    Optional[str] InUse
+
+# no @derive(Json): member(s) Values: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ClusterPeerFilter:
+    Optional[str] Name
+    Optional[list[str]] Values
+
+@derive(Json)
+struct ClusterPeerNotFound:
+    Optional[str] Message
+
+@derive(Json)
 struct CompletionReport:
     bool Enabled
     Optional[str] Path
@@ -816,6 +1028,30 @@ struct CreateBackupRequest:
 # (zaplang-io/zap#424).
 struct CreateBackupResponse:
     Optional[Backup] Backup
+
+@derive(Json)
+struct CreateCloneConfiguration:
+    str ParentVolumeId
+    Optional[str] SnapshotId
+
+# no @derive(Json): member(s) PeerAddresses: list[str], AllowedSvmIds: list[str], Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateClusterPeerRequest:
+    Optional[str] ClientRequestToken
+    str FileSystemId
+    list[str] PeerAddresses
+    str PassphraseSecretArn
+    Optional[str] PeerClusterName
+    AllowedSvmMode AllowedSvmMode
+    Optional[list[str]] AllowedSvmIds
+    Optional[list[Tag]] Tags
+
+# no @derive(Json): member(s) ClusterPeer: ClusterPeer not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateClusterPeerResponse:
+    Optional[ClusterPeer] ClusterPeer
 
 # no @derive(Json): member(s) S3: S3DataRepositoryConfiguration, Tags: list[Tag] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1016,6 +1252,12 @@ struct CreateFileSystemWindowsConfiguration:
     Optional[DiskIopsConfiguration] DiskIopsConfiguration
     Optional[WindowsFsrmConfiguration] FsrmConfiguration
 
+@derive(Json)
+struct CreateOntapSnapshotConfiguration:
+    Optional[str] SnapmirrorLabel
+    Optional[DateTime] ExpiryTime
+    Optional[DateTime] SnaplockExpiryTime
+
 # no @derive(Json): member(s) AggregateConfiguration: CreateAggregateConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -1033,6 +1275,7 @@ struct CreateOntapVolumeConfiguration:
     Optional[VolumeStyle] VolumeStyle
     Optional[CreateAggregateConfiguration] AggregateConfiguration
     Optional[int64] SizeInBytes
+    Optional[CreateCloneConfiguration] CloneConfiguration
 
 @derive(Json)
 struct CreateOpenZFSOriginSnapshotConfiguration:
@@ -1063,6 +1306,71 @@ struct CreateSnaplockConfiguration:
     SnaplockType SnaplockType
     Optional[bool] VolumeAppendModeEnabled
 
+@derive(Json)
+struct CreateSnapmirrorDestination:
+    str VolumeId
+
+# no @derive(Json): member(s) RetentionRules: list[SnapmirrorPolicyRetentionRule], Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateSnapmirrorPolicyRequest:
+    Optional[str] ClientRequestToken
+    Optional[str] FileSystemId
+    Optional[str] StorageVirtualMachineId
+    str Name
+    Optional[SnapmirrorPolicySnapshotCopyMode] SnapshotCopyMode
+    Optional[list[SnapmirrorPolicyRetentionRule]] RetentionRules
+    Optional[str] TransferSchedule
+    Optional[bool] NetworkCompressionEnabled
+    Optional[int64] ThrottleInKbps
+    Optional[list[Tag]] Tags
+
+# no @derive(Json): member(s) SnapmirrorPolicy: SnapmirrorPolicy not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateSnapmirrorPolicyResponse:
+    Optional[SnapmirrorPolicy] SnapmirrorPolicy
+
+# no @derive(Json): member(s) Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateSnapmirrorRelationshipRequest:
+    Optional[str] ClientRequestToken
+    CreateSnapmirrorSource Source
+    CreateSnapmirrorDestination Destination
+    Optional[str] PolicyId
+    Optional[str] TransferSchedule
+    Optional[int64] ThrottleInKbps
+    Optional[list[Tag]] Tags
+
+# no @derive(Json): member(s) SnapmirrorRelationship: SnapmirrorRelationship not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateSnapmirrorRelationshipResponse:
+    Optional[SnapmirrorRelationship] SnapmirrorRelationship
+
+@derive(Json)
+struct CreateSnapmirrorSource:
+    str Path
+
+# no @derive(Json): member(s) Schedules: list[SnapshotPolicySchedule], Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateSnapshotPolicyRequest:
+    Optional[str] ClientRequestToken
+    Optional[str] FileSystemId
+    Optional[str] StorageVirtualMachineId
+    str Name
+    Optional[bool] Enabled
+    list[SnapshotPolicySchedule] Schedules
+    Optional[list[Tag]] Tags
+
+# no @derive(Json): member(s) SnapshotPolicy: SnapshotPolicy not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateSnapshotPolicyResponse:
+    Optional[SnapshotPolicy] SnapshotPolicy
+
 # no @derive(Json): member(s) Tags: list[Tag] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -1071,12 +1379,31 @@ struct CreateSnapshotRequest:
     str Name
     str VolumeId
     Optional[list[Tag]] Tags
+    Optional[CreateOntapSnapshotConfiguration] OntapConfiguration
 
 # no @derive(Json): member(s) Snapshot: Snapshot not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CreateSnapshotResponse:
     Optional[Snapshot] Snapshot
+
+# no @derive(Json): member(s) Applications: list[StorageVirtualMachinePeerApplication], Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateStorageVirtualMachinePeerRequest:
+    Optional[str] ClientRequestToken
+    str StorageVirtualMachineId
+    str PeerSvmName
+    Optional[str] PeerClusterName
+    list[StorageVirtualMachinePeerApplication] Applications
+    Optional[str] PeerSvmAlias
+    Optional[list[Tag]] Tags
+
+# no @derive(Json): member(s) StorageVirtualMachinePeer: StorageVirtualMachinePeer not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateStorageVirtualMachinePeerResponse:
+    Optional[StorageVirtualMachinePeer] StorageVirtualMachinePeer
 
 # no @derive(Json): member(s) ActiveDirectoryConfiguration: CreateSvmActiveDirectoryConfiguration, Tags: list[Tag] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1237,6 +1564,16 @@ struct DeleteBackupResponse:
     Optional[BackupLifecycle] Lifecycle
 
 @derive(Json)
+struct DeleteClusterPeerRequest:
+    Optional[str] ClientRequestToken
+    str ClusterPeerId
+
+@derive(Json)
+struct DeleteClusterPeerResponse:
+    Optional[str] ClusterPeerId
+    Optional[ClusterPeerLifecycle] Lifecycle
+
+@derive(Json)
 struct DeleteDataRepositoryAssociationRequest:
     str AssociationId
     Optional[str] ClientRequestToken
@@ -1322,6 +1659,36 @@ struct DeleteFileSystemWindowsResponse:
     Optional[list[Tag]] FinalBackupTags
 
 @derive(Json)
+struct DeleteSnapmirrorPolicyRequest:
+    Optional[str] ClientRequestToken
+    str SnapmirrorPolicyId
+
+@derive(Json)
+struct DeleteSnapmirrorPolicyResponse:
+    Optional[str] SnapmirrorPolicyId
+    Optional[SnapmirrorPolicyLifecycle] Lifecycle
+
+@derive(Json)
+struct DeleteSnapmirrorRelationshipRequest:
+    Optional[str] ClientRequestToken
+    str SnapmirrorRelationshipId
+
+@derive(Json)
+struct DeleteSnapmirrorRelationshipResponse:
+    Optional[str] SnapmirrorRelationshipId
+    Optional[SnapmirrorRelationshipLifecycle] Lifecycle
+
+@derive(Json)
+struct DeleteSnapshotPolicyRequest:
+    Optional[str] ClientRequestToken
+    str SnapshotPolicyId
+
+@derive(Json)
+struct DeleteSnapshotPolicyResponse:
+    Optional[str] SnapshotPolicyId
+    Optional[SnapshotPolicyLifecycle] Lifecycle
+
+@derive(Json)
 struct DeleteSnapshotRequest:
     Optional[str] ClientRequestToken
     str SnapshotId
@@ -1330,6 +1697,16 @@ struct DeleteSnapshotRequest:
 struct DeleteSnapshotResponse:
     Optional[str] SnapshotId
     Optional[SnapshotLifecycle] Lifecycle
+
+@derive(Json)
+struct DeleteStorageVirtualMachinePeerRequest:
+    Optional[str] ClientRequestToken
+    str StorageVirtualMachinePeerId
+
+@derive(Json)
+struct DeleteStorageVirtualMachinePeerResponse:
+    Optional[str] StorageVirtualMachinePeerId
+    Optional[StorageVirtualMachinePeerLifecycle] Lifecycle
 
 @derive(Json)
 struct DeleteStorageVirtualMachineRequest:
@@ -1393,6 +1770,22 @@ struct DescribeBackupsRequest:
 # (zaplang-io/zap#424).
 struct DescribeBackupsResponse:
     Optional[list[Backup]] Backups
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) ClusterPeerIds: list[str], Filters: list[ClusterPeerFilter] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeClusterPeersRequest:
+    Optional[list[str]] ClusterPeerIds
+    Optional[list[ClusterPeerFilter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) ClusterPeers: list[ClusterPeer] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeClusterPeersResponse:
+    Optional[list[ClusterPeer]] ClusterPeers
     Optional[str] NextToken
 
 # no @derive(Json): member(s) AssociationIds: list[str], Filters: list[Filter] not derivable (list/map collections);
@@ -1496,6 +1889,54 @@ struct DescribeSharedVpcConfigurationRequest:
 struct DescribeSharedVpcConfigurationResponse:
     Optional[str] EnableFsxRouteTableUpdatesFromParticipantAccounts
 
+# no @derive(Json): member(s) SnapmirrorPolicyIds: list[str], Filters: list[SnapmirrorPolicyFilter] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeSnapmirrorPoliciesRequest:
+    Optional[list[str]] SnapmirrorPolicyIds
+    Optional[list[SnapmirrorPolicyFilter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) SnapmirrorPolicies: list[SnapmirrorPolicy] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeSnapmirrorPoliciesResponse:
+    Optional[list[SnapmirrorPolicy]] SnapmirrorPolicies
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) SnapmirrorRelationshipIds: list[str], Filters: list[SnapmirrorRelationshipFilter] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeSnapmirrorRelationshipsRequest:
+    Optional[list[str]] SnapmirrorRelationshipIds
+    Optional[list[SnapmirrorRelationshipFilter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) SnapmirrorRelationships: list[SnapmirrorRelationship] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeSnapmirrorRelationshipsResponse:
+    Optional[list[SnapmirrorRelationship]] SnapmirrorRelationships
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) SnapshotPolicyIds: list[str], Filters: list[SnapshotPolicyFilter] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeSnapshotPoliciesRequest:
+    Optional[list[str]] SnapshotPolicyIds
+    Optional[list[SnapshotPolicyFilter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) SnapshotPolicies: list[SnapshotPolicy] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeSnapshotPoliciesResponse:
+    Optional[list[SnapshotPolicy]] SnapshotPolicies
+    Optional[str] NextToken
+
 # no @derive(Json): member(s) SnapshotIds: list[str], Filters: list[SnapshotFilter] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -1511,6 +1952,22 @@ struct DescribeSnapshotsRequest:
 # (zaplang-io/zap#424).
 struct DescribeSnapshotsResponse:
     Optional[list[Snapshot]] Snapshots
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) StorageVirtualMachinePeerIds: list[str], Filters: list[StorageVirtualMachinePeerFilter] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeStorageVirtualMachinePeersRequest:
+    Optional[list[str]] StorageVirtualMachinePeerIds
+    Optional[list[StorageVirtualMachinePeerFilter]] Filters
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) StorageVirtualMachinePeers: list[StorageVirtualMachinePeer] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DescribeStorageVirtualMachinePeersResponse:
+    Optional[list[StorageVirtualMachinePeer]] StorageVirtualMachinePeers
     Optional[str] NextToken
 
 # no @derive(Json): member(s) StorageVirtualMachineIds: list[str], Filters: list[StorageVirtualMachineFilter] not derivable (list/map collections);
@@ -1783,6 +2240,7 @@ struct InvalidSourceKmsKey:
 @derive(Json)
 struct LifecycleTransitionReason:
     Optional[str] Message
+    Optional[OntapError] OntapError
 
 @derive(Json)
 struct ListTagsForResourceRequest:
@@ -1865,6 +2323,11 @@ struct NotServiceResourceError:
     str ResourceARN
     Optional[str] Message
 
+@derive(Json)
+struct OntapError:
+    Optional[str] Message
+    Optional[str] Code
+
 # no @derive(Json): member(s) Endpoints: FileSystemEndpoints, RouteTableIds: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -1891,6 +2354,14 @@ struct OntapFileSystemIdentity:
     Optional[OntapWindowsFileSystemUser] WindowsUser
 
 @derive(Json)
+struct OntapSnapshotConfiguration:
+    Optional[int64] SizeInMegabytes
+    Optional[str] SnapmirrorLabel
+    Optional[DateTime] ExpiryTime
+    Optional[DateTime] SnaplockExpiryTime
+    Optional[str] UUID
+
+@derive(Json)
 struct OntapUnixFileSystemUser:
     str Name
 
@@ -1914,6 +2385,7 @@ struct OntapVolumeConfiguration:
     Optional[VolumeStyle] VolumeStyle
     Optional[AggregateConfiguration] AggregateConfiguration
     Optional[int64] SizeInBytes
+    Optional[CloneConfiguration] CloneConfiguration
 
 @derive(Json)
 struct OntapWindowsFileSystemUser:
@@ -2173,6 +2645,104 @@ struct SnaplockRetentionPeriod:
     RetentionPeriod MinimumRetention
     RetentionPeriod MaximumRetention
 
+@derive(Json)
+struct SnapmirrorDestination:
+    Optional[str] Path
+    Optional[str] VolumeId
+
+@derive(Json)
+struct SnapmirrorExportedSnapshot:
+    Optional[str] SnapshotId
+    Optional[str] SnapshotName
+
+# no @derive(Json): member(s) RetentionRules: list[SnapmirrorPolicyRetentionRule], Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SnapmirrorPolicy:
+    Optional[str] ResourceARN
+    Optional[str] SnapmirrorPolicyId
+    Optional[str] FileSystemId
+    Optional[str] StorageVirtualMachineId
+    Optional[str] Name
+    Optional[SnapmirrorPolicySnapshotCopyMode] SnapshotCopyMode
+    Optional[list[SnapmirrorPolicyRetentionRule]] RetentionRules
+    Optional[str] TransferSchedule
+    Optional[bool] NetworkCompressionEnabled
+    Optional[int64] ThrottleInKbps
+    Optional[SnapmirrorPolicyScope] Scope
+    Optional[SnapmirrorPolicyLifecycle] Lifecycle
+    Optional[str] UUID
+    Optional[LifecycleTransitionReason] LifecycleTransitionReason
+    Optional[list[Tag]] Tags
+
+# no @derive(Json): member(s) Values: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SnapmirrorPolicyFilter:
+    Optional[SnapmirrorPolicyFilterName] Name
+    Optional[list[str]] Values
+
+@derive(Json)
+struct SnapmirrorPolicyNotFound:
+    Optional[str] Message
+
+@derive(Json)
+struct SnapmirrorPolicyRetentionRule:
+    str Label
+    int64 Count
+    Optional[str] CreationSchedule
+
+# no @derive(Json): member(s) Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SnapmirrorRelationship:
+    Optional[str] ResourceARN
+    Optional[str] SnapmirrorRelationshipId
+    Optional[str] FileSystemId
+    Optional[SnapmirrorRelationshipLifecycle] Lifecycle
+    Optional[LifecycleTransitionReason] LifecycleTransitionReason
+    Optional[list[Tag]] Tags
+    Optional[SnapmirrorSource] Source
+    Optional[SnapmirrorDestination] Destination
+    Optional[SnapmirrorRelationshipPolicy] SnapmirrorPolicy
+    Optional[str] TransferSchedule
+    Optional[int64] ThrottleInKbps
+    Optional[SnapmirrorRelationshipState] State
+    Optional[bool] Healthy
+    Optional[str] UnhealthyReason
+    Optional[int64] LagTimeInMinutes
+    Optional[SnapmirrorExportedSnapshot] ExportedSnapshot
+    Optional[SnapmirrorTransferState] TransferState
+    Optional[str] UUID
+
+# no @derive(Json): member(s) Values: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SnapmirrorRelationshipFilter:
+    Optional[SnapmirrorRelationshipFilterName] Name
+    Optional[list[str]] Values
+
+@derive(Json)
+struct SnapmirrorRelationshipNotFound:
+    Optional[str] Message
+
+@derive(Json)
+struct SnapmirrorRelationshipPolicy:
+    Optional[str] PolicyId
+    Optional[str] PolicyName
+
+@derive(Json)
+struct SnapmirrorSource:
+    Optional[str] Path
+
+@derive(Json)
+struct SnapmirrorTransferState:
+    Optional[str] State
+    Optional[str] Type
+    Optional[int64] BytesTransferred
+    Optional[str] Duration
+    Optional[DateTime] EndTime
+
 # no @derive(Json): member(s) Tags: list[Tag], AdministrativeActions: list[AdministrativeAction] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -2183,9 +2753,11 @@ struct Snapshot:
     Optional[str] VolumeId
     Optional[DateTime] CreationTime
     Optional[SnapshotLifecycle] Lifecycle
+    Optional[SnapshotType] SnapshotType
     Optional[LifecycleTransitionReason] LifecycleTransitionReason
     Optional[list[Tag]] Tags
     Optional[list[AdministrativeAction]] AdministrativeActions
+    Optional[OntapSnapshotConfiguration] OntapConfiguration
 
 # no @derive(Json): member(s) Values: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2197,6 +2769,47 @@ struct SnapshotFilter:
 @derive(Json)
 struct SnapshotNotFound:
     Optional[str] Message
+
+# no @derive(Json): member(s) Schedules: list[SnapshotPolicySchedule], Tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SnapshotPolicy:
+    Optional[str] ResourceARN
+    Optional[str] SnapshotPolicyId
+    Optional[str] FileSystemId
+    Optional[str] StorageVirtualMachineId
+    Optional[str] Name
+    Optional[bool] Enabled
+    Optional[list[SnapshotPolicySchedule]] Schedules
+    Optional[SnapshotPolicyScope] Scope
+    Optional[SnapshotPolicyLifecycle] Lifecycle
+    Optional[str] UUID
+    Optional[LifecycleTransitionReason] LifecycleTransitionReason
+    Optional[list[Tag]] Tags
+
+# no @derive(Json): member(s) Values: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SnapshotPolicyFilter:
+    Optional[SnapshotPolicyFilterName] Name
+    Optional[list[str]] Values
+
+@derive(Json)
+struct SnapshotPolicyNotFound:
+    Optional[str] Message
+
+@derive(Json)
+struct SnapshotPolicyRetentionPeriod:
+    SnapshotPolicyRetentionPeriodType Type
+    Optional[int64] Value
+
+@derive(Json)
+struct SnapshotPolicySchedule:
+    str Name
+    int64 Count
+    Optional[str] Prefix
+    Optional[str] SnapmirrorLabel
+    Optional[SnapshotPolicyRetentionPeriod] RetentionPeriod
 
 @derive(Json)
 struct SourceBackupUnavailable:
@@ -2241,6 +2854,35 @@ struct StorageVirtualMachineFilter:
 
 @derive(Json)
 struct StorageVirtualMachineNotFound:
+    Optional[str] Message
+
+# no @derive(Json): member(s) Tags: list[Tag], Applications: list[StorageVirtualMachinePeerApplication] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct StorageVirtualMachinePeer:
+    Optional[str] ResourceARN
+    Optional[str] StorageVirtualMachinePeerId
+    Optional[str] StorageVirtualMachineId
+    Optional[str] FileSystemId
+    Optional[StorageVirtualMachinePeerLifecycle] Lifecycle
+    Optional[LifecycleTransitionReason] LifecycleTransitionReason
+    Optional[list[Tag]] Tags
+    Optional[str] PeerSvmName
+    Optional[str] PeerSvmAlias
+    Optional[str] PeerClusterName
+    Optional[list[StorageVirtualMachinePeerApplication]] Applications
+    Optional[StorageVirtualMachinePeerState] State
+    Optional[str] UUID
+
+# no @derive(Json): member(s) Values: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct StorageVirtualMachinePeerFilter:
+    Optional[StorageVirtualMachinePeerFilterName] Name
+    Optional[list[str]] Values
+
+@derive(Json)
+struct StorageVirtualMachinePeerNotFound:
     Optional[str] Message
 
 # no @derive(Json): member(s) SelfManagedActiveDirectoryConfiguration: SelfManagedActiveDirectoryAttributes not derivable (list/map collections);
@@ -2309,6 +2951,25 @@ struct UntagResourceRequest:
 struct UntagResourceResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
+
+@derive(Json)
+struct UpdateCloneConfiguration:
+    Optional[str] SplitAction
+
+# no @derive(Json): member(s) PeerAddresses: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateClusterPeerRequest:
+    Optional[str] ClientRequestToken
+    str ClusterPeerId
+    Optional[str] PeerClusterName
+    Optional[list[str]] PeerAddresses
+
+# no @derive(Json): member(s) ClusterPeer: ClusterPeer not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateClusterPeerResponse:
+    Optional[ClusterPeer] ClusterPeer
 
 # no @derive(Json): member(s) S3: S3DataRepositoryConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2429,6 +3090,12 @@ struct UpdateFileSystemWindowsConfiguration:
     Optional[WindowsFsrmConfiguration] FsrmConfiguration
 
 @derive(Json)
+struct UpdateOntapSnapshotConfiguration:
+    Optional[str] SnapmirrorLabel
+    Optional[DateTime] ExpiryTime
+    Optional[DateTime] SnaplockExpiryTime
+
+@derive(Json)
 struct UpdateOntapVolumeConfiguration:
     Optional[str] JunctionPath
     Optional[SecurityStyle] SecurityStyle
@@ -2439,6 +3106,7 @@ struct UpdateOntapVolumeConfiguration:
     Optional[bool] CopyTagsToBackups
     Optional[UpdateSnaplockConfiguration] SnaplockConfiguration
     Optional[int64] SizeInBytes
+    Optional[UpdateCloneConfiguration] CloneConfiguration
 
 # no @derive(Json): member(s) NfsExports: list[OpenZFSNfsExport], UserAndGroupQuotas: list[OpenZFSUserOrGroupQuota] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2469,17 +3137,78 @@ struct UpdateSnaplockConfiguration:
     Optional[SnaplockRetentionPeriod] RetentionPeriod
     Optional[bool] VolumeAppendModeEnabled
 
+# no @derive(Json): member(s) RetentionRules: list[SnapmirrorPolicyRetentionRule] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateSnapmirrorPolicyRequest:
+    Optional[str] ClientRequestToken
+    str SnapmirrorPolicyId
+    Optional[list[SnapmirrorPolicyRetentionRule]] RetentionRules
+    Optional[str] TransferSchedule
+    Optional[bool] NetworkCompressionEnabled
+    Optional[int64] ThrottleInKbps
+
+# no @derive(Json): member(s) SnapmirrorPolicy: SnapmirrorPolicy not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateSnapmirrorPolicyResponse:
+    Optional[SnapmirrorPolicy] SnapmirrorPolicy
+
+@derive(Json)
+struct UpdateSnapmirrorRelationshipRequest:
+    Optional[str] ClientRequestToken
+    str SnapmirrorRelationshipId
+    Optional[str] PolicyId
+    Optional[str] TransferSchedule
+    Optional[int64] ThrottleInKbps
+    Optional[UpdatableSnapmirrorRelationshipState] State
+
+# no @derive(Json): member(s) SnapmirrorRelationship: SnapmirrorRelationship not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateSnapmirrorRelationshipResponse:
+    Optional[SnapmirrorRelationship] SnapmirrorRelationship
+
+@derive(Json)
+struct UpdateSnapshotPolicyRequest:
+    Optional[str] ClientRequestToken
+    str SnapshotPolicyId
+    Optional[bool] Enabled
+
+# no @derive(Json): member(s) SnapshotPolicy: SnapshotPolicy not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateSnapshotPolicyResponse:
+    Optional[SnapshotPolicy] SnapshotPolicy
+
 @derive(Json)
 struct UpdateSnapshotRequest:
     Optional[str] ClientRequestToken
-    str Name
+    Optional[str] Name
     str SnapshotId
+    Optional[UpdateOntapSnapshotConfiguration] OntapConfiguration
 
 # no @derive(Json): member(s) Snapshot: Snapshot not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct UpdateSnapshotResponse:
     Optional[Snapshot] Snapshot
+
+# no @derive(Json): member(s) Applications: list[StorageVirtualMachinePeerApplication] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateStorageVirtualMachinePeerRequest:
+    Optional[str] ClientRequestToken
+    str StorageVirtualMachinePeerId
+    Optional[list[StorageVirtualMachinePeerApplication]] Applications
+    Optional[str] PeerSvmAlias
+    Optional[StorageVirtualMachinePeerUpdateState] State
+
+# no @derive(Json): member(s) StorageVirtualMachinePeer: StorageVirtualMachinePeer not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateStorageVirtualMachinePeerResponse:
+    Optional[StorageVirtualMachinePeer] StorageVirtualMachinePeer
 
 # no @derive(Json): member(s) ActiveDirectoryConfiguration: UpdateSvmActiveDirectoryConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2605,6 +3334,7 @@ enum FSxErrorKind:
     BackupNotFound
     BackupRestoring
     BadRequest
+    ClusterPeerNotFound
     DataRepositoryAssociationNotFound
     DataRepositoryTaskEnded
     DataRepositoryTaskExecuting
@@ -2632,9 +3362,13 @@ enum FSxErrorKind:
     ResourceNotFound
     S3AccessPointAttachmentNotFound
     ServiceLimitExceeded
+    SnapmirrorPolicyNotFound
+    SnapmirrorRelationshipNotFound
     SnapshotNotFound
+    SnapshotPolicyNotFound
     SourceBackupUnavailable
     StorageVirtualMachineNotFound
+    StorageVirtualMachinePeerNotFound
     TooManyAccessPoints
     UnsupportedOperation
     VolumeNotFound
@@ -2659,6 +3393,8 @@ def fsx_error_kind(str code) -> FSxErrorKind:
         return FSxErrorKind.BackupRestoring
     if name == "BadRequest":
         return FSxErrorKind.BadRequest
+    if name == "ClusterPeerNotFound":
+        return FSxErrorKind.ClusterPeerNotFound
     if name == "DataRepositoryAssociationNotFound":
         return FSxErrorKind.DataRepositoryAssociationNotFound
     if name == "DataRepositoryTaskEnded":
@@ -2713,12 +3449,20 @@ def fsx_error_kind(str code) -> FSxErrorKind:
         return FSxErrorKind.S3AccessPointAttachmentNotFound
     if name == "ServiceLimitExceeded":
         return FSxErrorKind.ServiceLimitExceeded
+    if name == "SnapmirrorPolicyNotFound":
+        return FSxErrorKind.SnapmirrorPolicyNotFound
+    if name == "SnapmirrorRelationshipNotFound":
+        return FSxErrorKind.SnapmirrorRelationshipNotFound
     if name == "SnapshotNotFound":
         return FSxErrorKind.SnapshotNotFound
+    if name == "SnapshotPolicyNotFound":
+        return FSxErrorKind.SnapshotPolicyNotFound
     if name == "SourceBackupUnavailable":
         return FSxErrorKind.SourceBackupUnavailable
     if name == "StorageVirtualMachineNotFound":
         return FSxErrorKind.StorageVirtualMachineNotFound
+    if name == "StorageVirtualMachinePeerNotFound":
+        return FSxErrorKind.StorageVirtualMachinePeerNotFound
     if name == "TooManyAccessPoints":
         return FSxErrorKind.TooManyAccessPoints
     if name == "UnsupportedOperation":
@@ -2749,6 +3493,8 @@ def fsx_error_name(FSxErrorKind k) -> str:
             return "BackupRestoring"
         case FSxErrorKind.BadRequest:
             return "BadRequest"
+        case FSxErrorKind.ClusterPeerNotFound:
+            return "ClusterPeerNotFound"
         case FSxErrorKind.DataRepositoryAssociationNotFound:
             return "DataRepositoryAssociationNotFound"
         case FSxErrorKind.DataRepositoryTaskEnded:
@@ -2803,12 +3549,20 @@ def fsx_error_name(FSxErrorKind k) -> str:
             return "S3AccessPointAttachmentNotFound"
         case FSxErrorKind.ServiceLimitExceeded:
             return "ServiceLimitExceeded"
+        case FSxErrorKind.SnapmirrorPolicyNotFound:
+            return "SnapmirrorPolicyNotFound"
+        case FSxErrorKind.SnapmirrorRelationshipNotFound:
+            return "SnapmirrorRelationshipNotFound"
         case FSxErrorKind.SnapshotNotFound:
             return "SnapshotNotFound"
+        case FSxErrorKind.SnapshotPolicyNotFound:
+            return "SnapshotPolicyNotFound"
         case FSxErrorKind.SourceBackupUnavailable:
             return "SourceBackupUnavailable"
         case FSxErrorKind.StorageVirtualMachineNotFound:
             return "StorageVirtualMachineNotFound"
+        case FSxErrorKind.StorageVirtualMachinePeerNotFound:
+            return "StorageVirtualMachinePeerNotFound"
         case FSxErrorKind.TooManyAccessPoints:
             return "TooManyAccessPoints"
         case FSxErrorKind.UnsupportedOperation:
@@ -2883,6 +3637,20 @@ def auto_import_policy_to_json(AutoImportPolicy v) -> str:
         for x1 in u0:
             e1.append(x1.to_json())
         parts.append("\"Events\":" + fsx_json_arr(e1))
+    return fsx_json_obj(parts)
+
+# Serialize ClusterPeerFilter to a compact JSON object (declaration order).
+def cluster_peer_filter_to_json(ClusterPeerFilter v) -> str:
+    list[str] parts = []
+    if v.Name.is_some():
+        auto u0 = v.Name.unwrap()
+        parts.append("\"Name\":" + fsx_json_str(u0))
+    if v.Values.is_some():
+        auto u1 = v.Values.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(fsx_json_str(x2))
+        parts.append("\"Values\":" + fsx_json_arr(e2))
     return fsx_json_obj(parts)
 
 # Serialize CopyBackupRequest to a compact JSON object (declaration order).
@@ -2986,6 +3754,36 @@ def create_backup_request_to_json(CreateBackupRequest v) -> str:
     if v.VolumeId.is_some():
         auto u4 = v.VolumeId.unwrap()
         parts.append("\"VolumeId\":" + fsx_json_str(u4))
+    return fsx_json_obj(parts)
+
+# Serialize CreateClusterPeerRequest to a compact JSON object (declaration order).
+def create_cluster_peer_request_to_json(CreateClusterPeerRequest v) -> str:
+    list[str] parts = []
+    if v.ClientRequestToken.is_some():
+        auto u0 = v.ClientRequestToken.unwrap()
+        parts.append("\"ClientRequestToken\":" + fsx_json_str(u0))
+    parts.append("\"FileSystemId\":" + fsx_json_str(v.FileSystemId))
+    list[str] e1 = []
+    for x1 in v.PeerAddresses:
+        e1.append(fsx_json_str(x1))
+    parts.append("\"PeerAddresses\":" + fsx_json_arr(e1))
+    parts.append("\"PassphraseSecretArn\":" + fsx_json_str(v.PassphraseSecretArn))
+    if v.PeerClusterName.is_some():
+        auto u2 = v.PeerClusterName.unwrap()
+        parts.append("\"PeerClusterName\":" + fsx_json_str(u2))
+    parts.append("\"AllowedSvmMode\":" + v.AllowedSvmMode.to_json())
+    if v.AllowedSvmIds.is_some():
+        auto u3 = v.AllowedSvmIds.unwrap()
+        list[str] e4 = []
+        for x4 in u3:
+            e4.append(fsx_json_str(x4))
+        parts.append("\"AllowedSvmIds\":" + fsx_json_arr(e4))
+    if v.Tags.is_some():
+        auto u5 = v.Tags.unwrap()
+        list[str] e6 = []
+        for x6 in u5:
+            e6.append(x6.to_json())
+        parts.append("\"Tags\":" + fsx_json_arr(e6))
     return fsx_json_obj(parts)
 
 # Serialize CreateDataRepositoryAssociationRequest to a compact JSON object (declaration order).
@@ -3423,6 +4221,9 @@ def create_ontap_volume_configuration_to_json(CreateOntapVolumeConfiguration v) 
     if v.SizeInBytes.is_some():
         auto u11 = v.SizeInBytes.unwrap()
         parts.append("\"SizeInBytes\":" + str(u11))
+    if v.CloneConfiguration.is_some():
+        auto u12 = v.CloneConfiguration.unwrap()
+        parts.append("\"CloneConfiguration\":" + u12.to_json())
     return fsx_json_obj(parts)
 
 # Serialize CreateOpenZFSVolumeConfiguration to a compact JSON object (declaration order).
@@ -3464,6 +4265,98 @@ def create_open_zfs_volume_configuration_to_json(CreateOpenZFSVolumeConfiguratio
         parts.append("\"UserAndGroupQuotas\":" + fsx_json_arr(e10))
     return fsx_json_obj(parts)
 
+# Serialize CreateSnapmirrorPolicyRequest to a compact JSON object (declaration order).
+def create_snapmirror_policy_request_to_json(CreateSnapmirrorPolicyRequest v) -> str:
+    list[str] parts = []
+    if v.ClientRequestToken.is_some():
+        auto u0 = v.ClientRequestToken.unwrap()
+        parts.append("\"ClientRequestToken\":" + fsx_json_str(u0))
+    if v.FileSystemId.is_some():
+        auto u1 = v.FileSystemId.unwrap()
+        parts.append("\"FileSystemId\":" + fsx_json_str(u1))
+    if v.StorageVirtualMachineId.is_some():
+        auto u2 = v.StorageVirtualMachineId.unwrap()
+        parts.append("\"StorageVirtualMachineId\":" + fsx_json_str(u2))
+    parts.append("\"Name\":" + fsx_json_str(v.Name))
+    if v.SnapshotCopyMode.is_some():
+        auto u3 = v.SnapshotCopyMode.unwrap()
+        parts.append("\"SnapshotCopyMode\":" + u3.to_json())
+    if v.RetentionRules.is_some():
+        auto u4 = v.RetentionRules.unwrap()
+        list[str] e5 = []
+        for x5 in u4:
+            e5.append(x5.to_json())
+        parts.append("\"RetentionRules\":" + fsx_json_arr(e5))
+    if v.TransferSchedule.is_some():
+        auto u6 = v.TransferSchedule.unwrap()
+        parts.append("\"TransferSchedule\":" + fsx_json_str(u6))
+    if v.NetworkCompressionEnabled.is_some():
+        auto u7 = v.NetworkCompressionEnabled.unwrap()
+        parts.append("\"NetworkCompressionEnabled\":" + json.dumps(JsonValue.Bool(u7)))
+    if v.ThrottleInKbps.is_some():
+        auto u8 = v.ThrottleInKbps.unwrap()
+        parts.append("\"ThrottleInKbps\":" + str(u8))
+    if v.Tags.is_some():
+        auto u9 = v.Tags.unwrap()
+        list[str] e10 = []
+        for x10 in u9:
+            e10.append(x10.to_json())
+        parts.append("\"Tags\":" + fsx_json_arr(e10))
+    return fsx_json_obj(parts)
+
+# Serialize CreateSnapmirrorRelationshipRequest to a compact JSON object (declaration order).
+def create_snapmirror_relationship_request_to_json(CreateSnapmirrorRelationshipRequest v) -> str:
+    list[str] parts = []
+    if v.ClientRequestToken.is_some():
+        auto u0 = v.ClientRequestToken.unwrap()
+        parts.append("\"ClientRequestToken\":" + fsx_json_str(u0))
+    parts.append("\"Source\":" + v.Source.to_json())
+    parts.append("\"Destination\":" + v.Destination.to_json())
+    if v.PolicyId.is_some():
+        auto u1 = v.PolicyId.unwrap()
+        parts.append("\"PolicyId\":" + fsx_json_str(u1))
+    if v.TransferSchedule.is_some():
+        auto u2 = v.TransferSchedule.unwrap()
+        parts.append("\"TransferSchedule\":" + fsx_json_str(u2))
+    if v.ThrottleInKbps.is_some():
+        auto u3 = v.ThrottleInKbps.unwrap()
+        parts.append("\"ThrottleInKbps\":" + str(u3))
+    if v.Tags.is_some():
+        auto u4 = v.Tags.unwrap()
+        list[str] e5 = []
+        for x5 in u4:
+            e5.append(x5.to_json())
+        parts.append("\"Tags\":" + fsx_json_arr(e5))
+    return fsx_json_obj(parts)
+
+# Serialize CreateSnapshotPolicyRequest to a compact JSON object (declaration order).
+def create_snapshot_policy_request_to_json(CreateSnapshotPolicyRequest v) -> str:
+    list[str] parts = []
+    if v.ClientRequestToken.is_some():
+        auto u0 = v.ClientRequestToken.unwrap()
+        parts.append("\"ClientRequestToken\":" + fsx_json_str(u0))
+    if v.FileSystemId.is_some():
+        auto u1 = v.FileSystemId.unwrap()
+        parts.append("\"FileSystemId\":" + fsx_json_str(u1))
+    if v.StorageVirtualMachineId.is_some():
+        auto u2 = v.StorageVirtualMachineId.unwrap()
+        parts.append("\"StorageVirtualMachineId\":" + fsx_json_str(u2))
+    parts.append("\"Name\":" + fsx_json_str(v.Name))
+    if v.Enabled.is_some():
+        auto u3 = v.Enabled.unwrap()
+        parts.append("\"Enabled\":" + json.dumps(JsonValue.Bool(u3)))
+    list[str] e4 = []
+    for x4 in v.Schedules:
+        e4.append(x4.to_json())
+    parts.append("\"Schedules\":" + fsx_json_arr(e4))
+    if v.Tags.is_some():
+        auto u5 = v.Tags.unwrap()
+        list[str] e6 = []
+        for x6 in u5:
+            e6.append(x6.to_json())
+        parts.append("\"Tags\":" + fsx_json_arr(e6))
+    return fsx_json_obj(parts)
+
 # Serialize CreateSnapshotRequest to a compact JSON object (declaration order).
 def create_snapshot_request_to_json(CreateSnapshotRequest v) -> str:
     list[str] parts = []
@@ -3478,6 +4371,35 @@ def create_snapshot_request_to_json(CreateSnapshotRequest v) -> str:
         for x2 in u1:
             e2.append(x2.to_json())
         parts.append("\"Tags\":" + fsx_json_arr(e2))
+    if v.OntapConfiguration.is_some():
+        auto u3 = v.OntapConfiguration.unwrap()
+        parts.append("\"OntapConfiguration\":" + u3.to_json())
+    return fsx_json_obj(parts)
+
+# Serialize CreateStorageVirtualMachinePeerRequest to a compact JSON object (declaration order).
+def create_storage_virtual_machine_peer_request_to_json(CreateStorageVirtualMachinePeerRequest v) -> str:
+    list[str] parts = []
+    if v.ClientRequestToken.is_some():
+        auto u0 = v.ClientRequestToken.unwrap()
+        parts.append("\"ClientRequestToken\":" + fsx_json_str(u0))
+    parts.append("\"StorageVirtualMachineId\":" + fsx_json_str(v.StorageVirtualMachineId))
+    parts.append("\"PeerSvmName\":" + fsx_json_str(v.PeerSvmName))
+    if v.PeerClusterName.is_some():
+        auto u1 = v.PeerClusterName.unwrap()
+        parts.append("\"PeerClusterName\":" + fsx_json_str(u1))
+    list[str] e2 = []
+    for x2 in v.Applications:
+        e2.append(x2.to_json())
+    parts.append("\"Applications\":" + fsx_json_arr(e2))
+    if v.PeerSvmAlias.is_some():
+        auto u3 = v.PeerSvmAlias.unwrap()
+        parts.append("\"PeerSvmAlias\":" + fsx_json_str(u3))
+    if v.Tags.is_some():
+        auto u4 = v.Tags.unwrap()
+        list[str] e5 = []
+        for x5 in u4:
+            e5.append(x5.to_json())
+        parts.append("\"Tags\":" + fsx_json_arr(e5))
     return fsx_json_obj(parts)
 
 # Serialize CreateStorageVirtualMachineRequest to a compact JSON object (declaration order).
@@ -3701,6 +4623,29 @@ def describe_backups_request_to_json(DescribeBackupsRequest v) -> str:
         parts.append("\"NextToken\":" + fsx_json_str(u5))
     return fsx_json_obj(parts)
 
+# Serialize DescribeClusterPeersRequest to a compact JSON object (declaration order).
+def describe_cluster_peers_request_to_json(DescribeClusterPeersRequest v) -> str:
+    list[str] parts = []
+    if v.ClusterPeerIds.is_some():
+        auto u0 = v.ClusterPeerIds.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(fsx_json_str(x1))
+        parts.append("\"ClusterPeerIds\":" + fsx_json_arr(e1))
+    if v.Filters.is_some():
+        auto u2 = v.Filters.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(cluster_peer_filter_to_json(x3))
+        parts.append("\"Filters\":" + fsx_json_arr(e3))
+    if v.MaxResults.is_some():
+        auto u4 = v.MaxResults.unwrap()
+        parts.append("\"MaxResults\":" + str(u4))
+    if v.NextToken.is_some():
+        auto u5 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + fsx_json_str(u5))
+    return fsx_json_obj(parts)
+
 # Serialize DescribeDataRepositoryAssociationsRequest to a compact JSON object (declaration order).
 def describe_data_repository_associations_request_to_json(DescribeDataRepositoryAssociationsRequest v) -> str:
     list[str] parts = []
@@ -3804,6 +4749,75 @@ def describe_s3_access_point_attachments_request_to_json(DescribeS3AccessPointAt
         parts.append("\"NextToken\":" + fsx_json_str(u5))
     return fsx_json_obj(parts)
 
+# Serialize DescribeSnapmirrorPoliciesRequest to a compact JSON object (declaration order).
+def describe_snapmirror_policies_request_to_json(DescribeSnapmirrorPoliciesRequest v) -> str:
+    list[str] parts = []
+    if v.SnapmirrorPolicyIds.is_some():
+        auto u0 = v.SnapmirrorPolicyIds.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(fsx_json_str(x1))
+        parts.append("\"SnapmirrorPolicyIds\":" + fsx_json_arr(e1))
+    if v.Filters.is_some():
+        auto u2 = v.Filters.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(snapmirror_policy_filter_to_json(x3))
+        parts.append("\"Filters\":" + fsx_json_arr(e3))
+    if v.MaxResults.is_some():
+        auto u4 = v.MaxResults.unwrap()
+        parts.append("\"MaxResults\":" + str(u4))
+    if v.NextToken.is_some():
+        auto u5 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + fsx_json_str(u5))
+    return fsx_json_obj(parts)
+
+# Serialize DescribeSnapmirrorRelationshipsRequest to a compact JSON object (declaration order).
+def describe_snapmirror_relationships_request_to_json(DescribeSnapmirrorRelationshipsRequest v) -> str:
+    list[str] parts = []
+    if v.SnapmirrorRelationshipIds.is_some():
+        auto u0 = v.SnapmirrorRelationshipIds.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(fsx_json_str(x1))
+        parts.append("\"SnapmirrorRelationshipIds\":" + fsx_json_arr(e1))
+    if v.Filters.is_some():
+        auto u2 = v.Filters.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(snapmirror_relationship_filter_to_json(x3))
+        parts.append("\"Filters\":" + fsx_json_arr(e3))
+    if v.MaxResults.is_some():
+        auto u4 = v.MaxResults.unwrap()
+        parts.append("\"MaxResults\":" + str(u4))
+    if v.NextToken.is_some():
+        auto u5 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + fsx_json_str(u5))
+    return fsx_json_obj(parts)
+
+# Serialize DescribeSnapshotPoliciesRequest to a compact JSON object (declaration order).
+def describe_snapshot_policies_request_to_json(DescribeSnapshotPoliciesRequest v) -> str:
+    list[str] parts = []
+    if v.SnapshotPolicyIds.is_some():
+        auto u0 = v.SnapshotPolicyIds.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(fsx_json_str(x1))
+        parts.append("\"SnapshotPolicyIds\":" + fsx_json_arr(e1))
+    if v.Filters.is_some():
+        auto u2 = v.Filters.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(snapshot_policy_filter_to_json(x3))
+        parts.append("\"Filters\":" + fsx_json_arr(e3))
+    if v.MaxResults.is_some():
+        auto u4 = v.MaxResults.unwrap()
+        parts.append("\"MaxResults\":" + str(u4))
+    if v.NextToken.is_some():
+        auto u5 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + fsx_json_str(u5))
+    return fsx_json_obj(parts)
+
 # Serialize DescribeSnapshotsRequest to a compact JSON object (declaration order).
 def describe_snapshots_request_to_json(DescribeSnapshotsRequest v) -> str:
     list[str] parts = []
@@ -3828,6 +4842,29 @@ def describe_snapshots_request_to_json(DescribeSnapshotsRequest v) -> str:
     if v.IncludeShared.is_some():
         auto u6 = v.IncludeShared.unwrap()
         parts.append("\"IncludeShared\":" + json.dumps(JsonValue.Bool(u6)))
+    return fsx_json_obj(parts)
+
+# Serialize DescribeStorageVirtualMachinePeersRequest to a compact JSON object (declaration order).
+def describe_storage_virtual_machine_peers_request_to_json(DescribeStorageVirtualMachinePeersRequest v) -> str:
+    list[str] parts = []
+    if v.StorageVirtualMachinePeerIds.is_some():
+        auto u0 = v.StorageVirtualMachinePeerIds.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(fsx_json_str(x1))
+        parts.append("\"StorageVirtualMachinePeerIds\":" + fsx_json_arr(e1))
+    if v.Filters.is_some():
+        auto u2 = v.Filters.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(storage_virtual_machine_peer_filter_to_json(x3))
+        parts.append("\"Filters\":" + fsx_json_arr(e3))
+    if v.MaxResults.is_some():
+        auto u4 = v.MaxResults.unwrap()
+        parts.append("\"MaxResults\":" + str(u4))
+    if v.NextToken.is_some():
+        auto u5 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + fsx_json_str(u5))
     return fsx_json_obj(parts)
 
 # Serialize DescribeStorageVirtualMachinesRequest to a compact JSON object (declaration order).
@@ -4110,8 +5147,50 @@ def self_managed_active_directory_configuration_updates_to_json(SelfManagedActiv
         parts.append("\"DomainJoinServiceAccountSecret\":" + fsx_json_str(u7))
     return fsx_json_obj(parts)
 
+# Serialize SnapmirrorPolicyFilter to a compact JSON object (declaration order).
+def snapmirror_policy_filter_to_json(SnapmirrorPolicyFilter v) -> str:
+    list[str] parts = []
+    if v.Name.is_some():
+        auto u0 = v.Name.unwrap()
+        parts.append("\"Name\":" + u0.to_json())
+    if v.Values.is_some():
+        auto u1 = v.Values.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(fsx_json_str(x2))
+        parts.append("\"Values\":" + fsx_json_arr(e2))
+    return fsx_json_obj(parts)
+
+# Serialize SnapmirrorRelationshipFilter to a compact JSON object (declaration order).
+def snapmirror_relationship_filter_to_json(SnapmirrorRelationshipFilter v) -> str:
+    list[str] parts = []
+    if v.Name.is_some():
+        auto u0 = v.Name.unwrap()
+        parts.append("\"Name\":" + u0.to_json())
+    if v.Values.is_some():
+        auto u1 = v.Values.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(fsx_json_str(x2))
+        parts.append("\"Values\":" + fsx_json_arr(e2))
+    return fsx_json_obj(parts)
+
 # Serialize SnapshotFilter to a compact JSON object (declaration order).
 def snapshot_filter_to_json(SnapshotFilter v) -> str:
+    list[str] parts = []
+    if v.Name.is_some():
+        auto u0 = v.Name.unwrap()
+        parts.append("\"Name\":" + u0.to_json())
+    if v.Values.is_some():
+        auto u1 = v.Values.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(fsx_json_str(x2))
+        parts.append("\"Values\":" + fsx_json_arr(e2))
+    return fsx_json_obj(parts)
+
+# Serialize SnapshotPolicyFilter to a compact JSON object (declaration order).
+def snapshot_policy_filter_to_json(SnapshotPolicyFilter v) -> str:
     list[str] parts = []
     if v.Name.is_some():
         auto u0 = v.Name.unwrap()
@@ -4138,6 +5217,20 @@ def storage_virtual_machine_filter_to_json(StorageVirtualMachineFilter v) -> str
         parts.append("\"Values\":" + fsx_json_arr(e2))
     return fsx_json_obj(parts)
 
+# Serialize StorageVirtualMachinePeerFilter to a compact JSON object (declaration order).
+def storage_virtual_machine_peer_filter_to_json(StorageVirtualMachinePeerFilter v) -> str:
+    list[str] parts = []
+    if v.Name.is_some():
+        auto u0 = v.Name.unwrap()
+        parts.append("\"Name\":" + u0.to_json())
+    if v.Values.is_some():
+        auto u1 = v.Values.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(fsx_json_str(x2))
+        parts.append("\"Values\":" + fsx_json_arr(e2))
+    return fsx_json_obj(parts)
+
 # Serialize TagResourceRequest to a compact JSON object (declaration order).
 def tag_resource_request_to_json(TagResourceRequest v) -> str:
     list[str] parts = []
@@ -4156,6 +5249,24 @@ def untag_resource_request_to_json(UntagResourceRequest v) -> str:
     for x0 in v.TagKeys:
         e0.append(fsx_json_str(x0))
     parts.append("\"TagKeys\":" + fsx_json_arr(e0))
+    return fsx_json_obj(parts)
+
+# Serialize UpdateClusterPeerRequest to a compact JSON object (declaration order).
+def update_cluster_peer_request_to_json(UpdateClusterPeerRequest v) -> str:
+    list[str] parts = []
+    if v.ClientRequestToken.is_some():
+        auto u0 = v.ClientRequestToken.unwrap()
+        parts.append("\"ClientRequestToken\":" + fsx_json_str(u0))
+    parts.append("\"ClusterPeerId\":" + fsx_json_str(v.ClusterPeerId))
+    if v.PeerClusterName.is_some():
+        auto u1 = v.PeerClusterName.unwrap()
+        parts.append("\"PeerClusterName\":" + fsx_json_str(u1))
+    if v.PeerAddresses.is_some():
+        auto u2 = v.PeerAddresses.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(fsx_json_str(x3))
+        parts.append("\"PeerAddresses\":" + fsx_json_arr(e3))
     return fsx_json_obj(parts)
 
 # Serialize UpdateDataRepositoryAssociationRequest to a compact JSON object (declaration order).
@@ -4393,6 +5504,51 @@ def update_open_zfs_volume_configuration_to_json(UpdateOpenZFSVolumeConfiguratio
         parts.append("\"ReadOnly\":" + json.dumps(JsonValue.Bool(u8)))
     return fsx_json_obj(parts)
 
+# Serialize UpdateSnapmirrorPolicyRequest to a compact JSON object (declaration order).
+def update_snapmirror_policy_request_to_json(UpdateSnapmirrorPolicyRequest v) -> str:
+    list[str] parts = []
+    if v.ClientRequestToken.is_some():
+        auto u0 = v.ClientRequestToken.unwrap()
+        parts.append("\"ClientRequestToken\":" + fsx_json_str(u0))
+    parts.append("\"SnapmirrorPolicyId\":" + fsx_json_str(v.SnapmirrorPolicyId))
+    if v.RetentionRules.is_some():
+        auto u1 = v.RetentionRules.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(x2.to_json())
+        parts.append("\"RetentionRules\":" + fsx_json_arr(e2))
+    if v.TransferSchedule.is_some():
+        auto u3 = v.TransferSchedule.unwrap()
+        parts.append("\"TransferSchedule\":" + fsx_json_str(u3))
+    if v.NetworkCompressionEnabled.is_some():
+        auto u4 = v.NetworkCompressionEnabled.unwrap()
+        parts.append("\"NetworkCompressionEnabled\":" + json.dumps(JsonValue.Bool(u4)))
+    if v.ThrottleInKbps.is_some():
+        auto u5 = v.ThrottleInKbps.unwrap()
+        parts.append("\"ThrottleInKbps\":" + str(u5))
+    return fsx_json_obj(parts)
+
+# Serialize UpdateStorageVirtualMachinePeerRequest to a compact JSON object (declaration order).
+def update_storage_virtual_machine_peer_request_to_json(UpdateStorageVirtualMachinePeerRequest v) -> str:
+    list[str] parts = []
+    if v.ClientRequestToken.is_some():
+        auto u0 = v.ClientRequestToken.unwrap()
+        parts.append("\"ClientRequestToken\":" + fsx_json_str(u0))
+    parts.append("\"StorageVirtualMachinePeerId\":" + fsx_json_str(v.StorageVirtualMachinePeerId))
+    if v.Applications.is_some():
+        auto u1 = v.Applications.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(x2.to_json())
+        parts.append("\"Applications\":" + fsx_json_arr(e2))
+    if v.PeerSvmAlias.is_some():
+        auto u3 = v.PeerSvmAlias.unwrap()
+        parts.append("\"PeerSvmAlias\":" + fsx_json_str(u3))
+    if v.State.is_some():
+        auto u4 = v.State.unwrap()
+        parts.append("\"State\":" + u4.to_json())
+    return fsx_json_obj(parts)
+
 # Serialize UpdateStorageVirtualMachineRequest to a compact JSON object (declaration order).
 def update_storage_virtual_machine_request_to_json(UpdateStorageVirtualMachineRequest v) -> str:
     list[str] parts = []
@@ -4492,6 +5648,12 @@ struct FSxClient:
         auto body = create_backup_request_to_json(input)
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "CreateBackup", body)
 
+    # CreateClusterPeer
+    # errors: BadRequest, FileSystemNotFound, IncompatibleParameterError, InternalServerError, ServiceLimitExceeded, UnsupportedOperation
+    def create_cluster_peer(self, CreateClusterPeerRequest input) -> str:
+        auto body = create_cluster_peer_request_to_json(input)
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "CreateClusterPeer", body)
+
     # CreateDataRepositoryAssociation
     # errors: BadRequest, FileSystemNotFound, IncompatibleParameterError, InternalServerError, ServiceLimitExceeded, UnsupportedOperation
     def create_data_repository_association(self, CreateDataRepositoryAssociationRequest input) -> str:
@@ -4522,11 +5684,29 @@ struct FSxClient:
         auto body = create_file_system_from_backup_request_to_json(input)
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "CreateFileSystemFromBackup", body)
 
+    # CreateSnapmirrorPolicy
+    # errors: BadRequest, FileSystemNotFound, IncompatibleParameterError, InternalServerError, ServiceLimitExceeded, StorageVirtualMachineNotFound
+    def create_snapmirror_policy(self, CreateSnapmirrorPolicyRequest input) -> str:
+        auto body = create_snapmirror_policy_request_to_json(input)
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "CreateSnapmirrorPolicy", body)
+
+    # CreateSnapmirrorRelationship
+    # errors: BadRequest, IncompatibleParameterError, InternalServerError, ServiceLimitExceeded, UnsupportedOperation, VolumeNotFound
+    def create_snapmirror_relationship(self, CreateSnapmirrorRelationshipRequest input) -> str:
+        auto body = create_snapmirror_relationship_request_to_json(input)
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "CreateSnapmirrorRelationship", body)
+
     # CreateSnapshot
-    # errors: BadRequest, InternalServerError, ServiceLimitExceeded, VolumeNotFound
+    # errors: BadRequest, IncompatibleParameterError, InternalServerError, ServiceLimitExceeded, VolumeNotFound
     def create_snapshot(self, CreateSnapshotRequest input) -> str:
         auto body = create_snapshot_request_to_json(input)
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "CreateSnapshot", body)
+
+    # CreateSnapshotPolicy
+    # errors: BadRequest, FileSystemNotFound, IncompatibleParameterError, InternalServerError, ServiceLimitExceeded, StorageVirtualMachineNotFound
+    def create_snapshot_policy(self, CreateSnapshotPolicyRequest input) -> str:
+        auto body = create_snapshot_policy_request_to_json(input)
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "CreateSnapshotPolicy", body)
 
     # CreateStorageVirtualMachine
     # errors: ActiveDirectoryError, BadRequest, FileSystemNotFound, IncompatibleParameterError, InternalServerError, ServiceLimitExceeded, UnsupportedOperation
@@ -4534,8 +5714,14 @@ struct FSxClient:
         auto body = create_storage_virtual_machine_request_to_json(input)
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "CreateStorageVirtualMachine", body)
 
+    # CreateStorageVirtualMachinePeer
+    # errors: BadRequest, IncompatibleParameterError, InternalServerError, ServiceLimitExceeded, StorageVirtualMachineNotFound, UnsupportedOperation
+    def create_storage_virtual_machine_peer(self, CreateStorageVirtualMachinePeerRequest input) -> str:
+        auto body = create_storage_virtual_machine_peer_request_to_json(input)
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "CreateStorageVirtualMachinePeer", body)
+
     # CreateVolume
-    # errors: BadRequest, FileSystemNotFound, IncompatibleParameterError, InternalServerError, MissingVolumeConfiguration, ServiceLimitExceeded, StorageVirtualMachineNotFound, UnsupportedOperation
+    # errors: BadRequest, FileSystemNotFound, IncompatibleParameterError, InternalServerError, MissingVolumeConfiguration, ServiceLimitExceeded, StorageVirtualMachineNotFound, UnsupportedOperation, VolumeNotFound
     def create_volume(self, CreateVolumeRequest input) -> str:
         auto body = create_volume_request_to_json(input)
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "CreateVolume", body)
@@ -4551,6 +5737,12 @@ struct FSxClient:
     def delete_backup(self, DeleteBackupRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DeleteBackup", body)
+
+    # DeleteClusterPeer
+    # errors: BadRequest, ClusterPeerNotFound, IncompatibleParameterError, InternalServerError
+    def delete_cluster_peer(self, DeleteClusterPeerRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DeleteClusterPeer", body)
 
     # DeleteDataRepositoryAssociation
     # errors: BadRequest, DataRepositoryAssociationNotFound, IncompatibleParameterError, InternalServerError, ServiceLimitExceeded
@@ -4570,17 +5762,41 @@ struct FSxClient:
         auto body = delete_file_system_request_to_json(input)
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DeleteFileSystem", body)
 
+    # DeleteSnapmirrorPolicy
+    # errors: BadRequest, IncompatibleParameterError, InternalServerError, SnapmirrorPolicyNotFound
+    def delete_snapmirror_policy(self, DeleteSnapmirrorPolicyRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DeleteSnapmirrorPolicy", body)
+
+    # DeleteSnapmirrorRelationship
+    # errors: BadRequest, IncompatibleParameterError, InternalServerError, SnapmirrorRelationshipNotFound
+    def delete_snapmirror_relationship(self, DeleteSnapmirrorRelationshipRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DeleteSnapmirrorRelationship", body)
+
     # DeleteSnapshot
-    # errors: BadRequest, InternalServerError, SnapshotNotFound
+    # errors: BadRequest, IncompatibleParameterError, InternalServerError, SnapshotNotFound
     def delete_snapshot(self, DeleteSnapshotRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DeleteSnapshot", body)
+
+    # DeleteSnapshotPolicy
+    # errors: BadRequest, IncompatibleParameterError, InternalServerError, SnapshotPolicyNotFound
+    def delete_snapshot_policy(self, DeleteSnapshotPolicyRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DeleteSnapshotPolicy", body)
 
     # DeleteStorageVirtualMachine
     # errors: BadRequest, IncompatibleParameterError, InternalServerError, StorageVirtualMachineNotFound
     def delete_storage_virtual_machine(self, DeleteStorageVirtualMachineRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DeleteStorageVirtualMachine", body)
+
+    # DeleteStorageVirtualMachinePeer
+    # errors: BadRequest, IncompatibleParameterError, InternalServerError, StorageVirtualMachinePeerNotFound
+    def delete_storage_virtual_machine_peer(self, DeleteStorageVirtualMachinePeerRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DeleteStorageVirtualMachinePeer", body)
 
     # DeleteVolume
     # errors: BadRequest, IncompatibleParameterError, InternalServerError, ServiceLimitExceeded, VolumeNotFound
@@ -4593,6 +5809,12 @@ struct FSxClient:
     def describe_backups(self, DescribeBackupsRequest input) -> str:
         auto body = describe_backups_request_to_json(input)
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DescribeBackups", body)
+
+    # DescribeClusterPeers
+    # errors: BadRequest, ClusterPeerNotFound, FileSystemNotFound, InternalServerError
+    def describe_cluster_peers(self, DescribeClusterPeersRequest input) -> str:
+        auto body = describe_cluster_peers_request_to_json(input)
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DescribeClusterPeers", body)
 
     # DescribeDataRepositoryAssociations
     # errors: BadRequest, DataRepositoryAssociationNotFound, FileSystemNotFound, InternalServerError, InvalidDataRepositoryType
@@ -4636,11 +5858,35 @@ struct FSxClient:
         auto body = "{}"
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DescribeSharedVpcConfiguration", body)
 
+    # DescribeSnapmirrorPolicies
+    # errors: BadRequest, InternalServerError, SnapmirrorPolicyNotFound
+    def describe_snapmirror_policies(self, DescribeSnapmirrorPoliciesRequest input) -> str:
+        auto body = describe_snapmirror_policies_request_to_json(input)
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DescribeSnapmirrorPolicies", body)
+
+    # DescribeSnapmirrorRelationships
+    # errors: BadRequest, InternalServerError, SnapmirrorRelationshipNotFound, VolumeNotFound
+    def describe_snapmirror_relationships(self, DescribeSnapmirrorRelationshipsRequest input) -> str:
+        auto body = describe_snapmirror_relationships_request_to_json(input)
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DescribeSnapmirrorRelationships", body)
+
+    # DescribeSnapshotPolicies
+    # errors: BadRequest, InternalServerError, SnapshotPolicyNotFound
+    def describe_snapshot_policies(self, DescribeSnapshotPoliciesRequest input) -> str:
+        auto body = describe_snapshot_policies_request_to_json(input)
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DescribeSnapshotPolicies", body)
+
     # DescribeSnapshots
     # errors: BadRequest, InternalServerError, SnapshotNotFound
     def describe_snapshots(self, DescribeSnapshotsRequest input) -> str:
         auto body = describe_snapshots_request_to_json(input)
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DescribeSnapshots", body)
+
+    # DescribeStorageVirtualMachinePeers
+    # errors: BadRequest, FileSystemNotFound, InternalServerError, StorageVirtualMachineNotFound, StorageVirtualMachinePeerNotFound
+    def describe_storage_virtual_machine_peers(self, DescribeStorageVirtualMachinePeersRequest input) -> str:
+        auto body = describe_storage_virtual_machine_peers_request_to_json(input)
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DescribeStorageVirtualMachinePeers", body)
 
     # DescribeStorageVirtualMachines
     # errors: BadRequest, InternalServerError, StorageVirtualMachineNotFound
@@ -4702,6 +5948,12 @@ struct FSxClient:
         auto body = untag_resource_request_to_json(input)
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "UntagResource", body)
 
+    # UpdateClusterPeer
+    # errors: BadRequest, ClusterPeerNotFound, IncompatibleParameterError, InternalServerError
+    def update_cluster_peer(self, UpdateClusterPeerRequest input) -> str:
+        auto body = update_cluster_peer_request_to_json(input)
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "UpdateClusterPeer", body)
+
     # UpdateDataRepositoryAssociation
     # errors: BadRequest, DataRepositoryAssociationNotFound, IncompatibleParameterError, InternalServerError, ServiceLimitExceeded
     def update_data_repository_association(self, UpdateDataRepositoryAssociationRequest input) -> str:
@@ -4726,17 +5978,41 @@ struct FSxClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "UpdateSharedVpcConfiguration", body)
 
+    # UpdateSnapmirrorPolicy
+    # errors: BadRequest, IncompatibleParameterError, InternalServerError, SnapmirrorPolicyNotFound
+    def update_snapmirror_policy(self, UpdateSnapmirrorPolicyRequest input) -> str:
+        auto body = update_snapmirror_policy_request_to_json(input)
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "UpdateSnapmirrorPolicy", body)
+
+    # UpdateSnapmirrorRelationship
+    # errors: BadRequest, IncompatibleParameterError, InternalServerError, SnapmirrorRelationshipNotFound
+    def update_snapmirror_relationship(self, UpdateSnapmirrorRelationshipRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "UpdateSnapmirrorRelationship", body)
+
     # UpdateSnapshot
-    # errors: BadRequest, InternalServerError, SnapshotNotFound
+    # errors: BadRequest, IncompatibleParameterError, InternalServerError, SnapshotNotFound
     def update_snapshot(self, UpdateSnapshotRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "UpdateSnapshot", body)
+
+    # UpdateSnapshotPolicy
+    # errors: BadRequest, IncompatibleParameterError, InternalServerError, SnapshotPolicyNotFound
+    def update_snapshot_policy(self, UpdateSnapshotPolicyRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "UpdateSnapshotPolicy", body)
 
     # UpdateStorageVirtualMachine
     # errors: BadRequest, IncompatibleParameterError, InternalServerError, StorageVirtualMachineNotFound, UnsupportedOperation
     def update_storage_virtual_machine(self, UpdateStorageVirtualMachineRequest input) -> str:
         auto body = update_storage_virtual_machine_request_to_json(input)
         return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "UpdateStorageVirtualMachine", body)
+
+    # UpdateStorageVirtualMachinePeer
+    # errors: BadRequest, IncompatibleParameterError, InternalServerError, StorageVirtualMachinePeerNotFound
+    def update_storage_virtual_machine_peer(self, UpdateStorageVirtualMachinePeerRequest input) -> str:
+        auto body = update_storage_virtual_machine_peer_request_to_json(input)
+        return awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "UpdateStorageVirtualMachinePeer", body)
 
     # UpdateVolume
     # errors: BadRequest, IncompatibleParameterError, InternalServerError, MissingVolumeConfiguration, VolumeNotFound
@@ -4751,6 +6027,20 @@ struct FSxClient:
         while True:
             auto body = describe_backups_request_to_json(input)
             auto raw = awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DescribeBackups", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for DescribeClusterPeers — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: ClusterPeers).
+    def paginate_describe_cluster_peers(self, DescribeClusterPeersRequest input):
+        auto host = endpoints.regional_host(fsx_protocol().service, self.region)
+        while True:
+            auto body = describe_cluster_peers_request_to_json(input)
+            auto raw = awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DescribeClusterPeers", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")
@@ -4786,6 +6076,48 @@ struct FSxClient:
                 break
             input.NextToken = Optional.Some(np.token)
 
+    # Paginator for DescribeSnapmirrorPolicies — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: SnapmirrorPolicies).
+    def paginate_describe_snapmirror_policies(self, DescribeSnapmirrorPoliciesRequest input):
+        auto host = endpoints.regional_host(fsx_protocol().service, self.region)
+        while True:
+            auto body = describe_snapmirror_policies_request_to_json(input)
+            auto raw = awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DescribeSnapmirrorPolicies", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for DescribeSnapmirrorRelationships — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: SnapmirrorRelationships).
+    def paginate_describe_snapmirror_relationships(self, DescribeSnapmirrorRelationshipsRequest input):
+        auto host = endpoints.regional_host(fsx_protocol().service, self.region)
+        while True:
+            auto body = describe_snapmirror_relationships_request_to_json(input)
+            auto raw = awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DescribeSnapmirrorRelationships", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for DescribeSnapshotPolicies — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: SnapshotPolicies).
+    def paginate_describe_snapshot_policies(self, DescribeSnapshotPoliciesRequest input):
+        auto host = endpoints.regional_host(fsx_protocol().service, self.region)
+        while True:
+            auto body = describe_snapshot_policies_request_to_json(input)
+            auto raw = awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DescribeSnapshotPolicies", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
     # Paginator for DescribeSnapshots — yields each Response page, threading the
     # NextToken -> NextToken continuation token until the output token is absent (result key: Snapshots).
     def paginate_describe_snapshots(self, DescribeSnapshotsRequest input):
@@ -4793,6 +6125,20 @@ struct FSxClient:
         while True:
             auto body = describe_snapshots_request_to_json(input)
             auto raw = awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DescribeSnapshots", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for DescribeStorageVirtualMachinePeers — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: StorageVirtualMachinePeers).
+    def paginate_describe_storage_virtual_machine_peers(self, DescribeStorageVirtualMachinePeersRequest input):
+        auto host = endpoints.regional_host(fsx_protocol().service, self.region)
+        while True:
+            auto body = describe_storage_virtual_machine_peers_request_to_json(input)
+            auto raw = awsjson.awsjson_request_now(fsx_protocol(), self.creds, self.region, "DescribeStorageVirtualMachinePeers", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")

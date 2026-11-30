@@ -17,7 +17,7 @@
 #
 # Coverage (rest-json): 24 operations — 24 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   78 structs (55 @derive(Json)), 7 enums, 12 error variants.
+#   78 structs (54 @derive(Json)), 9 enums, 12 error variants.
 #   6 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -44,11 +44,25 @@ def lambda__service() -> str:
 
 @derive(Json)
 @json(open)
+enum Architecture:
+    ARM_64
+    X86_64
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum BuildState:
     PENDING
     IN_PROGRESS
     SUCCESSFUL
     FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum Chipset:
+    GRAVITON
+    INTEL
     Unknown(str value)
 
 @derive(Json)
@@ -63,6 +77,7 @@ enum HookState:
 enum ManagedMicrovmImageVersionStatus:
     AVAILABLE
     DEPRECATED
+    RECALLED
     Unknown(str value)
 
 @derive(Json)
@@ -132,7 +147,7 @@ struct ConflictException:
 
 @derive(Json)
 struct CpuConfiguration:
-    str architecture
+    Architecture architecture
 
 # rest-json request for CreateMicrovmAuthTokenRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -162,6 +177,7 @@ struct CreateMicrovmImageRequest:
     Optional[list[str]] additionalOsCapabilities
     Optional[Hooks] hooks
     Optional[dict[str, str]] environmentVariables
+    Optional[str] kmsKeyIdentifier
     str name
     Optional[dict[str, str]] tags
     Optional[str] clientToken
@@ -188,6 +204,7 @@ struct CreateMicrovmImageResponse:
     Optional[list[str]] additionalOsCapabilities
     Optional[Hooks] hooks
     Optional[dict[str, str]] environmentVariables
+    Optional[str] kmsKeyIdentifier
     Optional[dict[str, str]] tags
     Optional[DateTime] updatedAt
     str imageVersion
@@ -239,8 +256,8 @@ struct GetMicrovmImageBuildOutput:
     str imageVersion
     str buildId
     BuildState buildState
-    str architecture
-    str chipset
+    Architecture architecture
+    Chipset chipset
     str chipsetGeneration
     Optional[str] stateReason
     DateTime createdAt
@@ -286,6 +303,7 @@ struct GetMicrovmImageVersionOutput:
     Optional[list[str]] additionalOsCapabilities
     Optional[Hooks] hooks
     Optional[dict[str, str]] environmentVariables
+    Optional[str] kmsKeyIdentifier
     str imageArn
     str imageVersion
     MicrovmImageVersionState state
@@ -315,6 +333,7 @@ struct GetMicrovmResponse:
     DateTime startedAt
     Optional[DateTime] terminatedAt
     Optional[str] stateReason
+    Optional[str] kmsKeyIdentifier
     Optional[list[str]] ingressNetworkConnectors
     Optional[list[str]] egressNetworkConnectors
 
@@ -378,7 +397,9 @@ struct ListMicrovmImageBuildsInput:
     Optional[str] nextToken
     str imageIdentifier
     str imageVersion
+    # wire string of the Architecture enum (querystring binding)
     Optional[str] architecture
+    # wire string of the Chipset enum (querystring binding)
     Optional[str] chipset
     Optional[str] chipsetGeneration
 
@@ -459,11 +480,14 @@ struct ManagedMicrovmImageSummary:
     DateTime createdAt
     Optional[DateTime] updatedAt
 
-@derive(Json)
+# no @derive(Json): member(s) supportedCpuConfigurations: list[CpuConfiguration] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct ManagedMicrovmImageVersion:
     str imageArn
     str imageVersion
     Optional[ManagedMicrovmImageVersionStatus] status
+    Optional[list[CpuConfiguration]] supportedCpuConfigurations
     DateTime createdAt
     Optional[DateTime] updatedAt
 
@@ -484,8 +508,8 @@ struct MicrovmImageBuildSummary:
     str imageVersion
     str buildId
     BuildState buildState
-    str architecture
-    str chipset
+    Architecture architecture
+    Chipset chipset
     str chipsetGeneration
     Optional[str] stateReason
     DateTime createdAt
@@ -522,6 +546,7 @@ struct MicrovmImageVersionSummary:
     Optional[list[str]] additionalOsCapabilities
     Optional[Hooks] hooks
     Optional[dict[str, str]] environmentVariables
+    Optional[str] kmsKeyIdentifier
     str imageArn
     str imageVersion
     MicrovmImageVersionState state
@@ -586,6 +611,7 @@ struct RunMicrovmRequest:
     Optional[str] executionRoleArn
     Optional[IdlePolicy] idlePolicy
     Optional[Logging] logging
+    Optional[str] kmsKeyIdentifier
     Optional[str] runHookPayload
     Optional[int64] maximumDurationInSeconds
     Optional[str] clientToken
@@ -605,6 +631,7 @@ struct RunMicrovmResponse:
     DateTime startedAt
     Optional[DateTime] terminatedAt
     Optional[str] stateReason
+    Optional[str] kmsKeyIdentifier
     Optional[list[str]] ingressNetworkConnectors
     Optional[list[str]] egressNetworkConnectors
 
@@ -691,6 +718,7 @@ struct UpdateMicrovmImageRequest:
     Optional[list[str]] additionalOsCapabilities
     Optional[Hooks] hooks
     Optional[dict[str, str]] environmentVariables
+    Optional[str] kmsKeyIdentifier
     str imageIdentifier
     Optional[str] clientToken
 
@@ -716,6 +744,7 @@ struct UpdateMicrovmImageResponse:
     Optional[list[str]] additionalOsCapabilities
     Optional[Hooks] hooks
     Optional[dict[str, str]] environmentVariables
+    Optional[str] kmsKeyIdentifier
     DateTime updatedAt
     str imageVersion
 
@@ -742,6 +771,7 @@ struct UpdateMicrovmImageVersionResponse:
     Optional[list[str]] additionalOsCapabilities
     Optional[Hooks] hooks
     Optional[dict[str, str]] environmentVariables
+    Optional[str] kmsKeyIdentifier
     str imageArn
     str imageVersion
     MicrovmImageVersionState state
@@ -934,16 +964,19 @@ struct Lambda_MicrovmsClient:
             for k13 in sorted(u12.keys()):
                 m13.append(lambda__json_str(k13) + ":" + lambda__json_str(u12[k13]))
             parts.append("\"environmentVariables\":" + lambda__json_obj(m13))
+        if input.kmsKeyIdentifier.is_some():
+            auto u14 = input.kmsKeyIdentifier.unwrap()
+            parts.append("\"kmsKeyIdentifier\":" + lambda__json_str(u14))
         parts.append("\"name\":" + lambda__json_str(input.name))
         if input.tags.is_some():
-            auto u14 = input.tags.unwrap()
-            list[str] m15 = []
-            for k15 in sorted(u14.keys()):
-                m15.append(lambda__json_str(k15) + ":" + lambda__json_str(u14[k15]))
-            parts.append("\"tags\":" + lambda__json_obj(m15))
+            auto u15 = input.tags.unwrap()
+            list[str] m16 = []
+            for k16 in sorted(u15.keys()):
+                m16.append(lambda__json_str(k16) + ":" + lambda__json_str(u15[k16]))
+            parts.append("\"tags\":" + lambda__json_obj(m16))
         if input.clientToken.is_some():
-            auto u16 = input.clientToken.unwrap()
-            parts.append("\"clientToken\":" + lambda__json_str(u16))
+            auto u17 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + lambda__json_str(u17))
         auto bp = restjson.rest_json_document(b, lambda__json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, lambda__service(), self.region, host)
 
@@ -1156,15 +1189,18 @@ struct Lambda_MicrovmsClient:
         if input.logging.is_some():
             auto u7 = input.logging.unwrap()
             parts.append("\"logging\":" + u7.to_json())
+        if input.kmsKeyIdentifier.is_some():
+            auto u8 = input.kmsKeyIdentifier.unwrap()
+            parts.append("\"kmsKeyIdentifier\":" + lambda__json_str(u8))
         if input.runHookPayload.is_some():
-            auto u8 = input.runHookPayload.unwrap()
-            parts.append("\"runHookPayload\":" + lambda__json_str(u8))
+            auto u9 = input.runHookPayload.unwrap()
+            parts.append("\"runHookPayload\":" + lambda__json_str(u9))
         if input.maximumDurationInSeconds.is_some():
-            auto u9 = input.maximumDurationInSeconds.unwrap()
-            parts.append("\"maximumDurationInSeconds\":" + str(u9))
+            auto u10 = input.maximumDurationInSeconds.unwrap()
+            parts.append("\"maximumDurationInSeconds\":" + str(u10))
         if input.clientToken.is_some():
-            auto u10 = input.clientToken.unwrap()
-            parts.append("\"clientToken\":" + lambda__json_str(u10))
+            auto u11 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + lambda__json_str(u11))
         auto bp = restjson.rest_json_document(b, lambda__json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, lambda__service(), self.region, host)
 
@@ -1265,9 +1301,12 @@ struct Lambda_MicrovmsClient:
             for k13 in sorted(u12.keys()):
                 m13.append(lambda__json_str(k13) + ":" + lambda__json_str(u12[k13]))
             parts.append("\"environmentVariables\":" + lambda__json_obj(m13))
+        if input.kmsKeyIdentifier.is_some():
+            auto u14 = input.kmsKeyIdentifier.unwrap()
+            parts.append("\"kmsKeyIdentifier\":" + lambda__json_str(u14))
         if input.clientToken.is_some():
-            auto u14 = input.clientToken.unwrap()
-            parts.append("\"clientToken\":" + lambda__json_str(u14))
+            auto u15 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + lambda__json_str(u15))
         auto bp = restjson.rest_json_document(b, lambda__json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, lambda__service(), self.region, host)
 

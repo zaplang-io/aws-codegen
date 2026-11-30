@@ -17,7 +17,7 @@
 #
 # Coverage (rest-json): 16 operations — 16 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   45 structs (32 @derive(Json)), 6 enums, 7 error variants.
+#   47 structs (34 @derive(Json)), 6 enums, 7 error variants.
 #   2 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   4 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -134,9 +134,10 @@ struct CreateClusterInput:
     Optional[str] clientToken
     Optional[MultiRegionProperties] multiRegionProperties
     Optional[str] policy
+    Optional[list[MetricGroupRequest]] metricGroups
     Optional[bool] bypassPolicyLockoutSafetyCheck
 
-# no @derive(Json): member(s) multiRegionProperties: MultiRegionProperties not derivable (list/map collections);
+# no @derive(Json): member(s) multiRegionProperties: MultiRegionProperties, metricGroups: list[MetricGroupResponse] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CreateClusterOutput:
@@ -148,6 +149,7 @@ struct CreateClusterOutput:
     Optional[EncryptionDetails] encryptionDetails
     bool deletionProtectionEnabled
     Optional[str] endpoint
+    Optional[list[MetricGroupResponse]] metricGroups
 
 # rest-json request for CreateStreamInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -219,7 +221,7 @@ struct EncryptionDetails:
 struct GetClusterInput:
     str identifier
 
-# no @derive(Json): member(s) multiRegionProperties: MultiRegionProperties, tags: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) multiRegionProperties: MultiRegionProperties, tags: dict[str, str], metricGroups: list[MetricGroupResponse] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetClusterOutput:
@@ -232,6 +234,7 @@ struct GetClusterOutput:
     Optional[dict[str, str]] tags
     Optional[EncryptionDetails] encryptionDetails
     Optional[str] endpoint
+    Optional[list[MetricGroupResponse]] metricGroups
 
 # rest-json request for GetClusterPolicyInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -322,6 +325,14 @@ struct ListTagsForResourceInput:
 struct ListTagsForResourceOutput:
     Optional[dict[str, str]] tags
 
+@derive(Json)
+struct MetricGroupRequest:
+    str metricGroup
+
+@derive(Json)
+struct MetricGroupResponse:
+    str metricGroup
+
 # no @derive(Json): member(s) clusters: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -400,6 +411,7 @@ struct UpdateClusterInput:
     Optional[str] kmsEncryptionKey
     Optional[str] clientToken
     Optional[MultiRegionProperties] multiRegionProperties
+    Optional[list[MetricGroupRequest]] metricGroups
 
 @derive(Json)
 struct UpdateClusterOutput:
@@ -577,9 +589,15 @@ struct DSQLClient:
         if input.policy.is_some():
             auto u6 = input.policy.unwrap()
             parts.append("\"policy\":" + dsql_json_str(u6))
+        if input.metricGroups.is_some():
+            auto u7 = input.metricGroups.unwrap()
+            list[str] e8 = []
+            for x8 in u7:
+                e8.append(x8.to_json())
+            parts.append("\"metricGroups\":" + dsql_json_arr(e8))
         if input.bypassPolicyLockoutSafetyCheck.is_some():
-            auto u7 = input.bypassPolicyLockoutSafetyCheck.unwrap()
-            parts.append("\"bypassPolicyLockoutSafetyCheck\":" + json.dumps(JsonValue.Bool(u7)))
+            auto u9 = input.bypassPolicyLockoutSafetyCheck.unwrap()
+            parts.append("\"bypassPolicyLockoutSafetyCheck\":" + json.dumps(JsonValue.Bool(u9)))
         auto bp = restjson.rest_json_document(b, dsql_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, dsql_service(), self.region, host)
 
@@ -774,6 +792,12 @@ struct DSQLClient:
         if input.multiRegionProperties.is_some():
             auto u3 = input.multiRegionProperties.unwrap()
             parts.append("\"multiRegionProperties\":" + multi_region_properties_to_json(u3))
+        if input.metricGroups.is_some():
+            auto u4 = input.metricGroups.unwrap()
+            list[str] e5 = []
+            for x5 in u4:
+                e5.append(x5.to_json())
+            parts.append("\"metricGroups\":" + dsql_json_arr(e5))
         auto bp = restjson.rest_json_document(b, dsql_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, dsql_service(), self.region, host)
 

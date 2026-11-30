@@ -17,7 +17,7 @@
 #
 # Coverage (query): 168 operations — 168 with a generated method,
 #   0 skipped (a member type is not yet serializable (nesting/map)).
-#   593 structs (plain carriers), 37 enums, 150 error variants.
+#   594 structs (plain carriers), 37 enums, 150 error variants.
 #   0 paginators generated (43 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (11 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
@@ -557,6 +557,8 @@ struct ClusterPendingModifiedValues:
     Optional[RdsCustomClusterConfiguration] RdsCustomClusterConfiguration
     Optional[int64] Iops
     Optional[CertificateDetails] CertificateDetails
+    Optional[bool] VPCNetworkingEnabled
+    Optional[bool] InternetAccessGatewayEnabled
 
 struct ConnectionPoolConfiguration:
     Optional[int64] MaxConnectionsPercent
@@ -617,6 +619,7 @@ struct CopyDBSnapshotMessage:
     Optional[str] SnapshotTarget
     Optional[bool] CopyOptionGroup
     Optional[str] SnapshotAvailabilityZone
+    Optional[list[TagSpecification]] TagSpecifications
 
 struct CopyDBSnapshotResult:
     Optional[DBSnapshot] DBSnapshot
@@ -748,7 +751,9 @@ struct CreateDBClusterMessage:
     Optional[str] EngineLifecycleSupport
     Optional[list[TagSpecification]] TagSpecifications
     Optional[str] MasterUserAuthenticationType
+    Optional[bool] EnableVPCNetworking
     Optional[bool] WithExpressConfiguration
+    Optional[bool] EnableInternetAccessGateway
     Optional[list[DBClusterAssociatedRole]] AssociatedRoles
 
 struct CreateDBClusterParameterGroupMessage:
@@ -1443,6 +1448,7 @@ struct DBInstance:
     Optional[str] MasterUsername
     Optional[str] DBName
     Optional[Endpoint] Endpoint
+    Optional[PrimaryEndpoint] PrimaryEndpoint
     Optional[int64] AllocatedStorage
     Optional[DateTime] InstanceCreateTime
     Optional[str] PreferredBackupWindow
@@ -1530,6 +1536,7 @@ struct DBInstance:
     Optional[str] StorageOperationStatus
     Optional[int64] StorageOperationPercentProgress
     Optional[str] DBCapacityReservationIdentifier
+    Optional[bool] VPCNetworkingEnabled
 
 struct DBInstanceAlreadyExistsFault:
     # empty shape in the model; reserved field keeps it valid
@@ -1990,6 +1997,7 @@ struct DeleteDBClusterMessage:
     Optional[bool] SkipFinalSnapshot
     Optional[str] FinalDBSnapshotIdentifier
     Optional[bool] DeleteAutomatedBackups
+    Optional[bool] DeleteDBInstances
 
 struct DeleteDBClusterParameterGroupMessage:
     str DBClusterParameterGroupName
@@ -3023,6 +3031,9 @@ struct ModifyDBClusterMessage:
     Optional[str] CACertificateIdentifier
     Optional[str] MasterUserAuthenticationType
     Optional[str] EngineLifecycleSupport
+    Optional[bool] EnableInternetAccessGateway
+    Optional[bool] EnableVPCNetworking
+    Optional[str] DBSubnetGroupName
 
 struct ModifyDBClusterParameterGroupMessage:
     str DBClusterParameterGroupName
@@ -3265,6 +3276,7 @@ struct OptionGroup:
     Optional[str] SourceOptionGroup
     Optional[str] SourceAccountId
     Optional[DateTime] CopyTimestamp
+    Optional[str] SourceRegion
 
 struct OptionGroupAlreadyExistsFault:
     # empty shape in the model; reserved field keeps it valid
@@ -3296,6 +3308,7 @@ struct OptionGroupOption:
     Optional[list[OptionGroupOptionSetting]] OptionGroupOptionSettings
     Optional[list[OptionVersion]] OptionGroupOptionVersions
     Optional[bool] CopyableCrossAccount
+    Optional[bool] CopyableCrossRegion
 
 struct OptionGroupOptionSetting:
     Optional[str] SettingName
@@ -3455,6 +3468,10 @@ struct PerformanceIssueDetails:
 struct PointInTimeRestoreNotEnabledFault:
     # empty shape in the model; reserved field keeps it valid
     Optional[str] reserved
+
+struct PrimaryEndpoint:
+    Optional[str] Address
+    Optional[str] HostedZoneId
 
 struct ProcessorFeature:
     Optional[str] Name
@@ -5629,6 +5646,10 @@ struct RDSClient:
         if input.SnapshotAvailabilityZone.is_some():
             auto t7 = input.SnapshotAvailabilityZone.unwrap()
             p = query.query_scalar(p, "SnapshotAvailabilityZone", t7)
+        auto qi8 = 1
+        for qe9 in input.TagSpecifications.unwrap_or([]):
+            p = tag_specification_to_query(p, "TagSpecifications.item." + str(qi8), qe9)
+            qi8 = qi8 + 1
         return query.query_request(self.creds, rds_service(), self.region, p)
 
     # CopyOptionGroup
@@ -5915,14 +5936,20 @@ struct RDSClient:
         if input.MasterUserAuthenticationType.is_some():
             auto t45 = input.MasterUserAuthenticationType.unwrap()
             p = query.query_scalar(p, "MasterUserAuthenticationType", t45)
+        if input.EnableVPCNetworking.is_some():
+            auto t46 = query.query_bool(input.EnableVPCNetworking.unwrap())
+            p = query.query_scalar(p, "EnableVPCNetworking", t46)
         if input.WithExpressConfiguration.is_some():
-            auto t46 = query.query_bool(input.WithExpressConfiguration.unwrap())
-            p = query.query_scalar(p, "WithExpressConfiguration", t46)
-        auto qi47 = 1
-        for qe48 in input.AssociatedRoles.unwrap_or([]):
-            auto t49 = qe48
-            p = db_cluster_associated_role_to_query(p, "AssociatedRoles.DBClusterAssociatedRole." + str(qi47), t49)
-            qi47 = qi47 + 1
+            auto t47 = query.query_bool(input.WithExpressConfiguration.unwrap())
+            p = query.query_scalar(p, "WithExpressConfiguration", t47)
+        if input.EnableInternetAccessGateway.is_some():
+            auto t48 = query.query_bool(input.EnableInternetAccessGateway.unwrap())
+            p = query.query_scalar(p, "EnableInternetAccessGateway", t48)
+        auto qi49 = 1
+        for qe50 in input.AssociatedRoles.unwrap_or([]):
+            auto t51 = qe50
+            p = db_cluster_associated_role_to_query(p, "AssociatedRoles.DBClusterAssociatedRole." + str(qi49), t51)
+            qi49 = qi49 + 1
         return query.query_request(self.creds, rds_service(), self.region, p)
 
     # CreateDBClusterEndpoint
@@ -6592,6 +6619,9 @@ struct RDSClient:
         if input.DeleteAutomatedBackups.is_some():
             auto t2 = query.query_bool(input.DeleteAutomatedBackups.unwrap())
             p = query.query_scalar(p, "DeleteAutomatedBackups", t2)
+        if input.DeleteDBInstances.is_some():
+            auto t3 = query.query_bool(input.DeleteDBInstances.unwrap())
+            p = query.query_scalar(p, "DeleteDBInstances", t3)
         return query.query_request(self.creds, rds_service(), self.region, p)
 
     # DeleteDBClusterAutomatedBackup
@@ -7925,6 +7955,15 @@ struct RDSClient:
         if input.EngineLifecycleSupport.is_some():
             auto t38 = input.EngineLifecycleSupport.unwrap()
             p = query.query_scalar(p, "EngineLifecycleSupport", t38)
+        if input.EnableInternetAccessGateway.is_some():
+            auto t39 = query.query_bool(input.EnableInternetAccessGateway.unwrap())
+            p = query.query_scalar(p, "EnableInternetAccessGateway", t39)
+        if input.EnableVPCNetworking.is_some():
+            auto t40 = query.query_bool(input.EnableVPCNetworking.unwrap())
+            p = query.query_scalar(p, "EnableVPCNetworking", t40)
+        if input.DBSubnetGroupName.is_some():
+            auto t41 = input.DBSubnetGroupName.unwrap()
+            p = query.query_scalar(p, "DBSubnetGroupName", t41)
         return query.query_request(self.creds, rds_service(), self.region, p)
 
     # ModifyDBClusterEndpoint

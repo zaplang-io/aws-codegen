@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 195 operations — 195 with a generated method,
+# Coverage (rest-json): 196 operations — 196 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   746 structs (434 @derive(Json)), 91 enums, 8 error variants.
+#   750 structs (436 @derive(Json)), 92 enums, 8 error variants.
 #   41 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -48,6 +48,14 @@ def datazone_service() -> str:
 enum AcceptRuleBehavior:
     ALL
     NONE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AssetOwnershipTransferStatus:
+    IN_PROGRESS
+    SUCCEEDED
+    FAILED
     Unknown(str value)
 
 @derive(Json)
@@ -151,6 +159,8 @@ enum ConnectionType:
     ICEBERGRESTCATALOG
     SNOWFLAKEICEBERGRESTCATALOG
     DATABRICKSICEBERGRESTCATALOG
+    WORKDAYICEBERGRESTCATALOG
+    WORKDAYLDQ
     Unknown(str value)
 
 @derive(Json)
@@ -376,6 +386,8 @@ enum GlueConnectionType:
     ICEBERGRESTCATALOG
     SNOWFLAKEICEBERGRESTCATALOG
     DATABRICKSICEBERGRESTCATALOG
+    WORKDAYICEBERGRESTCATALOG
+    WORKDAYLDQ
     Unknown(str value)
 
 @derive(Json)
@@ -1218,6 +1230,14 @@ struct AssetListingItemAdditionalAttributes:
     Optional[list[MatchRationaleItem]] matchRationale
     Optional[list[TimeSeriesDataPointSummaryFormOutput]] latestTimeSeriesDataPointForms
 
+@derive(Json)
+struct AssetOwnershipTransfer:
+    AssetOwnershipTransferStatus status
+    str sourceProjectId
+    str targetProjectId
+    Optional[DateTime] startedAt
+    Optional[DateTime] updatedAt
+
 # no @derive(Json): member(s) permissions: Permissions not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -1341,10 +1361,13 @@ struct AuthenticationConfigurationInput:
     Optional[BasicAuthenticationCredentials] basicAuthenticationCredentials
     Optional[dict[str, str]] customAuthenticationCredentials
 
-@derive(Json)
+# no @derive(Json): member(s) oAuth2Properties: OAuth2PropertiesPatch not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct AuthenticationConfigurationPatch:
     Optional[str] secretArn
     Optional[BasicAuthenticationCredentials] basicAuthenticationCredentials
+    Optional[OAuth2PropertiesPatch] oAuth2Properties
 
 @derive(Json)
 struct AuthorizationCodeProperties:
@@ -1597,7 +1620,7 @@ struct ConnectivityProperties:
     Optional[dict[str, str]] pythonProperties
     Optional[AuthenticationConfigurationInput] authenticationConfiguration
 
-# no @derive(Json): member(s) connectionProperties: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) connectionProperties: dict[str, str], authenticationConfiguration: AuthenticationConfigurationPatch not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ConnectivityPropertiesPatch:
@@ -3207,6 +3230,7 @@ struct EnvironmentConfigurationParametersDetails:
 # (zaplang-io/zap#424).
 struct EnvironmentConfigurationUserParameter:
     Optional[str] environmentId
+    Optional[str] environmentBlueprintId
     Optional[EnvironmentResolvedAccount] environmentResolvedAccount
     Optional[str] environmentConfigurationName
     Optional[list[EnvironmentParameter]] environmentParameters
@@ -3430,6 +3454,7 @@ struct GetAssetOutput:
     list[FormOutput] formsOutput
     Optional[list[FormOutput]] readOnlyFormsOutput
     Optional[list[TimeSeriesDataPointSummaryFormOutput]] latestTimeSeriesDataPointFormsOutput
+    Optional[AssetOwnershipTransfer] ownershipTransfer
 
 # rest-json request for GetAssetTypeInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -4411,7 +4436,7 @@ struct GlueConnectionInput:
     Optional[dict[str, str]] pythonProperties
     Optional[AuthenticationConfigurationInput] authenticationConfiguration
 
-# no @derive(Json): member(s) connectionProperties: dict[str, str] not derivable (list/map collections);
+# no @derive(Json): member(s) connectionProperties: dict[str, str], authenticationConfiguration: AuthenticationConfigurationPatch not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GlueConnectionPatch:
@@ -5645,6 +5670,15 @@ struct OAuth2Properties:
     Optional[dict[str, str]] tokenUrlParametersMap
     Optional[AuthorizationCodeProperties] authorizationCodeProperties
     Optional[GlueOAuth2Credentials] oAuth2Credentials
+
+# no @derive(Json): member(s) tokenUrlParametersMap: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct OAuth2PropertiesPatch:
+    Optional[OAuth2GrantType] oAuth2GrantType
+    Optional[OAuth2ClientApplication] oAuth2ClientApplication
+    Optional[str] tokenUrl
+    Optional[dict[str, str]] tokenUrlParametersMap
 
 # no @derive(Json): member(s) inputs: list[NameIdentifier], outputs: list[NameIdentifier] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -7121,6 +7155,20 @@ struct UpdateAssetFilterOutput:
     Optional[list[str]] effectiveColumnNames
     Optional[str] effectiveRowFilter
 
+# rest-json request for UpdateAssetOwnerInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateAssetOwnerInput:
+    str domainIdentifier
+    str identifier
+    str targetProjectIdentifier
+    Optional[str] clientToken
+
+@derive(Json)
+struct UpdateAssetOwnerOutput:
+    str id
+    str revision
+    AssetOwnershipTransfer ownershipTransfer
+
 # rest-json request for UpdateConnectionInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct UpdateConnectionInput:
@@ -7493,6 +7541,7 @@ struct UpdateProjectInput:
     Optional[EnvironmentDeploymentDetails] environmentDeploymentDetails
     Optional[list[EnvironmentConfigurationUserParameter]] userParameters
     Optional[str] projectProfileVersion
+    Optional[str] projectProfileAction
 
 # no @derive(Json): member(s) failureReasons: list[ProjectDeletionError], resourceTags: list[ResourceTag], glossaryTerms: list[str], userParameters: list[EnvironmentConfigurationUserParameter], environmentDeploymentDetails: EnvironmentDeploymentDetails not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -7992,6 +8041,12 @@ struct StopNotebookRunDocument:
     Optional[str] clientToken
 
 @derive(Json)
+struct UpdateAssetOwnerDocument:
+    # document members of UpdateAssetOwner
+    str targetProjectIdentifier
+    Optional[str] clientToken
+
+@derive(Json)
 struct UpdateDesignationDocument:
     # document members of UpdateDesignation
     Optional[str] name
@@ -8204,6 +8259,20 @@ def authentication_configuration_input_to_json(AuthenticationConfigurationInput 
         parts.append("\"customAuthenticationCredentials\":" + datazone_json_obj(m6))
     return datazone_json_obj(parts)
 
+# Serialize AuthenticationConfigurationPatch to a compact JSON object (declaration order).
+def authentication_configuration_patch_to_json(AuthenticationConfigurationPatch v) -> str:
+    list[str] parts = []
+    if v.secretArn.is_some():
+        auto u0 = v.secretArn.unwrap()
+        parts.append("\"secretArn\":" + datazone_json_str(u0))
+    if v.basicAuthenticationCredentials.is_some():
+        auto u1 = v.basicAuthenticationCredentials.unwrap()
+        parts.append("\"basicAuthenticationCredentials\":" + u1.to_json())
+    if v.oAuth2Properties.is_some():
+        auto u2 = v.oAuth2Properties.unwrap()
+        parts.append("\"oAuth2Properties\":" + o_auth2_properties_patch_to_json(u2))
+    return datazone_json_obj(parts)
+
 # Serialize ColumnFilterConfiguration to a compact JSON object (declaration order).
 def column_filter_configuration_to_json(ColumnFilterConfiguration v) -> str:
     list[str] parts = []
@@ -8387,7 +8456,7 @@ def connectivity_properties_patch_to_json(ConnectivityPropertiesPatch v) -> str:
         parts.append("\"connectionProperties\":" + datazone_json_obj(m2))
     if v.authenticationConfiguration.is_some():
         auto u3 = v.authenticationConfiguration.unwrap()
-        parts.append("\"authenticationConfiguration\":" + u3.to_json())
+        parts.append("\"authenticationConfiguration\":" + authentication_configuration_patch_to_json(u3))
     return datazone_json_obj(parts)
 
 # Serialize CreateProjectFromProjectProfilePolicyGrantDetail to a compact JSON object (declaration order).
@@ -8504,18 +8573,21 @@ def environment_configuration_user_parameter_to_json(EnvironmentConfigurationUse
     if v.environmentId.is_some():
         auto u0 = v.environmentId.unwrap()
         parts.append("\"environmentId\":" + datazone_json_str(u0))
+    if v.environmentBlueprintId.is_some():
+        auto u1 = v.environmentBlueprintId.unwrap()
+        parts.append("\"environmentBlueprintId\":" + datazone_json_str(u1))
     if v.environmentResolvedAccount.is_some():
-        auto u1 = v.environmentResolvedAccount.unwrap()
-        parts.append("\"environmentResolvedAccount\":" + u1.to_json())
+        auto u2 = v.environmentResolvedAccount.unwrap()
+        parts.append("\"environmentResolvedAccount\":" + u2.to_json())
     if v.environmentConfigurationName.is_some():
-        auto u2 = v.environmentConfigurationName.unwrap()
-        parts.append("\"environmentConfigurationName\":" + datazone_json_str(u2))
+        auto u3 = v.environmentConfigurationName.unwrap()
+        parts.append("\"environmentConfigurationName\":" + datazone_json_str(u3))
     if v.environmentParameters.is_some():
-        auto u3 = v.environmentParameters.unwrap()
-        list[str] e4 = []
-        for x4 in u3:
-            e4.append(x4.to_json())
-        parts.append("\"environmentParameters\":" + datazone_json_arr(e4))
+        auto u4 = v.environmentParameters.unwrap()
+        list[str] e5 = []
+        for x5 in u4:
+            e5.append(x5.to_json())
+        parts.append("\"environmentParameters\":" + datazone_json_arr(e5))
     return datazone_json_obj(parts)
 
 # Serialize EnvironmentDeploymentDetails to a compact JSON object (declaration order).
@@ -8636,7 +8708,7 @@ def glue_connection_patch_to_json(GlueConnectionPatch v) -> str:
         parts.append("\"connectionProperties\":" + datazone_json_obj(m2))
     if v.authenticationConfiguration.is_some():
         auto u3 = v.authenticationConfiguration.unwrap()
-        parts.append("\"authenticationConfiguration\":" + u3.to_json())
+        parts.append("\"authenticationConfiguration\":" + authentication_configuration_patch_to_json(u3))
     return datazone_json_obj(parts)
 
 # Serialize GluePropertiesInput to a compact JSON object (declaration order).
@@ -8783,6 +8855,26 @@ def o_auth2_properties_to_json(OAuth2Properties v) -> str:
     if v.oAuth2Credentials.is_some():
         auto u6 = v.oAuth2Credentials.unwrap()
         parts.append("\"oAuth2Credentials\":" + u6.to_json())
+    return datazone_json_obj(parts)
+
+# Serialize OAuth2PropertiesPatch to a compact JSON object (declaration order).
+def o_auth2_properties_patch_to_json(OAuth2PropertiesPatch v) -> str:
+    list[str] parts = []
+    if v.oAuth2GrantType.is_some():
+        auto u0 = v.oAuth2GrantType.unwrap()
+        parts.append("\"oAuth2GrantType\":" + u0.to_json())
+    if v.oAuth2ClientApplication.is_some():
+        auto u1 = v.oAuth2ClientApplication.unwrap()
+        parts.append("\"oAuth2ClientApplication\":" + u1.to_json())
+    if v.tokenUrl.is_some():
+        auto u2 = v.tokenUrl.unwrap()
+        parts.append("\"tokenUrl\":" + datazone_json_str(u2))
+    if v.tokenUrlParametersMap.is_some():
+        auto u3 = v.tokenUrlParametersMap.unwrap()
+        list[str] m4 = []
+        for k4 in sorted(u3.keys()):
+            m4.append(datazone_json_str(k4) + ":" + datazone_json_str(u3[k4]))
+        parts.append("\"tokenUrlParametersMap\":" + datazone_json_obj(m4))
     return datazone_json_obj(parts)
 
 # Serialize Permissions to a compact JSON object (declaration order).
@@ -12306,6 +12398,18 @@ struct DataZoneClient:
         auto bp = restjson.rest_json_document(b, datazone_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, datazone_service(), self.region, host)
 
+    # UpdateAssetOwner  PATCH /v2/domains/{domainIdentifier}/assets/{identifier}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, UnauthorizedException, ValidationException
+    def update_asset_owner(self, UpdateAssetOwnerInput input) -> str:
+        auto host = endpoints.regional_host(datazone_service(), self.region)
+        dict[str, str] labels = {}
+        labels["domainIdentifier"] = input.domainIdentifier
+        labels["identifier"] = input.identifier
+        auto b = binding.HttpBinding(method="PATCH", path_template="/v2/domains/{domainIdentifier}/assets/{identifier}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = UpdateAssetOwnerDocument(targetProjectIdentifier=input.targetProjectIdentifier, clientToken=input.clientToken)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, datazone_service(), self.region, host)
+
     # UpdateConnection  PATCH /v2/domains/{domainIdentifier}/connections/{identifier}
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, UnauthorizedException, ValidationException
     def update_connection(self, UpdateConnectionInput input) -> str:
@@ -12663,6 +12767,9 @@ struct DataZoneClient:
         if input.projectProfileVersion.is_some():
             auto u10 = input.projectProfileVersion.unwrap()
             parts.append("\"projectProfileVersion\":" + datazone_json_str(u10))
+        if input.projectProfileAction.is_some():
+            auto u11 = input.projectProfileAction.unwrap()
+            parts.append("\"projectProfileAction\":" + datazone_json_str(u11))
         auto bp = restjson.rest_json_document(b, datazone_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, datazone_service(), self.region, host)
 

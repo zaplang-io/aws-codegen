@@ -87,6 +87,37 @@
    ],
    "idempotent": true
   },
+  "CreateMountSession": {
+   "name": "CreateMountSession",
+   "http": {
+    "method": "POST",
+    "requestUri": "/file-systems/{fileSystemId}/mount-sessions",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "CreateMountSessionRequest"
+   },
+   "output": {
+    "shape": "CreateMountSessionResponse"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ConflictException"
+    }
+   ]
+  },
   "CreateMountTarget": {
    "name": "CreateMountTarget",
    "http": {
@@ -847,6 +878,39 @@
     },
     "name": {
      "shape": "TagValue"
+    }
+   }
+  },
+  "CreateMountSessionRequest": {
+   "type": "structure",
+   "required": [
+    "fileSystemId"
+   ],
+   "members": {
+    "fileSystemId": {
+     "shape": "FileSystemId",
+     "location": "uri",
+     "locationName": "fileSystemId"
+    },
+    "preferredAvailabilityZoneId": {
+     "shape": "AvailabilityZoneId"
+    },
+    "networkOrigin": {
+     "shape": "NetworkOrigin"
+    }
+   }
+  },
+  "CreateMountSessionResponse": {
+   "type": "structure",
+   "members": {
+    "fileSystemId": {
+     "shape": "FileSystemId"
+    },
+    "preferredAvailabilityZoneId": {
+     "shape": "AvailabilityZoneId"
+    },
+    "endpoints": {
+     "shape": "MountSessionEndpoints"
     }
    }
   },
@@ -1687,6 +1751,35 @@
     }
    }
   },
+  "MountSessionEndpoint": {
+   "type": "structure",
+   "members": {
+    "availabilityZoneId": {
+     "shape": "AvailabilityZoneId"
+    },
+    "ipv4Address": {
+     "shape": "Ipv4Address"
+    },
+    "ipv6Address": {
+     "shape": "Ipv6Address"
+    },
+    "port": {
+     "shape": "Integer"
+    },
+    "mountToken": {
+     "shape": "MountToken"
+    },
+    "issuedAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "MountSessionEndpoints": {
+   "type": "list",
+   "member": {
+    "shape": "MountSessionEndpoint"
+   }
+  },
   "MountTargetId": {
    "type": "string",
    "max": 45,
@@ -1699,8 +1792,21 @@
     "shape": "ListMountTargetsDescription"
    }
   },
+  "MountToken": {
+   "type": "string",
+   "max": 4096,
+   "min": 0,
+   "sensitive": true
+  },
   "NetworkInterfaceId": {
    "type": "string"
+  },
+  "NetworkOrigin": {
+   "type": "string",
+   "enum": [
+    "AWS_NETWORK",
+    "EXTERNAL_NETWORK"
+   ]
   },
   "OwnerGid": {
    "type": "long",
@@ -1859,7 +1965,9 @@
    "type": "list",
    "member": {
     "shape": "Gid"
-   }
+   },
+   "max": 16,
+   "min": 0
   },
   "SecurityGroup": {
    "type": "string",

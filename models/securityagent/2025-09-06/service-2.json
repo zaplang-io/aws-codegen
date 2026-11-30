@@ -1581,6 +1581,20 @@
    },
    "readonly": true
   },
+  "ResumePentestJob": {
+   "name": "ResumePentestJob",
+   "http": {
+    "method": "POST",
+    "requestUri": "/ResumePentestJob",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "ResumePentestJobInput"
+   },
+   "output": {
+    "shape": "ResumePentestJobOutput"
+   }
+  },
   "StartCodeRemediation": {
    "name": "StartCodeRemediation",
    "http": {
@@ -3515,6 +3529,16 @@
     "shape": "CodeLocation"
    }
   },
+  "CodeRemediationJobStatus": {
+   "type": "string",
+   "enum": [
+    "IN_PROGRESS",
+    "COMPLETED",
+    "FAILED",
+    "NO_CHANGE_REQUIRED",
+    "UNKNOWN"
+   ]
+  },
   "CodeRemediationStrategy": {
    "type": "string",
    "enum": [
@@ -3549,6 +3573,15 @@
      "shape": "String"
     },
     "pullRequestLink": {
+     "shape": "String"
+    },
+    "status": {
+     "shape": "CodeRemediationJobStatus"
+    },
+    "statusCode": {
+     "shape": "String"
+    },
+    "statusReason": {
      "shape": "String"
     }
    }
@@ -4292,6 +4325,9 @@
     },
     "codeRemediationStrategy": {
      "shape": "CodeRemediationStrategy"
+    },
+    "cleanUpStrategy": {
+     "shape": "CleanUpStrategy"
     },
     "disableManagedSkills": {
      "shape": "SkillTypeList"
@@ -5168,7 +5204,8 @@
    "enum": [
     "CLIENT_ERROR",
     "INTERNAL_ERROR",
-    "STOPPED_BY_USER"
+    "STOPPED_BY_USER",
+    "PAUSED_BY_USER"
    ]
   },
   "ErrorInformation": {
@@ -5730,6 +5767,17 @@
     "GROUP"
    ]
   },
+  "GroupMetadata": {
+   "type": "structure",
+   "members": {
+    "displayName": {
+     "shape": "String"
+    },
+    "description": {
+     "shape": "String"
+    }
+   }
+  },
   "HostAddress": {
    "type": "string"
   },
@@ -6182,6 +6230,8 @@
     "IN_PROGRESS",
     "STOPPING",
     "STOPPED",
+    "PAUSING",
+    "PAUSED",
     "FAILED",
     "COMPLETED"
    ]
@@ -7041,6 +7091,9 @@
    "members": {
     "user": {
      "shape": "UserMetadata"
+    },
+    "group": {
+     "shape": "GroupMetadata"
     }
    },
    "union": true
@@ -7111,13 +7164,15 @@
   "MembershipType": {
    "type": "string",
    "enum": [
-    "USER"
+    "USER",
+    "GROUP"
    ]
   },
   "MembershipTypeFilter": {
    "type": "string",
    "enum": [
     "USER",
+    "GROUP",
     "ALL"
    ]
   },
@@ -7347,6 +7402,9 @@
     "testScope": {
      "shape": "TestScope"
     },
+    "version": {
+     "shape": "String"
+    },
     "createdAt": {
      "shape": "SyntheticTimestamp_date_time"
     },
@@ -7396,6 +7454,9 @@
      "shape": "JobType"
     },
     "reportUrl": {
+     "shape": "String"
+    },
+    "version": {
      "shape": "String"
     }
    }
@@ -7732,6 +7793,58 @@
     "DOCUMENT",
     "PROJECT"
    ]
+  },
+  "ResumePentestJobInput": {
+   "type": "structure",
+   "members": {
+    "agentSpaceId": {
+     "shape": "String"
+    },
+    "pentestJobId": {
+     "shape": "String"
+    },
+    "actors": {
+     "shape": "ActorList"
+    },
+    "networkTrafficConfig": {
+     "shape": "NetworkTrafficConfig"
+    },
+    "vpcConfig": {
+     "shape": "VpcConfig"
+    },
+    "maxTaskHours": {
+     "shape": "Double"
+    },
+    "copyConfigFromPentest": {
+     "shape": "Boolean"
+    }
+   }
+  },
+  "ResumePentestJobOutput": {
+   "type": "structure",
+   "members": {
+    "title": {
+     "shape": "String"
+    },
+    "status": {
+     "shape": "JobStatus"
+    },
+    "createdAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "updatedAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    },
+    "pentestId": {
+     "shape": "String"
+    },
+    "pentestJobId": {
+     "shape": "String"
+    },
+    "version": {
+     "shape": "String"
+    }
+   }
   },
   "RiskLevel": {
    "type": "string",
@@ -8389,6 +8502,9 @@
     },
     "pentestJobId": {
      "shape": "String"
+    },
+    "pause": {
+     "shape": "Boolean"
     }
    }
   },
@@ -9634,6 +9750,9 @@
     },
     "codeRemediationStrategy": {
      "shape": "CodeRemediationStrategy"
+    },
+    "cleanUpStrategy": {
+     "shape": "CleanUpStrategy"
     },
     "disableManagedSkills": {
      "shape": "SkillTypeList"

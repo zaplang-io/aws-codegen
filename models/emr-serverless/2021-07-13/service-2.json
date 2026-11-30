@@ -1158,6 +1158,14 @@
    "pattern": ".*\\S.*",
    "sensitive": true
   },
+  "FlexExecution": {
+   "type": "structure",
+   "members": {
+    "enabled": {
+     "shape": "Boolean"
+    }
+   }
+  },
   "GetApplicationRequest": {
    "type": "structure",
    "required": [
@@ -1669,6 +1677,9 @@
     },
     "workerTypeSpecifications": {
      "shape": "WorkerTypeSpecificationMap"
+    },
+    "flexExecution": {
+     "shape": "FlexExecution"
     }
    }
   },
@@ -1732,6 +1743,9 @@
     },
     "attempt": {
      "shape": "AttemptNumber"
+    },
+    "flexExecution": {
+     "shape": "FlexExecution"
     }
    }
   },
@@ -1849,6 +1863,9 @@
     },
     "attemptUpdatedAt": {
      "shape": "Date"
+    },
+    "flexExecution": {
+     "shape": "FlexExecution"
     }
    }
   },
@@ -2650,6 +2667,9 @@
     },
     "retryPolicy": {
      "shape": "RetryPolicy"
+    },
+    "flexExecution": {
+     "shape": "FlexExecution"
     }
    }
   },

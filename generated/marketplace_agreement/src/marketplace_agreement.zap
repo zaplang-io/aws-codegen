@@ -16,10 +16,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (smithy-rpc-v2-cbor): 25 operations — 25 with a generated method,
+# Coverage (smithy-rpc-v2-cbor): 36 operations — 36 with a generated method,
 #   0 skipped (input has a non-text-keyed map member).
-#   122 structs (plain carriers), 20 enums, 7 error variants.
-#   0 paginators generated (8 paginated ops skipped) from paginators-1.json.
+#   176 structs (plain carriers), 26 enums, 7 error variants.
+#   0 paginators generated (12 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
 # method); enum-typed members are carried as their plain wire string.
@@ -51,6 +51,23 @@ enum AccessDeniedExceptionReason:
     FAILED_KYC_COMPLIANCE
     MISSING_MFA
     INVALID_ACCESS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AgreementApprovalPartyType:
+    REQUESTER
+    AWS_ORGANIZATION_ADMIN
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AgreementApprovalStatus:
+    PENDING_APPROVAL
+    APPROVED
+    REJECTED
+    EXPIRED
+    CANCELLED
     Unknown(str value)
 
 @derive(Json)
@@ -102,6 +119,17 @@ enum AgreementEntitlementStatusReasonCode:
 
 @derive(Json)
 @json(open)
+enum AgreementRequestStatus:
+    DRAFT
+    PENDING_APPROVAL
+    APPROVED
+    ACCEPTED
+    REJECTED
+    CANCELLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum AgreementStatus:
     ACTIVE
     ARCHIVED
@@ -112,6 +140,24 @@ enum AgreementStatus:
     ROLLED_BACK
     SUPERSEDED
     TERMINATED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ApprovalRequirement:
+    REQUIRED
+    NOT_REQUIRED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ApproverOutcomeStatus:
+    QUEUED
+    PENDING_APPROVAL
+    APPROVED
+    REJECTED
+    EXPIRED
+    SKIPPED
     Unknown(str value)
 
 @derive(Json)
@@ -177,6 +223,13 @@ enum InvoiceType:
 
 @derive(Json)
 @json(open)
+enum OfferVisibilityScope:
+    PUBLIC
+    PRIVATE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum PaymentRequestApprovalStrategy:
     AUTO_APPROVE_ON_EXPIRATION
     WAIT_FOR_APPROVAL
@@ -204,6 +257,8 @@ enum ResourceType:
     Invoice
     AgreementCancellationRequest
     BillingAdjustmentRequest
+    AgreementApproval
+    AgreementRequestApprovalPlan
     Unknown(str value)
 
 @derive(Json)
@@ -226,11 +281,19 @@ enum Timing:
     ON_ACCEPTANCE
     SCHEDULED
     BILLING_PERIOD
+    NOT_APPLICABLE
     Unknown(str value)
 
 @derive(Json)
 @json(open)
 enum ValidationExceptionReason:
+    CLOSED_AGREEMENT_APPROVAL
+    QUEUED_AGREEMENT_APPROVAL
+    INVALID_AGREEMENT_APPROVAL_ID
+    MISSING_AGREEMENT_APPROVAL_ID
+    DUPLICATE_PLAN_REFERENCE
+    INVALID_PLAN_INPUTS
+    PENDING_APPROVAL_AGREEMENT_REQUEST
     MISSING_BILLING_ADJUSTMENTS
     BILLING_ADJUSTMENTS_LIMIT_EXCEEDED
     MISSING_INVOICE_ID
@@ -300,6 +363,7 @@ enum ValidationExceptionReason:
     INACTIVE_AGREEMENT
     SUPERSEDED_AGREEMENT_PROPOSAL
     EXPIRED_AGREEMENT_PROPOSAL
+    INVALID_ACCEPTOR_CONTACT
     MISSING_MANDATORY_TERMS
     INCOMPATIBLE_TERMS
     MISSING_USAGE_AGREEMENT
@@ -312,10 +376,28 @@ enum ValidationExceptionReason:
     DUPLICATE_CHARGES
     UNSUPPORTED_ACCOUNT_PLAN
     DUPLICATE_AGREEMENT_IN_ORGANIZATION
+    MISSING_AWS_LICENSE_MANAGER_USER_SUBSCRIPTIONS_SLR
     MISSING_PURCHASE_ORDER_REFERENCE
+    INVALID_RESOURCE_ID
+    CLOSED_AGREEMENT_REQUEST
+    INCOMPATIBLE_AGREEMENT_REQUEST
+    REJECTED_BY_AGREEMENT_APPROVAL_POLICY
+    MISSING_PLAN_INPUTS
+    INVALID_APPROVER_OUTCOME_ID_TO_OVERRIDE
+    INVALID_NOTE
+    MISSING_NOTE
+    INVALID_APPROVAL_TYPE
+    MISSING_SORT_BY
     Unknown(str value)
 
 # --- shapes ----------------------------------------------------------------
+
+struct AcceptAgreementApprovalInput:
+    Optional[BuyerAgreementApprovalApproverInput] buyerAgreementApprovalApproverInput
+
+struct AcceptAgreementApprovalOutput:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
 
 struct AcceptAgreementCancellationRequestInput:
     str agreementId
@@ -371,10 +453,58 @@ struct AcceptedTerm:
 struct Acceptor:
     Optional[str] accountId
 
+struct AcceptorContact:
+    str firstName
+    str lastName
+    str emailAddress
+    str companyName
+    str countryCode
+
 struct AccessDeniedException:
     Optional[str] requestId
     Optional[str] message
     Optional[str] reason
+
+struct AgreementApprovalPlan:
+    Optional[BuyerAgreementApprovalPlan] buyerAgreementApprovalPlan
+
+struct AgreementApprovalPlanInput:
+    Optional[BuyerAgreementApprovalPlanInput] buyerAgreementApprovalPlanInput
+
+struct AgreementApprovalProposalSummary:
+    str offerId
+    Optional[str] offerSetId
+    Optional[list[AgreementApprovalResource]] resources
+    str visibilityScope
+
+struct AgreementApprovalProposer:
+    str accountId
+    str legalName
+
+struct AgreementApprovalPurchaseOrder:
+    str chargeId
+    Optional[str] purchaseOrderReference
+
+struct AgreementApprovalRequester:
+    str accountId
+
+struct AgreementApprovalResource:
+    str id
+    str type
+    str name
+    Optional[str] deployedOnAws
+
+struct AgreementApprovalSummary:
+    str approvalType
+    str agreementRequestId
+    str agreementApprovalId
+    str name
+    str status
+    DateTime createdAt
+    DateTime updatedAt
+    Optional[DateTime] startedAt
+    Optional[DateTime] expiresAt
+    DateTime approvalNeededBy
 
 struct AgreementCancellationRequestSummary:
     Optional[str] agreementCancellationRequestId
@@ -403,6 +533,28 @@ struct AgreementInvoiceLineItemGroupSummary:
     Optional[str] invoiceType
     Optional[InvoicingEntity] invoicingEntity
 
+struct AgreementRequestSummary:
+    Optional[str] agreementRequestId
+    Optional[str] agreementType
+    Optional[str] status
+    Optional[str] agreementId
+    Optional[ProposalSummary] proposalSummary
+
+struct AgreementRequestTerm:
+    Optional[LegalTerm] legalTerm
+    Optional[SupportTerm] supportTerm
+    Optional[RenewalTerm] renewalTerm
+    Optional[UsageBasedPricingTerm] usageBasedPricingTerm
+    Optional[ConfigurableUpfrontPricingTerm] configurableUpfrontPricingTerm
+    Optional[ByolPricingTerm] byolPricingTerm
+    Optional[RecurringPaymentTerm] recurringPaymentTerm
+    Optional[ValidityTerm] validityTerm
+    Optional[PaymentScheduleTerm] paymentScheduleTerm
+    Optional[FreeTrialPricingTerm] freeTrialPricingTerm
+    Optional[FixedUpfrontPricingTerm] fixedUpfrontPricingTerm
+    Optional[VariablePaymentTerm] variablePaymentTerm
+    Optional[NetPaymentTerm] netPaymentTerm
+
 struct AgreementViewSummary:
     Optional[str] agreementId
     Optional[DateTime] acceptanceTime
@@ -418,6 +570,28 @@ struct AgreementViewSummary:
     Optional[str] initialAgreementId
     Optional[str] endTimeBehaviorType
     Optional[str] endTimeBehaviorReasonCode
+    Optional[DateTime] freeTrialEndTime
+    Optional[list[str]] includesContactOfType
+
+struct Approver:
+    Optional[EmailApprover] emailApprover
+    Optional[ProcurementToolApprover] procurementToolApprover
+    Optional[AwsOrganizationAdminApprover] awsOrganizationAdminApprover
+
+struct ApproverOutcome:
+    Optional[EmailApproverOutcome] emailApproverOutcome
+    Optional[ProcurementToolApproverOutcome] procurementToolApproverOutcome
+    Optional[AwsOrganizationApproverOutcome] awsOrganizationApproverOutcome
+
+struct AwsOrganizationAdminApprover:
+    str organizationId
+
+struct AwsOrganizationApproverOutcome:
+    Optional[str] note
+    str status
+    DateTime updatedAt
+    Optional[str] approverOutcomeId
+    Optional[list[AgreementApprovalPurchaseOrder]] purchaseOrders
 
 struct BatchCreateBillingAdjustmentError:
     str code
@@ -456,9 +630,68 @@ struct BillingAdjustmentSummary:
     str agreementType
     str catalog
 
+struct BuyerAgreementApproval:
+    str approvalType
+    str agreementApprovalId
+    str name
+    str agreementRequestId
+    str status
+    AgreementApprovalRequester requester
+    DateTime createdAt
+    DateTime updatedAt
+    Optional[DateTime] startedAt
+    Optional[DateTime] expiresAt
+    DateTime approvalNeededBy
+    list[BuyerAgreementApprovalLevel] levels
+    BuyerAgreementApprovalPlanInput planInput
+    AgreementApprovalProposer proposer
+    AgreementApprovalProposalSummary proposalSummary
+
+struct BuyerAgreementApprovalApproverInput:
+    str agreementApprovalId
+    Optional[list[AgreementApprovalPurchaseOrder]] purchaseOrders
+    Optional[str] note
+    Optional[str] approverOutcomeIdToOverride
+
+struct BuyerAgreementApprovalCriteria:
+    int64 requiredApprovalCount
+
+struct BuyerAgreementApprovalGroup:
+    BuyerAgreementApprovalCriteria approvalCriteria
+    list[ApproverOutcome] approvers
+
+struct BuyerAgreementApprovalLevel:
+    Optional[str] name
+    list[BuyerAgreementApprovalGroup] groups
+
+struct BuyerAgreementApprovalPlan:
+    str planReference
+    Optional[str] name
+    list[BuyerAgreementApprovalPlanLevel] levels
+
+struct BuyerAgreementApprovalPlanGroup:
+    BuyerAgreementApprovalCriteria approvalCriteria
+    list[Approver] approvers
+
+struct BuyerAgreementApprovalPlanInput:
+    str planReference
+    Optional[str] requesterNote
+
+struct BuyerAgreementApprovalPlanLevel:
+    Optional[str] name
+    list[BuyerAgreementApprovalPlanGroup] groups
+
+struct BuyerAgreementApprovalRejectionInput:
+    str agreementApprovalId
+    str note
+    Optional[str] approverOutcomeIdToOverride
+
 struct ByolPricingTerm:
     Optional[str] type
     Optional[str] id
+
+struct CallerIdentity:
+    str principalArn
 
 struct CancelAgreementCancellationRequestInput:
     str agreementId
@@ -496,6 +729,13 @@ struct CancelAgreementPaymentRequestOutput:
     Optional[str] currencyCode
     Optional[DateTime] createdAt
     Optional[DateTime] updatedAt
+
+struct CancelAgreementRequestInput:
+    str agreementRequestId
+
+struct CancelAgreementRequestOutput:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
 
 struct Charge:
     Optional[str] id
@@ -549,10 +789,15 @@ struct CreateAgreementRequestInput:
     Optional[str] sourceAgreementIdentifier
     Optional[str] agreementProposalIdentifier
     Optional[TaxConfiguration] taxConfiguration
+    Optional[AcceptorContact] acceptorContact
 
 struct CreateAgreementRequestOutput:
     Optional[str] agreementRequestId
+    Optional[str] agreementType
     Optional[ChargeSummary] chargeSummary
+    Optional[str] status
+    Optional[str] approvalRequirement
+    Optional[DateTime] createdAt
 
 struct DescribeAgreementInput:
     str agreementId
@@ -570,6 +815,7 @@ struct DescribeAgreementOutput:
     Optional[str] status
     Optional[str] initialAgreementId
     Optional[EndTimeBehavior] endTimeBehavior
+    Optional[FreeTrialSummary] freeTrialSummary
 
 struct Dimension:
     str dimensionKey
@@ -579,6 +825,20 @@ struct DocumentItem:
     Optional[str] type
     Optional[str] url
     Optional[str] version
+
+struct EmailApprover:
+    str emailAddress
+    Optional[str] name
+
+struct EmailApproverOutcome:
+    Optional[str] note
+    str status
+    DateTime updatedAt
+    Optional[str] approverOutcomeId
+    str emailAddress
+    Optional[str] name
+    Optional[list[AgreementApprovalPurchaseOrder]] purchaseOrders
+    Optional[CallerIdentity] overriddenBy
 
 struct EndTimeBehavior:
     str type
@@ -603,6 +863,7 @@ struct ExpectedCharge:
     Optional[str] amountAfterTax
     Optional[str] timing
     Optional[EstimatedTaxes] estimatedTaxes
+    Optional[str] purchaseOrderReference
 
 struct Filter:
     Optional[str] name
@@ -625,6 +886,15 @@ struct FreeTrialPricingTerm:
     Optional[str] duration
     Optional[list[GrantItem]] grants
 
+struct FreeTrialSummary:
+    Optional[DateTime] trialEndTime
+
+struct GetAgreementApprovalInput:
+    str agreementApprovalId
+
+struct GetAgreementApprovalOutput:
+    Optional[BuyerAgreementApproval] buyerAgreementApproval
+
 struct GetAgreementCancellationRequestInput:
     str agreementCancellationRequestId
     str agreementId
@@ -638,6 +908,12 @@ struct GetAgreementCancellationRequestOutput:
     Optional[str] statusMessage
     Optional[DateTime] createdAt
     Optional[DateTime] updatedAt
+
+struct GetAgreementContactsInput:
+    str agreementId
+
+struct GetAgreementContactsOutput:
+    Optional[AcceptorContact] acceptorContact
 
 struct GetAgreementEntitlementsInput:
     str agreementId
@@ -664,6 +940,39 @@ struct GetAgreementPaymentRequestOutput:
     Optional[str] currencyCode
     Optional[DateTime] createdAt
     Optional[DateTime] updatedAt
+
+struct GetAgreementRequestApprovalPlansInput:
+    str agreementRequestId
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+struct GetAgreementRequestApprovalPlansOutput:
+    list[AgreementApprovalPlan] items
+    Optional[str] nextToken
+
+struct GetAgreementRequestInput:
+    str agreementRequestId
+
+struct GetAgreementRequestOutput:
+    Optional[str] agreementRequestId
+    Optional[str] agreementType
+    Optional[str] status
+    Optional[str] approvalRequirement
+    Optional[str] agreementId
+    Optional[str] intent
+    Optional[DateTime] createdAt
+    Optional[ChargeSummary] chargeSummary
+    Optional[Proposer] proposer
+    Optional[ProposalSummary] proposalSummary
+
+struct GetAgreementRequestTermsInput:
+    str agreementRequestId
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+struct GetAgreementRequestTermsOutput:
+    list[AgreementRequestTerm] terms
+    Optional[str] nextToken
 
 struct GetAgreementTermsInput:
     str agreementId
@@ -719,6 +1028,19 @@ struct LegalTerm:
     Optional[str] id
     Optional[list[DocumentItem]] documents
 
+struct ListAgreementApprovalsInput:
+    Optional[str] catalog
+    str partyType
+    Optional[str] agreementRequestId
+    Optional[str] approvalType
+    Optional[str] status
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+struct ListAgreementApprovalsOutput:
+    list[AgreementApprovalSummary] items
+    Optional[str] nextToken
+
 struct ListAgreementCancellationRequestsInput:
     str partyType
     Optional[str] agreementId
@@ -770,6 +1092,17 @@ struct ListAgreementPaymentRequestsInput:
 struct ListAgreementPaymentRequestsOutput:
     Optional[str] nextToken
     list[PaymentRequestSummary] items
+
+struct ListAgreementRequestsInput:
+    Optional[str] catalog
+    Optional[str] status
+    Optional[str] resourceId
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+struct ListAgreementRequestsOutput:
+    Optional[list[AgreementRequestSummary]] items
+    Optional[str] nextToken
 
 struct ListBillingAdjustmentRequestsInput:
     Optional[str] agreementId
@@ -829,6 +1162,18 @@ struct PricingCurrencyAmount:
     Optional[str] maxAdjustmentAmount
     Optional[str] currencyCode
 
+struct ProcurementToolApprover:
+    str name
+
+struct ProcurementToolApproverOutcome:
+    Optional[str] note
+    str status
+    DateTime updatedAt
+    Optional[str] approverOutcomeId
+    str name
+    Optional[list[AgreementApprovalPurchaseOrder]] purchaseOrders
+    Optional[CallerIdentity] overriddenBy
+
 struct ProposalSummary:
     Optional[list[Resource]] resources
     Optional[str] offerId
@@ -846,6 +1191,7 @@ struct PurchaseOrder:
 struct RateCardItem:
     Optional[str] dimensionKey
     Optional[str] price
+    Optional[list[RegionalPrice]] regionalPrices
 
 struct RecurringPaymentTerm:
     Optional[str] type
@@ -853,6 +1199,17 @@ struct RecurringPaymentTerm:
     Optional[str] currencyCode
     Optional[str] billingPeriod
     Optional[str] price
+
+struct RegionalPrice:
+    str region
+    str price
+
+struct RejectAgreementApprovalInput:
+    Optional[BuyerAgreementApprovalRejectionInput] buyerAgreementApprovalRejectionInput
+
+struct RejectAgreementApprovalOutput:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
 
 struct RejectAgreementCancellationRequestInput:
     str agreementId
@@ -984,6 +1341,14 @@ struct ServiceQuotaExceededException:
 struct Sort:
     Optional[str] sortBy
     Optional[str] sortOrder
+
+struct StartAgreementApprovalsInput:
+    str agreementRequestId
+    list[AgreementApprovalPlanInput] planInputs
+    Optional[list[AgreementApprovalPurchaseOrder]] purchaseOrders
+
+struct StartAgreementApprovalsOutput:
+    list[AgreementApprovalSummary] approvalSummaries
 
 struct SupportTerm:
     Optional[str] type
@@ -1121,17 +1486,31 @@ def agreement_marketplace_error_name(Marketplace_AgreementErrorKind k) -> str:
 # Paginated operations (paginators-1.json) are not surfaced for this protocol —
 # CBOR-response pagination (next_page_cbor) is a runtime follow-up:
 #   GetAgreementEntitlements
+#   GetAgreementRequestApprovalPlans
+#   GetAgreementRequestTerms
 #   GetAgreementTerms
+#   ListAgreementApprovals
 #   ListAgreementCancellationRequests
 #   ListAgreementCharges
 #   ListAgreementInvoiceLineItems
 #   ListAgreementPaymentRequests
+#   ListAgreementRequests
 #   ListBillingAdjustmentRequests
 #   SearchAgreements
 
 # CBOR body serializers: each builds a `cbor.CborValue` map for its shape
 # (member wire name -> value, model order) for `cbor.cbor_encode` (zaplang-io/
 # zap#428).
+
+# Serialize AcceptAgreementApprovalInput to a CBOR map (member wire name -> value, model order).
+def accept_agreement_approval_input_to_cbor(AcceptAgreementApprovalInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.buyerAgreementApprovalApproverInput.is_some():
+        auto u0 = v.buyerAgreementApprovalApproverInput.unwrap()
+        keys.append("buyerAgreementApprovalApproverInput")
+        vals.append(buyer_agreement_approval_approver_input_to_cbor(u0))
+    return cbor.cbor_map(keys, vals)
 
 # Serialize AcceptAgreementCancellationRequestInput to a CBOR map (member wire name -> value, model order).
 def accept_agreement_cancellation_request_input_to_cbor(AcceptAgreementCancellationRequestInput v) -> cbor.CborValue:
@@ -1172,6 +1551,44 @@ def accept_agreement_request_input_to_cbor(AcceptAgreementRequestInput v) -> cbo
         vals.append(cbor.cbor_list(e1))
     return cbor.cbor_map(keys, vals)
 
+# Serialize AcceptorContact to a CBOR map (member wire name -> value, model order).
+def acceptor_contact_to_cbor(AcceptorContact v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("firstName")
+    vals.append(cbor.cbor_text(v.firstName))
+    keys.append("lastName")
+    vals.append(cbor.cbor_text(v.lastName))
+    keys.append("emailAddress")
+    vals.append(cbor.cbor_text(v.emailAddress))
+    keys.append("companyName")
+    vals.append(cbor.cbor_text(v.companyName))
+    keys.append("countryCode")
+    vals.append(cbor.cbor_text(v.countryCode))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize AgreementApprovalPlanInput to a CBOR map (member wire name -> value, model order).
+def agreement_approval_plan_input_to_cbor(AgreementApprovalPlanInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.buyerAgreementApprovalPlanInput.is_some():
+        auto u0 = v.buyerAgreementApprovalPlanInput.unwrap()
+        keys.append("buyerAgreementApprovalPlanInput")
+        vals.append(buyer_agreement_approval_plan_input_to_cbor(u0))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize AgreementApprovalPurchaseOrder to a CBOR map (member wire name -> value, model order).
+def agreement_approval_purchase_order_to_cbor(AgreementApprovalPurchaseOrder v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("chargeId")
+    vals.append(cbor.cbor_text(v.chargeId))
+    if v.purchaseOrderReference.is_some():
+        auto u0 = v.purchaseOrderReference.unwrap()
+        keys.append("purchaseOrderReference")
+        vals.append(cbor.cbor_text(u0))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize BatchCreateBillingAdjustmentRequestEntry to a CBOR map (member wire name -> value, model order).
 def batch_create_billing_adjustment_request_entry_to_cbor(BatchCreateBillingAdjustmentRequestEntry v) -> cbor.CborValue:
     list[str] keys = []
@@ -1205,6 +1622,55 @@ def batch_create_billing_adjustment_request_input_to_cbor(BatchCreateBillingAdju
     vals.append(cbor.cbor_list(e0))
     return cbor.cbor_map(keys, vals)
 
+# Serialize BuyerAgreementApprovalApproverInput to a CBOR map (member wire name -> value, model order).
+def buyer_agreement_approval_approver_input_to_cbor(BuyerAgreementApprovalApproverInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("agreementApprovalId")
+    vals.append(cbor.cbor_text(v.agreementApprovalId))
+    if v.purchaseOrders.is_some():
+        auto u0 = v.purchaseOrders.unwrap()
+        list[cbor.CborValue] e1 = []
+        for x1 in u0:
+            e1.append(agreement_approval_purchase_order_to_cbor(x1))
+        keys.append("purchaseOrders")
+        vals.append(cbor.cbor_list(e1))
+    if v.note.is_some():
+        auto u2 = v.note.unwrap()
+        keys.append("note")
+        vals.append(cbor.cbor_text(u2))
+    if v.approverOutcomeIdToOverride.is_some():
+        auto u3 = v.approverOutcomeIdToOverride.unwrap()
+        keys.append("approverOutcomeIdToOverride")
+        vals.append(cbor.cbor_text(u3))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize BuyerAgreementApprovalPlanInput to a CBOR map (member wire name -> value, model order).
+def buyer_agreement_approval_plan_input_to_cbor(BuyerAgreementApprovalPlanInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("planReference")
+    vals.append(cbor.cbor_text(v.planReference))
+    if v.requesterNote.is_some():
+        auto u0 = v.requesterNote.unwrap()
+        keys.append("requesterNote")
+        vals.append(cbor.cbor_text(u0))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize BuyerAgreementApprovalRejectionInput to a CBOR map (member wire name -> value, model order).
+def buyer_agreement_approval_rejection_input_to_cbor(BuyerAgreementApprovalRejectionInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("agreementApprovalId")
+    vals.append(cbor.cbor_text(v.agreementApprovalId))
+    keys.append("note")
+    vals.append(cbor.cbor_text(v.note))
+    if v.approverOutcomeIdToOverride.is_some():
+        auto u0 = v.approverOutcomeIdToOverride.unwrap()
+        keys.append("approverOutcomeIdToOverride")
+        vals.append(cbor.cbor_text(u0))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize CancelAgreementCancellationRequestInput to a CBOR map (member wire name -> value, model order).
 def cancel_agreement_cancellation_request_input_to_cbor(CancelAgreementCancellationRequestInput v) -> cbor.CborValue:
     list[str] keys = []
@@ -1233,6 +1699,14 @@ def cancel_agreement_payment_request_input_to_cbor(CancelAgreementPaymentRequest
     vals.append(cbor.cbor_text(v.paymentRequestId))
     keys.append("agreementId")
     vals.append(cbor.cbor_text(v.agreementId))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize CancelAgreementRequestInput to a CBOR map (member wire name -> value, model order).
+def cancel_agreement_request_input_to_cbor(CancelAgreementRequestInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("agreementRequestId")
+    vals.append(cbor.cbor_text(v.agreementRequestId))
     return cbor.cbor_map(keys, vals)
 
 # Serialize ConfigurableUpfrontPricingTermConfiguration to a CBOR map (member wire name -> value, model order).
@@ -1275,6 +1749,10 @@ def create_agreement_request_input_to_cbor(CreateAgreementRequestInput v) -> cbo
         auto u4 = v.taxConfiguration.unwrap()
         keys.append("taxConfiguration")
         vals.append(tax_configuration_to_cbor(u4))
+    if v.acceptorContact.is_some():
+        auto u5 = v.acceptorContact.unwrap()
+        keys.append("acceptorContact")
+        vals.append(acceptor_contact_to_cbor(u5))
     return cbor.cbor_map(keys, vals)
 
 # Serialize DescribeAgreementInput to a CBOR map (member wire name -> value, model order).
@@ -1312,12 +1790,28 @@ def filter_to_cbor(Filter v) -> cbor.CborValue:
         vals.append(cbor.cbor_list(e2))
     return cbor.cbor_map(keys, vals)
 
+# Serialize GetAgreementApprovalInput to a CBOR map (member wire name -> value, model order).
+def get_agreement_approval_input_to_cbor(GetAgreementApprovalInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("agreementApprovalId")
+    vals.append(cbor.cbor_text(v.agreementApprovalId))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize GetAgreementCancellationRequestInput to a CBOR map (member wire name -> value, model order).
 def get_agreement_cancellation_request_input_to_cbor(GetAgreementCancellationRequestInput v) -> cbor.CborValue:
     list[str] keys = []
     list[cbor.CborValue] vals = []
     keys.append("agreementCancellationRequestId")
     vals.append(cbor.cbor_text(v.agreementCancellationRequestId))
+    keys.append("agreementId")
+    vals.append(cbor.cbor_text(v.agreementId))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize GetAgreementContactsInput to a CBOR map (member wire name -> value, model order).
+def get_agreement_contacts_input_to_cbor(GetAgreementContactsInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
     keys.append("agreementId")
     vals.append(cbor.cbor_text(v.agreementId))
     return cbor.cbor_map(keys, vals)
@@ -1346,6 +1840,46 @@ def get_agreement_payment_request_input_to_cbor(GetAgreementPaymentRequestInput 
     vals.append(cbor.cbor_text(v.paymentRequestId))
     keys.append("agreementId")
     vals.append(cbor.cbor_text(v.agreementId))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize GetAgreementRequestApprovalPlansInput to a CBOR map (member wire name -> value, model order).
+def get_agreement_request_approval_plans_input_to_cbor(GetAgreementRequestApprovalPlansInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("agreementRequestId")
+    vals.append(cbor.cbor_text(v.agreementRequestId))
+    if v.maxResults.is_some():
+        auto u0 = v.maxResults.unwrap()
+        keys.append("maxResults")
+        vals.append(cbor.cbor_int(u0))
+    if v.nextToken.is_some():
+        auto u1 = v.nextToken.unwrap()
+        keys.append("nextToken")
+        vals.append(cbor.cbor_text(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize GetAgreementRequestInput to a CBOR map (member wire name -> value, model order).
+def get_agreement_request_input_to_cbor(GetAgreementRequestInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("agreementRequestId")
+    vals.append(cbor.cbor_text(v.agreementRequestId))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize GetAgreementRequestTermsInput to a CBOR map (member wire name -> value, model order).
+def get_agreement_request_terms_input_to_cbor(GetAgreementRequestTermsInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("agreementRequestId")
+    vals.append(cbor.cbor_text(v.agreementRequestId))
+    if v.maxResults.is_some():
+        auto u0 = v.maxResults.unwrap()
+        keys.append("maxResults")
+        vals.append(cbor.cbor_int(u0))
+    if v.nextToken.is_some():
+        auto u1 = v.nextToken.unwrap()
+        keys.append("nextToken")
+        vals.append(cbor.cbor_text(u1))
     return cbor.cbor_map(keys, vals)
 
 # Serialize GetAgreementTermsInput to a CBOR map (member wire name -> value, model order).
@@ -1382,6 +1916,38 @@ def invoice_billing_period_to_cbor(InvoiceBillingPeriod v) -> cbor.CborValue:
     vals.append(cbor.cbor_int(v.month))
     keys.append("year")
     vals.append(cbor.cbor_int(v.year))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ListAgreementApprovalsInput to a CBOR map (member wire name -> value, model order).
+def list_agreement_approvals_input_to_cbor(ListAgreementApprovalsInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.catalog.is_some():
+        auto u0 = v.catalog.unwrap()
+        keys.append("catalog")
+        vals.append(cbor.cbor_text(u0))
+    keys.append("partyType")
+    vals.append(cbor.cbor_text(v.partyType))
+    if v.agreementRequestId.is_some():
+        auto u1 = v.agreementRequestId.unwrap()
+        keys.append("agreementRequestId")
+        vals.append(cbor.cbor_text(u1))
+    if v.approvalType.is_some():
+        auto u2 = v.approvalType.unwrap()
+        keys.append("approvalType")
+        vals.append(cbor.cbor_text(u2))
+    if v.status.is_some():
+        auto u3 = v.status.unwrap()
+        keys.append("status")
+        vals.append(cbor.cbor_text(u3))
+    if v.maxResults.is_some():
+        auto u4 = v.maxResults.unwrap()
+        keys.append("maxResults")
+        vals.append(cbor.cbor_int(u4))
+    if v.nextToken.is_some():
+        auto u5 = v.nextToken.unwrap()
+        keys.append("nextToken")
+        vals.append(cbor.cbor_text(u5))
     return cbor.cbor_map(keys, vals)
 
 # Serialize ListAgreementCancellationRequestsInput to a CBOR map (member wire name -> value, model order).
@@ -1512,6 +2078,32 @@ def list_agreement_payment_requests_input_to_cbor(ListAgreementPaymentRequestsIn
         vals.append(cbor.cbor_text(u5))
     return cbor.cbor_map(keys, vals)
 
+# Serialize ListAgreementRequestsInput to a CBOR map (member wire name -> value, model order).
+def list_agreement_requests_input_to_cbor(ListAgreementRequestsInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.catalog.is_some():
+        auto u0 = v.catalog.unwrap()
+        keys.append("catalog")
+        vals.append(cbor.cbor_text(u0))
+    if v.status.is_some():
+        auto u1 = v.status.unwrap()
+        keys.append("status")
+        vals.append(cbor.cbor_text(u1))
+    if v.resourceId.is_some():
+        auto u2 = v.resourceId.unwrap()
+        keys.append("resourceId")
+        vals.append(cbor.cbor_text(u2))
+    if v.maxResults.is_some():
+        auto u3 = v.maxResults.unwrap()
+        keys.append("maxResults")
+        vals.append(cbor.cbor_int(u3))
+    if v.nextToken.is_some():
+        auto u4 = v.nextToken.unwrap()
+        keys.append("nextToken")
+        vals.append(cbor.cbor_text(u4))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize ListBillingAdjustmentRequestsInput to a CBOR map (member wire name -> value, model order).
 def list_billing_adjustment_requests_input_to_cbor(ListBillingAdjustmentRequestsInput v) -> cbor.CborValue:
     list[str] keys = []
@@ -1568,6 +2160,16 @@ def purchase_order_to_cbor(PurchaseOrder v) -> cbor.CborValue:
         auto u2 = v.purchaseOrderReference.unwrap()
         keys.append("purchaseOrderReference")
         vals.append(cbor.cbor_text(u2))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize RejectAgreementApprovalInput to a CBOR map (member wire name -> value, model order).
+def reject_agreement_approval_input_to_cbor(RejectAgreementApprovalInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.buyerAgreementApprovalRejectionInput.is_some():
+        auto u0 = v.buyerAgreementApprovalRejectionInput.unwrap()
+        keys.append("buyerAgreementApprovalRejectionInput")
+        vals.append(buyer_agreement_approval_rejection_input_to_cbor(u0))
     return cbor.cbor_map(keys, vals)
 
 # Serialize RejectAgreementCancellationRequestInput to a CBOR map (member wire name -> value, model order).
@@ -1717,6 +2319,26 @@ def sort_to_cbor(Sort v) -> cbor.CborValue:
         vals.append(cbor.cbor_text(u1))
     return cbor.cbor_map(keys, vals)
 
+# Serialize StartAgreementApprovalsInput to a CBOR map (member wire name -> value, model order).
+def start_agreement_approvals_input_to_cbor(StartAgreementApprovalsInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("agreementRequestId")
+    vals.append(cbor.cbor_text(v.agreementRequestId))
+    list[cbor.CborValue] e0 = []
+    for x0 in v.planInputs:
+        e0.append(agreement_approval_plan_input_to_cbor(x0))
+    keys.append("planInputs")
+    vals.append(cbor.cbor_list(e0))
+    if v.purchaseOrders.is_some():
+        auto u1 = v.purchaseOrders.unwrap()
+        list[cbor.CborValue] e2 = []
+        for x2 in u1:
+            e2.append(agreement_approval_purchase_order_to_cbor(x2))
+        keys.append("purchaseOrders")
+        vals.append(cbor.cbor_list(e2))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize TaxConfiguration to a CBOR map (member wire name -> value, model order).
 def tax_configuration_to_cbor(TaxConfiguration v) -> cbor.CborValue:
     list[str] keys = []
@@ -1755,6 +2377,15 @@ struct Marketplace_AgreementClient:
     core.Credentials creds
     str region
 
+    # AcceptAgreementApproval
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def accept_agreement_approval(self, AcceptAgreementApprovalInput input) -> bytes:
+        auto body = cbor.cbor_encode(accept_agreement_approval_input_to_cbor(input))
+        auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "AcceptAgreementApproval", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # AcceptAgreementCancellationRequest
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def accept_agreement_cancellation_request(self, AcceptAgreementCancellationRequestInput input) -> bytes:
@@ -1774,7 +2405,7 @@ struct Marketplace_AgreementClient:
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # AcceptAgreementRequest
-    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def accept_agreement_request(self, AcceptAgreementRequestInput input) -> bytes:
         auto body = cbor.cbor_encode(accept_agreement_request_input_to_cbor(input))
         auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
@@ -1818,6 +2449,15 @@ struct Marketplace_AgreementClient:
         auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "CancelAgreementPaymentRequest", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # CancelAgreementRequest
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def cancel_agreement_request(self, CancelAgreementRequestInput input) -> bytes:
+        auto body = cbor.cbor_encode(cancel_agreement_request_input_to_cbor(input))
+        auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "CancelAgreementRequest", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # CreateAgreementRequest
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def create_agreement_request(self, CreateAgreementRequestInput input) -> bytes:
@@ -1836,6 +2476,15 @@ struct Marketplace_AgreementClient:
         auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "DescribeAgreement", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # GetAgreementApproval
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_agreement_approval(self, GetAgreementApprovalInput input) -> bytes:
+        auto body = cbor.cbor_encode(get_agreement_approval_input_to_cbor(input))
+        auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "GetAgreementApproval", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # GetAgreementCancellationRequest
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def get_agreement_cancellation_request(self, GetAgreementCancellationRequestInput input) -> bytes:
@@ -1843,6 +2492,15 @@ struct Marketplace_AgreementClient:
         auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "GetAgreementCancellationRequest", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # GetAgreementContacts
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_agreement_contacts(self, GetAgreementContactsInput input) -> bytes:
+        auto body = cbor.cbor_encode(get_agreement_contacts_input_to_cbor(input))
+        auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "GetAgreementContacts", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # GetAgreementEntitlements
@@ -1863,6 +2521,33 @@ struct Marketplace_AgreementClient:
         auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "GetAgreementPaymentRequest", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # GetAgreementRequest
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_agreement_request(self, GetAgreementRequestInput input) -> bytes:
+        auto body = cbor.cbor_encode(get_agreement_request_input_to_cbor(input))
+        auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "GetAgreementRequest", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # GetAgreementRequestApprovalPlans
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_agreement_request_approval_plans(self, GetAgreementRequestApprovalPlansInput input) -> bytes:
+        auto body = cbor.cbor_encode(get_agreement_request_approval_plans_input_to_cbor(input))
+        auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "GetAgreementRequestApprovalPlans", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # GetAgreementRequestTerms
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_agreement_request_terms(self, GetAgreementRequestTermsInput input) -> bytes:
+        auto body = cbor.cbor_encode(get_agreement_request_terms_input_to_cbor(input))
+        auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "GetAgreementRequestTerms", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # GetAgreementTerms
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def get_agreement_terms(self, GetAgreementTermsInput input) -> bytes:
@@ -1879,6 +2564,15 @@ struct Marketplace_AgreementClient:
         auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "GetBillingAdjustmentRequest", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # ListAgreementApprovals
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_agreement_approvals(self, ListAgreementApprovalsInput input) -> bytes:
+        auto body = cbor.cbor_encode(list_agreement_approvals_input_to_cbor(input))
+        auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "ListAgreementApprovals", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # ListAgreementCancellationRequests
@@ -1917,6 +2611,15 @@ struct Marketplace_AgreementClient:
         auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "ListAgreementPaymentRequests", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # ListAgreementRequests
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_agreement_requests(self, ListAgreementRequestsInput input) -> bytes:
+        auto body = cbor.cbor_encode(list_agreement_requests_input_to_cbor(input))
+        auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "ListAgreementRequests", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # ListBillingAdjustmentRequests
     # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
     def list_billing_adjustment_requests(self, ListBillingAdjustmentRequestsInput input) -> bytes:
@@ -1924,6 +2627,15 @@ struct Marketplace_AgreementClient:
         auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "ListBillingAdjustmentRequests", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # RejectAgreementApproval
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def reject_agreement_approval(self, RejectAgreementApprovalInput input) -> bytes:
+        auto body = cbor.cbor_encode(reject_agreement_approval_input_to_cbor(input))
+        auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "RejectAgreementApproval", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # RejectAgreementCancellationRequest
@@ -1969,6 +2681,15 @@ struct Marketplace_AgreementClient:
         auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "SendAgreementPaymentRequest", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # StartAgreementApprovals
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def start_agreement_approvals(self, StartAgreementApprovalsInput input) -> bytes:
+        auto body = cbor.cbor_encode(start_agreement_approvals_input_to_cbor(input))
+        auto host = endpoints.regional_host(agreement_marketplace_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(agreement_marketplace_service(), self.region, host, "AWSMPCommerceService_v20200301", "StartAgreementApprovals", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # UpdatePurchaseOrders

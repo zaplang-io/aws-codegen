@@ -16,10 +16,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (smithy-rpc-v2-cbor): 23 operations — 23 with a generated method,
+# Coverage (smithy-rpc-v2-cbor): 27 operations — 27 with a generated method,
 #   0 skipped (input has a non-text-keyed map member).
-#   88 structs (plain carriers), 15 enums, 12 error variants.
-#   0 paginators generated (9 paginated ops skipped) from paginators-1.json.
+#   101 structs (plain carriers), 19 enums, 13 error variants.
+#   0 paginators generated (11 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
 # method); enum-typed members are carried as their plain wire string.
@@ -42,6 +42,13 @@ def aco_automation_service() -> str:
     return "aco-automation"
 
 # --- enums -----------------------------------------------------------------
+
+@derive(Json)
+@json(open)
+enum AutoEnrollMemberAccounts:
+    All
+    None_
+    Unknown(str value)
 
 @derive(Json)
 @json(open)
@@ -124,9 +131,32 @@ enum EventType:
 
 @derive(Json)
 @json(open)
+enum OrganizationEnrollmentConfigurationStatus:
+    Active
+    Inactive
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum OrganizationRuleMode:
     AnyAllowed
     NoneAllowed
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum OrganizationRuleModeSourceType:
+    Applied
+    Inherited
+    Direct
+    Default
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum OrganizationTargetType:
+    Account
+    OrganizationalUnit
     Unknown(str value)
 
 @derive(Json)
@@ -205,6 +235,7 @@ struct AccountInfo:
     str accountId
     str status
     str organizationRuleMode
+    Optional[OrganizationRuleModeSource] organizationRuleModeSource
     Optional[str] statusReason
     DateTime lastUpdatedTimestamp
 
@@ -269,6 +300,9 @@ struct AutomationRule:
     Optional[DateTime] createdTimestamp
     Optional[DateTime] lastUpdatedTimestamp
 
+struct ConflictException:
+    Optional[str] message
+
 struct CreateAutomationRuleRequest:
     str name
     Optional[str] description
@@ -314,6 +348,15 @@ struct DeleteAutomationRuleRequest:
     Optional[str] clientToken
 
 struct DeleteAutomationRuleResponse:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
+
+struct DeleteOrganizationEnrollmentConfigurationRequest:
+    OrganizationTarget target
+    list[str] configurationTypes
+    Optional[str] clientToken
+
+struct DeleteOrganizationEnrollmentConfigurationResponse:
     # empty shape in the model; reserved field keeps it valid
     Optional[str] reserved
 
@@ -401,6 +444,7 @@ struct GetEnrollmentConfigurationResponse:
     Optional[str] statusReason
     Optional[str] organizationRuleMode
     Optional[DateTime] lastUpdatedTimestamp
+    Optional[str] organizationEnrollmentConfigurationStatus
 
 struct IdempotencyTokenInUseException:
     Optional[str] message
@@ -437,6 +481,7 @@ struct ListAutomationEventStepsResponse:
 
 struct ListAutomationEventSummariesRequest:
     Optional[list[AutomationEventFilter]] filters
+    Optional[list[str]] organizationalUnitIds
     Optional[str] startDateInclusive
     Optional[str] endDateExclusive
     Optional[int64] maxResults
@@ -448,6 +493,7 @@ struct ListAutomationEventSummariesResponse:
 
 struct ListAutomationEventsRequest:
     Optional[list[AutomationEventFilter]] filters
+    Optional[list[str]] organizationalUnitIds
     Optional[DateTime] startTimeInclusive
     Optional[DateTime] endTimeExclusive
     Optional[int64] maxResults
@@ -490,8 +536,27 @@ struct ListAutomationRulesResponse:
     Optional[list[AutomationRule]] automationRules
     Optional[str] nextToken
 
+struct ListOrganizationEnrollmentConfigurationsRequest:
+    Optional[str] targetType
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+struct ListOrganizationEnrollmentConfigurationsResponse:
+    list[OrganizationEnrollmentConfiguration] organizationEnrollmentConfigurations
+    Optional[str] nextToken
+
+struct ListOrganizationalUnitsRequest:
+    Optional[list[str]] organizationalUnitIds
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+struct ListOrganizationalUnitsResponse:
+    list[OrganizationalUnitInfo] organizationalUnits
+    Optional[str] nextToken
+
 struct ListRecommendedActionSummariesRequest:
     Optional[list[RecommendedActionFilter]] filters
+    Optional[list[str]] organizationalUnitIds
     Optional[int64] maxResults
     Optional[str] nextToken
 
@@ -501,6 +566,7 @@ struct ListRecommendedActionSummariesResponse:
 
 struct ListRecommendedActionsRequest:
     Optional[list[RecommendedActionFilter]] filters
+    Optional[list[str]] organizationalUnitIds
     Optional[int64] maxResults
     Optional[str] nextToken
 
@@ -523,9 +589,34 @@ struct OptInRequiredException:
 struct OrganizationConfiguration:
     Optional[str] ruleApplyOrder
     Optional[list[str]] accountIds
+    Optional[list[str]] organizationalUnitIds
+    Optional[list[str]] excludedOrganizationalUnitIds
+    Optional[list[str]] excludedAccountIds
+
+struct OrganizationEnrollmentConfiguration:
+    str targetId
+    str targetType
+    Optional[str] organizationRuleMode
+
+struct OrganizationRuleModeSource:
+    str sourceType
+    Optional[str] sourceTargetId
 
 struct OrganizationScope:
     Optional[list[str]] accountIds
+    Optional[list[str]] organizationalUnitIds
+    Optional[list[str]] excludedOrganizationalUnitIds
+    Optional[list[str]] excludedAccountIds
+
+struct OrganizationTarget:
+    Optional[str] accountId
+    Optional[str] organizationalUnitId
+
+struct OrganizationalUnitInfo:
+    str organizationalUnitId
+    str autoEnrollMemberAccounts
+    str organizationRuleMode
+    OrganizationRuleModeSource organizationRuleModeSource
 
 struct PreviewResult:
     Optional[str] recommendedActionId
@@ -547,6 +638,15 @@ struct PreviewResult:
 struct PreviewResultSummary:
     str key
     RulePreviewTotal total
+
+struct PutOrganizationEnrollmentConfigurationRequest:
+    OrganizationTarget target
+    Optional[str] organizationRuleMode
+    Optional[str] clientToken
+
+struct PutOrganizationEnrollmentConfigurationResponse:
+    # empty shape in the model; reserved field keeps it valid
+    Optional[str] reserved
 
 struct RecommendedAction:
     Optional[str] recommendedActionId
@@ -714,6 +814,7 @@ struct UpdateEnrollmentConfigurationResponse:
 # are inherited from `aws_core.errors` and not re-emitted here.
 enum Compute_Optimizer_AutomationErrorKind:
     AccessDeniedException
+    ConflictException
     ForbiddenException
     IdempotencyTokenInUseException
     IdempotentParameterMismatchException
@@ -734,6 +835,8 @@ def aco_automation_error_kind(str code) -> Compute_Optimizer_AutomationErrorKind
     auto name = errors.error_code(code)
     if name == "AccessDeniedException":
         return Compute_Optimizer_AutomationErrorKind.AccessDeniedException
+    if name == "ConflictException":
+        return Compute_Optimizer_AutomationErrorKind.ConflictException
     if name == "ForbiddenException":
         return Compute_Optimizer_AutomationErrorKind.ForbiddenException
     if name == "IdempotencyTokenInUseException":
@@ -768,6 +871,8 @@ def aco_automation_error_name(Compute_Optimizer_AutomationErrorKind k) -> str:
     match k:
         case Compute_Optimizer_AutomationErrorKind.AccessDeniedException:
             return "AccessDeniedException"
+        case Compute_Optimizer_AutomationErrorKind.ConflictException:
+            return "ConflictException"
         case Compute_Optimizer_AutomationErrorKind.ForbiddenException:
             return "ForbiddenException"
         case Compute_Optimizer_AutomationErrorKind.IdempotencyTokenInUseException:
@@ -804,6 +909,8 @@ def aco_automation_error_name(Compute_Optimizer_AutomationErrorKind k) -> str:
 #   ListAutomationRulePreview
 #   ListAutomationRulePreviewSummaries
 #   ListAutomationRules
+#   ListOrganizationEnrollmentConfigurations
+#   ListOrganizationalUnits
 #   ListRecommendedActionSummaries
 #   ListRecommendedActions
 
@@ -961,6 +1068,23 @@ def delete_automation_rule_request_to_cbor(DeleteAutomationRuleRequest v) -> cbo
         vals.append(cbor.cbor_text(u0))
     return cbor.cbor_map(keys, vals)
 
+# Serialize DeleteOrganizationEnrollmentConfigurationRequest to a CBOR map (member wire name -> value, model order).
+def delete_organization_enrollment_configuration_request_to_cbor(DeleteOrganizationEnrollmentConfigurationRequest v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("target")
+    vals.append(organization_target_to_cbor(v.target))
+    list[cbor.CborValue] e0 = []
+    for x0 in v.configurationTypes:
+        e0.append(cbor.cbor_text(x0))
+    keys.append("configurationTypes")
+    vals.append(cbor.cbor_list(e0))
+    if v.clientToken.is_some():
+        auto u1 = v.clientToken.unwrap()
+        keys.append("clientToken")
+        vals.append(cbor.cbor_text(u1))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize DisassociateAccountsRequest to a CBOR map (member wire name -> value, model order).
 def disassociate_accounts_request_to_cbor(DisassociateAccountsRequest v) -> cbor.CborValue:
     list[str] keys = []
@@ -1086,22 +1210,29 @@ def list_automation_event_summaries_request_to_cbor(ListAutomationEventSummaries
             e1.append(automation_event_filter_to_cbor(x1))
         keys.append("filters")
         vals.append(cbor.cbor_list(e1))
+    if v.organizationalUnitIds.is_some():
+        auto u2 = v.organizationalUnitIds.unwrap()
+        list[cbor.CborValue] e3 = []
+        for x3 in u2:
+            e3.append(cbor.cbor_text(x3))
+        keys.append("organizationalUnitIds")
+        vals.append(cbor.cbor_list(e3))
     if v.startDateInclusive.is_some():
-        auto u2 = v.startDateInclusive.unwrap()
+        auto u4 = v.startDateInclusive.unwrap()
         keys.append("startDateInclusive")
-        vals.append(cbor.cbor_text(u2))
+        vals.append(cbor.cbor_text(u4))
     if v.endDateExclusive.is_some():
-        auto u3 = v.endDateExclusive.unwrap()
+        auto u5 = v.endDateExclusive.unwrap()
         keys.append("endDateExclusive")
-        vals.append(cbor.cbor_text(u3))
-    if v.maxResults.is_some():
-        auto u4 = v.maxResults.unwrap()
-        keys.append("maxResults")
-        vals.append(cbor.cbor_int(u4))
-    if v.nextToken.is_some():
-        auto u5 = v.nextToken.unwrap()
-        keys.append("nextToken")
         vals.append(cbor.cbor_text(u5))
+    if v.maxResults.is_some():
+        auto u6 = v.maxResults.unwrap()
+        keys.append("maxResults")
+        vals.append(cbor.cbor_int(u6))
+    if v.nextToken.is_some():
+        auto u7 = v.nextToken.unwrap()
+        keys.append("nextToken")
+        vals.append(cbor.cbor_text(u7))
     return cbor.cbor_map(keys, vals)
 
 # Serialize ListAutomationEventsRequest to a CBOR map (member wire name -> value, model order).
@@ -1115,22 +1246,29 @@ def list_automation_events_request_to_cbor(ListAutomationEventsRequest v) -> cbo
             e1.append(automation_event_filter_to_cbor(x1))
         keys.append("filters")
         vals.append(cbor.cbor_list(e1))
+    if v.organizationalUnitIds.is_some():
+        auto u2 = v.organizationalUnitIds.unwrap()
+        list[cbor.CborValue] e3 = []
+        for x3 in u2:
+            e3.append(cbor.cbor_text(x3))
+        keys.append("organizationalUnitIds")
+        vals.append(cbor.cbor_list(e3))
     if v.startTimeInclusive.is_some():
-        auto u2 = v.startTimeInclusive.unwrap()
+        auto u4 = v.startTimeInclusive.unwrap()
         keys.append("startTimeInclusive")
-        vals.append(cbor.cbor_timestamp(datetime.to_timestamp(u2)))
+        vals.append(cbor.cbor_timestamp(datetime.to_timestamp(u4)))
     if v.endTimeExclusive.is_some():
-        auto u3 = v.endTimeExclusive.unwrap()
+        auto u5 = v.endTimeExclusive.unwrap()
         keys.append("endTimeExclusive")
-        vals.append(cbor.cbor_timestamp(datetime.to_timestamp(u3)))
+        vals.append(cbor.cbor_timestamp(datetime.to_timestamp(u5)))
     if v.maxResults.is_some():
-        auto u4 = v.maxResults.unwrap()
+        auto u6 = v.maxResults.unwrap()
         keys.append("maxResults")
-        vals.append(cbor.cbor_int(u4))
+        vals.append(cbor.cbor_int(u6))
     if v.nextToken.is_some():
-        auto u5 = v.nextToken.unwrap()
+        auto u7 = v.nextToken.unwrap()
         keys.append("nextToken")
-        vals.append(cbor.cbor_text(u5))
+        vals.append(cbor.cbor_text(u7))
     return cbor.cbor_map(keys, vals)
 
 # Serialize ListAutomationRulePreviewRequest to a CBOR map (member wire name -> value, model order).
@@ -1212,6 +1350,45 @@ def list_automation_rules_request_to_cbor(ListAutomationRulesRequest v) -> cbor.
         vals.append(cbor.cbor_text(u3))
     return cbor.cbor_map(keys, vals)
 
+# Serialize ListOrganizationEnrollmentConfigurationsRequest to a CBOR map (member wire name -> value, model order).
+def list_organization_enrollment_configurations_request_to_cbor(ListOrganizationEnrollmentConfigurationsRequest v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.targetType.is_some():
+        auto u0 = v.targetType.unwrap()
+        keys.append("targetType")
+        vals.append(cbor.cbor_text(u0))
+    if v.maxResults.is_some():
+        auto u1 = v.maxResults.unwrap()
+        keys.append("maxResults")
+        vals.append(cbor.cbor_int(u1))
+    if v.nextToken.is_some():
+        auto u2 = v.nextToken.unwrap()
+        keys.append("nextToken")
+        vals.append(cbor.cbor_text(u2))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize ListOrganizationalUnitsRequest to a CBOR map (member wire name -> value, model order).
+def list_organizational_units_request_to_cbor(ListOrganizationalUnitsRequest v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.organizationalUnitIds.is_some():
+        auto u0 = v.organizationalUnitIds.unwrap()
+        list[cbor.CborValue] e1 = []
+        for x1 in u0:
+            e1.append(cbor.cbor_text(x1))
+        keys.append("organizationalUnitIds")
+        vals.append(cbor.cbor_list(e1))
+    if v.maxResults.is_some():
+        auto u2 = v.maxResults.unwrap()
+        keys.append("maxResults")
+        vals.append(cbor.cbor_int(u2))
+    if v.nextToken.is_some():
+        auto u3 = v.nextToken.unwrap()
+        keys.append("nextToken")
+        vals.append(cbor.cbor_text(u3))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize ListRecommendedActionSummariesRequest to a CBOR map (member wire name -> value, model order).
 def list_recommended_action_summaries_request_to_cbor(ListRecommendedActionSummariesRequest v) -> cbor.CborValue:
     list[str] keys = []
@@ -1223,14 +1400,21 @@ def list_recommended_action_summaries_request_to_cbor(ListRecommendedActionSumma
             e1.append(recommended_action_filter_to_cbor(x1))
         keys.append("filters")
         vals.append(cbor.cbor_list(e1))
+    if v.organizationalUnitIds.is_some():
+        auto u2 = v.organizationalUnitIds.unwrap()
+        list[cbor.CborValue] e3 = []
+        for x3 in u2:
+            e3.append(cbor.cbor_text(x3))
+        keys.append("organizationalUnitIds")
+        vals.append(cbor.cbor_list(e3))
     if v.maxResults.is_some():
-        auto u2 = v.maxResults.unwrap()
+        auto u4 = v.maxResults.unwrap()
         keys.append("maxResults")
-        vals.append(cbor.cbor_int(u2))
+        vals.append(cbor.cbor_int(u4))
     if v.nextToken.is_some():
-        auto u3 = v.nextToken.unwrap()
+        auto u5 = v.nextToken.unwrap()
         keys.append("nextToken")
-        vals.append(cbor.cbor_text(u3))
+        vals.append(cbor.cbor_text(u5))
     return cbor.cbor_map(keys, vals)
 
 # Serialize ListRecommendedActionsRequest to a CBOR map (member wire name -> value, model order).
@@ -1244,14 +1428,21 @@ def list_recommended_actions_request_to_cbor(ListRecommendedActionsRequest v) ->
             e1.append(recommended_action_filter_to_cbor(x1))
         keys.append("filters")
         vals.append(cbor.cbor_list(e1))
+    if v.organizationalUnitIds.is_some():
+        auto u2 = v.organizationalUnitIds.unwrap()
+        list[cbor.CborValue] e3 = []
+        for x3 in u2:
+            e3.append(cbor.cbor_text(x3))
+        keys.append("organizationalUnitIds")
+        vals.append(cbor.cbor_list(e3))
     if v.maxResults.is_some():
-        auto u2 = v.maxResults.unwrap()
+        auto u4 = v.maxResults.unwrap()
         keys.append("maxResults")
-        vals.append(cbor.cbor_int(u2))
+        vals.append(cbor.cbor_int(u4))
     if v.nextToken.is_some():
-        auto u3 = v.nextToken.unwrap()
+        auto u5 = v.nextToken.unwrap()
         keys.append("nextToken")
-        vals.append(cbor.cbor_text(u3))
+        vals.append(cbor.cbor_text(u5))
     return cbor.cbor_map(keys, vals)
 
 # Serialize ListTagsForResourceRequest to a CBOR map (member wire name -> value, model order).
@@ -1277,6 +1468,27 @@ def organization_configuration_to_cbor(OrganizationConfiguration v) -> cbor.Cbor
             e2.append(cbor.cbor_text(x2))
         keys.append("accountIds")
         vals.append(cbor.cbor_list(e2))
+    if v.organizationalUnitIds.is_some():
+        auto u3 = v.organizationalUnitIds.unwrap()
+        list[cbor.CborValue] e4 = []
+        for x4 in u3:
+            e4.append(cbor.cbor_text(x4))
+        keys.append("organizationalUnitIds")
+        vals.append(cbor.cbor_list(e4))
+    if v.excludedOrganizationalUnitIds.is_some():
+        auto u5 = v.excludedOrganizationalUnitIds.unwrap()
+        list[cbor.CborValue] e6 = []
+        for x6 in u5:
+            e6.append(cbor.cbor_text(x6))
+        keys.append("excludedOrganizationalUnitIds")
+        vals.append(cbor.cbor_list(e6))
+    if v.excludedAccountIds.is_some():
+        auto u7 = v.excludedAccountIds.unwrap()
+        list[cbor.CborValue] e8 = []
+        for x8 in u7:
+            e8.append(cbor.cbor_text(x8))
+        keys.append("excludedAccountIds")
+        vals.append(cbor.cbor_list(e8))
     return cbor.cbor_map(keys, vals)
 
 # Serialize OrganizationScope to a CBOR map (member wire name -> value, model order).
@@ -1290,6 +1502,57 @@ def organization_scope_to_cbor(OrganizationScope v) -> cbor.CborValue:
             e1.append(cbor.cbor_text(x1))
         keys.append("accountIds")
         vals.append(cbor.cbor_list(e1))
+    if v.organizationalUnitIds.is_some():
+        auto u2 = v.organizationalUnitIds.unwrap()
+        list[cbor.CborValue] e3 = []
+        for x3 in u2:
+            e3.append(cbor.cbor_text(x3))
+        keys.append("organizationalUnitIds")
+        vals.append(cbor.cbor_list(e3))
+    if v.excludedOrganizationalUnitIds.is_some():
+        auto u4 = v.excludedOrganizationalUnitIds.unwrap()
+        list[cbor.CborValue] e5 = []
+        for x5 in u4:
+            e5.append(cbor.cbor_text(x5))
+        keys.append("excludedOrganizationalUnitIds")
+        vals.append(cbor.cbor_list(e5))
+    if v.excludedAccountIds.is_some():
+        auto u6 = v.excludedAccountIds.unwrap()
+        list[cbor.CborValue] e7 = []
+        for x7 in u6:
+            e7.append(cbor.cbor_text(x7))
+        keys.append("excludedAccountIds")
+        vals.append(cbor.cbor_list(e7))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize OrganizationTarget to a CBOR map (member wire name -> value, model order).
+def organization_target_to_cbor(OrganizationTarget v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.accountId.is_some():
+        auto u0 = v.accountId.unwrap()
+        keys.append("accountId")
+        vals.append(cbor.cbor_text(u0))
+    if v.organizationalUnitId.is_some():
+        auto u1 = v.organizationalUnitId.unwrap()
+        keys.append("organizationalUnitId")
+        vals.append(cbor.cbor_text(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize PutOrganizationEnrollmentConfigurationRequest to a CBOR map (member wire name -> value, model order).
+def put_organization_enrollment_configuration_request_to_cbor(PutOrganizationEnrollmentConfigurationRequest v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("target")
+    vals.append(organization_target_to_cbor(v.target))
+    if v.organizationRuleMode.is_some():
+        auto u0 = v.organizationRuleMode.unwrap()
+        keys.append("organizationRuleMode")
+        vals.append(cbor.cbor_text(u0))
+    if v.clientToken.is_some():
+        auto u1 = v.clientToken.unwrap()
+        keys.append("clientToken")
+        vals.append(cbor.cbor_text(u1))
     return cbor.cbor_map(keys, vals)
 
 # Serialize RecommendedActionFilter to a CBOR map (member wire name -> value, model order).
@@ -1530,6 +1793,15 @@ struct Compute_Optimizer_AutomationClient:
         auto req = cbor.cbor_build_request(aco_automation_service(), self.region, host, "ComputeOptimizerAutomationService", "DeleteAutomationRule", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # DeleteOrganizationEnrollmentConfiguration
+    # errors: AccessDeniedException, ConflictException, ForbiddenException, IdempotencyTokenInUseException, IdempotentParameterMismatchException, InternalServerException, InvalidParameterValueException, OptInRequiredException, ServiceUnavailableException, ThrottlingException
+    def delete_organization_enrollment_configuration(self, DeleteOrganizationEnrollmentConfigurationRequest input) -> bytes:
+        auto body = cbor.cbor_encode(delete_organization_enrollment_configuration_request_to_cbor(input))
+        auto host = endpoints.regional_host(aco_automation_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(aco_automation_service(), self.region, host, "ComputeOptimizerAutomationService", "DeleteOrganizationEnrollmentConfiguration", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # DisassociateAccounts
     # errors: AccessDeniedException, ForbiddenException, IdempotencyTokenInUseException, IdempotentParameterMismatchException, InternalServerException, InvalidParameterValueException, NotManagementAccountException, OptInRequiredException, ServiceUnavailableException, ThrottlingException
     def disassociate_accounts(self, DisassociateAccountsRequest input) -> bytes:
@@ -1629,6 +1901,24 @@ struct Compute_Optimizer_AutomationClient:
         auto req = cbor.cbor_build_request(aco_automation_service(), self.region, host, "ComputeOptimizerAutomationService", "ListAutomationRules", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # ListOrganizationEnrollmentConfigurations
+    # errors: AccessDeniedException, ForbiddenException, InternalServerException, InvalidParameterValueException, OptInRequiredException, ServiceUnavailableException, ThrottlingException
+    def list_organization_enrollment_configurations(self, ListOrganizationEnrollmentConfigurationsRequest input) -> bytes:
+        auto body = cbor.cbor_encode(list_organization_enrollment_configurations_request_to_cbor(input))
+        auto host = endpoints.regional_host(aco_automation_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(aco_automation_service(), self.region, host, "ComputeOptimizerAutomationService", "ListOrganizationEnrollmentConfigurations", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # ListOrganizationalUnits
+    # errors: AccessDeniedException, ForbiddenException, InternalServerException, InvalidParameterValueException, OptInRequiredException, ServiceUnavailableException, ThrottlingException
+    def list_organizational_units(self, ListOrganizationalUnitsRequest input) -> bytes:
+        auto body = cbor.cbor_encode(list_organizational_units_request_to_cbor(input))
+        auto host = endpoints.regional_host(aco_automation_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(aco_automation_service(), self.region, host, "ComputeOptimizerAutomationService", "ListOrganizationalUnits", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # ListRecommendedActionSummaries
     # errors: AccessDeniedException, ForbiddenException, InternalServerException, InvalidParameterValueException, OptInRequiredException, ServiceUnavailableException, ThrottlingException
     def list_recommended_action_summaries(self, ListRecommendedActionSummariesRequest input) -> bytes:
@@ -1654,6 +1944,15 @@ struct Compute_Optimizer_AutomationClient:
         auto host = endpoints.regional_host(aco_automation_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(aco_automation_service(), self.region, host, "ComputeOptimizerAutomationService", "ListTagsForResource", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # PutOrganizationEnrollmentConfiguration
+    # errors: AccessDeniedException, ConflictException, ForbiddenException, IdempotencyTokenInUseException, IdempotentParameterMismatchException, InternalServerException, InvalidParameterValueException, OptInRequiredException, ServiceUnavailableException, ThrottlingException
+    def put_organization_enrollment_configuration(self, PutOrganizationEnrollmentConfigurationRequest input) -> bytes:
+        auto body = cbor.cbor_encode(put_organization_enrollment_configuration_request_to_cbor(input))
+        auto host = endpoints.regional_host(aco_automation_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(aco_automation_service(), self.region, host, "ComputeOptimizerAutomationService", "PutOrganizationEnrollmentConfiguration", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # RollbackAutomationEvent

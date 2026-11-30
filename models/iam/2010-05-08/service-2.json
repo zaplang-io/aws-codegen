@@ -951,6 +951,9 @@
      "shape": "NoSuchEntityException"
     },
     {
+     "shape": "ConcurrentModificationException"
+    },
+    {
      "shape": "ServiceFailureException"
     }
    ]
@@ -1102,6 +1105,9 @@
     },
     {
      "shape": "NoSuchEntityException"
+    },
+    {
+     "shape": "ConcurrentModificationException"
     },
     {
      "shape": "ServiceFailureException"
@@ -4030,6 +4036,33 @@
      "shape": "LimitExceededException"
     },
     {
+     "shape": "InvalidInputException"
+    },
+    {
+     "shape": "ServiceFailureException"
+    }
+   ]
+  },
+  "UpdateOpenIDConnectProvider": {
+   "name": "UpdateOpenIDConnectProvider",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "UpdateOpenIDConnectProviderRequest"
+   },
+   "errors": [
+    {
+     "shape": "ConcurrentModificationException"
+    },
+    {
+     "shape": "InvalidInputException"
+    },
+    {
+     "shape": "NoSuchEntityException"
+    },
+    {
      "shape": "ServiceFailureException"
     }
    ]
@@ -4077,6 +4110,9 @@
     },
     {
      "shape": "NoSuchEntityException"
+    },
+    {
+     "shape": "InvalidInputException"
     },
     {
      "shape": "ServiceFailureException"
@@ -4781,6 +4817,40 @@
   "ContextKeyValueType": {
    "type": "string"
   },
+  "ContextProvider": {
+   "type": "structure",
+   "required": [
+    "SubjectSourceKey"
+   ],
+   "members": {
+    "KeyDefinitionList": {
+     "shape": "keyDefinitionListType"
+    },
+    "SubjectSourceKey": {
+     "shape": "contextProviderSourceKeyType"
+    },
+    "SubjectTypeValue": {
+     "shape": "subjectTypeValueType"
+    },
+    "SubjectTypeSourceKey": {
+     "shape": "contextProviderSourceKeyType"
+    }
+   }
+  },
+  "ContextProviderKeyDefinition": {
+   "type": "structure",
+   "required": [
+    "SourceKey"
+   ],
+   "members": {
+    "SourceKey": {
+     "shape": "contextProviderSourceKeyType"
+    },
+    "TargetKey": {
+     "shape": "contextProviderTargetKeyType"
+    }
+   }
+  },
   "CreateAccessKeyRequest": {
    "type": "structure",
    "members": {
@@ -4925,6 +4995,9 @@
     },
     "PasswordResetRequired": {
      "shape": "booleanType"
+    },
+    "MaxSigninSessionDuration": {
+     "shape": "maxSigninSessionDurationType"
     }
    }
   },
@@ -4956,6 +5029,12 @@
     },
     "Tags": {
      "shape": "tagListType"
+    },
+    "ContextProvider": {
+     "shape": "ContextProvider"
+    },
+    "IdentityCenterInstanceArn": {
+     "shape": "identityCenterInstanceArnType"
     }
    }
   },
@@ -5050,6 +5129,9 @@
     "MaxSessionDuration": {
      "shape": "roleMaxSessionDurationType"
     },
+    "MaxSigninSessionDuration": {
+     "shape": "maxSigninSessionDurationType"
+    },
     "PermissionsBoundary": {
      "shape": "arnType"
     },
@@ -5090,6 +5172,12 @@
     },
     "AddPrivateKey": {
      "shape": "privateKeyType"
+    },
+    "ContextProvider": {
+     "shape": "ContextProvider"
+    },
+    "IdentityCenterInstanceArn": {
+     "shape": "identityCenterInstanceArnType"
     }
    }
   },
@@ -6444,6 +6532,15 @@
     },
     "Tags": {
      "shape": "tagListType"
+    },
+    "ContextProvider": {
+     "shape": "ContextProvider"
+    },
+    "IdentityCenterInstanceArn": {
+     "shape": "identityCenterInstanceArnType"
+    },
+    "IdentityStoreArn": {
+     "shape": "arnType"
     }
    }
   },
@@ -6657,6 +6754,12 @@
     "SAMLMetadataDocument": {
      "shape": "SAMLMetadataDocumentType"
     },
+    "ContextProvider": {
+     "shape": "ContextProvider"
+    },
+    "SAMLKeyHashes": {
+     "shape": "SAMLKeyHashListType"
+    },
     "CreateDate": {
      "shape": "dateType"
     },
@@ -6671,6 +6774,12 @@
     },
     "PrivateKeyList": {
      "shape": "privateKeyList"
+    },
+    "IdentityCenterInstanceArn": {
+     "shape": "identityCenterInstanceArnType"
+    },
+    "IdentityStoreArn": {
+     "shape": "arnType"
     }
    }
   },
@@ -7096,6 +7205,12 @@
     "senderFault": true
    },
    "exception": true
+  },
+  "KeyHashListType": {
+   "type": "list",
+   "member": {
+    "shape": "stringType"
+   }
   },
   "KeyPairMismatchException": {
    "type": "structure",
@@ -8283,6 +8398,9 @@
     },
     "PasswordResetRequired": {
      "shape": "booleanType"
+    },
+    "MaxSigninSessionDuration": {
+     "shape": "maxSigninSessionDurationType"
     }
    }
   },
@@ -8413,6 +8531,9 @@
    "members": {
     "Arn": {
      "shape": "arnType"
+    },
+    "IsTrustedIdentityPropagationEnabled": {
+     "shape": "booleanType"
     }
    }
   },
@@ -9181,6 +9302,9 @@
     "MaxSessionDuration": {
      "shape": "roleMaxSessionDurationType"
     },
+    "MaxSigninSessionDuration": {
+     "shape": "maxSigninSessionDurationType"
+    },
     "PermissionsBoundary": {
      "shape": "AttachedPermissionsBoundary"
     },
@@ -9366,6 +9490,28 @@
     }
    }
   },
+  "SAMLIssuerURLType": {
+   "type": "string",
+   "max": 1024,
+   "min": 1
+  },
+  "SAMLKeyHashEntry": {
+   "type": "structure",
+   "members": {
+    "IssuerURL": {
+     "shape": "SAMLIssuerURLType"
+    },
+    "KeyHashes": {
+     "shape": "KeyHashListType"
+    }
+   }
+  },
+  "SAMLKeyHashListType": {
+   "type": "list",
+   "member": {
+    "shape": "SAMLKeyHashEntry"
+   }
+  },
   "SAMLMetadataDocumentType": {
    "type": "string",
    "max": 10000000,
@@ -9393,6 +9539,9 @@
     },
     "CreateDate": {
      "shape": "dateType"
+    },
+    "IsTrustedIdentityPropagationEnabled": {
+     "shape": "booleanType"
     }
    }
   },
@@ -10314,6 +10463,35 @@
     },
     "PasswordResetRequired": {
      "shape": "booleanObjectType"
+    },
+    "MaxSigninSessionDuration": {
+     "shape": "maxSigninSessionDurationType"
+    },
+    "ResetMaxSigninSessionDuration": {
+     "shape": "booleanObjectType"
+    }
+   }
+  },
+  "UpdateOpenIDConnectProviderRequest": {
+   "type": "structure",
+   "required": [
+    "OpenIDConnectProviderArn"
+   ],
+   "members": {
+    "OpenIDConnectProviderArn": {
+     "shape": "arnType"
+    },
+    "ContextProvider": {
+     "shape": "ContextProvider"
+    },
+    "IdentityCenterInstanceArn": {
+     "shape": "identityCenterInstanceArnType"
+    },
+    "RemoveContextProvider": {
+     "shape": "booleanType"
+    },
+    "RemoveIdentityCenterInstance": {
+     "shape": "booleanType"
     }
    }
   },
@@ -10369,6 +10547,12 @@
     },
     "MaxSessionDuration": {
      "shape": "roleMaxSessionDurationType"
+    },
+    "MaxSigninSessionDuration": {
+     "shape": "maxSigninSessionDurationType"
+    },
+    "ResetMaxSigninSessionDuration": {
+     "shape": "booleanObjectType"
     }
    }
   },
@@ -10396,6 +10580,18 @@
     },
     "RemovePrivateKey": {
      "shape": "privateKeyIdType"
+    },
+    "ContextProvider": {
+     "shape": "ContextProvider"
+    },
+    "IdentityCenterInstanceArn": {
+     "shape": "identityCenterInstanceArnType"
+    },
+    "RemoveContextProvider": {
+     "shape": "booleanType"
+    },
+    "RemoveIdentityCenterInstance": {
+     "shape": "booleanType"
     }
    }
   },
@@ -10818,6 +11014,16 @@
    "max": 255,
    "min": 1
   },
+  "contextProviderSourceKeyType": {
+   "type": "string",
+   "max": 128,
+   "min": 1
+  },
+  "contextProviderTargetKeyType": {
+   "type": "string",
+   "max": 128,
+   "min": 1
+  },
   "credentialAgeDays": {
    "type": "integer",
    "max": 36600,
@@ -10941,6 +11147,11 @@
    "min": 16,
    "pattern": "[\\w]+"
   },
+  "identityCenterInstanceArnType": {
+   "type": "string",
+   "max": 1224,
+   "min": 1
+  },
   "inlinePolicyTemplateListType": {
    "type": "list",
    "member": {
@@ -10989,6 +11200,14 @@
     "COMPLETED",
     "FAILED"
    ]
+  },
+  "keyDefinitionListType": {
+   "type": "list",
+   "member": {
+    "shape": "ContextProviderKeyDefinition"
+   },
+   "max": 10,
+   "min": 0
   },
   "keyPairMismatchMessage": {
    "type": "string"
@@ -11056,6 +11275,11 @@
    "box": true,
    "max": 1095,
    "min": 1
+  },
+  "maxSigninSessionDurationType": {
+   "type": "integer",
+   "max": 7776000,
+   "min": 3600
   },
   "mfaDeviceListType": {
    "type": "list",
@@ -11543,6 +11767,11 @@
   },
   "stringType": {
    "type": "string"
+  },
+  "subjectTypeValueType": {
+   "type": "string",
+   "max": 128,
+   "min": 0
   },
   "summaryContentType": {
    "type": "string",

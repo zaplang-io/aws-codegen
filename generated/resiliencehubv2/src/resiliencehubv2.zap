@@ -17,8 +17,8 @@
 #
 # Coverage (rest-json): 73 operations — 69 with a generated method,
 #   4 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   285 structs (171 @derive(Json)), 50 enums, 7 error variants.
-#   20 paginators generated (4 paginated ops skipped) from paginators-1.json.
+#   286 structs (172 @derive(Json)), 50 enums, 7 error variants.
+#   21 paginators generated (4 paginated ops skipped) from paginators-1.json.
 #   3 waiters generated (1 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -1523,14 +1523,15 @@ struct ListTestSourcesResponse:
 # rest-json request for ListTestTemplatesRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct ListTestTemplatesRequest:
-    # empty shape in the model; reserved field keeps it valid
-    Optional[str] reserved
+    Optional[int64] maxResults
+    Optional[str] nextToken
 
 # no @derive(Json): member(s) testTemplates: list[TestTemplateSummary] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ListTestTemplatesResponse:
     list[TestTemplateSummary] testTemplates
+    Optional[str] nextToken
 
 # rest-json request for ListTestsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -2284,6 +2285,7 @@ struct TestRun:
     str testTemplateArn
     Optional[TestRunReportConfiguration] reportConfiguration
     Optional[TestRunPolicySnapshot] policy
+    Optional[TestRunEffectivePolicyValues] effectivePolicyValues
     Optional[ReportGenerationResult] reportOutput
     Optional[str] regionSwitchPlanArn
     Optional[str] regionSwitchExecutionId
@@ -2304,6 +2306,17 @@ struct TestRunDependencySummary:
     Optional[str] location
     Optional[list[str]] sourceRegions
     Optional[str] provider
+
+@derive(Json)
+struct TestRunEffectivePolicyValues:
+    Optional[SloSource] availabilitySlo
+    Optional[TargetSource] multiAzRto
+    Optional[TargetSource] multiAzRpo
+    Optional[DisasterRecoverySource] multiAzDrApproach
+    Optional[TargetSource] multiRegionRto
+    Optional[TargetSource] multiRegionRpo
+    Optional[DisasterRecoverySource] multiRegionDrApproach
+    Optional[TargetSource] dataRecoveryTimeBetweenBackups
 
 # no @derive(Json): member(s) attributes: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -3401,7 +3414,7 @@ struct resiliencehubv2Client:
         return restjson.rest_json_request(self.creds, b, resiliencehub_service(), self.region, host)
 
     # GetTestTemplate  GET /v2/get-test-template
-    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ValidationException
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def get_test_template(self, GetTestTemplateRequest input) -> str:
         auto host = endpoints.regional_host(resiliencehub_service(), self.region)
         dict[str, str] query = {}
@@ -3799,10 +3812,15 @@ struct resiliencehubv2Client:
         return restjson.rest_json_request(self.creds, b, resiliencehub_service(), self.region, host)
 
     # ListTestTemplates  GET /v2/list-test-templates
-    # errors: AccessDeniedException, InternalServerException, ValidationException
-    def list_test_templates(self) -> str:
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_test_templates(self, ListTestTemplatesRequest input) -> str:
         auto host = endpoints.regional_host(resiliencehub_service(), self.region)
-        auto b = binding.HttpBinding(method="GET", path_template="/v2/list-test-templates", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        dict[str, str] query = {}
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/v2/list-test-templates", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, resiliencehub_service(), self.region, host)
 
     # ListTests  GET /v2/list-tests
@@ -4270,6 +4288,19 @@ struct resiliencehubv2Client:
         auto host = endpoints.regional_host(resiliencehub_service(), self.region)
         while True:
             auto raw = self.list_test_sources(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListTestTemplates — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: testTemplates).
+    def paginate_list_test_templates(self, ListTestTemplatesRequest input):
+        auto host = endpoints.regional_host(resiliencehub_service(), self.region)
+        while True:
+            auto raw = self.list_test_templates(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "nextToken")

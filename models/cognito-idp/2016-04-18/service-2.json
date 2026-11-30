@@ -825,6 +825,43 @@
     }
    ]
   },
+  "AdminListUserSessions": {
+   "name": "AdminListUserSessions",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "AdminListUserSessionsRequest"
+   },
+   "output": {
+    "shape": "AdminListUserSessionsResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "UserNotFoundException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    },
+    {
+     "shape": "InternalErrorException"
+    }
+   ],
+   "readonly": true
+  },
   "AdminRemoveUserFromGroup": {
    "name": "AdminRemoveUserFromGroup",
    "http": {
@@ -996,6 +1033,42 @@
     },
     {
      "shape": "OperationNotEnabledException"
+    }
+   ]
+  },
+  "AdminRevokeUserSession": {
+   "name": "AdminRevokeUserSession",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "AdminRevokeUserSessionRequest"
+   },
+   "output": {
+    "shape": "AdminRevokeUserSessionResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "UserNotFoundException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    },
+    {
+     "shape": "InternalErrorException"
     }
    ]
   },
@@ -1327,6 +1400,45 @@
     "smithy.api#noAuth"
    ]
   },
+  "CancelPointInTimeRecovery": {
+   "name": "CancelPointInTimeRecovery",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "CancelPointInTimeRecoveryRequest"
+   },
+   "output": {
+    "shape": "CancelPointInTimeRecoveryResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "FeatureUnavailableInTierException"
+    },
+    {
+     "shape": "ConcurrentModificationException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    },
+    {
+     "shape": "InternalErrorException"
+    }
+   ]
+  },
   "ChangePassword": {
    "name": "ChangePassword",
    "http": {
@@ -1648,6 +1760,48 @@
    "authtype": "none",
    "auth": [
     "smithy.api#noAuth"
+   ]
+  },
+  "CreateCIMDPolicy": {
+   "name": "CreateCIMDPolicy",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "CreateCIMDPolicyRequest"
+   },
+   "output": {
+    "shape": "CreateCIMDPolicyResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ConcurrentModificationException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    },
+    {
+     "shape": "InternalErrorException"
+    },
+    {
+     "shape": "FeatureUnavailableInTierException"
+    }
    ]
   },
   "CreateGroup": {
@@ -2055,6 +2209,42 @@
     },
     {
      "shape": "FeatureUnavailableInTierException"
+    }
+   ]
+  },
+  "DeleteCIMDPolicy": {
+   "name": "DeleteCIMDPolicy",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DeleteCIMDPolicyRequest"
+   },
+   "output": {
+    "shape": "DeleteCIMDPolicyResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ConcurrentModificationException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    },
+    {
+     "shape": "InternalErrorException"
     }
    ]
   },
@@ -2520,6 +2710,36 @@
     "smithy.api#noAuth"
    ]
   },
+  "DescribeCIMDPolicy": {
+   "name": "DescribeCIMDPolicy",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DescribeCIMDPolicyRequest"
+   },
+   "output": {
+    "shape": "DescribeCIMDPolicyResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "InternalErrorException"
+    }
+   ]
+  },
   "DescribeIdentityProvider": {
    "name": "DescribeIdentityProvider",
    "http": {
@@ -2601,6 +2821,42 @@
     },
     {
      "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    },
+    {
+     "shape": "InternalErrorException"
+    }
+   ]
+  },
+  "DescribePointInTimeRecovery": {
+   "name": "DescribePointInTimeRecovery",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "DescribePointInTimeRecoveryRequest"
+   },
+   "output": {
+    "shape": "DescribePointInTimeRecoveryResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "FeatureUnavailableInTierException"
     },
     {
      "shape": "TooManyRequestsException"
@@ -3056,6 +3312,54 @@
     },
     {
      "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "InternalErrorException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    },
+    {
+     "shape": "ForbiddenException"
+    }
+   ]
+  },
+  "GetDerivedToken": {
+   "name": "GetDerivedToken",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "GetDerivedTokenRequest"
+   },
+   "output": {
+    "shape": "GetDerivedTokenResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "UserNotFoundException"
+    },
+    {
+     "shape": "UnexpectedLambdaException"
+    },
+    {
+     "shape": "UserLambdaValidationException"
+    },
+    {
+     "shape": "InvalidLambdaResponseException"
     },
     {
      "shape": "InternalErrorException"
@@ -3529,6 +3833,40 @@
     "smithy.api#noAuth"
    ]
   },
+  "GetUserPoolClientSessionConfiguration": {
+   "name": "GetUserPoolClientSessionConfiguration",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "GetUserPoolClientSessionConfigurationRequest"
+   },
+   "output": {
+    "shape": "GetUserPoolClientSessionConfigurationResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "InternalErrorException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    }
+   ],
+   "readonly": true
+  },
   "GetUserPoolMfaConfig": {
    "name": "GetUserPoolMfaConfig",
    "http": {
@@ -3558,6 +3896,40 @@
      "shape": "InternalErrorException"
     }
    ]
+  },
+  "GetUserPoolSessionConfiguration": {
+   "name": "GetUserPoolSessionConfiguration",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "GetUserPoolSessionConfigurationRequest"
+   },
+   "output": {
+    "shape": "GetUserPoolSessionConfigurationResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "InternalErrorException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    }
+   ],
+   "readonly": true
   },
   "GlobalSignOut": {
    "name": "GlobalSignOut",
@@ -3681,6 +4053,108 @@
     "smithy.api#noAuth"
    ]
   },
+  "InitiatePointInTimeRecovery": {
+   "name": "InitiatePointInTimeRecovery",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "InitiatePointInTimeRecoveryRequest"
+   },
+   "output": {
+    "shape": "InitiatePointInTimeRecoveryResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ConcurrentModificationException"
+    },
+    {
+     "shape": "FeatureUnavailableInTierException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    },
+    {
+     "shape": "InternalErrorException"
+    }
+   ]
+  },
+  "ListCIMDPolicies": {
+   "name": "ListCIMDPolicies",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListCIMDPoliciesRequest"
+   },
+   "output": {
+    "shape": "ListCIMDPoliciesResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "InternalErrorException"
+    }
+   ]
+  },
+  "ListClientMetadataURLs": {
+   "name": "ListClientMetadataURLs",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListClientMetadataURLsRequest"
+   },
+   "output": {
+    "shape": "ListClientMetadataURLsResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "InternalErrorException"
+    }
+   ]
+  },
   "ListDevices": {
    "name": "ListDevices",
    "http": {
@@ -3790,6 +4264,42 @@
     },
     {
      "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "InternalErrorException"
+    }
+   ]
+  },
+  "ListPointInTimeRecoveries": {
+   "name": "ListPointInTimeRecoveries",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListPointInTimeRecoveriesRequest"
+   },
+   "output": {
+    "shape": "ListPointInTimeRecoveriesResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "FeatureUnavailableInTierException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
     },
     {
      "shape": "InternalErrorException"
@@ -4049,6 +4559,56 @@
     {
      "shape": "InternalErrorException"
     }
+   ]
+  },
+  "ListUserSessions": {
+   "name": "ListUserSessions",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "ListUserSessionsRequest"
+   },
+   "output": {
+    "shape": "ListUserSessionsResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "PasswordResetRequiredException"
+    },
+    {
+     "shape": "UserNotFoundException"
+    },
+    {
+     "shape": "UserNotConfirmedException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    },
+    {
+     "shape": "InternalErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    }
+   ],
+   "authtype": "none",
+   "readonly": true,
+   "auth": [
+    "smithy.api#noAuth"
    ]
   },
   "ListUsers": {
@@ -4361,6 +4921,55 @@
     "smithy.api#noAuth"
    ]
   },
+  "RevokeUserSession": {
+   "name": "RevokeUserSession",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "RevokeUserSessionRequest"
+   },
+   "output": {
+    "shape": "RevokeUserSessionResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "PasswordResetRequiredException"
+    },
+    {
+     "shape": "UserNotFoundException"
+    },
+    {
+     "shape": "UserNotConfirmedException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    },
+    {
+     "shape": "InternalErrorException"
+    },
+    {
+     "shape": "ForbiddenException"
+    }
+   ],
+   "authtype": "none",
+   "auth": [
+    "smithy.api#noAuth"
+   ]
+  },
   "SetLogDeliveryConfiguration": {
    "name": "SetLogDeliveryConfiguration",
    "http": {
@@ -4515,6 +5124,45 @@
     "smithy.api#noAuth"
    ]
   },
+  "SetUserPoolClientSessionConfiguration": {
+   "name": "SetUserPoolClientSessionConfiguration",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "SetUserPoolClientSessionConfigurationRequest"
+   },
+   "output": {
+    "shape": "SetUserPoolClientSessionConfigurationResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "ConcurrentModificationException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "InternalErrorException"
+    },
+    {
+     "shape": "FeatureUnavailableInTierException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    }
+   ]
+  },
   "SetUserPoolMfaConfig": {
    "name": "SetUserPoolMfaConfig",
    "http": {
@@ -4557,6 +5205,45 @@
     },
     {
      "shape": "FeatureUnavailableInTierException"
+    }
+   ]
+  },
+  "SetUserPoolSessionConfiguration": {
+   "name": "SetUserPoolSessionConfiguration",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "SetUserPoolSessionConfigurationRequest"
+   },
+   "output": {
+    "shape": "SetUserPoolSessionConfigurationResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "ConcurrentModificationException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "InternalErrorException"
+    },
+    {
+     "shape": "FeatureUnavailableInTierException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
     }
    ]
   },
@@ -4674,6 +5361,45 @@
    "authtype": "none",
    "auth": [
     "smithy.api#noAuth"
+   ]
+  },
+  "StartPointInTimeRecovery": {
+   "name": "StartPointInTimeRecovery",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "StartPointInTimeRecoveryRequest"
+   },
+   "output": {
+    "shape": "StartPointInTimeRecoveryResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "FeatureUnavailableInTierException"
+    },
+    {
+     "shape": "ConcurrentModificationException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    },
+    {
+     "shape": "InternalErrorException"
+    }
    ]
   },
   "StartUserImportJob": {
@@ -4904,6 +5630,87 @@
    "authtype": "none",
    "auth": [
     "smithy.api#noAuth"
+   ]
+  },
+  "UpdateCIMDPolicy": {
+   "name": "UpdateCIMDPolicy",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "UpdateCIMDPolicyRequest"
+   },
+   "output": {
+    "shape": "UpdateCIMDPolicyResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ConcurrentModificationException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "LimitExceededException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    },
+    {
+     "shape": "InternalErrorException"
+    },
+    {
+     "shape": "FeatureUnavailableInTierException"
+    }
+   ]
+  },
+  "UpdateClientMetadataURLState": {
+   "name": "UpdateClientMetadataURLState",
+   "http": {
+    "method": "POST",
+    "requestUri": "/"
+   },
+   "input": {
+    "shape": "UpdateClientMetadataURLStateRequest"
+   },
+   "output": {
+    "shape": "UpdateClientMetadataURLStateResponse"
+   },
+   "errors": [
+    {
+     "shape": "InvalidParameterException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "CachedCIMDURLDoesNotExistException"
+    },
+    {
+     "shape": "NotAuthorizedException"
+    },
+    {
+     "shape": "TooManyRequestsException"
+    },
+    {
+     "shape": "OperationNotEnabledException"
+    },
+    {
+     "shape": "InternalErrorException"
+    },
+    {
+     "shape": "FeatureUnavailableInTierException"
+    }
    ]
   },
   "UpdateDeviceStatus": {
@@ -6247,6 +7054,35 @@
     }
    }
   },
+  "AdminListUserSessionsRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "Username"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "Username": {
+     "shape": "UsernameType"
+    },
+    "NextToken": {
+     "shape": "PaginationKey"
+    }
+   }
+  },
+  "AdminListUserSessionsResponse": {
+   "type": "structure",
+   "members": {
+    "Sessions": {
+     "shape": "SessionsListType"
+    },
+    "NextToken": {
+     "shape": "PaginationKey"
+    }
+   }
+  },
   "AdminRemoveUserFromGroupRequest": {
    "type": "structure",
    "required": [
@@ -6341,6 +7177,32 @@
      "shape": "AvailableChallengeListType"
     }
    }
+  },
+  "AdminRevokeUserSessionRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "Username",
+    "SessionId"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "Username": {
+     "shape": "UsernameType"
+    },
+    "SessionId": {
+     "shape": "SessionIdType"
+    },
+    "RevokeAssociatedSessions": {
+     "shape": "RevokeAssociatedSessionsType"
+    }
+   }
+  },
+  "AdminRevokeUserSessionResponse": {
+   "type": "structure",
+   "members": {}
   },
   "AdminSetUserMFAPreferenceRequest": {
    "type": "structure",
@@ -6763,6 +7625,20 @@
     "shape": "VerifiedAttributeType"
    }
   },
+  "AudienceListType": {
+   "type": "list",
+   "member": {
+    "shape": "AudienceType"
+   },
+   "max": 1,
+   "min": 0
+  },
+  "AudienceType": {
+   "type": "string",
+   "max": 256,
+   "min": 1,
+   "pattern": "[\\x21\\x23-\\x5B\\x5D-\\x7E]+"
+  },
   "AuthEventType": {
    "type": "structure",
    "members": {
@@ -6875,6 +7751,92 @@
   "BooleanType": {
    "type": "boolean"
   },
+  "CIMDCacheActionType": {
+   "type": "string",
+   "enum": [
+    "REFRESH",
+    "INVALIDATE"
+   ]
+  },
+  "CIMDPolicyIdType": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "^[a-z0-9]+$"
+  },
+  "CIMDPolicyNameType": {
+   "type": "string",
+   "max": 32,
+   "min": 1,
+   "pattern": "[\\p{L}\\p{M}\\p{S}\\p{N}\\p{P}\\p{Z}]+"
+  },
+  "CIMDPolicySummaryListType": {
+   "type": "list",
+   "member": {
+    "shape": "CIMDPolicySummaryType"
+   }
+  },
+  "CIMDPolicySummaryType": {
+   "type": "structure",
+   "required": [
+    "CIMDPolicyId",
+    "PolicyName"
+   ],
+   "members": {
+    "CIMDPolicyId": {
+     "shape": "CIMDPolicyIdType"
+    },
+    "ClientId": {
+     "shape": "ClientIdType"
+    },
+    "PolicyName": {
+     "shape": "CIMDPolicyNameType"
+    },
+    "CacheDuration": {
+     "shape": "CacheDurationType"
+    },
+    "CreationDate": {
+     "shape": "DateType"
+    },
+    "LastModifiedDate": {
+     "shape": "DateType"
+    }
+   }
+  },
+  "CIMDPolicyType": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "CIMDPolicyId",
+    "PolicyName"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "CIMDPolicyId": {
+     "shape": "CIMDPolicyIdType"
+    },
+    "ClientId": {
+     "shape": "ClientIdType"
+    },
+    "PolicyName": {
+     "shape": "CIMDPolicyNameType"
+    },
+    "CacheDuration": {
+     "shape": "CacheDurationType"
+    },
+    "URLPatterns": {
+     "shape": "URLPatternListType"
+    },
+    "CreationDate": {
+     "shape": "DateType"
+    },
+    "LastModifiedDate": {
+     "shape": "DateType"
+    }
+   }
+  },
   "CSSType": {
    "type": "string",
    "max": 131072,
@@ -6883,6 +7845,20 @@
   "CSSVersionType": {
    "type": "string"
   },
+  "CacheDurationType": {
+   "type": "integer",
+   "max": 31556952,
+   "min": 86400
+  },
+  "CachedCIMDURLDoesNotExistException": {
+   "type": "structure",
+   "members": {
+    "message": {
+     "shape": "MessageType"
+    }
+   },
+   "exception": true
+  },
   "CallbackURLsListType": {
    "type": "list",
    "member": {
@@ -6890,6 +7866,29 @@
    },
    "max": 100,
    "min": 0
+  },
+  "CancelPointInTimeRecoveryRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "RestoreId"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "RestoreId": {
+     "shape": "RestoreIdType"
+    }
+   }
+  },
+  "CancelPointInTimeRecoveryResponse": {
+   "type": "structure",
+   "members": {
+    "Restoration": {
+     "shape": "RestorationType"
+    }
+   }
   },
   "ChallengeName": {
    "type": "string",
@@ -7014,6 +8013,31 @@
     "shape": "StringType"
    }
   },
+  "ClientMetadataURLListType": {
+   "type": "list",
+   "member": {
+    "shape": "ClientMetadataURLType"
+   },
+   "max": 60,
+   "min": 0
+  },
+  "ClientMetadataURLType": {
+   "type": "structure",
+   "required": [
+    "URL"
+   ],
+   "members": {
+    "URL": {
+     "shape": "MetadataURLType"
+    },
+    "CachedDate": {
+     "shape": "DateType"
+    },
+    "ExpirationDate": {
+     "shape": "DateType"
+    }
+   }
+  },
   "ClientNameType": {
    "type": "string",
    "max": 128,
@@ -7030,6 +8054,23 @@
    "type": "string",
    "max": 2048,
    "min": 1
+  },
+  "ClientSSOSessionConfigType": {
+   "type": "structure",
+   "required": [
+    "MaxValidityMinutes"
+   ],
+   "members": {
+    "MaxValidityMinutes": {
+     "shape": "SSOSessionMaxValidityMinutesType"
+    }
+   }
+  },
+  "ClientSecretArnType": {
+   "type": "string",
+   "max": 2048,
+   "min": 20,
+   "pattern": "^arn\\:(aws|aws-us-gov|aws-eusc)\\:secretsmanager\\:([\\d\\w\\-]+):(\\d{12})\\:secret\\/[\\w+=\\/,.@\\-]+$"
   },
   "ClientSecretDescriptorListType": {
    "type": "list",
@@ -7062,6 +8103,13 @@
    "min": 24,
    "pattern": "[\\w+]+",
    "sensitive": true
+  },
+  "ClientTypeType": {
+   "type": "string",
+   "enum": [
+    "REGULAR",
+    "DCR"
+   ]
   },
   "CloudWatchLogsConfigurationType": {
    "type": "structure",
@@ -7333,6 +8381,43 @@
     },
     "EncodedData": {
      "shape": "StringType"
+    }
+   }
+  },
+  "CreateCIMDPolicyRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "ClientId",
+    "PolicyName",
+    "URLPatterns"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "ClientId": {
+     "shape": "ClientIdType"
+    },
+    "PolicyName": {
+     "shape": "CIMDPolicyNameType"
+    },
+    "CacheDuration": {
+     "shape": "CacheDurationType"
+    },
+    "URLPatterns": {
+     "shape": "URLPatternListType"
+    }
+   }
+  },
+  "CreateCIMDPolicyResponse": {
+   "type": "structure",
+   "required": [
+    "CIMDPolicy"
+   ],
+   "members": {
+    "CIMDPolicy": {
+     "shape": "CIMDPolicyType"
     }
    }
   },
@@ -7622,6 +8707,9 @@
     },
     "RefreshTokenRotation": {
      "shape": "RefreshTokenRotationType"
+    },
+    "PublishSecretsInAWSSecretsManager": {
+     "shape": "WrappedBooleanType"
     }
    }
   },
@@ -7766,6 +8854,9 @@
     "UserPoolAddOns": {
      "shape": "UserPoolAddOnsType"
     },
+    "DcrConfiguration": {
+     "shape": "DcrConfigurationType"
+    },
     "UsernameConfiguration": {
      "shape": "UsernameConfigurationType"
     },
@@ -7867,12 +8958,51 @@
   "DateType": {
    "type": "timestamp"
   },
+  "DcrConfigurationType": {
+   "type": "structure",
+   "members": {
+    "EnableStatus": {
+     "shape": "StatusType"
+    },
+    "OpenDcrEnabled": {
+     "shape": "BooleanType"
+    },
+    "AuthenticatedGrantTypes": {
+     "shape": "OAuthFlowsType"
+    },
+    "OpenDcrGrantTypes": {
+     "shape": "OAuthFlowsType"
+    },
+    "AllowedScopes": {
+     "shape": "ScopeListType"
+    }
+   }
+  },
   "DefaultEmailOptionType": {
    "type": "string",
    "enum": [
     "CONFIRM_WITH_LINK",
     "CONFIRM_WITH_CODE"
    ]
+  },
+  "DeleteCIMDPolicyRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "CIMDPolicyId"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "CIMDPolicyId": {
+     "shape": "CIMDPolicyIdType"
+    }
+   }
+  },
+  "DeleteCIMDPolicyResponse": {
+   "type": "structure",
+   "members": {}
   },
   "DeleteGroupRequest": {
    "type": "structure",
@@ -8109,6 +9239,32 @@
     "EMAIL"
    ]
   },
+  "DescribeCIMDPolicyRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "CIMDPolicyId"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "CIMDPolicyId": {
+     "shape": "CIMDPolicyIdType"
+    }
+   }
+  },
+  "DescribeCIMDPolicyResponse": {
+   "type": "structure",
+   "required": [
+    "CIMDPolicy"
+   ],
+   "members": {
+    "CIMDPolicy": {
+     "shape": "CIMDPolicyType"
+    }
+   }
+  },
   "DescribeIdentityProviderRequest": {
    "type": "structure",
    "required": [
@@ -8184,6 +9340,29 @@
    "members": {
     "ManagedLoginBranding": {
      "shape": "ManagedLoginBrandingType"
+    }
+   }
+  },
+  "DescribePointInTimeRecoveryRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "RestoreId"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "RestoreId": {
+     "shape": "RestoreIdType"
+    }
+   }
+  },
+  "DescribePointInTimeRecoveryResponse": {
+   "type": "structure",
+   "members": {
+    "Restoration": {
+     "shape": "RestorationType"
     }
    }
   },
@@ -8800,7 +9979,9 @@
     "ALLOW_USER_PASSWORD_AUTH",
     "ALLOW_USER_SRP_AUTH",
     "ALLOW_REFRESH_TOKEN_AUTH",
-    "ALLOW_USER_AUTH"
+    "ALLOW_USER_AUTH",
+    "ALLOW_TOKEN_EXCHANGE_DELEGATION",
+    "ALLOW_TOKEN_EXCHANGE_IMPERSONATION"
    ]
   },
   "FailoverType": {
@@ -8963,6 +10144,84 @@
      "shape": "ClientAuthenticationResultType"
     }
    }
+  },
+  "GetDerivedTokenRequest": {
+   "type": "structure",
+   "required": [
+    "ClientId",
+    "SubjectToken",
+    "SubjectTokenType"
+   ],
+   "members": {
+    "ClientId": {
+     "shape": "ClientIdType"
+    },
+    "ClientSecret": {
+     "shape": "ClientSecretType"
+    },
+    "SubjectToken": {
+     "shape": "GetDerivedTokenTokenModelType"
+    },
+    "SubjectTokenType": {
+     "shape": "TokenTypeIdentifierType"
+    },
+    "SubjectTokenProviderName": {
+     "shape": "ProviderNameType"
+    },
+    "ActorToken": {
+     "shape": "GetDerivedTokenTokenModelType"
+    },
+    "ActorTokenType": {
+     "shape": "TokenTypeIdentifierType"
+    },
+    "ActorTokenProviderName": {
+     "shape": "ProviderNameType"
+    },
+    "Scopes": {
+     "shape": "ScopeListType"
+    },
+    "Audiences": {
+     "shape": "AudienceListType"
+    },
+    "Resources": {
+     "shape": "ResourceListType"
+    },
+    "RequestedTokenType": {
+     "shape": "IssuedTokenTypeIdentifierType"
+    }
+   }
+  },
+  "GetDerivedTokenResponse": {
+   "type": "structure",
+   "required": [
+    "IssuedToken",
+    "IssuedTokenType",
+    "TokenType"
+   ],
+   "members": {
+    "IssuedToken": {
+     "shape": "TokenModelType"
+    },
+    "IssuedTokenType": {
+     "shape": "IssuedTokenTypeIdentifierType"
+    },
+    "TokenType": {
+     "shape": "OAuthTokenTypeType"
+    },
+    "ExpiresIn": {
+     "shape": "IntegerType"
+    },
+    "Scopes": {
+     "shape": "ScopeListType"
+    }
+   }
+  },
+  "GetDerivedTokenTokenModelType": {
+   "type": "string",
+   "max": 131072,
+   "min": 0,
+   "pattern": "[A-Za-z0-9-_+/=.]+",
+   "sensitive": true
   },
   "GetDeviceRequest": {
    "type": "structure",
@@ -9212,6 +10471,35 @@
     }
    }
   },
+  "GetUserPoolClientSessionConfigurationRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "ClientId"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "ClientId": {
+     "shape": "ClientIdType"
+    }
+   }
+  },
+  "GetUserPoolClientSessionConfigurationResponse": {
+   "type": "structure",
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "ClientId": {
+     "shape": "ClientIdType"
+    },
+    "SSOSession": {
+     "shape": "ClientSSOSessionConfigType"
+    }
+   }
+  },
   "GetUserPoolMfaConfigRequest": {
    "type": "structure",
    "required": [
@@ -9240,6 +10528,31 @@
     },
     "WebAuthnConfiguration": {
      "shape": "WebAuthnConfigurationType"
+    }
+   }
+  },
+  "GetUserPoolSessionConfigurationRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    }
+   }
+  },
+  "GetUserPoolSessionConfigurationResponse": {
+   "type": "structure",
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "UserSessionTracking": {
+     "shape": "UserSessionTrackingType"
+    },
+    "TokenSession": {
+     "shape": "UserPoolTokenSessionConfigType"
     }
    }
   },
@@ -9506,6 +10819,29 @@
     }
    }
   },
+  "InitiatePointInTimeRecoveryRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "RestoreTimestamp"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "RestoreTimestamp": {
+     "shape": "DateType"
+    }
+   }
+  },
+  "InitiatePointInTimeRecoveryResponse": {
+   "type": "structure",
+   "members": {
+    "Restoration": {
+     "shape": "RestorationType"
+    }
+   }
+  },
   "IntegerType": {
    "type": "integer"
   },
@@ -9606,6 +10942,13 @@
     }
    },
    "exception": true
+  },
+  "IssuedTokenTypeIdentifierType": {
+   "type": "string",
+   "enum": [
+    "ACCESS_TOKEN",
+    "ID_TOKEN"
+   ]
   },
   "IssuerConfigurationType": {
    "type": "structure",
@@ -9753,6 +11096,72 @@
    "max": 13,
    "min": 1
   },
+  "ListCIMDPoliciesRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "NextToken": {
+     "shape": "PaginationKeyType"
+    },
+    "MaxResults": {
+     "shape": "PoolQueryLimitType"
+    }
+   }
+  },
+  "ListCIMDPoliciesResponse": {
+   "type": "structure",
+   "required": [
+    "CIMDPolicies"
+   ],
+   "members": {
+    "NextToken": {
+     "shape": "PaginationKeyType"
+    },
+    "CIMDPolicies": {
+     "shape": "CIMDPolicySummaryListType"
+    }
+   }
+  },
+  "ListClientMetadataURLsRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "CIMDPolicyId"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "CIMDPolicyId": {
+     "shape": "CIMDPolicyIdType"
+    },
+    "NextToken": {
+     "shape": "PaginationKeyType"
+    },
+    "MaxResults": {
+     "shape": "PoolQueryLimitType"
+    }
+   }
+  },
+  "ListClientMetadataURLsResponse": {
+   "type": "structure",
+   "required": [
+    "ClientMetadataURLs"
+   ],
+   "members": {
+    "NextToken": {
+     "shape": "PaginationKeyType"
+    },
+    "ClientMetadataURLs": {
+     "shape": "ClientMetadataURLListType"
+    }
+   }
+  },
   "ListDevicesRequest": {
    "type": "structure",
    "required": [
@@ -9844,6 +11253,34 @@
    "type": "list",
    "member": {
     "shape": "StringType"
+   }
+  },
+  "ListPointInTimeRecoveriesRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "NextToken": {
+     "shape": "PaginationKeyType"
+    },
+    "MaxResults": {
+     "shape": "PoolQueryLimitType"
+    }
+   }
+  },
+  "ListPointInTimeRecoveriesResponse": {
+   "type": "structure",
+   "members": {
+    "Restorations": {
+     "shape": "RestorationListType"
+    },
+    "NextToken": {
+     "shape": "PaginationKeyType"
+    }
    }
   },
   "ListProvidersLimitType": {
@@ -10014,6 +11451,9 @@
     },
     "NextToken": {
      "shape": "PaginationKey"
+    },
+    "ClientType": {
+     "shape": "ClientTypeType"
     }
    }
   },
@@ -10075,6 +11515,31 @@
     },
     "NextToken": {
      "shape": "PaginationKeyType"
+    }
+   }
+  },
+  "ListUserSessionsRequest": {
+   "type": "structure",
+   "required": [
+    "AccessToken"
+   ],
+   "members": {
+    "AccessToken": {
+     "shape": "TokenModelType"
+    },
+    "NextToken": {
+     "shape": "PaginationKey"
+    }
+   }
+  },
+  "ListUserSessionsResponse": {
+   "type": "structure",
+   "members": {
+    "Sessions": {
+     "shape": "SessionsListType"
+    },
+    "NextToken": {
+     "shape": "PaginationKey"
     }
    }
   },
@@ -10305,6 +11770,11 @@
     }
    }
   },
+  "MaxSessionsPerUserType": {
+   "type": "integer",
+   "max": 100,
+   "min": 1
+  },
   "MessageActionType": {
    "type": "string",
    "enum": [
@@ -10328,6 +11798,12 @@
   },
   "MessageType": {
    "type": "string"
+  },
+  "MetadataURLType": {
+   "type": "string",
+   "max": 256,
+   "min": 12,
+   "pattern": "^https://[^\\s]+$"
   },
   "NewDeviceMetadataType": {
    "type": "structure",
@@ -10418,6 +11894,13 @@
    },
    "max": 3,
    "min": 0
+  },
+  "OAuthTokenTypeType": {
+   "type": "string",
+   "enum": [
+    "Bearer",
+    "N_A"
+   ]
   },
   "OperationNotEnabledException": {
    "type": "structure",
@@ -10785,6 +12268,14 @@
    "min": 1,
    "pattern": "^[\\w\\- ]+$"
   },
+  "ResourceListType": {
+   "type": "list",
+   "member": {
+    "shape": "ResourceServerIdentifierType"
+   },
+   "max": 1,
+   "min": 0
+  },
   "ResourceNotFoundException": {
    "type": "structure",
    "members": {
@@ -10799,6 +12290,12 @@
    "max": 256,
    "min": 1,
    "pattern": "[\\x21\\x23-\\x5B\\x5D-\\x7E]+"
+  },
+  "ResourceServerManagedByType": {
+   "type": "string",
+   "enum": [
+    "COGNITO"
+   ]
   },
   "ResourceServerNameType": {
    "type": "string",
@@ -10853,6 +12350,9 @@
     },
     "Scopes": {
      "shape": "ResourceServerScopeListType"
+    },
+    "ManagedBy": {
+     "shape": "ResourceServerManagedByType"
     }
    }
   },
@@ -10912,10 +12412,100 @@
     }
    }
   },
+  "RestorationDescriptionType": {
+   "type": "structure",
+   "members": {
+    "RestoreId": {
+     "shape": "RestoreIdType"
+    },
+    "RestoreStatus": {
+     "shape": "RestoreStatusType"
+    },
+    "RestoreTimestamp": {
+     "shape": "DateType"
+    }
+   }
+  },
+  "RestorationListType": {
+   "type": "list",
+   "member": {
+    "shape": "RestorationDescriptionType"
+   }
+  },
+  "RestorationType": {
+   "type": "structure",
+   "members": {
+    "RestoreId": {
+     "shape": "RestoreIdType"
+    },
+    "RestoreStatus": {
+     "shape": "RestoreStatusType"
+    },
+    "RestoreTimestamp": {
+     "shape": "DateType"
+    },
+    "TriggerTimestamp": {
+     "shape": "DateType"
+    },
+    "RestorePreview": {
+     "shape": "RestorePreviewListType"
+    }
+   }
+  },
+  "RestoreIdType": {
+   "type": "string",
+   "max": 36,
+   "min": 36,
+   "pattern": "^[0-9a-f]{8}\\b-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-\\b[0-9a-f]{12}$"
+  },
+  "RestorePreviewListType": {
+   "type": "list",
+   "member": {
+    "shape": "RestorePreviewType"
+   }
+  },
+  "RestorePreviewType": {
+   "type": "structure",
+   "members": {
+    "Entity": {
+     "shape": "StringType"
+    },
+    "CreateCount": {
+     "shape": "LongType"
+    },
+    "UpdateCount": {
+     "shape": "LongType"
+    },
+    "DeleteCount": {
+     "shape": "LongType"
+    }
+   }
+  },
+  "RestoreStatusType": {
+   "type": "string",
+   "enum": [
+    "PREVIEW_GENERATING",
+    "PREVIEW_GENERATED",
+    "PREVIEW_CANCELLED",
+    "PREVIEW_GENERATION_FAILED",
+    "PREVIEW_EXPIRED",
+    "RESTORING",
+    "RESTORE_COMPLETED",
+    "TEMPORARY_INTERNAL_ERROR_SEE_SUPPORT_CASE",
+    "AWS_ABORTED"
+   ]
+  },
   "RetryGracePeriodSecondsType": {
    "type": "integer",
    "max": 60,
    "min": 0
+  },
+  "RevokeAssociatedSessionsType": {
+   "type": "string",
+   "enum": [
+    "NONE",
+    "LINKED"
+   ]
   },
   "RevokeTokenRequest": {
    "type": "structure",
@@ -10932,10 +12522,35 @@
     },
     "ClientSecret": {
      "shape": "ClientSecretType"
+    },
+    "RevokeAssociatedSessions": {
+     "shape": "RevokeAssociatedSessionsType"
     }
    }
   },
   "RevokeTokenResponse": {
+   "type": "structure",
+   "members": {}
+  },
+  "RevokeUserSessionRequest": {
+   "type": "structure",
+   "required": [
+    "AccessToken",
+    "SessionId"
+   ],
+   "members": {
+    "AccessToken": {
+     "shape": "TokenModelType"
+    },
+    "SessionId": {
+     "shape": "SessionIdType"
+    },
+    "RevokeAssociatedSessions": {
+     "shape": "RevokeAssociatedSessionsType"
+    }
+   }
+  },
+  "RevokeUserSessionResponse": {
    "type": "structure",
    "members": {}
   },
@@ -11033,6 +12648,11 @@
      "shape": "BooleanType"
     }
    }
+  },
+  "SSOSessionMaxValidityMinutesType": {
+   "type": "integer",
+   "max": 129600,
+   "min": 0
   },
   "SchemaAttributeType": {
    "type": "structure",
@@ -11134,11 +12754,99 @@
    },
    "exception": true
   },
+  "SessionDescriptionType": {
+   "type": "structure",
+   "members": {
+    "SessionId": {
+     "shape": "SessionIdType"
+    },
+    "SessionType": {
+     "shape": "SessionTypeType"
+    },
+    "ClientId": {
+     "shape": "ClientIdType"
+    },
+    "CreateDate": {
+     "shape": "DateType"
+    },
+    "LastActiveDate": {
+     "shape": "DateType"
+    },
+    "DeviceType": {
+     "shape": "SessionDeviceType"
+    },
+    "LastIPAddress": {
+     "shape": "SessionIpAddressType"
+    },
+    "LastLocation": {
+     "shape": "SessionLocationType"
+    },
+    "OriginSessionId": {
+     "shape": "SessionIdType"
+    },
+    "IsCurrentSession": {
+     "shape": "WrappedBooleanType"
+    }
+   }
+  },
+  "SessionDeviceType": {
+   "type": "string",
+   "max": 1024,
+   "min": 0
+  },
+  "SessionIdType": {
+   "type": "string",
+   "max": 28,
+   "min": 28,
+   "pattern": "^(tkn|sso)[a-z0-9]{25}$"
+  },
+  "SessionIpAddressType": {
+   "type": "string",
+   "max": 128,
+   "min": 0,
+   "sensitive": true
+  },
+  "SessionLocationCityType": {
+   "type": "string",
+   "max": 256,
+   "min": 0
+  },
+  "SessionLocationCountryType": {
+   "type": "string",
+   "max": 256,
+   "min": 0
+  },
+  "SessionLocationType": {
+   "type": "structure",
+   "members": {
+    "City": {
+     "shape": "SessionLocationCityType"
+    },
+    "Country": {
+     "shape": "SessionLocationCountryType"
+    }
+   }
+  },
   "SessionType": {
    "type": "string",
    "max": 4096,
    "min": 20,
    "sensitive": true
+  },
+  "SessionTypeType": {
+   "type": "string",
+   "enum": [
+    "TOKEN",
+    "SSO"
+   ]
+  },
+  "SessionsListType": {
+   "type": "list",
+   "member": {
+    "shape": "SessionDescriptionType"
+   },
+   "max": 125,
+   "min": 0
   },
   "SetLogDeliveryConfigurationRequest": {
    "type": "structure",
@@ -11255,6 +12963,39 @@
    "type": "structure",
    "members": {}
   },
+  "SetUserPoolClientSessionConfigurationRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "ClientId",
+    "SSOSession"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "ClientId": {
+     "shape": "ClientIdType"
+    },
+    "SSOSession": {
+     "shape": "ClientSSOSessionConfigType"
+    }
+   }
+  },
+  "SetUserPoolClientSessionConfigurationResponse": {
+   "type": "structure",
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "ClientId": {
+     "shape": "ClientIdType"
+    },
+    "SSOSession": {
+     "shape": "ClientSSOSessionConfigType"
+    }
+   }
+  },
   "SetUserPoolMfaConfigRequest": {
    "type": "structure",
    "required": [
@@ -11298,6 +13039,39 @@
     },
     "WebAuthnConfiguration": {
      "shape": "WebAuthnConfigurationType"
+    }
+   }
+  },
+  "SetUserPoolSessionConfigurationRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "UserSessionTracking",
+    "TokenSession"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "UserSessionTracking": {
+     "shape": "UserSessionTrackingType"
+    },
+    "TokenSession": {
+     "shape": "UserPoolTokenSessionConfigType"
+    }
+   }
+  },
+  "SetUserPoolSessionConfigurationResponse": {
+   "type": "structure",
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "UserSessionTracking": {
+     "shape": "UserSessionTrackingType"
+    },
+    "TokenSession": {
+     "shape": "UserPoolTokenSessionConfigType"
     }
    }
   },
@@ -11464,6 +13238,29 @@
     },
     "PreferredMfa": {
      "shape": "BooleanType"
+    }
+   }
+  },
+  "StartPointInTimeRecoveryRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "RestoreId"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "RestoreId": {
+     "shape": "RestoreIdType"
+    }
+   }
+  },
+  "StartPointInTimeRecoveryResponse": {
+   "type": "structure",
+   "members": {
+    "Restoration": {
+     "shape": "RestorationType"
     }
    }
   },
@@ -11735,6 +13532,14 @@
    "pattern": "[A-Za-z0-9-_=.]+",
    "sensitive": true
   },
+  "TokenTypeIdentifierType": {
+   "type": "string",
+   "enum": [
+    "ACCESS_TOKEN",
+    "ID_TOKEN",
+    "SAML2"
+   ]
+  },
   "TokenValidityUnitsType": {
    "type": "structure",
    "members": {
@@ -11792,6 +13597,20 @@
      "shape": "DateType"
     }
    }
+  },
+  "URLPatternListType": {
+   "type": "list",
+   "member": {
+    "shape": "URLPatternType"
+   },
+   "max": 5,
+   "min": 1
+  },
+  "URLPatternType": {
+   "type": "string",
+   "max": 256,
+   "min": 12,
+   "pattern": "^https://[!$-;=@-\\[\\]_a-z~]+$"
   },
   "UnauthorizedException": {
    "type": "structure",
@@ -11894,6 +13713,73 @@
    }
   },
   "UpdateAuthEventFeedbackResponse": {
+   "type": "structure",
+   "members": {}
+  },
+  "UpdateCIMDPolicyRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "CIMDPolicyId",
+    "ClientId",
+    "URLPatterns"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "CIMDPolicyId": {
+     "shape": "CIMDPolicyIdType"
+    },
+    "ClientId": {
+     "shape": "ClientIdType"
+    },
+    "PolicyName": {
+     "shape": "CIMDPolicyNameType"
+    },
+    "CacheDuration": {
+     "shape": "CacheDurationType"
+    },
+    "URLPatterns": {
+     "shape": "URLPatternListType"
+    }
+   }
+  },
+  "UpdateCIMDPolicyResponse": {
+   "type": "structure",
+   "required": [
+    "CIMDPolicy"
+   ],
+   "members": {
+    "CIMDPolicy": {
+     "shape": "CIMDPolicyType"
+    }
+   }
+  },
+  "UpdateClientMetadataURLStateRequest": {
+   "type": "structure",
+   "required": [
+    "UserPoolId",
+    "CIMDPolicyId",
+    "URL",
+    "Action"
+   ],
+   "members": {
+    "UserPoolId": {
+     "shape": "UserPoolIdType"
+    },
+    "CIMDPolicyId": {
+     "shape": "CIMDPolicyIdType"
+    },
+    "URL": {
+     "shape": "MetadataURLType"
+    },
+    "Action": {
+     "shape": "CIMDCacheActionType"
+    }
+   }
+  },
+  "UpdateClientMetadataURLStateResponse": {
    "type": "structure",
    "members": {}
   },
@@ -12219,6 +14105,9 @@
     },
     "RefreshTokenRotation": {
      "shape": "RefreshTokenRotationType"
+    },
+    "PublishSecretsInAWSSecretsManager": {
+     "shape": "WrappedBooleanType"
     }
    }
   },
@@ -12354,6 +14243,9 @@
     },
     "UserPoolAddOns": {
      "shape": "UserPoolAddOnsType"
+    },
+    "DcrConfiguration": {
+     "shape": "DcrConfigurationType"
     },
     "AccountRecoverySetting": {
      "shape": "AccountRecoverySettingType"
@@ -12583,6 +14475,9 @@
     "ClientSecret": {
      "shape": "ClientSecretType"
     },
+    "ClientSecretArn": {
+     "shape": "ClientSecretArnType"
+    },
     "LastModifiedDate": {
      "shape": "DateType"
     },
@@ -12649,6 +14544,9 @@
     },
     "RefreshTokenRotation": {
      "shape": "RefreshTokenRotationType"
+    },
+    "ClientType": {
+     "shape": "ClientTypeType"
     }
    }
   },
@@ -12772,6 +14670,17 @@
     "PLUS"
    ]
   },
+  "UserPoolTokenSessionConfigType": {
+   "type": "structure",
+   "required": [
+    "MaxPerUser"
+   ],
+   "members": {
+    "MaxPerUser": {
+     "shape": "MaxSessionsPerUserType"
+    }
+   }
+  },
   "UserPoolType": {
    "type": "structure",
    "members": {
@@ -12867,6 +14776,9 @@
     "UserPoolAddOns": {
      "shape": "UserPoolAddOnsType"
     },
+    "DcrConfiguration": {
+     "shape": "DcrConfigurationType"
+    },
     "UsernameConfiguration": {
      "shape": "UsernameConfigurationType"
     },
@@ -12889,6 +14801,13 @@
      "shape": "AcrConfigurationType"
     }
    }
+  },
+  "UserSessionTrackingType": {
+   "type": "string",
+   "enum": [
+    "ENABLED",
+    "DISABLED"
+   ]
   },
   "UserStatusType": {
    "type": "string",

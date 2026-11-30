@@ -1188,6 +1188,53 @@
    },
    "readonly": true
   },
+  "GetChat": {
+   "name": "GetChat",
+   "http": {
+    "method": "GET",
+    "requestUri": "/agents/agent-space/{agentSpaceId}/chat/get/{executionId}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "GetChatRequest"
+   },
+   "output": {
+    "shape": "GetChatResponse"
+   },
+   "errors": [
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ContentSizeExceededException"
+    },
+    {
+     "shape": "ServiceQuotaExceededException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    }
+   ],
+   "endpoint": {
+    "hostPrefix": "dp."
+   },
+   "readonly": true
+  },
   "GetOperatorApp": {
    "name": "GetOperatorApp",
    "http": {
@@ -2677,6 +2724,53 @@
     "hostPrefix": "dp."
    }
   },
+  "UpdateChat": {
+   "name": "UpdateChat",
+   "http": {
+    "method": "PATCH",
+    "requestUri": "/agents/agent-space/{agentSpaceId}/chat/{executionId}",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "UpdateChatRequest"
+   },
+   "output": {
+    "shape": "UpdateChatResponse"
+   },
+   "errors": [
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "ContentSizeExceededException"
+    },
+    {
+     "shape": "ServiceQuotaExceededException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "InvalidParameterException"
+    }
+   ],
+   "endpoint": {
+    "hostPrefix": "dp."
+   },
+   "idempotent": true
+  },
   "UpdateGoal": {
    "name": "UpdateGoal",
    "http": {
@@ -2980,6 +3074,9 @@
     },
     "agentElevatedRoleArnStatus": {
      "shape": "ValidationStatus"
+    },
+    "serviceManagementRoleArn": {
+     "shape": "RoleArn"
     }
    }
   },
@@ -3002,6 +3099,14 @@
     "senderFault": true
    },
    "exception": true
+  },
+  "AccountIdList": {
+   "type": "list",
+   "member": {
+    "shape": "AwsAccountId"
+   },
+   "max": 1000,
+   "min": 1
   },
   "AdditionalServiceDetails": {
    "type": "structure",
@@ -3095,6 +3200,9 @@
     },
     "preferences": {
      "shape": "AgentSpacePreferences"
+    },
+    "awsSourceMode": {
+     "shape": "AwsSourceMode"
     }
    }
   },
@@ -3602,6 +3710,17 @@
     "idp"
    ]
   },
+  "AwsAccountId": {
+   "type": "string",
+   "pattern": "\\d{12}"
+  },
+  "AwsSourceMode": {
+   "type": "string",
+   "enum": [
+    "standalone",
+    "organization"
+   ]
+  },
   "AzureConfiguration": {
    "type": "structure",
    "required": [
@@ -3670,13 +3789,22 @@
    "type": "string",
    "enum": [
     "RELEASE_READINESS_REVIEW",
-    "RELEASE_READINESS_REVIEW_AUTOMATED_TESTING"
+    "RELEASE_READINESS_REVIEW_AUTOMATED_TESTING",
+    "CODE_CHANGE_RISK_ANALYSIS",
+    "CODE_CHANGE_RISK_ANALYSIS_AUTOMATED_TESTING"
    ]
   },
   "CertificateString": {
    "type": "string",
    "max": 32768,
    "min": 1
+  },
+  "ChatArchiveStatus": {
+   "type": "string",
+   "enum": [
+    "ACTIVE",
+    "ARCHIVED"
+   ]
   },
   "ChatExecution": {
    "type": "structure",
@@ -3696,6 +3824,9 @@
     },
     "summary": {
      "shape": "String"
+    },
+    "archiveStatus": {
+     "shape": "ChatArchiveStatus"
     }
    }
   },
@@ -3733,6 +3864,9 @@
    "members": {
     "message": {
      "shape": "String"
+    },
+    "reason": {
+     "shape": "ConflictExceptionReason"
     }
    },
    "error": {
@@ -3740,6 +3874,12 @@
     "senderFault": true
    },
    "exception": true
+  },
+  "ConflictExceptionReason": {
+   "type": "string",
+   "enum": [
+    "CHAT_ARCHIVED"
+   ]
   },
   "ContentSizeExceededException": {
    "type": "structure",
@@ -3784,6 +3924,9 @@
     },
     "preferences": {
      "shape": "AgentSpacePreferences"
+    },
+    "awsSourceMode": {
+     "shape": "AwsSourceMode"
     }
    }
   },
@@ -4979,6 +5122,51 @@
     }
    }
   },
+  "GetChatRequest": {
+   "type": "structure",
+   "required": [
+    "agentSpaceId",
+    "executionId"
+   ],
+   "members": {
+    "agentSpaceId": {
+     "shape": "AgentSpaceIdentifier",
+     "location": "uri",
+     "locationName": "agentSpaceId"
+    },
+    "executionId": {
+     "shape": "ResourceId",
+     "location": "uri",
+     "locationName": "executionId"
+    }
+   }
+  },
+  "GetChatResponse": {
+   "type": "structure",
+   "required": [
+    "executionId",
+    "createdAt",
+    "updatedAt",
+    "archiveStatus"
+   ],
+   "members": {
+    "executionId": {
+     "shape": "ResourceId"
+    },
+    "summary": {
+     "shape": "String"
+    },
+    "createdAt": {
+     "shape": "Timestamp"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
+    },
+    "archiveStatus": {
+     "shape": "ChatArchiveStatus"
+    }
+   }
+  },
   "GetOperatorAppInput": {
    "type": "structure",
    "required": [
@@ -5944,6 +6132,11 @@
      "shape": "String",
      "location": "querystring",
      "locationName": "nextToken"
+    },
+    "archiveStatus": {
+     "shape": "ChatArchiveStatus",
+     "location": "querystring",
+     "locationName": "archiveStatus"
     }
    }
   },
@@ -6850,6 +7043,20 @@
    "type": "string",
    "pattern": "[a-zA-Z0-9_-]+"
   },
+  "MSTeamsBidirectionalConfiguration": {
+   "type": "structure",
+   "required": [
+    "roleArn"
+   ],
+   "members": {
+    "roleArn": {
+     "shape": "RoleArn"
+    },
+    "enabled": {
+     "shape": "Boolean"
+    }
+   }
+  },
   "MSTeamsChannel": {
    "type": "structure",
    "required": [
@@ -6886,6 +7093,9 @@
     },
     "transmissionTarget": {
      "shape": "MSTeamsTransmissionTarget"
+    },
+    "bidirectional": {
+     "shape": "MSTeamsBidirectionalConfiguration"
     }
    }
   },
@@ -7086,6 +7296,82 @@
     "ASC",
     "DESC"
    ]
+  },
+  "OrgSourceAccountReasonCode": {
+   "type": "string",
+   "enum": [
+    "accountSuspended",
+    "accountNotInScope",
+    "managementAccountNotSupported",
+    "stackInstanceInoperable",
+    "accessDenied",
+    "deploymentFailed",
+    "secondaryAccountLimitExceeded"
+   ]
+  },
+  "OrgSourceDeploymentState": {
+   "type": "structure",
+   "members": {
+    "deployedAccountCount": {
+     "shape": "OrgSourceDeploymentStateDeployedAccountCountInteger"
+    },
+    "issues": {
+     "shape": "OrgSourceIssueList"
+    },
+    "lastEvaluatedAt": {
+     "shape": "SyntheticTimestamp_date_time"
+    }
+   }
+  },
+  "OrgSourceDeploymentStateDeployedAccountCountInteger": {
+   "type": "integer",
+   "box": true,
+   "min": 0
+  },
+  "OrgSourceIssue": {
+   "type": "structure",
+   "required": [
+    "reasonCode",
+    "accountCount",
+    "accountIds"
+   ],
+   "members": {
+    "reasonCode": {
+     "shape": "OrgSourceAccountReasonCode"
+    },
+    "accountCount": {
+     "shape": "OrgSourceIssueAccountCountInteger"
+    },
+    "accountIds": {
+     "shape": "AccountIdList"
+    },
+    "message": {
+     "shape": "OrgSourceIssueMessage"
+    }
+   }
+  },
+  "OrgSourceIssueAccountCountInteger": {
+   "type": "integer",
+   "box": true,
+   "min": 1
+  },
+  "OrgSourceIssueList": {
+   "type": "list",
+   "member": {
+    "shape": "OrgSourceIssue"
+   },
+   "max": 20,
+   "min": 0
+  },
+  "OrgSourceIssueMessage": {
+   "type": "string",
+   "max": 1024,
+   "min": 1,
+   "sensitive": true
+  },
+  "OrgUnitId": {
+   "type": "string",
+   "pattern": "(r-[0-9a-z]{4,32}|ou-[0-9a-z]{4,32}-[a-z0-9]{8,32})"
   },
   "PagerDutyAuthorizationConfig": {
    "type": "structure",
@@ -8576,6 +8862,9 @@
     "sourceAws": {
      "shape": "SourceAwsConfiguration"
     },
+    "sourceAwsOrg": {
+     "shape": "SourceAwsOrgConfiguration"
+    },
     "aws": {
      "shape": "AWSConfiguration"
     },
@@ -8949,6 +9238,38 @@
    "type": "string",
    "pattern": "\\d{12}"
   },
+  "SourceAwsOrgConfiguration": {
+   "type": "structure",
+   "required": [
+    "accountType",
+    "organizationalUnit"
+   ],
+   "members": {
+    "accountType": {
+     "shape": "SourceAccountType"
+    },
+    "organizationalUnit": {
+     "shape": "SourceAwsOrgUnit"
+    },
+    "deploymentState": {
+     "shape": "OrgSourceDeploymentState"
+    }
+   }
+  },
+  "SourceAwsOrgUnit": {
+   "type": "structure",
+   "required": [
+    "organizationalUnitId"
+   ],
+   "members": {
+    "organizationalUnitId": {
+     "shape": "OrgUnitId"
+    },
+    "accountIds": {
+     "shape": "AccountIdList"
+    }
+   }
+  },
   "String": {
    "type": "string"
   },
@@ -9170,7 +9491,8 @@
     "INVESTIGATION",
     "EVALUATION",
     "RELEASE_READINESS_REVIEW",
-    "RELEASE_TESTING"
+    "RELEASE_TESTING",
+    "CODE_CHANGE_RISK_ANALYSIS"
    ]
   },
   "ThrottlingException": {
@@ -9404,6 +9726,9 @@
     },
     "preferences": {
      "shape": "AgentSpacePreferences"
+    },
+    "awsSourceMode": {
+     "shape": "AwsSourceMode"
     }
    }
   },
@@ -9653,6 +9978,68 @@
    "members": {
     "task": {
      "shape": "Task"
+    }
+   }
+  },
+  "UpdateChatRequest": {
+   "type": "structure",
+   "required": [
+    "agentSpaceId",
+    "executionId"
+   ],
+   "members": {
+    "agentSpaceId": {
+     "shape": "AgentSpaceIdentifier",
+     "location": "uri",
+     "locationName": "agentSpaceId"
+    },
+    "executionId": {
+     "shape": "ResourceId",
+     "location": "uri",
+     "locationName": "executionId"
+    },
+    "summary": {
+     "shape": "UpdateChatRequestSummaryString"
+    },
+    "archiveStatus": {
+     "shape": "ChatArchiveStatus"
+    },
+    "clientToken": {
+     "shape": "UpdateChatRequestClientTokenString",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "UpdateChatRequestClientTokenString": {
+   "type": "string",
+   "max": 64,
+   "min": 1,
+   "pattern": "[\\x21-\\x7E]+"
+  },
+  "UpdateChatRequestSummaryString": {
+   "type": "string",
+   "max": 256,
+   "min": 1
+  },
+  "UpdateChatResponse": {
+   "type": "structure",
+   "required": [
+    "executionId",
+    "updatedAt",
+    "archiveStatus"
+   ],
+   "members": {
+    "executionId": {
+     "shape": "ResourceId"
+    },
+    "summary": {
+     "shape": "String"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
+    },
+    "archiveStatus": {
+     "shape": "ChatArchiveStatus"
     }
    }
   },

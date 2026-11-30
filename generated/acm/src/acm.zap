@@ -14,10 +14,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (v0, awsJson only): 40 operations — 40 with a generated method,
+# Coverage (v0, awsJson only): 55 operations — 55 with a generated method,
 #   0 skipped (input has a non-string-keyed map or free-form document member).
-#   136 structs (91 @derive(Json)), 27 enums, 18 error variants.
-#   7 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   218 structs (154 @derive(Json)), 79 enums, 18 error variants.
+#   11 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   5 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -39,6 +39,157 @@ def acm_protocol() -> awsjson.AwsJson:
     return awsjson.awsjson_1_1("CertificateManager", "acm")
 
 # --- enums -----------------------------------------------------------------
+
+@derive(Json)
+@json(open)
+enum AccountScopeMode:
+    ALL_ACCOUNTS
+    INCLUDE
+    EXCLUDE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AcmCertificateArnMatch:
+    CURRENT
+    ANY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AcmCertificateExport:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AcmCertificateKeyPairOrigin:
+    AWS_MANAGED
+    ACME
+    CUSTOMER_PROVIDED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AcmCertificateStatus:
+    PENDING_VALIDATION
+    ISSUED
+    INACTIVE
+    EXPIRED
+    VALIDATION_TIMED_OUT
+    REVOKED
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AcmCertificateType:
+    IMPORTED
+    AMAZON_ISSUED
+    PRIVATE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AcmFailureReason:
+    NO_AVAILABLE_CONTACTS
+    ADDITIONAL_VERIFICATION_REQUIRED
+    DOMAIN_NOT_ALLOWED
+    INVALID_PUBLIC_DOMAIN
+    DOMAIN_VALIDATION_DENIED
+    CAA_ERROR
+    PCA_LIMIT_EXCEEDED
+    PCA_INVALID_ARN
+    PCA_INVALID_STATE
+    PCA_REQUEST_FAILED
+    PCA_NAME_CONSTRAINTS_VALIDATION
+    PCA_RESOURCE_NOT_FOUND
+    PCA_INVALID_ARGS
+    PCA_INVALID_DURATION
+    PCA_ACCESS_DENIED
+    SLR_NOT_FOUND
+    OTHER
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AcmMetadataCertificateExport:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AcmMetadataRevocationReason:
+    UNSPECIFIED
+    KEY_COMPROMISE
+    CA_COMPROMISE
+    AFFILIATION_CHANGED
+    SUPERCEDED
+    SUPERSEDED
+    CESSATION_OF_OPERATION
+    CERTIFICATE_HOLD
+    REMOVE_FROM_CRL
+    PRIVILEGE_WITHDRAWN
+    A_A_COMPROMISE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AcmMetadataValidationMethod:
+    EMAIL
+    DNS
+    HTTP
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AcmRenewalEligibility:
+    ELIGIBLE
+    INELIGIBLE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AcmRenewalStatus:
+    PENDING_AUTO_RENEWAL
+    PENDING_VALIDATION
+    SUCCESS
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AcmRevocationReason:
+    UNSPECIFIED
+    KEY_COMPROMISE
+    CA_COMPROMISE
+    AFFILIATION_CHANGED
+    SUPERCEDED
+    SUPERSEDED
+    CESSATION_OF_OPERATION
+    CERTIFICATE_HOLD
+    REMOVE_FROM_CRL
+    PRIVILEGE_WITHDRAWN
+    A_A_COMPROMISE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AcmUpdateStatus:
+    PENDING_DOMAIN_VALIDATION
+    SUCCESS
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AcmValidationMethod:
+    EMAIL
+    DNS
+    HTTP
+    Unknown(str value)
 
 @derive(Json)
 @json(open)
@@ -96,6 +247,19 @@ enum CertificateExport:
 
 @derive(Json)
 @json(open)
+enum CertificateHealthSeverity:
+    CRITICAL
+    HIGH
+    MEDIUM
+    LOW
+    INFORMATIONAL
+    HEALTHY
+    NOT_APPLICABLE
+    NOT_EVALUATED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum CertificateKeyPairOrigin:
     AWS_MANAGED
     ACME
@@ -131,9 +295,24 @@ enum CertificateType:
 
 @derive(Json)
 @json(open)
+enum CertificateUsage:
+    CLIENT_AND_SERVER_AUTH
+    CLIENT_AUTH_ONLY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ComparisonOperator:
     CONTAINS
     EQUALS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DomainMatch:
+    EQUALS
+    IN_DOMAIN
+    CONTAINS
     Unknown(str value)
 
 @derive(Json)
@@ -192,6 +371,147 @@ enum FailureReason:
 
 @derive(Json)
 @json(open)
+enum FindingReason:
+    USAGE_NOT_OBSERVABLE
+    EXPIRED_NOT_IN_USE
+    NOT_IN_USE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FindingRuleId:
+    NO_VALID_CERTIFICATE
+    ACM_RENEWAL_OVERDUE
+    EXPIRING_SOON
+    NO_USAGE_EVIDENCE
+    EXPIRED_CERTIFICATE_IN_USE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FindingSeverity:
+    CRITICAL
+    HIGH
+    MEDIUM
+    LOW
+    INFORMATIONAL
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InventoryAggregate:
+    EXPIRY_WINDOW
+    ISSUANCE_TYPE
+    REGION
+    IN_USE
+    KEY_ALGORITHM
+    HIGHEST_FINDING_SEVERITY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InventoryAggregateStatus:
+    COMPLETE
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InventoryAssociationStatus:
+    CURRENT
+    REPLACED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InventoryCertificateType:
+    PUBLIC_TLS
+    PRIVATE_TLS
+    ACME
+    IMPORTED
+    OTHER
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InventoryKeyAlgorithm:
+    RSA_1024
+    RSA_2048
+    RSA_3072
+    RSA_4096
+    EC_prime256v1
+    EC_secp384r1
+    EC_secp521r1
+    ED25519
+    ED448
+    OTHER
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InventoryNotificationDeliveryStatusCode:
+    PENDING_VERIFICATION
+    VERIFIED
+    VERIFICATION_FAILED
+    DELIVERED
+    DELIVERY_FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InventoryNotificationFrequency:
+    ONCE
+    DAILY
+    WEEKLY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InventorySortOrder:
+    ASCENDING
+    DESCENDING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InventoryStatus:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InventoryTier:
+    ESSENTIALS
+    PRO
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InventoryTierStatus:
+    PENDING
+    ACTIVE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum InventoryUsageStatus:
+    IN_USE
+    NOT_IN_USE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum IssuanceType:
+    AMAZON_ISSUED
+    PRIVATE_CA_ISSUED
+    IMPORTED
+    EXTERNAL
+    PRIVATE_CA_DIRECT
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum KeyAlgorithm:
     RSA_1024
     RSA_2048
@@ -220,10 +540,130 @@ enum KeyUsageName:
 
 @derive(Json)
 @json(open)
+enum LifecycleManagementStatus:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PrivateCaCertificateAuthorityRelationship:
+    ISSUED_BY
+    CA_CERTIFICATE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PrivateCaCertificateAuthorityStatus:
+    CREATING
+    PENDING_CERTIFICATE
+    ACTIVE
+    DELETED
+    DISABLED
+    EXPIRED
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PrivateCaCertificateAuthorityType:
+    ROOT
+    SUBORDINATE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PrivateCaCertificateAuthorityUsageMode:
+    GENERAL_PURPOSE
+    SHORT_LIVED_CERTIFICATE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PrivateCaCrlType:
+    COMPLETE
+    PARTITIONED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PrivateCaKeyStorageSecurityStandard:
+    FIPS_140_2_LEVEL_2_OR_HIGHER
+    FIPS_140_2_LEVEL_3_OR_HIGHER
+    CCPC_LEVEL_1_OR_HIGHER
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PrivateCaMetadataCertificateAuthorityStatus:
+    CREATING
+    PENDING_CERTIFICATE
+    ACTIVE
+    DELETED
+    DISABLED
+    EXPIRED
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PrivateCaRevocationReason:
+    UNSPECIFIED
+    KEY_COMPROMISE
+    CERTIFICATE_AUTHORITY_COMPROMISE
+    AFFILIATION_CHANGED
+    SUPERSEDED
+    CESSATION_OF_OPERATION
+    PRIVILEGE_WITHDRAWN
+    A_A_COMPROMISE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PrivateCaS3ObjectAcl:
+    PUBLIC_READ
+    BUCKET_OWNER_FULL_CONTROL
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ProvisioningStatus:
+    ENABLING
+    ENABLED
+    DISABLING
+    DISABLED
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ProvisioningStatusReasonCode:
+    TRUSTED_ACCESS_DISABLED
+    INTERNAL_FAILURE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum PublicKeyAlgorithm:
     RSA_2048
     EC_prime256v1
     EC_secp384r1
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RegionalScopeMode:
+    ALL_REGIONS
+    INCLUDE
+    EXCLUDE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RelatedResourceType:
+    ACM_CERTIFICATE
+    PCA_CERTIFICATE
+    PCA_CERTIFICATE_AUTHORITY
     Unknown(str value)
 
 @derive(Json)
@@ -256,6 +696,13 @@ enum RevocationReason:
     REMOVE_FROM_CRL
     PRIVILEGE_WITHDRAWN
     A_A_COMPROMISE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RootHierarchyType:
+    N2_AMAZON_MANAGED
+    N2_SFG2_AMAZON_MANAGED
     Unknown(str value)
 
 @derive(Json)
@@ -293,6 +740,16 @@ enum SearchCertificatesSortOrder:
 
 @derive(Json)
 @json(open)
+enum SortField:
+    NOT_AFTER
+    NOT_BEFORE
+    USAGE_COUNT
+    SUBJECT
+    HIGHEST_FINDING_SEVERITY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum SortOrder:
     ASCENDING
     DESCENDING
@@ -308,10 +765,24 @@ enum TimeType:
 
 @derive(Json)
 @json(open)
+enum TotalCountRelation:
+    EXACT
+    AT_LEAST
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum UpdateStatus:
     PENDING_DOMAIN_VALIDATION
     SUCCESS
     FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum UsageTargetResourceType:
+    HOST
+    EKS_POD
     Unknown(str value)
 
 @derive(Json)
@@ -327,6 +798,19 @@ enum ValidationMethod:
 @derive(Json)
 struct AccessDeniedException:
     Optional[str] Message
+
+# no @derive(Json): member(s) OrganizationalUnitIds: list[str], AccountIds: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AccountScope:
+    AccountScopeMode Mode
+    Optional[list[str]] OrganizationalUnitIds
+    Optional[list[str]] AccountIds
+
+@derive(Json)
+struct AcmCertificateArnPredicate:
+    str Value
+    AcmCertificateArnMatch Match
 
 @derive(Json)
 struct AcmCertificateMetadata:
@@ -346,6 +830,8 @@ struct AcmCertificateMetadata:
     Optional[CertificateKeyPairOrigin] CertificateKeyPairOrigin
     Optional[str] AcmeEndpointArn
     Optional[str] AcmeAccountId
+    Optional[CertificateUsage] CertificateUsage
+    Optional[RootHierarchyType] RootHierarchyType
 
 @derive(Json)
 struct AcmCertificateMetadataFilter:
@@ -360,6 +846,54 @@ struct AcmCertificateMetadataFilter:
     Optional[CertificateKeyPairOrigin] CertificateKeyPairOrigin
     Optional[str] AcmeEndpointArn
     Optional[str] AcmeAccountId
+    Optional[RootHierarchyType] RootHierarchyType
+
+@derive(Json)
+struct AcmCertificateOptions:
+    Optional[AcmCertificateExport] Export
+    Optional[AcmValidationMethod] ValidationMethod
+
+@derive(Json)
+struct AcmMetadataCertificate:
+    DateTime UpdatedAt
+    Optional[str] DomainName
+    Optional[str] Serial
+    Optional[DateTime] NotAfter
+    Optional[AcmCertificateStatus] Status
+    Optional[AcmCertificateType] Type
+    Optional[int64] InUseByCount
+    Optional[AcmRenewalEligibility] RenewalEligibility
+    Optional[AcmRenewalSummary] RenewalSummary
+    Optional[AcmMetadataCertificateOptions] Options
+    Optional[AcmUpdateSummary] UpdateSummary
+    Optional[AcmCertificateKeyPairOrigin] CertificateKeyPairOrigin
+    Optional[str] ManagedBy
+    Optional[DateTime] CreatedAt
+    Optional[DateTime] IssuedAt
+    Optional[DateTime] ImportedAt
+    Optional[DateTime] RevokedAt
+    Optional[AcmMetadataRevocationReason] RevocationReason
+    Optional[str] CertificateAuthorityArn
+    Optional[str] AcmeEndpointArn
+    Optional[str] AcmeAccountId
+
+@derive(Json)
+struct AcmMetadataCertificateOptions:
+    Optional[AcmMetadataCertificateExport] Export
+    Optional[AcmMetadataValidationMethod] ValidationMethod
+
+@derive(Json)
+struct AcmRenewalSummary:
+    AcmRenewalStatus RenewalStatus
+    Optional[AcmFailureReason] RenewalStatusReason
+    DateTime UpdatedAt
+
+@derive(Json)
+struct AcmUpdateSummary:
+    Optional[AcmUpdateStatus] Status
+    Optional[str] Type
+    Optional[DateTime] RequestedAt
+    Optional[DateTime] UpdatedAt
 
 # no @derive(Json): member(s) Contacts: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -466,6 +1000,20 @@ struct AddTagsToCertificateRequest:
     str CertificateArn
     list[Tag] Tags
 
+@derive(Json)
+struct AgentAutomationDetail:
+    str CertificateArn
+
+@derive(Json)
+struct AgentDiscoveryDetail:
+    int64 Port
+    Optional[str] ServerName
+
+@derive(Json)
+struct AgentUsageDetail:
+    Optional[AgentDiscoveryDetail] Discovery
+    Optional[AgentAutomationDetail] Automation
+
 # no @derive(Json): member(s) PublicCertificateAuthority: PublicCertificateAuthority not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -507,6 +1055,8 @@ struct CertificateDetail:
     Optional[CertificateKeyPairOrigin] CertificateKeyPairOrigin
     Optional[str] AcmeEndpointArn
     Optional[str] AcmeAccountId
+    Optional[CertificateUsage] CertificateUsage
+    Optional[RootHierarchyType] RootHierarchyType
 
 @derive(Json)
 struct CertificateFilter:
@@ -566,6 +1116,8 @@ struct CertificateSummary:
     Optional[DateTime] RevokedAt
     Optional[str] ManagedBy
     Optional[CertificateKeyPairOrigin] CertificateKeyPairOrigin
+    Optional[CertificateUsage] CertificateUsage
+    Optional[RootHierarchyType] RootHierarchyType
 
 @derive(Json)
 struct CommonNameFilter:
@@ -639,6 +1191,25 @@ struct DeleteAcmeExternalAccountBindingRequest:
 @derive(Json)
 struct DeleteCertificateRequest:
     str CertificateArn
+
+@derive(Json)
+struct DeleteMemberCertificateAuthorityInput:
+    str CertificateAuthorityArn
+    Optional[int64] PermanentDeletionTimeInDays
+
+@derive(Json)
+struct DeleteMemberCertificateAuthorityOutput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
+struct DeleteMemberCertificateInput:
+    str CertificateArn
+
+@derive(Json)
+struct DeleteMemberCertificateOutput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 @derive(Json)
 struct DescribeAcmeAccountRequest:
@@ -729,6 +1300,11 @@ struct DnsValidationChallenge:
     Optional[ResourceRecord] ResourceRecord
 
 @derive(Json)
+struct DomainPredicate:
+    str Value
+    DomainMatch Match
+
+@derive(Json)
 struct DomainScope:
     Optional[DomainScopeOption] ExactDomain
     Optional[DomainScopeOption] Subdomains
@@ -811,6 +1387,18 @@ struct Filters:
     Optional[CertificateExport] exportOption
     Optional[str] managedBy
 
+@derive(Json)
+struct FindingCounts:
+    int64 Critical
+    int64 High
+    int64 Medium
+    int64 Low
+    int64 Informational
+
+@derive(Json)
+struct FindingScope:
+    Optional[SeriesFindingContext] Series
+
 # no @derive(Json): member(s) DirectoryName: DistinguishedName not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -844,6 +1432,31 @@ struct GetCertificateRequest:
 struct GetCertificateResponse:
     Optional[str] Certificate
     Optional[str] CertificateChain
+
+@derive(Json)
+struct GetInventoryConfigurationInput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+# no @derive(Json): member(s) Configuration: InventoryConfiguration not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetInventoryConfigurationOutput:
+    InventoryConfiguration Configuration
+
+# no @derive(Json): member(s) RequestedAggregates: list[InventoryAggregateRequest] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetInventoryInsightsInput:
+    list[InventoryAggregateRequest] RequestedAggregates
+
+# no @derive(Json): member(s) Aggregates: list[InventoryAggregateResult] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetInventoryInsightsOutput:
+    int64 CertificateCount
+    Optional[DateTime] UpdatedAt
+    list[InventoryAggregateResult] Aggregates
 
 @derive(Json)
 struct HttpRedirect:
@@ -893,8 +1506,228 @@ struct InvalidTagException:
     Optional[str] message
 
 @derive(Json)
+struct InventoryAggregateGroup:
+    Optional[str] Value
+    int64 Count
+    Optional[int64] MinDays
+    Optional[int64] MaxDays
+
+@derive(Json)
+struct InventoryAggregateRequest:
+    Optional[InventoryExpiryWindowOptions] ExpiryWindow
+    Optional[InventoryIssuanceTypeOptions] IssuanceType
+    Optional[InventoryRegionOptions] Region
+    Optional[InventoryInUseOptions] InUse
+    Optional[InventoryKeyAlgorithmOptions] KeyAlgorithm
+    Optional[InventoryHighestFindingSeverityOptions] HighestFindingSeverity
+
+# no @derive(Json): member(s) Groups: list[InventoryAggregateGroup], CertificateTypeGroups: list[InventoryCertificateTypeGroup] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct InventoryAggregateResult:
+    InventoryAggregate Aggregate
+    InventoryAggregateStatus Status
+    Optional[DateTime] UpdatedAt
+    Optional[list[InventoryAggregateGroup]] Groups
+    Optional[int64] OtherCount
+    Optional[list[InventoryCertificateTypeGroup]] CertificateTypeGroups
+
+# no @derive(Json): member(s) Identity: InventoryCertificateIdentity, X509Details: InventoryX509Details not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct InventoryCertificate:
+    str Identifier
+    str MaterialType
+    ValidityWindow Validity
+    InventoryCertificateIdentity Identity
+    int64 UsageCount
+    Optional[FindingCounts] FindingCounts
+    Optional[InventoryX509Details] X509Details
+    Optional[CertificateHealthSeverity] HighestFindingSeverity
+    Optional[int64] RelatedResourceCount
+
+# no @derive(Json): member(s) Identifiers: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct InventoryCertificateIdentity:
+    Optional[str] Subject
+    list[str] Identifiers
+    Optional[bool] HasAdditionalIdentifiers
+
+# no @derive(Json): member(s) Groups: list[InventoryAggregateGroup] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct InventoryCertificateTypeGroup:
+    InventoryCertificateType CertificateType
+    int64 CertificateCount
+    list[InventoryAggregateGroup] Groups
+
+# no @derive(Json): member(s) RegionalScope: RegionalScope, AccountScope: AccountScope not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct InventoryConfiguration:
+    RegionalScope RegionalScope
+    AccountScope AccountScope
+    int64 DataRetentionDays
+    InventoryStatus Status
+    ProvisioningStatus ProvisioningStatus
+    Optional[ProvisioningStatusReason] ProvisioningStatusReason
+    str HomeRegion
+    LifecycleManagementConfiguration LifecycleManagement
+    InventoryExpiryNotification ExpiryNotification
+    Optional[InventoryNotificationDeliveryStatus] LastDeliveryStatus
+    Optional[InventoryTierConfiguration] InventoryTierConfiguration
+
+@derive(Json)
+struct InventoryExpiryNotification:
+    Optional[bool] Enabled
+    Optional[str] Channel
+    Optional[str] TopicArn
+    Optional[int64] LeadTimeDays
+    Optional[InventoryNotificationFrequency] Frequency
+
+@derive(Json)
+struct InventoryExpiryWindowOptions:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
+struct InventoryFilterPredicate:
+    Optional[str] Identifier
+    Optional[str] MaterialType
+    Optional[str] AccountId
+    Optional[str] Region
+    Optional[IssuanceType] IssuanceType
+    Optional[InventoryKeyAlgorithm] KeyAlgorithm
+    Optional[InventoryUsageStatus] UsageStatus
+    Optional[str] Issuer
+    Optional[DomainPredicate] Domain
+    Optional[InventoryTimeRange] NotAfter
+    Optional[RelatedResourceType] RelatedResourceType
+    Optional[CertificateHealthSeverity] HighestFindingSeverity
+    Optional[AcmCertificateArnPredicate] AcmCertificateArn
+    Optional[str] PcaCertificateArn
+    Optional[PrivateCaCertificateAuthorityArnPredicate] PcaCertificateAuthorityArn
+    Optional[str] IssuerWords
+    Optional[str] SignatureAlgorithm
+
+# no @derive(Json): member(s) And: list[InventoryFilterStatement], Or: list[InventoryFilterStatement], Not: InventoryFilterStatement not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct InventoryFilterStatement:
+    Optional[list[InventoryFilterStatement]] And
+    Optional[list[InventoryFilterStatement]] Or
+    Optional[InventoryFilterStatement] Not
+    Optional[InventoryFilterPredicate] Filter
+
+@derive(Json)
+struct InventoryFinding:
+    str FindingId
+    str CertificateIdentifier
+    FindingRuleId RuleId
+    FindingSeverity Severity
+    FindingScope Scope
+    Optional[FindingReason] Reason
+    Optional[str] Expected
+    Optional[str] Actual
+    Optional[str] Remediation
+    DateTime EvaluatedAt
+
+@derive(Json)
+struct InventoryHighestFindingSeverityOptions:
+    Optional[str] GroupBy
+
+@derive(Json)
+struct InventoryInUseOptions:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
+struct InventoryIssuanceTypeOptions:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
+struct InventoryKeyAlgorithmOptions:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
+struct InventoryNotificationDeliveryStatus:
+    InventoryNotificationDeliveryStatusCode Status
+    Optional[DateTime] UpdatedAt
+    Optional[str] Message
+
+@derive(Json)
+struct InventoryRegionOptions:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
+struct InventoryRelatedResource:
+    RelatedResourceType ResourceType
+    str ResourceArn
+    Optional[IssuanceType] IssuanceType
+    Optional[InventoryAssociationStatus] AssociationStatus
+    Optional[InventoryRelatedResourceMetadata] Metadata
+
+@derive(Json)
+struct InventoryRelatedResourceMetadata:
+    Optional[AcmMetadataCertificate] AcmCertificate
+    Optional[PrivateCaMetadataCertificateAuthority] PcaCertificateAuthority
+
+@derive(Json)
+struct InventoryTierConfiguration:
+    InventoryTier Tier
+    InventoryTierStatus Status
+    Optional[InventoryTierScheduledChange] ScheduledChange
+
+@derive(Json)
+struct InventoryTierScheduledChange:
+    Optional[InventoryTier] Tier
+    DateTime EffectiveAt
+
+@derive(Json)
+struct InventoryTimeRange:
+    Optional[DateTime] After
+    Optional[DateTime] Before
+
+@derive(Json)
+struct InventoryUsage:
+    str CertificateIdentifier
+    UsageTarget Target
+    DateTime LastObservedAt
+    Optional[str] AccountId
+    Optional[str] Region
+    Optional[AgentUsageDetail] AgentReported
+
+# no @derive(Json): member(s) SubjectAlternativeNames: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct InventoryX509Details:
+    str Issuer
+    str SerialNumber
+    DateTime NotBefore
+    DateTime NotAfter
+    list[str] SubjectAlternativeNames
+    InventoryKeyAlgorithm KeyAlgorithm
+    IssuanceType IssuanceType
+    Optional[str] SignatureAlgorithm
+    Optional[int64] KeySizeBits
+
+@derive(Json)
 struct KeyUsage:
     Optional[KeyUsageName] Name
+
+@derive(Json)
+struct LifecycleManagement:
+    LifecycleManagementStatus Status
+
+@derive(Json)
+struct LifecycleManagementConfiguration:
+    LifecycleManagementStatus Status
+    ProvisioningStatus ProvisioningStatus
+    Optional[ProvisioningStatusReason] ProvisioningStatusReason
 
 @derive(Json)
 struct LimitExceededException:
@@ -964,12 +1797,13 @@ struct ListCertificateDomainValidationsResponse:
     Optional[list[DomainValidationSummary]] DomainValidationSummaryList
     Optional[str] NextToken
 
-# no @derive(Json): member(s) CertificateStatuses: list[CertificateStatus], CertificateKeyPairOrigins: list[CertificateKeyPairOrigin], Includes: Filters not derivable (list/map collections);
+# no @derive(Json): member(s) CertificateStatuses: list[CertificateStatus], CertificateKeyPairOrigins: list[CertificateKeyPairOrigin], RootHierarchyTypes: list[RootHierarchyType], Includes: Filters not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ListCertificatesRequest:
     Optional[list[CertificateStatus]] CertificateStatuses
     Optional[list[CertificateKeyPairOrigin]] CertificateKeyPairOrigins
+    Optional[list[RootHierarchyType]] RootHierarchyTypes
     Optional[Filters] Includes
     Optional[str] NextToken
     Optional[int64] MaxItems
@@ -982,6 +1816,53 @@ struct ListCertificatesRequest:
 struct ListCertificatesResponse:
     Optional[str] NextToken
     Optional[list[CertificateSummary]] CertificateSummaryList
+
+@derive(Json)
+struct ListInventoryFindingsInput:
+    str CertificateIdentifier
+    Optional[FindingSeverity] Severity
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Findings: list[InventoryFinding] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListInventoryFindingsOutput:
+    list[InventoryFinding] Findings
+    CertificateHealthSeverity HighestFindingSeverity
+    Optional[str] NextToken
+    int64 TotalCount
+    TotalCountRelation TotalCountRelation
+
+@derive(Json)
+struct ListInventoryRelatedResourcesInput:
+    str CertificateIdentifier
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) RelatedResources: list[InventoryRelatedResource] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListInventoryRelatedResourcesOutput:
+    list[InventoryRelatedResource] RelatedResources
+    Optional[str] NextToken
+    int64 TotalCount
+    TotalCountRelation TotalCountRelation
+
+@derive(Json)
+struct ListInventoryUsagesInput:
+    str CertificateIdentifier
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Usages: list[InventoryUsage] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListInventoryUsagesOutput:
+    list[InventoryUsage] Usages
+    Optional[str] NextToken
+    int64 TotalCount
+    TotalCountRelation TotalCountRelation
 
 @derive(Json)
 struct ListTagsForCertificateRequest:
@@ -1016,6 +1897,54 @@ struct PrevalidationDetails:
 struct PrevalidationOptions:
     Optional[DnsPrevalidationOptions] DnsPrevalidation
 
+@derive(Json)
+struct PrivateCaCertificateAuthorityArnPredicate:
+    str Value
+    PrivateCaCertificateAuthorityRelationship Relationship
+
+@derive(Json)
+struct PrivateCaCrlConfiguration:
+    bool Enabled
+    Optional[int64] ExpirationInDays
+    Optional[str] CustomCname
+    Optional[PrivateCaS3ObjectAcl] S3ObjectAcl
+    Optional[PrivateCaCrlDistributionPointExtensionConfiguration] CrlDistributionPointExtensionConfiguration
+    Optional[PrivateCaCrlType] CrlType
+    Optional[str] CustomPath
+
+@derive(Json)
+struct PrivateCaCrlDistributionPointExtensionConfiguration:
+    bool OmitExtension
+
+@derive(Json)
+struct PrivateCaMetadataCertificateAuthority:
+    DateTime UpdatedAt
+    Optional[PrivateCaMetadataCertificateAuthorityStatus] Status
+    Optional[PrivateCaCertificateAuthorityType] Type
+    Optional[PrivateCaCertificateAuthorityUsageMode] UsageMode
+    Optional[PrivateCaKeyStorageSecurityStandard] KeyStorageSecurityStandard
+    Optional[str] Serial
+    Optional[DateTime] NotBefore
+    Optional[DateTime] NotAfter
+    Optional[DateTime] CreatedAt
+    Optional[DateTime] LastStateChangeAt
+    Optional[DateTime] RestorableUntil
+
+@derive(Json)
+struct PrivateCaOcspConfiguration:
+    bool Enabled
+    Optional[str] OcspCustomCname
+
+@derive(Json)
+struct PrivateCaRevocationConfiguration:
+    Optional[PrivateCaCrlConfiguration] CrlConfiguration
+    Optional[PrivateCaOcspConfiguration] OcspConfiguration
+
+@derive(Json)
+struct ProvisioningStatusReason:
+    ProvisioningStatusReasonCode Code
+    Optional[str] Message
+
 # no @derive(Json): member(s) AllowedKeyAlgorithms: list[PublicKeyAlgorithm] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -1027,6 +1956,31 @@ struct PutAccountConfigurationRequest:
     Optional[ExpiryEventsConfiguration] ExpiryEvents
     str IdempotencyToken
 
+# no @derive(Json): member(s) RegionalScope: RegionalScope, AccountScope: AccountScope not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PutInventoryConfigurationInput:
+    RegionalScope RegionalScope
+    AccountScope AccountScope
+    Optional[int64] DataRetentionDays
+    InventoryStatus Status
+    Optional[LifecycleManagement] LifecycleManagement
+    Optional[InventoryExpiryNotification] ExpiryNotification
+    Optional[InventoryTier] InventoryTier
+
+# no @derive(Json): member(s) Configuration: InventoryConfiguration not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PutInventoryConfigurationOutput:
+    InventoryConfiguration Configuration
+
+# no @derive(Json): member(s) Regions: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct RegionalScope:
+    RegionalScopeMode Mode
+    Optional[list[str]] Regions
+
 # no @derive(Json): member(s) Tags: list[Tag] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -1037,6 +1991,15 @@ struct RemoveTagsFromCertificateRequest:
 @derive(Json)
 struct RenewCertificateRequest:
     str CertificateArn
+
+@derive(Json)
+struct RenewMemberCertificateInput:
+    str CertificateArn
+
+@derive(Json)
+struct RenewMemberCertificateOutput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 # no @derive(Json): member(s) DomainValidationOptions: list[DomainValidation] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1061,6 +2024,8 @@ struct RequestCertificateRequest:
     Optional[list[Tag]] Tags
     Optional[KeyAlgorithm] KeyAlgorithm
     Optional[str] ManagedBy
+    Optional[CertificateUsage] CertificateUsage
+    Optional[RootHierarchyType] RootHierarchyType
 
 @derive(Json)
 struct RequestCertificateResponse:
@@ -1077,6 +2042,11 @@ struct ResendValidationEmailRequest:
     str ValidationDomain
 
 @derive(Json)
+struct ResourceIdentifier:
+    UsageTargetResourceType ResourceType
+    str Value
+
+@derive(Json)
 struct ResourceInUseException:
     Optional[str] message
 
@@ -1089,6 +2059,15 @@ struct ResourceRecord:
     str Name
     str Type
     str Value
+
+@derive(Json)
+struct RestoreMemberCertificateAuthorityInput:
+    str CertificateAuthorityArn
+
+@derive(Json)
+struct RestoreMemberCertificateAuthorityOutput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 @derive(Json)
 struct RevokeAcmeAccountRequest:
@@ -1108,6 +2087,26 @@ struct RevokeCertificateRequest:
 struct RevokeCertificateResponse:
     Optional[str] CertificateArn
 
+@derive(Json)
+struct RevokeMemberCertificateInput:
+    str CertificateArn
+    AcmRevocationReason RevocationReason
+
+@derive(Json)
+struct RevokeMemberCertificateOutput:
+    Optional[str] CertificateArn
+
+@derive(Json)
+struct RevokeMemberIssuedCertificateInput:
+    str CertificateAuthorityArn
+    str CertificateSerial
+    PrivateCaRevocationReason RevocationReason
+
+@derive(Json)
+struct RevokeMemberIssuedCertificateOutput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
 # no @derive(Json): member(s) FilterStatement: CertificateFilterStatement not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -1124,6 +2123,31 @@ struct SearchCertificatesRequest:
 struct SearchCertificatesResponse:
     Optional[list[CertificateSearchResult]] Results
     Optional[str] NextToken
+
+# no @derive(Json): member(s) Filter: InventoryFilterStatement not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SearchInventoryInput:
+    Optional[InventoryFilterStatement] Filter
+    Optional[SortField] SortBy
+    Optional[InventorySortOrder] SortOrder
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Certificates: list[InventoryCertificate] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SearchInventoryOutput:
+    list[InventoryCertificate] Certificates
+    Optional[str] NextToken
+    int64 TotalCount
+    TotalCountRelation TotalCountRelation
+
+@derive(Json)
+struct SeriesFindingContext:
+    str CertificateArn
+    str AccountId
+    str Region
 
 @derive(Json)
 struct ServiceQuotaExceededException:
@@ -1201,12 +2225,38 @@ struct UpdateCertificateOptionsRequest:
     CertificateOptions Options
 
 @derive(Json)
+struct UpdateMemberCertificateAuthorityInput:
+    str CertificateAuthorityArn
+    Optional[PrivateCaCertificateAuthorityStatus] Status
+    Optional[PrivateCaRevocationConfiguration] RevocationConfiguration
+
+@derive(Json)
+struct UpdateMemberCertificateAuthorityOutput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
+struct UpdateMemberCertificateOptionsInput:
+    str CertificateArn
+    AcmCertificateOptions Options
+
+@derive(Json)
+struct UpdateMemberCertificateOptionsOutput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
 struct UpdateSummary:
     Optional[UpdateStatus] Status
     Optional[str] Type
     Optional[DomainValidationMethodUpdateSummary] DomainValidationMethodUpdateSummary
     Optional[DateTime] RequestedAt
     Optional[DateTime] UpdatedAt
+
+@derive(Json)
+struct UsageTarget:
+    Optional[str] Arn
+    Optional[ResourceIdentifier] ResourceIdentifier
 
 # no @derive(Json): member(s) EmailValidationChallenge: EmailValidationChallenge not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1226,6 +2276,11 @@ struct ValidationConfiguration:
 @derive(Json)
 struct ValidationException:
     Optional[str] message
+
+@derive(Json)
+struct ValidityWindow:
+    DateTime NotBefore
+    DateTime NotAfter
 
 @derive(Json)
 struct X509AttributeFilter:
@@ -1406,6 +2461,24 @@ def acm_json_arr(list[str] parts) -> str:
 # Explicit JSON serializers for input shapes with collection/nested members
 # (the @derive(Json) collection follow-up, zaplang-io/zap#424).
 
+# Serialize AccountScope to a compact JSON object (declaration order).
+def account_scope_to_json(AccountScope v) -> str:
+    list[str] parts = []
+    parts.append("\"Mode\":" + v.Mode.to_json())
+    if v.OrganizationalUnitIds.is_some():
+        auto u0 = v.OrganizationalUnitIds.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(acm_json_str(x1))
+        parts.append("\"OrganizationalUnitIds\":" + acm_json_arr(e1))
+    if v.AccountIds.is_some():
+        auto u2 = v.AccountIds.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(acm_json_str(x3))
+        parts.append("\"AccountIds\":" + acm_json_arr(e3))
+    return acm_json_obj(parts)
+
 # Serialize AddTagsToCertificateRequest to a compact JSON object (declaration order).
 def add_tags_to_certificate_request_to_json(AddTagsToCertificateRequest v) -> str:
     list[str] parts = []
@@ -1537,6 +2610,15 @@ def filters_to_json(Filters v) -> str:
         parts.append("\"managedBy\":" + acm_json_str(u7))
     return acm_json_obj(parts)
 
+# Serialize GetInventoryInsightsInput to a compact JSON object (declaration order).
+def get_inventory_insights_input_to_json(GetInventoryInsightsInput v) -> str:
+    list[str] parts = []
+    list[str] e0 = []
+    for x0 in v.RequestedAggregates:
+        e0.append(x0.to_json())
+    parts.append("\"RequestedAggregates\":" + acm_json_arr(e0))
+    return acm_json_obj(parts)
+
 # Serialize ImportCertificateRequest to a compact JSON object (declaration order).
 def import_certificate_request_to_json(ImportCertificateRequest v) -> str:
     list[str] parts = []
@@ -1556,6 +2638,29 @@ def import_certificate_request_to_json(ImportCertificateRequest v) -> str:
         parts.append("\"Tags\":" + acm_json_arr(e3))
     return acm_json_obj(parts)
 
+# Serialize InventoryFilterStatement to a compact JSON object (declaration order).
+def inventory_filter_statement_to_json(InventoryFilterStatement v) -> str:
+    list[str] parts = []
+    if v.And.is_some():
+        auto u0 = v.And.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(inventory_filter_statement_to_json(x1))
+        parts.append("\"And\":" + acm_json_arr(e1))
+    if v.Or.is_some():
+        auto u2 = v.Or.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(inventory_filter_statement_to_json(x3))
+        parts.append("\"Or\":" + acm_json_arr(e3))
+    if v.Not.is_some():
+        auto u4 = v.Not.unwrap()
+        parts.append("\"Not\":" + inventory_filter_statement_to_json(u4))
+    if v.Filter.is_some():
+        auto u5 = v.Filter.unwrap()
+        parts.append("\"Filter\":" + u5.to_json())
+    return acm_json_obj(parts)
+
 # Serialize ListCertificatesRequest to a compact JSON object (declaration order).
 def list_certificates_request_to_json(ListCertificatesRequest v) -> str:
     list[str] parts = []
@@ -1571,21 +2676,27 @@ def list_certificates_request_to_json(ListCertificatesRequest v) -> str:
         for x3 in u2:
             e3.append(x3.to_json())
         parts.append("\"CertificateKeyPairOrigins\":" + acm_json_arr(e3))
+    if v.RootHierarchyTypes.is_some():
+        auto u4 = v.RootHierarchyTypes.unwrap()
+        list[str] e5 = []
+        for x5 in u4:
+            e5.append(x5.to_json())
+        parts.append("\"RootHierarchyTypes\":" + acm_json_arr(e5))
     if v.Includes.is_some():
-        auto u4 = v.Includes.unwrap()
-        parts.append("\"Includes\":" + filters_to_json(u4))
+        auto u6 = v.Includes.unwrap()
+        parts.append("\"Includes\":" + filters_to_json(u6))
     if v.NextToken.is_some():
-        auto u5 = v.NextToken.unwrap()
-        parts.append("\"NextToken\":" + acm_json_str(u5))
+        auto u7 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + acm_json_str(u7))
     if v.MaxItems.is_some():
-        auto u6 = v.MaxItems.unwrap()
-        parts.append("\"MaxItems\":" + str(u6))
+        auto u8 = v.MaxItems.unwrap()
+        parts.append("\"MaxItems\":" + str(u8))
     if v.SortBy.is_some():
-        auto u7 = v.SortBy.unwrap()
-        parts.append("\"SortBy\":" + acm_json_str(u7))
+        auto u9 = v.SortBy.unwrap()
+        parts.append("\"SortBy\":" + acm_json_str(u9))
     if v.SortOrder.is_some():
-        auto u8 = v.SortOrder.unwrap()
-        parts.append("\"SortOrder\":" + u8.to_json())
+        auto u10 = v.SortOrder.unwrap()
+        parts.append("\"SortOrder\":" + u10.to_json())
     return acm_json_obj(parts)
 
 # Serialize PublicCertificateAuthority to a compact JSON object (declaration order).
@@ -1597,6 +2708,38 @@ def public_certificate_authority_to_json(PublicCertificateAuthority v) -> str:
         for x1 in u0:
             e1.append(x1.to_json())
         parts.append("\"AllowedKeyAlgorithms\":" + acm_json_arr(e1))
+    return acm_json_obj(parts)
+
+# Serialize PutInventoryConfigurationInput to a compact JSON object (declaration order).
+def put_inventory_configuration_input_to_json(PutInventoryConfigurationInput v) -> str:
+    list[str] parts = []
+    parts.append("\"RegionalScope\":" + regional_scope_to_json(v.RegionalScope))
+    parts.append("\"AccountScope\":" + account_scope_to_json(v.AccountScope))
+    if v.DataRetentionDays.is_some():
+        auto u0 = v.DataRetentionDays.unwrap()
+        parts.append("\"DataRetentionDays\":" + str(u0))
+    parts.append("\"Status\":" + v.Status.to_json())
+    if v.LifecycleManagement.is_some():
+        auto u1 = v.LifecycleManagement.unwrap()
+        parts.append("\"LifecycleManagement\":" + u1.to_json())
+    if v.ExpiryNotification.is_some():
+        auto u2 = v.ExpiryNotification.unwrap()
+        parts.append("\"ExpiryNotification\":" + u2.to_json())
+    if v.InventoryTier.is_some():
+        auto u3 = v.InventoryTier.unwrap()
+        parts.append("\"InventoryTier\":" + u3.to_json())
+    return acm_json_obj(parts)
+
+# Serialize RegionalScope to a compact JSON object (declaration order).
+def regional_scope_to_json(RegionalScope v) -> str:
+    list[str] parts = []
+    parts.append("\"Mode\":" + v.Mode.to_json())
+    if v.Regions.is_some():
+        auto u0 = v.Regions.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(acm_json_str(x1))
+        parts.append("\"Regions\":" + acm_json_arr(e1))
     return acm_json_obj(parts)
 
 # Serialize RemoveTagsFromCertificateRequest to a compact JSON object (declaration order).
@@ -1649,6 +2792,12 @@ def request_certificate_request_to_json(RequestCertificateRequest v) -> str:
     if v.ManagedBy.is_some():
         auto u11 = v.ManagedBy.unwrap()
         parts.append("\"ManagedBy\":" + acm_json_str(u11))
+    if v.CertificateUsage.is_some():
+        auto u12 = v.CertificateUsage.unwrap()
+        parts.append("\"CertificateUsage\":" + u12.to_json())
+    if v.RootHierarchyType.is_some():
+        auto u13 = v.RootHierarchyType.unwrap()
+        parts.append("\"RootHierarchyType\":" + u13.to_json())
     return acm_json_obj(parts)
 
 # Serialize SearchCertificatesRequest to a compact JSON object (declaration order).
@@ -1669,6 +2818,26 @@ def search_certificates_request_to_json(SearchCertificatesRequest v) -> str:
     if v.SortOrder.is_some():
         auto u4 = v.SortOrder.unwrap()
         parts.append("\"SortOrder\":" + u4.to_json())
+    return acm_json_obj(parts)
+
+# Serialize SearchInventoryInput to a compact JSON object (declaration order).
+def search_inventory_input_to_json(SearchInventoryInput v) -> str:
+    list[str] parts = []
+    if v.Filter.is_some():
+        auto u0 = v.Filter.unwrap()
+        parts.append("\"Filter\":" + inventory_filter_statement_to_json(u0))
+    if v.SortBy.is_some():
+        auto u1 = v.SortBy.unwrap()
+        parts.append("\"SortBy\":" + u1.to_json())
+    if v.SortOrder.is_some():
+        auto u2 = v.SortOrder.unwrap()
+        parts.append("\"SortOrder\":" + u2.to_json())
+    if v.MaxResults.is_some():
+        auto u3 = v.MaxResults.unwrap()
+        parts.append("\"MaxResults\":" + str(u3))
+    if v.NextToken.is_some():
+        auto u4 = v.NextToken.unwrap()
+        parts.append("\"NextToken\":" + acm_json_str(u4))
     return acm_json_obj(parts)
 
 # Serialize TagResourceRequest to a compact JSON object (declaration order).
@@ -1759,6 +2928,18 @@ struct ACMClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "DeleteCertificate", body)
 
+    # DeleteMemberCertificate
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_member_certificate(self, DeleteMemberCertificateInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "DeleteMemberCertificate", body)
+
+    # DeleteMemberCertificateAuthority
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def delete_member_certificate_authority(self, DeleteMemberCertificateAuthorityInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "DeleteMemberCertificateAuthority", body)
+
     # DescribeAcmeAccount
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def describe_acme_account(self, DescribeAcmeAccountRequest input) -> str:
@@ -1813,6 +2994,18 @@ struct ACMClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "GetCertificate", body)
 
+    # GetInventoryConfiguration
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException
+    def get_inventory_configuration(self) -> str:
+        auto body = "{}"
+        return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "GetInventoryConfiguration", body)
+
+    # GetInventoryInsights
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def get_inventory_insights(self, GetInventoryInsightsInput input) -> str:
+        auto body = get_inventory_insights_input_to_json(input)
+        return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "GetInventoryInsights", body)
+
     # ImportCertificate
     # errors: ConflictException, InvalidArnException, InvalidParameterException, InvalidTagException, LimitExceededException, ResourceNotFoundException, TagPolicyException, TooManyTagsException, ValidationException
     def import_certificate(self, ImportCertificateRequest input) -> str:
@@ -1855,6 +3048,24 @@ struct ACMClient:
         auto body = list_certificates_request_to_json(input)
         return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "ListCertificates", body)
 
+    # ListInventoryFindings
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_inventory_findings(self, ListInventoryFindingsInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "ListInventoryFindings", body)
+
+    # ListInventoryRelatedResources
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_inventory_related_resources(self, ListInventoryRelatedResourcesInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "ListInventoryRelatedResources", body)
+
+    # ListInventoryUsages
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_inventory_usages(self, ListInventoryUsagesInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "ListInventoryUsages", body)
+
     # ListTagsForCertificate
     # errors: InvalidArnException, ResourceNotFoundException, ValidationException
     def list_tags_for_certificate(self, ListTagsForCertificateRequest input) -> str:
@@ -1873,6 +3084,12 @@ struct ACMClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "PutAccountConfiguration", body)
 
+    # PutInventoryConfiguration
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ThrottlingException, ValidationException
+    def put_inventory_configuration(self, PutInventoryConfigurationInput input) -> str:
+        auto body = put_inventory_configuration_input_to_json(input)
+        return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "PutInventoryConfiguration", body)
+
     # RemoveTagsFromCertificate
     # errors: InvalidArnException, InvalidParameterException, InvalidTagException, ResourceNotFoundException, TagPolicyException, ThrottlingException, ValidationException
     def remove_tags_from_certificate(self, RemoveTagsFromCertificateRequest input) -> str:
@@ -1885,6 +3102,12 @@ struct ACMClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "RenewCertificate", body)
 
+    # RenewMemberCertificate
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def renew_member_certificate(self, RenewMemberCertificateInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "RenewMemberCertificate", body)
+
     # RequestCertificate
     # errors: InvalidArnException, InvalidDomainValidationOptionsException, InvalidParameterException, InvalidTagException, LimitExceededException, TagPolicyException, TooManyTagsException
     def request_certificate(self, RequestCertificateRequest input) -> str:
@@ -1896,6 +3119,12 @@ struct ACMClient:
     def resend_validation_email(self, ResendValidationEmailRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "ResendValidationEmail", body)
+
+    # RestoreMemberCertificateAuthority
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def restore_member_certificate_authority(self, RestoreMemberCertificateAuthorityInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "RestoreMemberCertificateAuthority", body)
 
     # RevokeAcmeAccount
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
@@ -1915,11 +3144,29 @@ struct ACMClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "RevokeCertificate", body)
 
+    # RevokeMemberCertificate
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def revoke_member_certificate(self, RevokeMemberCertificateInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "RevokeMemberCertificate", body)
+
+    # RevokeMemberIssuedCertificate
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def revoke_member_issued_certificate(self, RevokeMemberIssuedCertificateInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "RevokeMemberIssuedCertificate", body)
+
     # SearchCertificates
     # errors: AccessDeniedException, ThrottlingException, ValidationException
     def search_certificates(self, SearchCertificatesRequest input) -> str:
         auto body = search_certificates_request_to_json(input)
         return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "SearchCertificates", body)
+
+    # SearchInventory
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def search_inventory(self, SearchInventoryInput input) -> str:
+        auto body = search_inventory_input_to_json(input)
+        return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "SearchInventory", body)
 
     # TagResource
     # errors: ResourceNotFoundException, ServiceQuotaExceededException, ValidationException
@@ -1950,6 +3197,18 @@ struct ACMClient:
     def update_certificate_options(self, UpdateCertificateOptionsRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "UpdateCertificateOptions", body)
+
+    # UpdateMemberCertificateAuthority
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def update_member_certificate_authority(self, UpdateMemberCertificateAuthorityInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "UpdateMemberCertificateAuthority", body)
+
+    # UpdateMemberCertificateOptions
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def update_member_certificate_options(self, UpdateMemberCertificateOptionsInput input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "UpdateMemberCertificateOptions", body)
 
     # Paginator for ListAcmeAccounts — yields each Response page, threading the
     # NextToken -> NextToken continuation token until the output token is absent (result key: AcmeAccounts).
@@ -2035,6 +3294,48 @@ struct ACMClient:
                 break
             input.NextToken = Optional.Some(np.token)
 
+    # Paginator for ListInventoryFindings — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: Findings).
+    def paginate_list_inventory_findings(self, ListInventoryFindingsInput input):
+        auto host = endpoints.regional_host(acm_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "ListInventoryFindings", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListInventoryRelatedResources — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: RelatedResources).
+    def paginate_list_inventory_related_resources(self, ListInventoryRelatedResourcesInput input):
+        auto host = endpoints.regional_host(acm_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "ListInventoryRelatedResources", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListInventoryUsages — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: Usages).
+    def paginate_list_inventory_usages(self, ListInventoryUsagesInput input):
+        auto host = endpoints.regional_host(acm_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "ListInventoryUsages", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
     # Paginator for SearchCertificates — yields each Response page, threading the
     # NextToken -> NextToken continuation token until the output token is absent (result key: Results).
     def paginate_search_certificates(self, SearchCertificatesRequest input):
@@ -2042,6 +3343,20 @@ struct ACMClient:
         while True:
             auto body = search_certificates_request_to_json(input)
             auto raw = awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "SearchCertificates", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for SearchInventory — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: Certificates).
+    def paginate_search_inventory(self, SearchInventoryInput input):
+        auto host = endpoints.regional_host(acm_protocol().service, self.region)
+        while True:
+            auto body = search_inventory_input_to_json(input)
+            auto raw = awsjson.awsjson_request_now(acm_protocol(), self.creds, self.region, "SearchInventory", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")

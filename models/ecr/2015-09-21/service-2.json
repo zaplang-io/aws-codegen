@@ -2146,6 +2146,9 @@
     "customRoleArn": {
      "shape": "CustomRoleArn"
     },
+    "upstreamRoleArn": {
+     "shape": "CustomRoleArn"
+    },
     "upstreamRepositoryPrefix": {
      "shape": "PullThroughCacheRuleRepositoryPrefix"
     }
@@ -2173,6 +2176,9 @@
      "shape": "CredentialArn"
     },
     "customRoleArn": {
+     "shape": "CustomRoleArn"
+    },
+    "upstreamRoleArn": {
      "shape": "CustomRoleArn"
     },
     "upstreamRepositoryPrefix": {
@@ -2409,6 +2415,9 @@
     "customRoleArn": {
      "shape": "CustomRoleArn"
     },
+    "upstreamRoleArn": {
+     "shape": "CustomRoleArn"
+    },
     "upstreamRepositoryPrefix": {
      "shape": "PullThroughCacheRuleRepositoryPrefix"
     }
@@ -2428,6 +2437,20 @@
      "shape": "RegistryPolicyText"
     }
    }
+  },
+  "DeleteReplication": {
+   "type": "structure",
+   "required": [
+    "enabled"
+   ],
+   "members": {
+    "enabled": {
+     "shape": "DeleteReplicationFlag"
+    }
+   }
+  },
+  "DeleteReplicationFlag": {
+   "type": "boolean"
   },
   "DeleteRepositoryCreationTemplateRequest": {
    "type": "structure",
@@ -4372,6 +4395,9 @@
     "customRoleArn": {
      "shape": "CustomRoleArn"
     },
+    "upstreamRoleArn": {
+     "shape": "CustomRoleArn"
+    },
     "upstreamRepositoryPrefix": {
      "shape": "PullThroughCacheRuleRepositoryPrefix"
     },
@@ -5021,6 +5047,9 @@
     },
     "repositoryFilters": {
      "shape": "RepositoryFilterList"
+    },
+    "deleteReplication": {
+     "shape": "DeleteReplication"
     }
    }
   },
@@ -5331,7 +5360,8 @@
     "SCAN_ELIGIBILITY_EXPIRED",
     "FINDINGS_UNAVAILABLE",
     "LIMIT_EXCEEDED",
-    "IMAGE_ARCHIVED"
+    "IMAGE_ARCHIVED",
+    "IMAGE_SIZE_EXCEEDED"
    ]
   },
   "ScanStatusDescription": {
@@ -5994,6 +6024,9 @@
     },
     "customRoleArn": {
      "shape": "CustomRoleArn"
+    },
+    "upstreamRoleArn": {
+     "shape": "CustomRoleArn"
     }
    }
   },
@@ -6013,6 +6046,9 @@
      "shape": "CredentialArn"
     },
     "customRoleArn": {
+     "shape": "CustomRoleArn"
+    },
+    "upstreamRoleArn": {
      "shape": "CustomRoleArn"
     },
     "upstreamRepositoryPrefix": {
@@ -6137,6 +6173,7 @@
    "enum": [
     "ecr",
     "ecr-public",
+    "ecr-public-premium",
     "quay",
     "k8s",
     "docker-hub",
@@ -6179,6 +6216,9 @@
      "shape": "CredentialArn"
     },
     "customRoleArn": {
+     "shape": "CustomRoleArn"
+    },
+    "upstreamRoleArn": {
      "shape": "CustomRoleArn"
     },
     "upstreamRepositoryPrefix": {

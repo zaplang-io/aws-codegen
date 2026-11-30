@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 21 operations — 21 with a generated method,
+# Coverage (rest-json): 22 operations — 22 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   69 structs (47 @derive(Json)), 3 enums, 13 error variants.
+#   78 structs (51 @derive(Json)), 5 enums, 13 error variants.
 #   4 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -44,6 +44,13 @@ def s3vectors_service() -> str:
 
 @derive(Json)
 @json(open)
+enum AnalyzerStatus:
+    ACTIVE
+    BUILDING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum DistanceMetric:
     euclidean
     cosine
@@ -58,6 +65,21 @@ enum IndexMode:
 
 @derive(Json)
 @json(open)
+enum LanguageCode:
+    en
+    fr
+    es
+    pt
+    it
+    de
+    nl
+    zh
+    ja
+    ko
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum SseType:
     AES256
     aws_kms
@@ -68,6 +90,11 @@ enum SseType:
 @derive(Json)
 struct AccessDeniedException:
     str message
+
+@derive(Json)
+struct Bm25Score:
+    str metadataKey
+    float64 score
 
 @derive(Json)
 struct ConflictException:
@@ -326,11 +353,24 @@ struct ListVectorsOutput:
     Optional[str] nextToken
     list[ListOutputVector] vectors
 
-# no @derive(Json): member(s) nonFilterableMetadataKeys: list[str] not derivable (list/map collections);
+# no @derive(Json): member(s) nonFilterableMetadataKeys: list[str], textSearchConfigurations: list[TextSearchConfiguration] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct MetadataConfiguration:
-    list[str] nonFilterableMetadataKeys
+    Optional[list[str]] nonFilterableMetadataKeys
+    Optional[list[TextSearchConfiguration]] textSearchConfigurations
+
+# no @derive(Json): member(s) textSearchConfigurations: list[TextSearchConfiguration] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct MetadataConfigurationAdd:
+    Optional[list[TextSearchConfiguration]] textSearchConfigurations
+
+# no @derive(Json): member(s) textSearchConfigurations: list[TextSearchConfigurationKey] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct MetadataConfigurationDelete:
+    Optional[list[TextSearchConfigurationKey]] textSearchConfigurations
 
 @derive(Json)
 struct NotFoundException:
@@ -381,11 +421,27 @@ struct PutVectorsOutput:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
-@derive(Json)
+# no @derive(Json): member(s) scores: QueryScores not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct QueryOutputVector:
     Optional[float64] distance
+    Optional[QueryScores] scores
     str key
     Optional[VectorMetadata] metadata
+
+# no @derive(Json): member(s) bm25Scores: list[Bm25Score] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct QueryScores:
+    Optional[float64] fused
+    Optional[list[Bm25Score]] bm25Scores
+    Optional[float64] vectorDistance
+
+@derive(Json)
+struct QueryText:
+    str text
+    str metadataKey
 
 # rest-json request for QueryVectorsInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -394,11 +450,13 @@ struct QueryVectorsInput:
     Optional[str] indexName
     Optional[str] indexArn
     int64 topK
-    VectorData queryVector
+    Optional[VectorData] queryVector
     Optional[Document] filter
     Optional[IndexMode] queryMode
     Optional[bool] returnMetadata
     Optional[bool] returnDistance
+    Optional[list[QueryText]] queryTexts
+    Optional[bool] returnScores
     Optional[str] nextToken
 
 # no @derive(Json): member(s) vectors: list[QueryOutputVector] not derivable (list/map collections);
@@ -433,6 +491,16 @@ struct TagResourceOutput:
     Optional[str] reserved
 
 @derive(Json)
+struct TextSearchConfiguration:
+    str metadataKey
+    Optional[LanguageCode] language
+    Optional[AnalyzerStatus] status
+
+@derive(Json)
+struct TextSearchConfigurationKey:
+    str metadataKey
+
+@derive(Json)
 struct TooManyRequestsException:
     str message
 
@@ -459,6 +527,19 @@ struct UpdateIndexModeInput:
 struct UpdateIndexModeOutput:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
+
+# rest-json request for UpdateMetadataConfigurationInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateMetadataConfigurationInput:
+    Optional[str] vectorBucketName
+    Optional[str] indexName
+    Optional[str] indexArn
+    Optional[MetadataConfigurationAdd] add
+    Optional[MetadataConfigurationDelete] delete
+
+@derive(Json)
+struct UpdateMetadataConfigurationOutput:
+    str indexArn
 
 # no @derive(Json): member(s) fieldList: list[ValidationExceptionField] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -722,10 +803,40 @@ def s3vectors_json_arr(list[str] parts) -> str:
 # Serialize MetadataConfiguration to a compact JSON object (declaration order).
 def metadata_configuration_to_json(MetadataConfiguration v) -> str:
     list[str] parts = []
-    list[str] e0 = []
-    for x0 in v.nonFilterableMetadataKeys:
-        e0.append(s3vectors_json_str(x0))
-    parts.append("\"nonFilterableMetadataKeys\":" + s3vectors_json_arr(e0))
+    if v.nonFilterableMetadataKeys.is_some():
+        auto u0 = v.nonFilterableMetadataKeys.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(s3vectors_json_str(x1))
+        parts.append("\"nonFilterableMetadataKeys\":" + s3vectors_json_arr(e1))
+    if v.textSearchConfigurations.is_some():
+        auto u2 = v.textSearchConfigurations.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(x3.to_json())
+        parts.append("\"textSearchConfigurations\":" + s3vectors_json_arr(e3))
+    return s3vectors_json_obj(parts)
+
+# Serialize MetadataConfigurationAdd to a compact JSON object (declaration order).
+def metadata_configuration_add_to_json(MetadataConfigurationAdd v) -> str:
+    list[str] parts = []
+    if v.textSearchConfigurations.is_some():
+        auto u0 = v.textSearchConfigurations.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"textSearchConfigurations\":" + s3vectors_json_arr(e1))
+    return s3vectors_json_obj(parts)
+
+# Serialize MetadataConfigurationDelete to a compact JSON object (declaration order).
+def metadata_configuration_delete_to_json(MetadataConfigurationDelete v) -> str:
+    list[str] parts = []
+    if v.textSearchConfigurations.is_some():
+        auto u0 = v.textSearchConfigurations.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"textSearchConfigurations\":" + s3vectors_json_arr(e1))
     return s3vectors_json_obj(parts)
 
 # Serialize PutInputVector to a compact JSON object (declaration order).
@@ -1000,22 +1111,33 @@ struct S3VectorsClient:
             auto u2 = input.indexArn.unwrap()
             parts.append("\"indexArn\":" + s3vectors_json_str(u2))
         parts.append("\"topK\":" + str(input.topK))
-        parts.append("\"queryVector\":" + vector_data_to_json(input.queryVector))
+        if input.queryVector.is_some():
+            auto u3 = input.queryVector.unwrap()
+            parts.append("\"queryVector\":" + vector_data_to_json(u3))
         if input.filter.is_some():
-            auto u3 = input.filter.unwrap()
-            parts.append("\"filter\":" + u3.to_json())
+            auto u4 = input.filter.unwrap()
+            parts.append("\"filter\":" + u4.to_json())
         if input.queryMode.is_some():
-            auto u4 = input.queryMode.unwrap()
-            parts.append("\"queryMode\":" + u4.to_json())
+            auto u5 = input.queryMode.unwrap()
+            parts.append("\"queryMode\":" + u5.to_json())
         if input.returnMetadata.is_some():
-            auto u5 = input.returnMetadata.unwrap()
-            parts.append("\"returnMetadata\":" + json.dumps(JsonValue.Bool(u5)))
+            auto u6 = input.returnMetadata.unwrap()
+            parts.append("\"returnMetadata\":" + json.dumps(JsonValue.Bool(u6)))
         if input.returnDistance.is_some():
-            auto u6 = input.returnDistance.unwrap()
-            parts.append("\"returnDistance\":" + json.dumps(JsonValue.Bool(u6)))
+            auto u7 = input.returnDistance.unwrap()
+            parts.append("\"returnDistance\":" + json.dumps(JsonValue.Bool(u7)))
+        if input.queryTexts.is_some():
+            auto u8 = input.queryTexts.unwrap()
+            list[str] e9 = []
+            for x9 in u8:
+                e9.append(x9.to_json())
+            parts.append("\"queryTexts\":" + s3vectors_json_arr(e9))
+        if input.returnScores.is_some():
+            auto u10 = input.returnScores.unwrap()
+            parts.append("\"returnScores\":" + json.dumps(JsonValue.Bool(u10)))
         if input.nextToken.is_some():
-            auto u7 = input.nextToken.unwrap()
-            parts.append("\"nextToken\":" + s3vectors_json_str(u7))
+            auto u11 = input.nextToken.unwrap()
+            parts.append("\"nextToken\":" + s3vectors_json_str(u11))
         auto bp = restjson.rest_json_document(b, s3vectors_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, s3vectors_service(), self.region, host)
 
@@ -1052,6 +1174,30 @@ struct S3VectorsClient:
         auto b = binding.HttpBinding(method="POST", path_template="/UpdateIndexMode", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = UpdateIndexModeDocument(vectorBucketName=input.vectorBucketName, indexName=input.indexName, indexArn=input.indexArn, indexMode=input.indexMode)
         auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, s3vectors_service(), self.region, host)
+
+    # UpdateMetadataConfiguration  POST /UpdateMetadataConfiguration
+    # errors: AccessDeniedException, ConflictException, InternalServerException, NotFoundException, RequestTimeoutException, ServiceUnavailableException, TooManyRequestsException, ValidationException
+    def update_metadata_configuration(self, UpdateMetadataConfigurationInput input) -> str:
+        auto host = endpoints.regional_host(s3vectors_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/UpdateMetadataConfiguration", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.vectorBucketName.is_some():
+            auto u0 = input.vectorBucketName.unwrap()
+            parts.append("\"vectorBucketName\":" + s3vectors_json_str(u0))
+        if input.indexName.is_some():
+            auto u1 = input.indexName.unwrap()
+            parts.append("\"indexName\":" + s3vectors_json_str(u1))
+        if input.indexArn.is_some():
+            auto u2 = input.indexArn.unwrap()
+            parts.append("\"indexArn\":" + s3vectors_json_str(u2))
+        if input.add.is_some():
+            auto u3 = input.add.unwrap()
+            parts.append("\"add\":" + metadata_configuration_add_to_json(u3))
+        if input.delete.is_some():
+            auto u4 = input.delete.unwrap()
+            parts.append("\"delete\":" + metadata_configuration_delete_to_json(u4))
+        auto bp = restjson.rest_json_document(b, s3vectors_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, s3vectors_service(), self.region, host)
 
     # Paginator for ListIndexes — yields each Response page, threading the

@@ -82,6 +82,9 @@
      "shape": "ConflictException"
     },
     {
+     "shape": "TagPolicyViolationException"
+    },
+    {
      "shape": "InternalServerException"
     },
     {
@@ -159,6 +162,9 @@
     },
     {
      "shape": "ConflictException"
+    },
+    {
+     "shape": "TagPolicyViolationException"
     },
     {
      "shape": "InternalServerException"
@@ -240,6 +246,9 @@
      "shape": "ConflictException"
     },
     {
+     "shape": "TagPolicyViolationException"
+    },
+    {
      "shape": "InternalServerException"
     },
     {
@@ -319,6 +328,9 @@
      "shape": "ConflictException"
     },
     {
+     "shape": "TagPolicyViolationException"
+    },
+    {
      "shape": "InternalServerException"
     },
     {
@@ -396,6 +408,9 @@
     },
     {
      "shape": "ConflictException"
+    },
+    {
+     "shape": "TagPolicyViolationException"
     },
     {
      "shape": "InternalServerException"
@@ -922,6 +937,35 @@
    ],
    "readonly": true
   },
+  "ListEntityCoverages": {
+   "name": "ListEntityCoverages",
+   "http": {
+    "method": "GET",
+    "requestUri": "/resource-coverage/entities",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "ListEntityCoveragesInput"
+   },
+   "output": {
+    "shape": "ListEntityCoveragesOutput"
+   },
+   "errors": [
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "readonly": true
+  },
   "ListPolicies": {
    "name": "ListPolicies",
    "http": {
@@ -976,6 +1020,35 @@
     },
     {
      "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ThrottlingException"
+    }
+   ],
+   "readonly": true
+  },
+  "ListProtectedResourceCoverages": {
+   "name": "ListProtectedResourceCoverages",
+   "http": {
+    "method": "GET",
+    "requestUri": "/resource-coverage/protected-resources",
+    "responseCode": 200
+   },
+   "input": {
+    "shape": "ListProtectedResourceCoveragesInput"
+   },
+   "output": {
+    "shape": "ListProtectedResourceCoveragesOutput"
+   },
+   "errors": [
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "AccessDeniedException"
     },
     {
      "shape": "ThrottlingException"
@@ -1937,6 +2010,13 @@
    },
    "exception": true
   },
+  "CoverageStatus": {
+   "type": "string",
+   "enum": [
+    "IN_EFFECT",
+    "SUPERSEDED"
+   ]
+  },
   "CreateDeploymentInput": {
    "type": "structure",
    "required": [
@@ -2460,6 +2540,9 @@
     "scopeConfiguration": {
      "shape": "ScopeConfiguration"
     },
+    "specializedScopeType": {
+     "shape": "SpecializedScopeType"
+    },
     "isPublished": {
      "shape": "IsPublished"
     },
@@ -2492,6 +2575,9 @@
     },
     "scopeConfiguration": {
      "shape": "ScopeConfiguration"
+    },
+    "specializedScopeType": {
+     "shape": "SpecializedScopeType"
     },
     "status": {
      "shape": "EntityStatus"
@@ -2557,6 +2643,9 @@
     },
     "scopeConfiguration": {
      "shape": "ScopeConfiguration"
+    },
+    "specializedScopeType": {
+     "shape": "SpecializedScopeType"
     },
     "status": {
      "shape": "EntityStatus"
@@ -2734,6 +2823,14 @@
    "type": "timestamp",
    "timestampFormat": "iso8601"
   },
+  "DefaultSubnetConnectivity": {
+   "type": "string",
+   "enum": [
+    "flexible",
+    "bidirectional",
+    "outbound-only"
+   ]
+  },
   "DeleteAdminAccountRequest": {
    "type": "structure",
    "required": [
@@ -2817,6 +2914,14 @@
    "max": 1010,
    "min": 20,
    "pattern": "arn(:[a-z0-9]+([.-][a-z0-9]+)*){2}(:([a-z0-9]+([.-][a-z0-9]+)*)?){2}:(.+)"
+  },
+  "DeploymentArnSet": {
+   "type": "list",
+   "member": {
+    "shape": "Arn"
+   },
+   "max": 100,
+   "min": 0
   },
   "DeploymentConfiguration": {
    "type": "structure",
@@ -3002,6 +3107,9 @@
     },
     "invalidFirewall": {
      "shape": "InvalidFirewallReasons"
+    },
+    "invalidResource": {
+     "shape": "InvalidResourcesByType"
     }
    },
    "union": true
@@ -3341,6 +3449,9 @@
     "scopeConfiguration": {
      "shape": "ScopeConfiguration"
     },
+    "specializedScopeType": {
+     "shape": "SpecializedScopeType"
+    },
     "status": {
      "shape": "EntityStatus"
     },
@@ -3434,6 +3545,17 @@
    "min": 1,
    "pattern": "[\\x21-\\x7E]+"
   },
+  "IgwFirewallConfig": {
+   "type": "structure",
+   "members": {
+    "defaultSubnetConnectivity": {
+     "shape": "DefaultSubnetConnectivity"
+    },
+    "subnetConnectivityOverrides": {
+     "shape": "SubnetConnectivityOverrideList"
+    }
+   }
+  },
   "Integer": {
    "type": "integer",
    "box": true
@@ -3479,6 +3601,39 @@
      "shape": "ConfigurationIssueList"
     }
    }
+  },
+  "InvalidResourceIssue": {
+   "type": "structure",
+   "members": {
+    "resourceId": {
+     "shape": "String"
+    },
+    "expectedValue": {
+     "shape": "String"
+    },
+    "actualValue": {
+     "shape": "String"
+    }
+   }
+  },
+  "InvalidResourceIssueList": {
+   "type": "list",
+   "member": {
+    "shape": "InvalidResourceIssue"
+   },
+   "max": 100,
+   "min": 0
+  },
+  "InvalidResourcesByType": {
+   "type": "map",
+   "key": {
+    "shape": "ScopeResourceType"
+   },
+   "value": {
+    "shape": "InvalidResourceIssueList"
+   },
+   "max": 10,
+   "min": 0
   },
   "IpAddressType": {
    "type": "string",
@@ -3635,6 +3790,48 @@
     }
    }
   },
+  "ListEntityCoveragesInput": {
+   "type": "structure",
+   "required": [
+    "entityArn"
+   ],
+   "members": {
+    "entityArn": {
+     "shape": "Arn",
+     "location": "querystring",
+     "locationName": "entityArn"
+    },
+    "resourceOwnerAccountId": {
+     "shape": "AccountId",
+     "location": "querystring",
+     "locationName": "resourceOwnerAccountId"
+    },
+    "maxResults": {
+     "shape": "MaxResults",
+     "location": "querystring",
+     "locationName": "maxResults"
+    },
+    "nextToken": {
+     "shape": "NextToken",
+     "location": "querystring",
+     "locationName": "nextToken"
+    }
+   }
+  },
+  "ListEntityCoveragesOutput": {
+   "type": "structure",
+   "required": [
+    "resourceCoverages"
+   ],
+   "members": {
+    "nextToken": {
+     "shape": "NextToken"
+    },
+    "resourceCoverages": {
+     "shape": "ResourceCoverageSummaryList"
+    }
+   }
+  },
   "ListPoliciesInput": {
    "type": "structure",
    "members": {
@@ -3703,6 +3900,48 @@
     },
     "snapshots": {
      "shape": "PolicySummaryList"
+    }
+   }
+  },
+  "ListProtectedResourceCoveragesInput": {
+   "type": "structure",
+   "required": [
+    "resourceArn"
+   ],
+   "members": {
+    "resourceArn": {
+     "shape": "Arn",
+     "location": "querystring",
+     "locationName": "resourceArn"
+    },
+    "entityType": {
+     "shape": "ServiceResourceType",
+     "location": "querystring",
+     "locationName": "entityType"
+    },
+    "maxResults": {
+     "shape": "MaxResults",
+     "location": "querystring",
+     "locationName": "maxResults"
+    },
+    "nextToken": {
+     "shape": "NextToken",
+     "location": "querystring",
+     "locationName": "nextToken"
+    }
+   }
+  },
+  "ListProtectedResourceCoveragesOutput": {
+   "type": "structure",
+   "required": [
+    "resourceCoverages"
+   ],
+   "members": {
+    "nextToken": {
+     "shape": "NextToken"
+    },
+    "resourceCoverages": {
+     "shape": "ResourceCoverageSummaryList"
     }
    }
   },
@@ -4002,6 +4241,11 @@
      "shape": "EntityStatusFilter",
      "location": "querystring",
      "locationName": "status"
+    },
+    "templateOwner": {
+     "shape": "TemplateOwner",
+     "location": "querystring",
+     "locationName": "templateOwner"
     }
    }
   },
@@ -4135,6 +4379,9 @@
     },
     "wafConfig": {
      "shape": "WafConfig"
+    },
+    "igwFirewallConfig": {
+     "shape": "IgwFirewallConfig"
     }
    }
   },
@@ -4142,7 +4389,8 @@
    "type": "string",
    "enum": [
     "WAF",
-    "SHIELD_ADVANCED"
+    "SHIELD_ADVANCED",
+    "IGW_FIREWALL"
    ]
   },
   "PolicyId": {
@@ -4328,6 +4576,46 @@
    "max": 100,
    "min": 0
   },
+  "ResourceCoverageSummary": {
+   "type": "structure",
+   "members": {
+    "resourceArn": {
+     "shape": "Arn"
+    },
+    "entityType": {
+     "shape": "ServiceResourceType"
+    },
+    "entityArn": {
+     "shape": "Arn"
+    },
+    "resourceOwnerAccountId": {
+     "shape": "AccountId"
+    },
+    "resourceType": {
+     "shape": "ScopeResourceType"
+    },
+    "firewallType": {
+     "shape": "PolicyFirewallType"
+    },
+    "coverageStatus": {
+     "shape": "CoverageStatus"
+    },
+    "deploymentArns": {
+     "shape": "DeploymentArnSet"
+    },
+    "updatedAt": {
+     "shape": "DateTimestamp"
+    }
+   }
+  },
+  "ResourceCoverageSummaryList": {
+   "type": "list",
+   "member": {
+    "shape": "ResourceCoverageSummary"
+   },
+   "max": 100,
+   "min": 0
+  },
   "ResourceCriteria": {
    "type": "structure",
    "members": {
@@ -4485,7 +4773,8 @@
     "AWS::ElasticLoadBalancing::LoadBalancer",
     "AWS::WAFv2::WebACL",
     "AWS::Shield::Protection",
-    "AWS::ShieldRegional::Protection"
+    "AWS::ShieldRegional::Protection",
+    "AWS::EC2::VPC"
    ]
   },
   "ResourcesCleanUp": {
@@ -4501,7 +4790,8 @@
   "RuleFirewallType": {
    "type": "string",
    "enum": [
-    "WAF"
+    "WAF",
+    "IGW_FIREWALL"
    ]
   },
   "RuleId": {
@@ -4662,7 +4952,9 @@
     "AWS::CloudFront::Distribution",
     "AWS::EC2::EIP",
     "AWS::ElasticLoadBalancingV2::LoadBalancer::application",
-    "AWS::ElasticLoadBalancing::LoadBalancer"
+    "AWS::ElasticLoadBalancing::LoadBalancer",
+    "AWS::EC2::VPC",
+    "AWS::EC2::Subnet"
    ]
   },
   "ScopeSummary": {
@@ -4680,6 +4972,9 @@
     },
     "scopeName": {
      "shape": "ScopeName"
+    },
+    "specializedScopeType": {
+     "shape": "SpecializedScopeType"
     },
     "status": {
      "shape": "EntityStatus"
@@ -4787,6 +5082,12 @@
     "throttling": false
    }
   },
+  "SpecializedScopeType": {
+   "type": "string",
+   "enum": [
+    "IGW_FIREWALL_SUBNET_CONNECTIVITY_OVERRIDE"
+   ]
+  },
   "String": {
    "type": "string"
   },
@@ -4799,6 +5100,46 @@
     "shape": "String"
    },
    "max": 100,
+   "min": 0
+  },
+  "SubnetConnectivity": {
+   "type": "string",
+   "enum": [
+    "flexible",
+    "bidirectional",
+    "outbound-only",
+    "exclude"
+   ]
+  },
+  "SubnetConnectivityOverride": {
+   "type": "structure",
+   "required": [
+    "connectivityType",
+    "scopes"
+   ],
+   "members": {
+    "connectivityType": {
+     "shape": "SubnetConnectivity"
+    },
+    "scopes": {
+     "shape": "SubnetConnectivityScopeArnList"
+    }
+   }
+  },
+  "SubnetConnectivityOverrideList": {
+   "type": "list",
+   "member": {
+    "shape": "SubnetConnectivityOverride"
+   },
+   "max": 4,
+   "min": 0
+  },
+  "SubnetConnectivityScopeArnList": {
+   "type": "list",
+   "member": {
+    "shape": "Arn"
+   },
+   "max": 1,
    "min": 0
   },
   "SynchronizationStatus": {
@@ -4893,7 +5234,8 @@
   "TemplateFirewallType": {
    "type": "string",
    "enum": [
-    "WAF"
+    "WAF",
+    "IGW_FIREWALL"
    ]
   },
   "TemplateId": {
@@ -4925,6 +5267,13 @@
    },
    "union": true
   },
+  "TemplateOwner": {
+   "type": "string",
+   "enum": [
+    "CUSTOMER",
+    "AWS"
+   ]
+  },
   "TemplateSummary": {
    "type": "structure",
    "required": [
@@ -4941,6 +5290,9 @@
     },
     "templateName": {
      "shape": "TemplateName"
+    },
+    "templateOwner": {
+     "shape": "TemplateOwner"
     },
     "status": {
      "shape": "EntityStatus"
@@ -5348,6 +5700,9 @@
     },
     "scopeConfiguration": {
      "shape": "ScopeConfiguration"
+    },
+    "specializedScopeType": {
+     "shape": "SpecializedScopeType"
     },
     "status": {
      "shape": "EntityStatus"

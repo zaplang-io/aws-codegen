@@ -17,7 +17,7 @@
 #
 # Coverage (rest-json): 124 operations — 120 with a generated method,
 #   4 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   199 structs (103 @derive(Json)), 24 enums, 7 error variants.
+#   204 structs (103 @derive(Json)), 25 enums, 7 error variants.
 #   18 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -64,6 +64,7 @@ enum AuthorizerType:
     TOKEN
     REQUEST
     COGNITO_USER_POOLS
+    JWT
     Unknown(str value)
 
 @derive(Json)
@@ -187,6 +188,17 @@ enum IntegrationType:
 enum IpAddressType:
     ipv4
     dualstack
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum JwtSigningAlgorithm:
+    RS256
+    RS384
+    RS512
+    ES256
+    ES384
+    ES512
     Unknown(str value)
 
 @derive(Json)
@@ -334,7 +346,7 @@ struct ApiStage:
     Optional[str] stage
     Optional[dict[str, ThrottleSettings]] throttle
 
-# no @derive(Json): member(s) providerARNs: list[str] not derivable (list/map collections);
+# no @derive(Json): member(s) providerARNs: list[str], jwtConfiguration: JwtConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct Authorizer:
@@ -348,6 +360,7 @@ struct Authorizer:
     Optional[str] identitySource
     Optional[str] identityValidationExpression
     Optional[int64] authorizerResultTtlInSeconds
+    Optional[JwtConfiguration] jwtConfiguration
 
 # no @derive(Json): member(s) items: list[Authorizer] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -429,6 +442,7 @@ struct CreateAuthorizerRequest:
     Optional[str] identitySource
     Optional[str] identityValidationExpression
     Optional[int64] authorizerResultTtlInSeconds
+    Optional[JwtConfigurationInput] jwtConfiguration
 
 # rest-json request for CreateBasePathMappingRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1255,6 +1269,46 @@ struct IntegrationResponse:
     Optional[dict[str, str]] responseParameters
     Optional[dict[str, str]] responseTemplates
     Optional[ContentHandlingStrategy] contentHandling
+
+# no @derive(Json): member(s) expectedValues: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct JwtAdditionalClaim:
+    str claimName
+    str format
+    Optional[bool] required
+    Optional[list[str]] expectedValues
+
+# no @derive(Json): member(s) issuers: list[JwtIssuer], defaultAlgorithms: list[JwtSigningAlgorithm] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct JwtConfiguration:
+    Optional[list[JwtIssuer]] issuers
+    Optional[list[JwtSigningAlgorithm]] defaultAlgorithms
+
+# no @derive(Json): member(s) issuers: list[JwtIssuerInput], defaultAlgorithms: list[JwtSigningAlgorithm] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct JwtConfigurationInput:
+    list[JwtIssuerInput] issuers
+    list[JwtSigningAlgorithm] defaultAlgorithms
+
+# no @derive(Json): member(s) audiences: list[str], additionalClaims: list[JwtAdditionalClaim] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct JwtIssuer:
+    Optional[str] issuer
+    Optional[list[str]] audiences
+    Optional[list[JwtAdditionalClaim]] additionalClaims
+    Optional[str] jwksUri
+
+# no @derive(Json): member(s) audiences: list[str], additionalClaims: list[JwtAdditionalClaim] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct JwtIssuerInput:
+    str issuer
+    list[str] audiences
+    Optional[list[JwtAdditionalClaim]] additionalClaims
 
 @derive(Json)
 struct LimitExceededException:
@@ -2099,6 +2153,51 @@ def endpoint_configuration_to_json(EndpointConfiguration v) -> str:
         parts.append("\"vpcEndpointIds\":" + apigateway_json_arr(e4))
     return apigateway_json_obj(parts)
 
+# Serialize JwtAdditionalClaim to a compact JSON object (declaration order).
+def jwt_additional_claim_to_json(JwtAdditionalClaim v) -> str:
+    list[str] parts = []
+    parts.append("\"claimName\":" + apigateway_json_str(v.claimName))
+    parts.append("\"format\":" + apigateway_json_str(v.format))
+    if v.required.is_some():
+        auto u0 = v.required.unwrap()
+        parts.append("\"required\":" + json.dumps(JsonValue.Bool(u0)))
+    if v.expectedValues.is_some():
+        auto u1 = v.expectedValues.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(apigateway_json_str(x2))
+        parts.append("\"expectedValues\":" + apigateway_json_arr(e2))
+    return apigateway_json_obj(parts)
+
+# Serialize JwtConfigurationInput to a compact JSON object (declaration order).
+def jwt_configuration_input_to_json(JwtConfigurationInput v) -> str:
+    list[str] parts = []
+    list[str] e0 = []
+    for x0 in v.issuers:
+        e0.append(jwt_issuer_input_to_json(x0))
+    parts.append("\"issuers\":" + apigateway_json_arr(e0))
+    list[str] e1 = []
+    for x1 in v.defaultAlgorithms:
+        e1.append(x1.to_json())
+    parts.append("\"defaultAlgorithms\":" + apigateway_json_arr(e1))
+    return apigateway_json_obj(parts)
+
+# Serialize JwtIssuerInput to a compact JSON object (declaration order).
+def jwt_issuer_input_to_json(JwtIssuerInput v) -> str:
+    list[str] parts = []
+    parts.append("\"issuer\":" + apigateway_json_str(v.issuer))
+    list[str] e0 = []
+    for x0 in v.audiences:
+        e0.append(apigateway_json_str(x0))
+    parts.append("\"audiences\":" + apigateway_json_arr(e0))
+    if v.additionalClaims.is_some():
+        auto u1 = v.additionalClaims.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(jwt_additional_claim_to_json(x2))
+        parts.append("\"additionalClaims\":" + apigateway_json_arr(e2))
+    return apigateway_json_obj(parts)
+
 # Render a bool bound to a URI/query/header slot as its wire text.
 def apigateway_bind_bool(bool b) -> str:
     if b:
@@ -2183,6 +2282,9 @@ struct API_GatewayClient:
         if input.authorizerResultTtlInSeconds.is_some():
             auto u7 = input.authorizerResultTtlInSeconds.unwrap()
             parts.append("\"authorizerResultTtlInSeconds\":" + str(u7))
+        if input.jwtConfiguration.is_some():
+            auto u8 = input.jwtConfiguration.unwrap()
+            parts.append("\"jwtConfiguration\":" + jwt_configuration_input_to_json(u8))
         auto bp = restjson.rest_json_document(b, apigateway_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, apigateway_service(), self.region, host)
 

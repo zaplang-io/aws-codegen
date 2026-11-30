@@ -16,9 +16,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (smithy-rpc-v2-cbor): 18 operations — 18 with a generated method,
+# Coverage (smithy-rpc-v2-cbor): 19 operations — 19 with a generated method,
 #   0 skipped (input has a non-text-keyed map member).
-#   50 structs (plain carriers), 12 enums, 7 error variants.
+#   59 structs (plain carriers), 13 enums, 7 error variants.
 #   0 paginators generated (4 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
@@ -116,6 +116,13 @@ enum RevenueAttributionAllocationTaskStatus:
 
 @derive(Json)
 @json(open)
+enum RevenueShareProductAccountType:
+    DEPLOYMENT
+    ORGANIZATION
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ServiceQuotaExceededExceptionReason:
     ATTRIBUTION_LIMIT_EXCEEDED
     TAG_LIMIT_EXCEEDED
@@ -162,47 +169,51 @@ struct AttributionSummary:
     Optional[str] EffectiveUntil
     Optional[int64] TotalActiveRevenueAttributionAllocationCount
     Optional[int64] TotalRevenueAttributionAllocationCount
+    Optional[dict[str, str]] Context
 
 struct ConflictException:
     str Message
     str Reason
 
+struct ContextFilter:
+    str Key
+    Optional[list[str]] Values
+
 struct CreateMarketplaceRevenueShareAllocationInput:
     str Catalog
-    str ProductId
+    str MarketplaceRevenueShareIdentifier
     Optional[str] ClientToken
+    str MarketplaceRevenueShareRevision
     str EffectiveFrom
-    Optional[str] EffectiveUntil
+    str EffectiveUntil
     str RevenueSharePercent
 
 struct CreateMarketplaceRevenueShareAllocationOutput:
     str MarketplaceRevenueShareAllocationId
-    str ProductId
-    Optional[str] ProductName
-    str Arn
+    str MarketplaceRevenueShareIdentifier
     str EffectiveFrom
-    Optional[str] EffectiveUntil
+    str EffectiveUntil
     str RevenueSharePercent
     str Status
-    Optional[DateTime] CreatedDate
-    Optional[DateTime] LastModifiedDate
-    Optional[str] LatestMarketplaceRevenueShareRevision
+    DateTime CreatedDate
+    DateTime LastModifiedDate
+    str MarketplaceRevenueShareRevision
+    str MarketplaceRevenueShareLatestRevision
 
 struct CreateMarketplaceRevenueShareInput:
     str Catalog
     Optional[str] ClientToken
-    str ProductId
+    list[MarketplaceRevenueShareProductEntry] Products
     Optional[list[Tag]] Tags
 
 struct CreateMarketplaceRevenueShareOutput:
-    str ProductId
+    str Id
     str Arn
-    Optional[str] Catalog
-    Optional[str] ProductCode
-    Optional[str] ProductName
-    Optional[DateTime] CreatedDate
-    Optional[DateTime] LastModifiedDate
-    Optional[int64] Revision
+    str Catalog
+    list[MarketplaceRevenueShareProductSummary] Products
+    DateTime CreatedDate
+    DateTime LastModifiedDate
+    str Revision
 
 struct CreateRevenueAttributionInput:
     str Catalog
@@ -212,6 +223,7 @@ struct CreateRevenueAttributionInput:
     str TenancyModel
     Optional[str] ProductIdentifier
     Optional[list[Tag]] Tags
+    Optional[dict[str, str]] Context
 
 struct CreateRevenueAttributionOutput:
     str Id
@@ -221,43 +233,44 @@ struct CreateRevenueAttributionOutput:
     str TenancyModel
     Optional[MarketplaceProductSummary] MarketplaceProduct
     Optional[str] Revision
+    Optional[dict[str, str]] Context
 
 struct GetMarketplaceRevenueShareAllocationInput:
     str Catalog
-    str ProductId
+    str MarketplaceRevenueShareIdentifier
     str MarketplaceRevenueShareAllocationId
     Optional[str] MarketplaceRevenueShareRevision
 
 struct GetMarketplaceRevenueShareAllocationOutput:
     str MarketplaceRevenueShareAllocationId
-    str ProductId
-    Optional[str] ProductName
-    str Arn
+    str MarketplaceRevenueShareIdentifier
     str EffectiveFrom
-    Optional[str] EffectiveUntil
+    str EffectiveUntil
     str RevenueSharePercent
     str Status
-    Optional[DateTime] CreatedDate
-    Optional[DateTime] LastModifiedDate
-    Optional[str] LatestMarketplaceRevenueShareRevision
+    DateTime CreatedDate
+    DateTime LastModifiedDate
+    str MarketplaceRevenueShareRevision
+    str MarketplaceRevenueShareLatestRevision
 
 struct GetMarketplaceRevenueShareInput:
     str Catalog
-    str ProductId
-    Optional[int64] Revision
+    str Identifier
+    Optional[str] Revision
 
 struct GetMarketplaceRevenueShareOutput:
-    str ProductId
+    str Id
     str Arn
     str Catalog
-    Optional[str] ProductCode
-    Optional[str] ProductName
-    Optional[DateTime] CreatedDate
-    Optional[DateTime] LastModifiedDate
-    Optional[int64] Revision
-    Optional[int64] LatestRevision
-    Optional[int64] TotalActiveMarketplaceRevenueShareAllocationCount
-    Optional[int64] TotalMarketplaceRevenueShareAllocationCount
+    list[MarketplaceRevenueShareProductDetail] Products
+    DateTime CreatedDate
+    DateTime LastModifiedDate
+    str Revision
+    str LatestRevision
+    Optional[str] EffectiveFrom
+    Optional[str] EffectiveUntil
+    int64 TotalActiveMarketplaceRevenueShareAllocationCount
+    int64 TotalMarketplaceRevenueShareAllocationCount
 
 struct GetRevenueAttributionAllocationInput:
     str Catalog
@@ -318,16 +331,19 @@ struct GetRevenueAttributionOutput:
     Optional[str] EffectiveUntil
     Optional[int64] TotalActiveRevenueAttributionAllocationCount
     Optional[int64] TotalRevenueAttributionAllocationCount
+    Optional[dict[str, str]] Context
 
 struct InternalServerException:
     str Message
 
 struct ListMarketplaceRevenueShareAllocationsInput:
     str Catalog
-    str ProductId
-    Optional[str] Status
+    str MarketplaceRevenueShareIdentifier
+    Optional[str] StatusFilter
     Optional[str] AfterEffectiveFrom
     Optional[str] BeforeEffectiveFrom
+    Optional[str] AfterEffectiveUntil
+    Optional[str] BeforeEffectiveUntil
     Optional[str] SortBy
     Optional[str] SortOrder
     Optional[int64] MaxResults
@@ -340,6 +356,7 @@ struct ListMarketplaceRevenueShareAllocationsOutput:
 
 struct ListMarketplaceRevenueSharesInput:
     str Catalog
+    Optional[list[str]] Identifiers
     Optional[list[str]] ProductIds
     Optional[list[str]] ProductCodes
     Optional[int64] MaxResults
@@ -383,6 +400,7 @@ struct ListRevenueAttributionsInput:
     Optional[str] SortOrder
     Optional[int64] MaxResults
     Optional[str] NextToken
+    Optional[list[ContextFilter]] ContextFilters
 
 struct ListRevenueAttributionsOutput:
     Optional[list[AttributionSummary]] RevenueAttributionSummaries
@@ -401,27 +419,42 @@ struct MarketplaceProductSummary:
 
 struct MarketplaceRevenueShareAllocationSummary:
     str MarketplaceRevenueShareAllocationId
-    str ProductId
-    Optional[str] ProductName
-    str Arn
+    str MarketplaceRevenueShareIdentifier
     str EffectiveFrom
-    Optional[str] EffectiveUntil
+    str EffectiveUntil
     str RevenueSharePercent
     str Status
-    Optional[DateTime] CreatedDate
-    Optional[DateTime] LastModifiedDate
+    DateTime CreatedDate
+    DateTime LastModifiedDate
 
-struct MarketplaceRevenueShareSummary:
+struct MarketplaceRevenueShareProductDetail:
     str ProductId
-    str Arn
-    Optional[str] Catalog
     Optional[str] ProductCode
     Optional[str] ProductName
-    Optional[DateTime] CreatedDate
-    Optional[DateTime] LastModifiedDate
-    Optional[int64] LatestRevision
-    Optional[int64] TotalActiveMarketplaceRevenueShareAllocationCount
-    Optional[int64] TotalMarketplaceRevenueShareAllocationCount
+    Optional[list[RevenueShareProductAccountDetail]] Accounts
+
+struct MarketplaceRevenueShareProductEntry:
+    str ProductId
+    Optional[list[RevenueShareProductAccountEntry]] Accounts
+
+struct MarketplaceRevenueShareProductSummary:
+    str ProductId
+    Optional[str] ProductCode
+    Optional[str] ProductName
+    Optional[list[RevenueShareProductAccountSummary]] Accounts
+
+struct MarketplaceRevenueShareSummary:
+    str Id
+    str Arn
+    str Catalog
+    list[MarketplaceRevenueShareProductSummary] Products
+    DateTime CreatedDate
+    DateTime LastModifiedDate
+    str LatestRevision
+    Optional[str] EffectiveFrom
+    Optional[str] EffectiveUntil
+    int64 TotalActiveMarketplaceRevenueShareAllocationCount
+    int64 TotalMarketplaceRevenueShareAllocationCount
 
 struct ResourceNotFoundException:
     str Message
@@ -460,6 +493,19 @@ struct RevenueShareAllocation:
     str EffectiveFrom
     str EffectiveUntil
     Optional[str] Status
+
+struct RevenueShareProductAccountDetail:
+    str AccountType
+    int64 Count
+    list[str] AccountIds
+
+struct RevenueShareProductAccountEntry:
+    str AccountType
+    list[str] AccountIds
+
+struct RevenueShareProductAccountSummary:
+    str AccountType
+    int64 Count
 
 struct ServiceQuotaExceededException:
     str Message
@@ -500,27 +546,38 @@ struct UntagResourceInput:
 
 struct UpdateMarketplaceRevenueShareAllocationInput:
     str Catalog
-    str ProductId
+    str MarketplaceRevenueShareIdentifier
     str MarketplaceRevenueShareAllocationId
     str MarketplaceRevenueShareRevision
     Optional[str] ClientToken
-    Optional[str] EffectiveFrom
-    Optional[str] EffectiveUntil
     Optional[str] RevenueSharePercent
     Optional[str] Status
 
 struct UpdateMarketplaceRevenueShareAllocationOutput:
     str MarketplaceRevenueShareAllocationId
-    str ProductId
-    Optional[str] ProductName
-    str Arn
+    str MarketplaceRevenueShareIdentifier
     str EffectiveFrom
-    Optional[str] EffectiveUntil
+    str EffectiveUntil
     str RevenueSharePercent
     str Status
-    Optional[DateTime] CreatedDate
-    Optional[DateTime] LastModifiedDate
-    Optional[str] LatestMarketplaceRevenueShareRevision
+    DateTime CreatedDate
+    DateTime LastModifiedDate
+    str MarketplaceRevenueShareRevision
+    str MarketplaceRevenueShareLatestRevision
+
+struct UpdateMarketplaceRevenueShareInput:
+    str Catalog
+    str Identifier
+    Optional[str] ClientToken
+    str Revision
+    list[MarketplaceRevenueShareProductEntry] Products
+
+struct UpdateMarketplaceRevenueShareOutput:
+    str Id
+    str Arn
+    list[MarketplaceRevenueShareProductSummary] Products
+    DateTime LastModifiedDate
+    str LatestRevision
 
 struct UpdateRevenueAttributionInput:
     str Catalog
@@ -528,6 +585,7 @@ struct UpdateRevenueAttributionInput:
     Optional[str] ClientToken
     Optional[str] Description
     str Revision
+    Optional[dict[str, str]] Context
 
 struct UpdateRevenueAttributionOutput:
     str Id
@@ -535,6 +593,7 @@ struct UpdateRevenueAttributionOutput:
     Optional[str] Description
     DateTime LastModifiedDate
     Optional[str] LatestRevision
+    Optional[dict[str, str]] Context
 
 struct ValidationException:
     str Message
@@ -626,24 +685,39 @@ def partnercentral_prm_error_name(PartnerCentral_Revenue_MeasurementErrorKind k)
 # (member wire name -> value, model order) for `cbor.cbor_encode` (zaplang-io/
 # zap#428).
 
+# Serialize ContextFilter to a CBOR map (member wire name -> value, model order).
+def context_filter_to_cbor(ContextFilter v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("Key")
+    vals.append(cbor.cbor_text(v.Key))
+    if v.Values.is_some():
+        auto u0 = v.Values.unwrap()
+        list[cbor.CborValue] e1 = []
+        for x1 in u0:
+            e1.append(cbor.cbor_text(x1))
+        keys.append("Values")
+        vals.append(cbor.cbor_list(e1))
+    return cbor.cbor_map(keys, vals)
+
 # Serialize CreateMarketplaceRevenueShareAllocationInput to a CBOR map (member wire name -> value, model order).
 def create_marketplace_revenue_share_allocation_input_to_cbor(CreateMarketplaceRevenueShareAllocationInput v) -> cbor.CborValue:
     list[str] keys = []
     list[cbor.CborValue] vals = []
     keys.append("Catalog")
     vals.append(cbor.cbor_text(v.Catalog))
-    keys.append("ProductId")
-    vals.append(cbor.cbor_text(v.ProductId))
+    keys.append("MarketplaceRevenueShareIdentifier")
+    vals.append(cbor.cbor_text(v.MarketplaceRevenueShareIdentifier))
     if v.ClientToken.is_some():
         auto u0 = v.ClientToken.unwrap()
         keys.append("ClientToken")
         vals.append(cbor.cbor_text(u0))
+    keys.append("MarketplaceRevenueShareRevision")
+    vals.append(cbor.cbor_text(v.MarketplaceRevenueShareRevision))
     keys.append("EffectiveFrom")
     vals.append(cbor.cbor_text(v.EffectiveFrom))
-    if v.EffectiveUntil.is_some():
-        auto u1 = v.EffectiveUntil.unwrap()
-        keys.append("EffectiveUntil")
-        vals.append(cbor.cbor_text(u1))
+    keys.append("EffectiveUntil")
+    vals.append(cbor.cbor_text(v.EffectiveUntil))
     keys.append("RevenueSharePercent")
     vals.append(cbor.cbor_text(v.RevenueSharePercent))
     return cbor.cbor_map(keys, vals)
@@ -658,15 +732,18 @@ def create_marketplace_revenue_share_input_to_cbor(CreateMarketplaceRevenueShare
         auto u0 = v.ClientToken.unwrap()
         keys.append("ClientToken")
         vals.append(cbor.cbor_text(u0))
-    keys.append("ProductId")
-    vals.append(cbor.cbor_text(v.ProductId))
+    list[cbor.CborValue] e1 = []
+    for x1 in v.Products:
+        e1.append(marketplace_revenue_share_product_entry_to_cbor(x1))
+    keys.append("Products")
+    vals.append(cbor.cbor_list(e1))
     if v.Tags.is_some():
-        auto u1 = v.Tags.unwrap()
-        list[cbor.CborValue] e2 = []
-        for x2 in u1:
-            e2.append(tag_to_cbor(x2))
+        auto u2 = v.Tags.unwrap()
+        list[cbor.CborValue] e3 = []
+        for x3 in u2:
+            e3.append(tag_to_cbor(x3))
         keys.append("Tags")
-        vals.append(cbor.cbor_list(e2))
+        vals.append(cbor.cbor_list(e3))
     return cbor.cbor_map(keys, vals)
 
 # Serialize CreateRevenueAttributionInput to a CBOR map (member wire name -> value, model order).
@@ -698,6 +775,15 @@ def create_revenue_attribution_input_to_cbor(CreateRevenueAttributionInput v) ->
             e4.append(tag_to_cbor(x4))
         keys.append("Tags")
         vals.append(cbor.cbor_list(e4))
+    if v.Context.is_some():
+        auto u5 = v.Context.unwrap()
+        list[str] mk6 = []
+        list[cbor.CborValue] mv6 = []
+        for k6 in sorted(u5.keys()):
+            mk6.append(k6)
+            mv6.append(cbor.cbor_text(u5[k6]))
+        keys.append("Context")
+        vals.append(cbor.cbor_map(mk6, mv6))
     return cbor.cbor_map(keys, vals)
 
 # Serialize GetMarketplaceRevenueShareAllocationInput to a CBOR map (member wire name -> value, model order).
@@ -706,8 +792,8 @@ def get_marketplace_revenue_share_allocation_input_to_cbor(GetMarketplaceRevenue
     list[cbor.CborValue] vals = []
     keys.append("Catalog")
     vals.append(cbor.cbor_text(v.Catalog))
-    keys.append("ProductId")
-    vals.append(cbor.cbor_text(v.ProductId))
+    keys.append("MarketplaceRevenueShareIdentifier")
+    vals.append(cbor.cbor_text(v.MarketplaceRevenueShareIdentifier))
     keys.append("MarketplaceRevenueShareAllocationId")
     vals.append(cbor.cbor_text(v.MarketplaceRevenueShareAllocationId))
     if v.MarketplaceRevenueShareRevision.is_some():
@@ -722,12 +808,12 @@ def get_marketplace_revenue_share_input_to_cbor(GetMarketplaceRevenueShareInput 
     list[cbor.CborValue] vals = []
     keys.append("Catalog")
     vals.append(cbor.cbor_text(v.Catalog))
-    keys.append("ProductId")
-    vals.append(cbor.cbor_text(v.ProductId))
+    keys.append("Identifier")
+    vals.append(cbor.cbor_text(v.Identifier))
     if v.Revision.is_some():
         auto u0 = v.Revision.unwrap()
         keys.append("Revision")
-        vals.append(cbor.cbor_int(u0))
+        vals.append(cbor.cbor_text(u0))
     return cbor.cbor_map(keys, vals)
 
 # Serialize GetRevenueAttributionAllocationInput to a CBOR map (member wire name -> value, model order).
@@ -776,11 +862,11 @@ def list_marketplace_revenue_share_allocations_input_to_cbor(ListMarketplaceReve
     list[cbor.CborValue] vals = []
     keys.append("Catalog")
     vals.append(cbor.cbor_text(v.Catalog))
-    keys.append("ProductId")
-    vals.append(cbor.cbor_text(v.ProductId))
-    if v.Status.is_some():
-        auto u0 = v.Status.unwrap()
-        keys.append("Status")
+    keys.append("MarketplaceRevenueShareIdentifier")
+    vals.append(cbor.cbor_text(v.MarketplaceRevenueShareIdentifier))
+    if v.StatusFilter.is_some():
+        auto u0 = v.StatusFilter.unwrap()
+        keys.append("StatusFilter")
         vals.append(cbor.cbor_text(u0))
     if v.AfterEffectiveFrom.is_some():
         auto u1 = v.AfterEffectiveFrom.unwrap()
@@ -790,26 +876,34 @@ def list_marketplace_revenue_share_allocations_input_to_cbor(ListMarketplaceReve
         auto u2 = v.BeforeEffectiveFrom.unwrap()
         keys.append("BeforeEffectiveFrom")
         vals.append(cbor.cbor_text(u2))
-    if v.SortBy.is_some():
-        auto u3 = v.SortBy.unwrap()
-        keys.append("SortBy")
+    if v.AfterEffectiveUntil.is_some():
+        auto u3 = v.AfterEffectiveUntil.unwrap()
+        keys.append("AfterEffectiveUntil")
         vals.append(cbor.cbor_text(u3))
-    if v.SortOrder.is_some():
-        auto u4 = v.SortOrder.unwrap()
-        keys.append("SortOrder")
+    if v.BeforeEffectiveUntil.is_some():
+        auto u4 = v.BeforeEffectiveUntil.unwrap()
+        keys.append("BeforeEffectiveUntil")
         vals.append(cbor.cbor_text(u4))
-    if v.MaxResults.is_some():
-        auto u5 = v.MaxResults.unwrap()
-        keys.append("MaxResults")
-        vals.append(cbor.cbor_int(u5))
-    if v.NextToken.is_some():
-        auto u6 = v.NextToken.unwrap()
-        keys.append("NextToken")
+    if v.SortBy.is_some():
+        auto u5 = v.SortBy.unwrap()
+        keys.append("SortBy")
+        vals.append(cbor.cbor_text(u5))
+    if v.SortOrder.is_some():
+        auto u6 = v.SortOrder.unwrap()
+        keys.append("SortOrder")
         vals.append(cbor.cbor_text(u6))
+    if v.MaxResults.is_some():
+        auto u7 = v.MaxResults.unwrap()
+        keys.append("MaxResults")
+        vals.append(cbor.cbor_int(u7))
+    if v.NextToken.is_some():
+        auto u8 = v.NextToken.unwrap()
+        keys.append("NextToken")
+        vals.append(cbor.cbor_text(u8))
     if v.MarketplaceRevenueShareRevision.is_some():
-        auto u7 = v.MarketplaceRevenueShareRevision.unwrap()
+        auto u9 = v.MarketplaceRevenueShareRevision.unwrap()
         keys.append("MarketplaceRevenueShareRevision")
-        vals.append(cbor.cbor_text(u7))
+        vals.append(cbor.cbor_text(u9))
     return cbor.cbor_map(keys, vals)
 
 # Serialize ListMarketplaceRevenueSharesInput to a CBOR map (member wire name -> value, model order).
@@ -818,44 +912,51 @@ def list_marketplace_revenue_shares_input_to_cbor(ListMarketplaceRevenueSharesIn
     list[cbor.CborValue] vals = []
     keys.append("Catalog")
     vals.append(cbor.cbor_text(v.Catalog))
-    if v.ProductIds.is_some():
-        auto u0 = v.ProductIds.unwrap()
+    if v.Identifiers.is_some():
+        auto u0 = v.Identifiers.unwrap()
         list[cbor.CborValue] e1 = []
         for x1 in u0:
             e1.append(cbor.cbor_text(x1))
-        keys.append("ProductIds")
+        keys.append("Identifiers")
         vals.append(cbor.cbor_list(e1))
-    if v.ProductCodes.is_some():
-        auto u2 = v.ProductCodes.unwrap()
+    if v.ProductIds.is_some():
+        auto u2 = v.ProductIds.unwrap()
         list[cbor.CborValue] e3 = []
         for x3 in u2:
             e3.append(cbor.cbor_text(x3))
-        keys.append("ProductCodes")
+        keys.append("ProductIds")
         vals.append(cbor.cbor_list(e3))
+    if v.ProductCodes.is_some():
+        auto u4 = v.ProductCodes.unwrap()
+        list[cbor.CborValue] e5 = []
+        for x5 in u4:
+            e5.append(cbor.cbor_text(x5))
+        keys.append("ProductCodes")
+        vals.append(cbor.cbor_list(e5))
     if v.MaxResults.is_some():
-        auto u4 = v.MaxResults.unwrap()
+        auto u6 = v.MaxResults.unwrap()
         keys.append("MaxResults")
-        vals.append(cbor.cbor_int(u4))
+        vals.append(cbor.cbor_int(u6))
     if v.NextToken.is_some():
-        auto u5 = v.NextToken.unwrap()
+        auto u7 = v.NextToken.unwrap()
         keys.append("NextToken")
-        vals.append(cbor.cbor_text(u5))
-    if v.SortBy.is_some():
-        auto u6 = v.SortBy.unwrap()
-        keys.append("SortBy")
-        vals.append(cbor.cbor_text(u6))
-    if v.SortOrder.is_some():
-        auto u7 = v.SortOrder.unwrap()
-        keys.append("SortOrder")
         vals.append(cbor.cbor_text(u7))
+    if v.SortBy.is_some():
+        auto u8 = v.SortBy.unwrap()
+        keys.append("SortBy")
+        vals.append(cbor.cbor_text(u8))
+    if v.SortOrder.is_some():
+        auto u9 = v.SortOrder.unwrap()
+        keys.append("SortOrder")
+        vals.append(cbor.cbor_text(u9))
     if v.CreatedAfter.is_some():
-        auto u8 = v.CreatedAfter.unwrap()
+        auto u10 = v.CreatedAfter.unwrap()
         keys.append("CreatedAfter")
-        vals.append(cbor.cbor_timestamp(datetime.to_timestamp(u8)))
+        vals.append(cbor.cbor_timestamp(datetime.to_timestamp(u10)))
     if v.CreatedBefore.is_some():
-        auto u9 = v.CreatedBefore.unwrap()
+        auto u11 = v.CreatedBefore.unwrap()
         keys.append("CreatedBefore")
-        vals.append(cbor.cbor_timestamp(datetime.to_timestamp(u9)))
+        vals.append(cbor.cbor_timestamp(datetime.to_timestamp(u11)))
     return cbor.cbor_map(keys, vals)
 
 # Serialize ListRevenueAttributionAllocationsInput to a CBOR map (member wire name -> value, model order).
@@ -966,6 +1067,13 @@ def list_revenue_attributions_input_to_cbor(ListRevenueAttributionsInput v) -> c
         auto u7 = v.NextToken.unwrap()
         keys.append("NextToken")
         vals.append(cbor.cbor_text(u7))
+    if v.ContextFilters.is_some():
+        auto u8 = v.ContextFilters.unwrap()
+        list[cbor.CborValue] e9 = []
+        for x9 in u8:
+            e9.append(context_filter_to_cbor(x9))
+        keys.append("ContextFilters")
+        vals.append(cbor.cbor_list(e9))
     return cbor.cbor_map(keys, vals)
 
 # Serialize ListTagsForResourceInput to a CBOR map (member wire name -> value, model order).
@@ -974,6 +1082,21 @@ def list_tags_for_resource_input_to_cbor(ListTagsForResourceInput v) -> cbor.Cbo
     list[cbor.CborValue] vals = []
     keys.append("resourceArn")
     vals.append(cbor.cbor_text(v.resourceArn))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize MarketplaceRevenueShareProductEntry to a CBOR map (member wire name -> value, model order).
+def marketplace_revenue_share_product_entry_to_cbor(MarketplaceRevenueShareProductEntry v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("ProductId")
+    vals.append(cbor.cbor_text(v.ProductId))
+    if v.Accounts.is_some():
+        auto u0 = v.Accounts.unwrap()
+        list[cbor.CborValue] e1 = []
+        for x1 in u0:
+            e1.append(revenue_share_product_account_entry_to_cbor(x1))
+        keys.append("Accounts")
+        vals.append(cbor.cbor_list(e1))
     return cbor.cbor_map(keys, vals)
 
 # Serialize RevenueShareAllocation to a CBOR map (member wire name -> value, model order).
@@ -1002,6 +1125,19 @@ def revenue_share_allocation_to_cbor(RevenueShareAllocation v) -> cbor.CborValue
         auto u1 = v.Status.unwrap()
         keys.append("Status")
         vals.append(cbor.cbor_text(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize RevenueShareProductAccountEntry to a CBOR map (member wire name -> value, model order).
+def revenue_share_product_account_entry_to_cbor(RevenueShareProductAccountEntry v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("AccountType")
+    vals.append(cbor.cbor_text(v.AccountType))
+    list[cbor.CborValue] e0 = []
+    for x0 in v.AccountIds:
+        e0.append(cbor.cbor_text(x0))
+    keys.append("AccountIds")
+    vals.append(cbor.cbor_list(e0))
     return cbor.cbor_map(keys, vals)
 
 # Serialize StartRevenueAttributionAllocationsTaskInput to a CBOR map (member wire name -> value, model order).
@@ -1071,8 +1207,8 @@ def update_marketplace_revenue_share_allocation_input_to_cbor(UpdateMarketplaceR
     list[cbor.CborValue] vals = []
     keys.append("Catalog")
     vals.append(cbor.cbor_text(v.Catalog))
-    keys.append("ProductId")
-    vals.append(cbor.cbor_text(v.ProductId))
+    keys.append("MarketplaceRevenueShareIdentifier")
+    vals.append(cbor.cbor_text(v.MarketplaceRevenueShareIdentifier))
     keys.append("MarketplaceRevenueShareAllocationId")
     vals.append(cbor.cbor_text(v.MarketplaceRevenueShareAllocationId))
     keys.append("MarketplaceRevenueShareRevision")
@@ -1081,22 +1217,35 @@ def update_marketplace_revenue_share_allocation_input_to_cbor(UpdateMarketplaceR
         auto u0 = v.ClientToken.unwrap()
         keys.append("ClientToken")
         vals.append(cbor.cbor_text(u0))
-    if v.EffectiveFrom.is_some():
-        auto u1 = v.EffectiveFrom.unwrap()
-        keys.append("EffectiveFrom")
-        vals.append(cbor.cbor_text(u1))
-    if v.EffectiveUntil.is_some():
-        auto u2 = v.EffectiveUntil.unwrap()
-        keys.append("EffectiveUntil")
-        vals.append(cbor.cbor_text(u2))
     if v.RevenueSharePercent.is_some():
-        auto u3 = v.RevenueSharePercent.unwrap()
+        auto u1 = v.RevenueSharePercent.unwrap()
         keys.append("RevenueSharePercent")
-        vals.append(cbor.cbor_text(u3))
+        vals.append(cbor.cbor_text(u1))
     if v.Status.is_some():
-        auto u4 = v.Status.unwrap()
+        auto u2 = v.Status.unwrap()
         keys.append("Status")
-        vals.append(cbor.cbor_text(u4))
+        vals.append(cbor.cbor_text(u2))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize UpdateMarketplaceRevenueShareInput to a CBOR map (member wire name -> value, model order).
+def update_marketplace_revenue_share_input_to_cbor(UpdateMarketplaceRevenueShareInput v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("Catalog")
+    vals.append(cbor.cbor_text(v.Catalog))
+    keys.append("Identifier")
+    vals.append(cbor.cbor_text(v.Identifier))
+    if v.ClientToken.is_some():
+        auto u0 = v.ClientToken.unwrap()
+        keys.append("ClientToken")
+        vals.append(cbor.cbor_text(u0))
+    keys.append("Revision")
+    vals.append(cbor.cbor_text(v.Revision))
+    list[cbor.CborValue] e1 = []
+    for x1 in v.Products:
+        e1.append(marketplace_revenue_share_product_entry_to_cbor(x1))
+    keys.append("Products")
+    vals.append(cbor.cbor_list(e1))
     return cbor.cbor_map(keys, vals)
 
 # Serialize UpdateRevenueAttributionInput to a CBOR map (member wire name -> value, model order).
@@ -1117,6 +1266,15 @@ def update_revenue_attribution_input_to_cbor(UpdateRevenueAttributionInput v) ->
         vals.append(cbor.cbor_text(u1))
     keys.append("Revision")
     vals.append(cbor.cbor_text(v.Revision))
+    if v.Context.is_some():
+        auto u2 = v.Context.unwrap()
+        list[str] mk3 = []
+        list[cbor.CborValue] mv3 = []
+        for k3 in sorted(u2.keys()):
+            mk3.append(k3)
+            mv3.append(cbor.cbor_text(u2[k3]))
+        keys.append("Context")
+        vals.append(cbor.cbor_map(mk3, mv3))
     return cbor.cbor_map(keys, vals)
 
 # A bound PartnerCentral_Revenue_Measurement client: credentials + region, threaded into every operation.
@@ -1134,7 +1292,7 @@ struct PartnerCentral_Revenue_MeasurementClient:
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # CreateMarketplaceRevenueShareAllocation
-    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def create_marketplace_revenue_share_allocation(self, CreateMarketplaceRevenueShareAllocationInput input) -> bytes:
         auto body = cbor.cbor_encode(create_marketplace_revenue_share_allocation_input_to_cbor(input))
         auto host = endpoints.regional_host(partnercentral_prm_service(), self.region)
@@ -1206,7 +1364,7 @@ struct PartnerCentral_Revenue_MeasurementClient:
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # ListMarketplaceRevenueShares
-    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def list_marketplace_revenue_shares(self, ListMarketplaceRevenueSharesInput input) -> bytes:
         auto body = cbor.cbor_encode(list_marketplace_revenue_shares_input_to_cbor(input))
         auto host = endpoints.regional_host(partnercentral_prm_service(), self.region)
@@ -1266,6 +1424,15 @@ struct PartnerCentral_Revenue_MeasurementClient:
         auto host = endpoints.regional_host(partnercentral_prm_service(), self.region)
         auto t = core.signing_time_now()
         auto req = cbor.cbor_build_request(partnercentral_prm_service(), self.region, host, "PartnerCentralRevenueMeasurement", "UntagResource", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
+    # UpdateMarketplaceRevenueShare
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def update_marketplace_revenue_share(self, UpdateMarketplaceRevenueShareInput input) -> bytes:
+        auto body = cbor.cbor_encode(update_marketplace_revenue_share_input_to_cbor(input))
+        auto host = endpoints.regional_host(partnercentral_prm_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(partnercentral_prm_service(), self.region, host, "PartnerCentralRevenueMeasurement", "UpdateMarketplaceRevenueShare", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # UpdateMarketplaceRevenueShareAllocation

@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 46 operations — 44 with a generated method,
+# Coverage (rest-json): 48 operations — 46 with a generated method,
 #   2 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   144 structs (72 @derive(Json)), 14 enums, 9 error variants.
-#   14 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   152 structs (74 @derive(Json)), 20 enums, 9 error variants.
+#   16 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -47,6 +47,21 @@ def network_security_manager_service() -> str:
 enum AdminAccountStatus:
     ONBOARDED
     OFFBOARDED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CoverageStatus:
+    IN_EFFECT
+    SUPERSEDED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum DefaultSubnetConnectivity:
+    flexible
+    bidirectional
+    outbound_only
     Unknown(str value)
 
 @derive(Json)
@@ -86,6 +101,7 @@ enum IpAddressType:
 enum PolicyFirewallType:
     WAF
     SHIELD_ADVANCED
+    IGW_FIREWALL
     Unknown(str value)
 
 @derive(Json)
@@ -99,6 +115,14 @@ enum ResourceType:
     AWS__WAFv2__WebACL
     AWS__Shield__Protection
     AWS__ShieldRegional__Protection
+    AWS__EC2__VPC
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RuleFirewallType:
+    WAF
+    IGW_FIREWALL
     Unknown(str value)
 
 @derive(Json)
@@ -123,6 +147,8 @@ enum ScopeResourceType:
     AWS__EC2__EIP
     AWS__ElasticLoadBalancingV2__LoadBalancer__application
     AWS__ElasticLoadBalancing__LoadBalancer
+    AWS__EC2__VPC
+    AWS__EC2__Subnet
     Unknown(str value)
 
 @derive(Json)
@@ -137,10 +163,33 @@ enum ServiceResourceType:
 
 @derive(Json)
 @json(open)
+enum SubnetConnectivity:
+    flexible
+    bidirectional
+    outbound_only
+    exclude
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum SynchronizationStatus:
     IN_SYNC
     OUT_OF_SYNC
     NOT_APPLICABLE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TemplateFirewallType:
+    WAF
+    IGW_FIREWALL
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum TemplateOwner:
+    CUSTOMER
+    AWS
     Unknown(str value)
 
 @derive(Json)
@@ -364,7 +413,7 @@ struct CreatePolicyInput:
     Optional[bool] isPublished
     Optional[dict[str, str]] tags
 
-# no @derive(Json): member(s) associatedTemplateAndRuleList: list[AssociatedTemplateOrRule] not derivable (list/map collections);
+# no @derive(Json): member(s) associatedTemplateAndRuleList: list[AssociatedTemplateOrRule], policyConfiguration: PolicyConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CreatePolicyOutput:
@@ -390,7 +439,7 @@ struct CreatePolicySnapshotInput:
     Optional[str] clientToken
     Optional[dict[str, str]] tags
 
-# no @derive(Json): member(s) associatedTemplateAndRuleList: list[AssociatedTemplateOrRule] not derivable (list/map collections);
+# no @derive(Json): member(s) associatedTemplateAndRuleList: list[AssociatedTemplateOrRule], policyConfiguration: PolicyConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CreatePolicySnapshotOutput:
@@ -414,7 +463,7 @@ struct CreatePolicySnapshotOutput:
 struct CreateRuleInput:
     Optional[str] clientToken
     str ruleName
-    str firewallType
+    RuleFirewallType firewallType
     RuleType ruleType
     Optional[str] ruleDescription
     JsonDocument configuration
@@ -426,7 +475,7 @@ struct CreateRuleOutput:
     str ruleId
     str ruleArn
     str ruleName
-    str firewallType
+    RuleFirewallType firewallType
     Optional[RuleType] ruleType
     Optional[str] ruleDescription
     JsonDocument configuration
@@ -450,7 +499,7 @@ struct CreateRuleSnapshotOutput:
     str ruleId
     str ruleArn
     str ruleName
-    str firewallType
+    RuleFirewallType firewallType
     Optional[RuleType] ruleType
     Optional[str] ruleDescription
     JsonDocument configuration
@@ -469,6 +518,7 @@ struct CreateScopeInput:
     str scopeName
     Optional[str] scopeDescription
     ScopeConfiguration scopeConfiguration
+    Optional[str] specializedScopeType
     Optional[bool] isPublished
     Optional[dict[str, str]] tags
 
@@ -481,6 +531,7 @@ struct CreateScopeOutput:
     str scopeName
     Optional[str] scopeDescription
     Optional[ScopeConfiguration] scopeConfiguration
+    Optional[str] specializedScopeType
     EntityStatus status
     str version
     Optional[str] updateToken
@@ -504,6 +555,7 @@ struct CreateScopeSnapshotOutput:
     str scopeName
     Optional[str] scopeDescription
     Optional[ScopeConfiguration] scopeConfiguration
+    Optional[str] specializedScopeType
     EntityStatus status
     str version
     Optional[str] updateToken
@@ -518,7 +570,7 @@ struct CreateTemplateInput:
     str templateName
     Optional[str] templateDescription
     list[RuleReference] associatedRuleList
-    str firewallType
+    TemplateFirewallType firewallType
     Optional[bool] isPublished
     Optional[dict[str, str]] tags
 
@@ -536,7 +588,7 @@ struct CreateTemplateOutput:
     Optional[str] updateToken
     Optional[bool] isSnapshot
     Optional[bool] hasPublishedVersion
-    str firewallType
+    TemplateFirewallType firewallType
     Optional[DateTime] updatedAt
 
 # rest-json request for CreateTemplateSnapshotInput: members bind to the URI/query/headers or the
@@ -560,7 +612,7 @@ struct CreateTemplateSnapshotOutput:
     Optional[str] updateToken
     Optional[bool] isSnapshot
     Optional[bool] hasPublishedVersion
-    str firewallType
+    TemplateFirewallType firewallType
     Optional[DateTime] updatedAt
 
 # rest-json request for DeleteAdminAccountRequest: members bind to the URI/query/headers or the
@@ -622,18 +674,19 @@ struct DeploymentWarningEntry:
     str policyArn
     str message
 
-# no @derive(Json): member(s) invalidFirewall: InvalidFirewallReasons not derivable (list/map collections);
+# no @derive(Json): member(s) invalidFirewall: InvalidFirewallReasons, invalidResource: dict[ScopeResourceType, list[InvalidResourceIssue]] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct FirewallSyncReason:
     Optional[str] missingFirewall
     Optional[InvalidFirewallReasons] invalidFirewall
+    Optional[dict[ScopeResourceType, list[InvalidResourceIssue]]] invalidResource
 
 # rest-json request for GenerateRuleConfigurationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GenerateRuleConfigurationRequest:
     str prompt
-    str ruleFirewallType
+    RuleFirewallType ruleFirewallType
     RuleType ruleType
     Optional[WAFConfigDataType] wafConfigDataType
     Optional[str] currentConfiguration
@@ -685,7 +738,7 @@ struct GetDeploymentOutput:
 struct GetPolicyInput:
     str policyIdentifier
 
-# no @derive(Json): member(s) associatedTemplateAndRuleList: list[AssociatedTemplateOrRule] not derivable (list/map collections);
+# no @derive(Json): member(s) associatedTemplateAndRuleList: list[AssociatedTemplateOrRule], policyConfiguration: PolicyConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetPolicyOutput:
@@ -714,7 +767,7 @@ struct GetRuleOutput:
     str ruleId
     str ruleArn
     str ruleName
-    str firewallType
+    RuleFirewallType firewallType
     Optional[RuleType] ruleType
     Optional[str] ruleDescription
     JsonDocument configuration
@@ -740,6 +793,7 @@ struct GetScopeOutput:
     str scopeName
     Optional[str] scopeDescription
     Optional[ScopeConfiguration] scopeConfiguration
+    Optional[str] specializedScopeType
     EntityStatus status
     str version
     Optional[str] updateToken
@@ -766,8 +820,15 @@ struct GetTemplateOutput:
     Optional[str] updateToken
     Optional[bool] isSnapshot
     Optional[bool] hasPublishedVersion
-    str firewallType
+    TemplateFirewallType firewallType
     Optional[DateTime] updatedAt
+
+# no @derive(Json): member(s) subnetConnectivityOverrides: list[SubnetConnectivityOverride] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct IgwFirewallConfig:
+    Optional[DefaultSubnetConnectivity] defaultSubnetConnectivity
+    Optional[list[SubnetConnectivityOverride]] subnetConnectivityOverrides
 
 @derive(Json)
 struct InternalServerException:
@@ -783,6 +844,12 @@ struct InvalidFirewallReasons:
     Optional[list[ConfigurationIssue]] incorrectAppendableConfigurationOrder
     Optional[list[ConfigurationIssue]] missingMergeableConfigurationValues
     Optional[list[ConfigurationIssue]] unexpectedMergeableConfigurationValues
+
+@derive(Json)
+struct InvalidResourceIssue:
+    Optional[str] resourceId
+    Optional[str] expectedValue
+    Optional[str] actualValue
 
 @derive(Json)
 struct JsonDocument:
@@ -846,6 +913,21 @@ struct ListDeploymentsOutput:
     Optional[str] nextToken
     list[DeploymentSummary] deployments
 
+# rest-json request for ListEntityCoveragesInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListEntityCoveragesInput:
+    str entityArn
+    Optional[str] resourceOwnerAccountId
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) resourceCoverages: list[ResourceCoverageSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListEntityCoveragesOutput:
+    Optional[str] nextToken
+    list[ResourceCoverageSummary] resourceCoverages
+
 # rest-json request for ListPoliciesInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct ListPoliciesInput:
@@ -874,6 +956,22 @@ struct ListPolicySnapshotsInput:
 struct ListPolicySnapshotsOutput:
     Optional[str] nextToken
     list[PolicySummary] snapshots
+
+# rest-json request for ListProtectedResourceCoveragesInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListProtectedResourceCoveragesInput:
+    str resourceArn
+    # wire string of the ServiceResourceType enum (querystring binding)
+    Optional[str] entityType
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) resourceCoverages: list[ResourceCoverageSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListProtectedResourceCoveragesOutput:
+    Optional[str] nextToken
+    list[ResourceCoverageSummary] resourceCoverages
 
 # rest-json request for ListResourceAssociationsInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -995,6 +1093,8 @@ struct ListTemplatesInput:
     Optional[str] nextToken
     # wire string of the EntityStatusFilter enum (querystring binding)
     Optional[str] status
+    # wire string of the TemplateOwner enum (querystring binding)
+    Optional[str] templateOwner
 
 # no @derive(Json): member(s) templates: list[TemplateSummary] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1019,11 +1119,14 @@ struct OutOfSyncReasonsView:
     Optional[dict[PolicyFirewallType, FirewallSyncReason]] reasons
     Optional[NotVisibleMarker] notVisible
 
-@derive(Json)
+# no @derive(Json): member(s) igwFirewallConfig: IgwFirewallConfig not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct PolicyConfiguration:
     bool remediationEnabled
     bool resourcesCleanUp
     Optional[WafConfig] wafConfig
+    Optional[IgwFirewallConfig] igwFirewallConfig
 
 @derive(Json)
 struct PolicyReference:
@@ -1072,6 +1175,20 @@ struct RemediationIssuesView:
 struct ResourceAssociation:
     str arn
     ServiceResourceType resourceType
+
+# no @derive(Json): member(s) deploymentArns: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ResourceCoverageSummary:
+    Optional[str] resourceArn
+    Optional[ServiceResourceType] entityType
+    Optional[str] entityArn
+    Optional[str] resourceOwnerAccountId
+    Optional[ScopeResourceType] resourceType
+    Optional[PolicyFirewallType] firewallType
+    Optional[CoverageStatus] coverageStatus
+    Optional[list[str]] deploymentArns
+    Optional[DateTime] updatedAt
 
 # no @derive(Json): member(s) tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1136,7 +1253,7 @@ struct RuleSummary:
     str ruleId
     str ruleArn
     str ruleName
-    Optional[str] firewallType
+    Optional[RuleFirewallType] firewallType
     Optional[RuleType] ruleType
     Optional[EntityStatus] status
     Optional[str] version
@@ -1160,6 +1277,7 @@ struct ScopeSummary:
     str scopeId
     str scopeArn
     Optional[str] scopeName
+    Optional[str] specializedScopeType
     Optional[EntityStatus] status
     Optional[str] version
     Optional[bool] hasPublishedVersion
@@ -1178,6 +1296,13 @@ struct ServiceQuotaExceededException:
 struct ServiceUnavailableException:
     str message
     Optional[int64] retryAfterSeconds
+
+# no @derive(Json): member(s) scopes: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SubnetConnectivityOverride:
+    SubnetConnectivity connectivityType
+    list[str] scopes
 
 @derive(Json)
 struct TagPolicyViolationException:
@@ -1204,10 +1329,11 @@ struct TemplateSummary:
     str templateId
     str templateArn
     str templateName
+    Optional[TemplateOwner] templateOwner
     Optional[EntityStatus] status
     Optional[str] version
     Optional[bool] hasPublishedVersion
-    Optional[str] firewallType
+    Optional[TemplateFirewallType] firewallType
     @json(timestamp="iso8601")
     Optional[DateTime] updatedAt
 
@@ -1276,7 +1402,7 @@ struct UpdatePolicyInput:
     bool isPublished
     Optional[str] clientToken
 
-# no @derive(Json): member(s) associatedTemplateAndRuleList: list[AssociatedTemplateOrRule] not derivable (list/map collections);
+# no @derive(Json): member(s) associatedTemplateAndRuleList: list[AssociatedTemplateOrRule], policyConfiguration: PolicyConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct UpdatePolicyOutput:
@@ -1311,7 +1437,7 @@ struct UpdateRuleOutput:
     str ruleId
     str ruleArn
     str ruleName
-    str firewallType
+    RuleFirewallType firewallType
     Optional[RuleType] ruleType
     Optional[str] ruleDescription
     JsonDocument configuration
@@ -1342,6 +1468,7 @@ struct UpdateScopeOutput:
     str scopeName
     Optional[str] scopeDescription
     Optional[ScopeConfiguration] scopeConfiguration
+    Optional[str] specializedScopeType
     EntityStatus status
     str version
     Optional[str] updateToken
@@ -1373,7 +1500,7 @@ struct UpdateTemplateOutput:
     Optional[str] updateToken
     Optional[bool] isSnapshot
     Optional[bool] hasPublishedVersion
-    str firewallType
+    TemplateFirewallType firewallType
     Optional[DateTime] updatedAt
 
 # no @derive(Json): member(s) fieldList: list[ValidationExceptionField] not derivable (list/map collections);
@@ -1486,7 +1613,7 @@ def network_security_manager_error_name(Network_Security_ManagerErrorKind k) -> 
 struct GenerateRuleConfigurationDocument:
     # document members of GenerateRuleConfiguration
     str prompt
-    str ruleFirewallType
+    RuleFirewallType ruleFirewallType
     RuleType ruleType
     Optional[WAFConfigDataType] wafConfigDataType
     Optional[str] currentConfiguration
@@ -1588,6 +1715,43 @@ def admin_scope_selection_input_to_json(AdminScopeSelectionInput v) -> str:
         parts.append("\"organizationalUnits\":" + network_security_manager_json_arr(e3))
     return network_security_manager_json_obj(parts)
 
+# Serialize IgwFirewallConfig to a compact JSON object (declaration order).
+def igw_firewall_config_to_json(IgwFirewallConfig v) -> str:
+    list[str] parts = []
+    if v.defaultSubnetConnectivity.is_some():
+        auto u0 = v.defaultSubnetConnectivity.unwrap()
+        parts.append("\"defaultSubnetConnectivity\":" + u0.to_json())
+    if v.subnetConnectivityOverrides.is_some():
+        auto u1 = v.subnetConnectivityOverrides.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(subnet_connectivity_override_to_json(x2))
+        parts.append("\"subnetConnectivityOverrides\":" + network_security_manager_json_arr(e2))
+    return network_security_manager_json_obj(parts)
+
+# Serialize PolicyConfiguration to a compact JSON object (declaration order).
+def policy_configuration_to_json(PolicyConfiguration v) -> str:
+    list[str] parts = []
+    parts.append("\"remediationEnabled\":" + json.dumps(JsonValue.Bool(v.remediationEnabled)))
+    parts.append("\"resourcesCleanUp\":" + json.dumps(JsonValue.Bool(v.resourcesCleanUp)))
+    if v.wafConfig.is_some():
+        auto u0 = v.wafConfig.unwrap()
+        parts.append("\"wafConfig\":" + u0.to_json())
+    if v.igwFirewallConfig.is_some():
+        auto u1 = v.igwFirewallConfig.unwrap()
+        parts.append("\"igwFirewallConfig\":" + igw_firewall_config_to_json(u1))
+    return network_security_manager_json_obj(parts)
+
+# Serialize SubnetConnectivityOverride to a compact JSON object (declaration order).
+def subnet_connectivity_override_to_json(SubnetConnectivityOverride v) -> str:
+    list[str] parts = []
+    parts.append("\"connectivityType\":" + v.connectivityType.to_json())
+    list[str] e0 = []
+    for x0 in v.scopes:
+        e0.append(network_security_manager_json_str(x0))
+    parts.append("\"scopes\":" + network_security_manager_json_arr(e0))
+    return network_security_manager_json_obj(parts)
+
 # A bound Network_Security_Manager client: credentials + region, threaded into every operation.
 struct Network_Security_ManagerClient:
     core.Credentials creds
@@ -1628,7 +1792,7 @@ struct Network_Security_ManagerClient:
         return restjson.rest_json_request(self.creds, bp, network_security_manager_service(), self.region, host)
 
     # CreateDeploymentSnapshot  POST /deployments/{deploymentIdentifier}/snapshots
-    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, TagPolicyViolationException, ThrottlingException, ValidationException
     def create_deployment_snapshot(self, CreateDeploymentSnapshotInput input) -> str:
         auto host = endpoints.regional_host(network_security_manager_service(), self.region)
         dict[str, str] labels = {}
@@ -1668,7 +1832,7 @@ struct Network_Security_ManagerClient:
                 e3.append(x3.to_json())
             parts.append("\"associatedTemplateAndRuleList\":" + network_security_manager_json_arr(e3))
         parts.append("\"firewallType\":" + input.firewallType.to_json())
-        parts.append("\"policyConfiguration\":" + input.policyConfiguration.to_json())
+        parts.append("\"policyConfiguration\":" + policy_configuration_to_json(input.policyConfiguration))
         if input.isPublished.is_some():
             auto u4 = input.isPublished.unwrap()
             parts.append("\"isPublished\":" + json.dumps(JsonValue.Bool(u4)))
@@ -1682,7 +1846,7 @@ struct Network_Security_ManagerClient:
         return restjson.rest_json_request(self.creds, bp, network_security_manager_service(), self.region, host)
 
     # CreatePolicySnapshot  POST /policies/{policyIdentifier}/snapshots
-    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, TagPolicyViolationException, ThrottlingException, ValidationException
     def create_policy_snapshot(self, CreatePolicySnapshotInput input) -> str:
         auto host = endpoints.regional_host(network_security_manager_service(), self.region)
         dict[str, str] labels = {}
@@ -1711,7 +1875,7 @@ struct Network_Security_ManagerClient:
             auto u0 = input.clientToken.unwrap()
             parts.append("\"clientToken\":" + network_security_manager_json_str(u0))
         parts.append("\"ruleName\":" + network_security_manager_json_str(input.ruleName))
-        parts.append("\"firewallType\":" + network_security_manager_json_str(input.firewallType))
+        parts.append("\"firewallType\":" + input.firewallType.to_json())
         parts.append("\"ruleType\":" + input.ruleType.to_json())
         if input.ruleDescription.is_some():
             auto u1 = input.ruleDescription.unwrap()
@@ -1730,7 +1894,7 @@ struct Network_Security_ManagerClient:
         return restjson.rest_json_request(self.creds, bp, network_security_manager_service(), self.region, host)
 
     # CreateRuleSnapshot  POST /rules/{ruleIdentifier}/snapshots
-    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, TagPolicyViolationException, ThrottlingException, ValidationException
     def create_rule_snapshot(self, CreateRuleSnapshotInput input) -> str:
         auto host = endpoints.regional_host(network_security_manager_service(), self.region)
         dict[str, str] labels = {}
@@ -1750,7 +1914,7 @@ struct Network_Security_ManagerClient:
         return restjson.rest_json_request(self.creds, bp, network_security_manager_service(), self.region, host)
 
     # CreateScopeSnapshot  POST /scopes/{scopeIdentifier}/snapshots
-    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, TagPolicyViolationException, ThrottlingException, ValidationException
     def create_scope_snapshot(self, CreateScopeSnapshotInput input) -> str:
         auto host = endpoints.regional_host(network_security_manager_service(), self.region)
         dict[str, str] labels = {}
@@ -1786,7 +1950,7 @@ struct Network_Security_ManagerClient:
         for x2 in input.associatedRuleList:
             e2.append(x2.to_json())
         parts.append("\"associatedRuleList\":" + network_security_manager_json_arr(e2))
-        parts.append("\"firewallType\":" + network_security_manager_json_str(input.firewallType))
+        parts.append("\"firewallType\":" + input.firewallType.to_json())
         if input.isPublished.is_some():
             auto u3 = input.isPublished.unwrap()
             parts.append("\"isPublished\":" + json.dumps(JsonValue.Bool(u3)))
@@ -1800,7 +1964,7 @@ struct Network_Security_ManagerClient:
         return restjson.rest_json_request(self.creds, bp, network_security_manager_service(), self.region, host)
 
     # CreateTemplateSnapshot  POST /templates/{templateIdentifier}/snapshots
-    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, TagPolicyViolationException, ThrottlingException, ValidationException
     def create_template_snapshot(self, CreateTemplateSnapshotInput input) -> str:
         auto host = endpoints.regional_host(network_security_manager_service(), self.region)
         dict[str, str] labels = {}
@@ -1990,6 +2154,21 @@ struct Network_Security_ManagerClient:
         auto b = binding.HttpBinding(method="GET", path_template="/deployments", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, network_security_manager_service(), self.region, host)
 
+    # ListEntityCoverages  GET /resource-coverage/entities
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_entity_coverages(self, ListEntityCoveragesInput input) -> str:
+        auto host = endpoints.regional_host(network_security_manager_service(), self.region)
+        dict[str, str] query = {}
+        query["entityArn"] = input.entityArn
+        if input.resourceOwnerAccountId.is_some():
+            query["resourceOwnerAccountId"] = input.resourceOwnerAccountId.unwrap_or("")
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/resource-coverage/entities", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, network_security_manager_service(), self.region, host)
+
     # ListPolicies  GET /policies
     # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
     def list_policies(self, ListPoliciesInput input) -> str:
@@ -2016,6 +2195,21 @@ struct Network_Security_ManagerClient:
         if input.nextToken.is_some():
             query["nextToken"] = input.nextToken.unwrap_or("")
         auto b = binding.HttpBinding(method="GET", path_template="/policies/{policyIdentifier}/snapshots", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, network_security_manager_service(), self.region, host)
+
+    # ListProtectedResourceCoverages  GET /resource-coverage/protected-resources
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_protected_resource_coverages(self, ListProtectedResourceCoveragesInput input) -> str:
+        auto host = endpoints.regional_host(network_security_manager_service(), self.region)
+        dict[str, str] query = {}
+        query["resourceArn"] = input.resourceArn
+        if input.entityType.is_some():
+            query["entityType"] = input.entityType.unwrap_or("")
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/resource-coverage/protected-resources", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, network_security_manager_service(), self.region, host)
 
     # ListResourceAssociations  GET /resource-associations
@@ -2136,6 +2330,8 @@ struct Network_Security_ManagerClient:
             query["nextToken"] = input.nextToken.unwrap_or("")
         if input.status.is_some():
             query["status"] = input.status.unwrap_or("")
+        if input.templateOwner.is_some():
+            query["templateOwner"] = input.templateOwner.unwrap_or("")
         auto b = binding.HttpBinding(method="GET", path_template="/templates", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, network_security_manager_service(), self.region, host)
 
@@ -2236,7 +2432,7 @@ struct Network_Security_ManagerClient:
             parts.append("\"associatedTemplateAndRuleList\":" + network_security_manager_json_arr(e3))
         if input.policyConfiguration.is_some():
             auto u4 = input.policyConfiguration.unwrap()
-            parts.append("\"policyConfiguration\":" + u4.to_json())
+            parts.append("\"policyConfiguration\":" + policy_configuration_to_json(u4))
         parts.append("\"isPublished\":" + json.dumps(JsonValue.Bool(input.isPublished)))
         if input.clientToken.is_some():
             auto u5 = input.clientToken.unwrap()
@@ -2332,6 +2528,19 @@ struct Network_Security_ManagerClient:
                 break
             input.nextToken = Optional.Some(np.token)
 
+    # Paginator for ListEntityCoverages — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: resourceCoverages).
+    def paginate_list_entity_coverages(self, ListEntityCoveragesInput input):
+        auto host = endpoints.regional_host(network_security_manager_service(), self.region)
+        while True:
+            auto raw = self.list_entity_coverages(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
     # Paginator for ListPolicies — yields each Response page, threading the
     # nextToken -> nextToken continuation token until it is absent (result key: policies).
     def paginate_list_policies(self, ListPoliciesInput input):
@@ -2351,6 +2560,19 @@ struct Network_Security_ManagerClient:
         auto host = endpoints.regional_host(network_security_manager_service(), self.region)
         while True:
             auto raw = self.list_policy_snapshots(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListProtectedResourceCoverages — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: resourceCoverages).
+    def paginate_list_protected_resource_coverages(self, ListProtectedResourceCoveragesInput input):
+        auto host = endpoints.regional_host(network_security_manager_service(), self.region)
+        while True:
+            auto raw = self.list_protected_resource_coverages(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "nextToken")

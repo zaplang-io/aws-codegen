@@ -6346,6 +6346,47 @@
    ],
    "idempotent": true
   },
+  "UpdateAssetOwner": {
+   "name": "UpdateAssetOwner",
+   "http": {
+    "method": "PATCH",
+    "requestUri": "/v2/domains/{domainIdentifier}/assets/{identifier}",
+    "responseCode": 202
+   },
+   "input": {
+    "shape": "UpdateAssetOwnerInput"
+   },
+   "output": {
+    "shape": "UpdateAssetOwnerOutput"
+   },
+   "errors": [
+    {
+     "shape": "InternalServerException"
+    },
+    {
+     "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ThrottlingException"
+    },
+    {
+     "shape": "ServiceQuotaExceededException"
+    },
+    {
+     "shape": "ConflictException"
+    },
+    {
+     "shape": "ValidationException"
+    },
+    {
+     "shape": "UnauthorizedException"
+    }
+   ],
+   "idempotent": true
+  },
   "UpdateConnection": {
    "name": "UpdateConnection",
    "http": {
@@ -8066,6 +8107,39 @@
    "min": 1,
    "sensitive": true
   },
+  "AssetOwnershipTransfer": {
+   "type": "structure",
+   "required": [
+    "status",
+    "sourceProjectId",
+    "targetProjectId"
+   ],
+   "members": {
+    "status": {
+     "shape": "AssetOwnershipTransferStatus"
+    },
+    "sourceProjectId": {
+     "shape": "ProjectId"
+    },
+    "targetProjectId": {
+     "shape": "ProjectId"
+    },
+    "startedAt": {
+     "shape": "Timestamp"
+    },
+    "updatedAt": {
+     "shape": "Timestamp"
+    }
+   }
+  },
+  "AssetOwnershipTransferStatus": {
+   "type": "string",
+   "enum": [
+    "IN_PROGRESS",
+    "SUCCEEDED",
+    "FAILED"
+   ]
+  },
   "AssetPermission": {
    "type": "structure",
    "required": [
@@ -8475,6 +8549,9 @@
     },
     "basicAuthenticationCredentials": {
      "shape": "BasicAuthenticationCredentials"
+    },
+    "oAuth2Properties": {
+     "shape": "OAuth2PropertiesPatch"
     }
    }
   },
@@ -9336,7 +9413,9 @@
     "GIT",
     "ICEBERGRESTCATALOG",
     "SNOWFLAKEICEBERGRESTCATALOG",
-    "DATABRICKSICEBERGRESTCATALOG"
+    "DATABRICKSICEBERGRESTCATALOG",
+    "WORKDAYICEBERGRESTCATALOG",
+    "WORKDAYLDQ"
    ]
   },
   "ConnectivityProperties": {
@@ -14334,6 +14413,9 @@
     "environmentId": {
      "shape": "EnvironmentId"
     },
+    "environmentBlueprintId": {
+     "shape": "EnvironmentBlueprintId"
+    },
     "environmentResolvedAccount": {
      "shape": "EnvironmentResolvedAccount"
     },
@@ -15225,6 +15307,9 @@
     },
     "latestTimeSeriesDataPointFormsOutput": {
      "shape": "TimeSeriesDataPointSummaryFormOutputList"
+    },
+    "ownershipTransfer": {
+     "shape": "AssetOwnershipTransfer"
     }
    }
   },
@@ -18321,7 +18406,9 @@
     "VERTICA",
     "ICEBERGRESTCATALOG",
     "SNOWFLAKEICEBERGRESTCATALOG",
-    "DATABRICKSICEBERGRESTCATALOG"
+    "DATABRICKSICEBERGRESTCATALOG",
+    "WORKDAYICEBERGRESTCATALOG",
+    "WORKDAYLDQ"
    ]
   },
   "GlueOAuth2Credentials": {
@@ -22348,6 +22435,29 @@
     }
    }
   },
+  "OAuth2PropertiesPatch": {
+   "type": "structure",
+   "members": {
+    "oAuth2GrantType": {
+     "shape": "OAuth2GrantType"
+    },
+    "oAuth2ClientApplication": {
+     "shape": "OAuth2ClientApplication"
+    },
+    "tokenUrl": {
+     "shape": "OAuth2PropertiesPatchTokenUrlString"
+    },
+    "tokenUrlParametersMap": {
+     "shape": "TokenUrlParametersMap"
+    }
+   }
+  },
+  "OAuth2PropertiesPatchTokenUrlString": {
+   "type": "string",
+   "max": 256,
+   "min": 0,
+   "pattern": "(https?)://[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]"
+  },
   "OAuth2PropertiesTokenUrlString": {
    "type": "string",
    "max": 256,
@@ -22922,6 +23032,12 @@
      "shape": "ProjectGrantFilter"
     }
    }
+  },
+  "ProjectProfileAction": {
+   "type": "string",
+   "enum": [
+    "DISASSOCIATE"
+   ]
   },
   "ProjectProfileId": {
    "type": "string",
@@ -27476,6 +27592,52 @@
     }
    }
   },
+  "UpdateAssetOwnerInput": {
+   "type": "structure",
+   "required": [
+    "domainIdentifier",
+    "identifier",
+    "targetProjectIdentifier"
+   ],
+   "members": {
+    "domainIdentifier": {
+     "shape": "DomainId",
+     "location": "uri",
+     "locationName": "domainIdentifier"
+    },
+    "identifier": {
+     "shape": "AssetIdentifier",
+     "location": "uri",
+     "locationName": "identifier"
+    },
+    "targetProjectIdentifier": {
+     "shape": "ProjectId"
+    },
+    "clientToken": {
+     "shape": "ClientToken",
+     "idempotencyToken": true
+    }
+   }
+  },
+  "UpdateAssetOwnerOutput": {
+   "type": "structure",
+   "required": [
+    "id",
+    "revision",
+    "ownershipTransfer"
+   ],
+   "members": {
+    "id": {
+     "shape": "AssetId"
+    },
+    "revision": {
+     "shape": "Revision"
+    },
+    "ownershipTransfer": {
+     "shape": "AssetOwnershipTransfer"
+    }
+   }
+  },
   "UpdateConnectionInput": {
    "type": "structure",
    "required": [
@@ -28583,6 +28745,9 @@
     },
     "projectProfileVersion": {
      "shape": "String"
+    },
+    "projectProfileAction": {
+     "shape": "ProjectProfileAction"
     }
    }
   },

@@ -14,10 +14,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (v0, awsJson only): 17 operations — 17 with a generated method,
+# Coverage (v0, awsJson only): 21 operations — 21 with a generated method,
 #   0 skipped (input has a non-string-keyed map or free-form document member).
-#   76 structs (59 @derive(Json)), 13 enums, 7 error variants.
-#   3 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   99 structs (68 @derive(Json)), 17 enums, 7 error variants.
+#   4 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -31,6 +31,7 @@ import aws_core.core
 import aws_core.errors
 import aws_core.endpoints
 import aws_core.awsjson
+import datetime
 
 # The PartnerCentral_Channel awsJson protocol: version 1.0, API id "PartnerCentralChannel".
 def partnercentral_channel_protocol() -> awsjson.AwsJson:
@@ -40,10 +41,28 @@ def partnercentral_channel_protocol() -> awsjson.AwsJson:
 
 @derive(Json)
 @json(open)
+enum AccountScope:
+    ENTIRE_ORGANIZATION
+    SPECIFIC_MEMBER_ACCOUNTS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum AssociationType:
     DOWNSTREAM_SELLER
     END_CUSTOMER
     INTERNAL
+    MANAGED_SERVICES_END_CUSTOMER
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ChannelContractStatus:
+    PENDING
+    ACCEPTED
+    EXPIRED
+    CANCELED
+    INACTIVE
     Unknown(str value)
 
 @derive(Json)
@@ -73,6 +92,19 @@ enum HandshakeType:
 
 @derive(Json)
 @json(open)
+enum ManagedServicesSupportedService:
+    MONITORING
+    PATCHING
+    SECURITY
+    BACKUP_AND_DISASTER_RECOVERY
+    FINANCIAL_OPERATIONS
+    INFRASTRUCTURE_AS_CODE_AND_AUTOMATION
+    WELL_ARCHITECTED
+    ARTIFICIAL_INTELLIGENCE_AND_MACHINE_LEARNING_OPERATIONS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ParticipantType:
     SENDER
     RECEIVER
@@ -84,6 +116,7 @@ enum Program:
     SOLUTION_PROVIDER
     DISTRIBUTION
     DISTRIBUTION_SELLER
+    MANAGED_SERVICES_PROVIDER
     Unknown(str value)
 
 @derive(Json)
@@ -92,6 +125,13 @@ enum ProgramManagementAccountStatus:
     PENDING
     ACTIVE
     INACTIVE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ProgramManagementAccountType:
+    RESALE_BILLING_TRANSFER
+    MANAGED_SERVICES
     Unknown(str value)
 
 @derive(Json)
@@ -161,6 +201,33 @@ struct AccessDeniedException:
     Optional[str] reason
 
 @derive(Json)
+struct Address:
+    str city
+    str stateOrRegion
+    str postalCode
+    str countryCode
+    str addressLine
+    Optional[str] addressLine2
+
+@derive(Json)
+struct CancelChannelContractDetail:
+    Optional[str] id
+    Optional[str] arn
+    Optional[ChannelContractStatus] status
+    Optional[str] cancellationReason
+
+@derive(Json)
+struct CancelChannelContractRequest:
+    str catalog
+    str identifier
+    Optional[str] reason
+    Optional[str] clientToken
+
+@derive(Json)
+struct CancelChannelContractResponse:
+    Optional[CancelChannelContractDetail] channelContractDetail
+
+@derive(Json)
 struct CancelChannelHandshakeDetail:
     Optional[str] id
     Optional[str] arn
@@ -174,6 +241,53 @@ struct CancelChannelHandshakeRequest:
 @derive(Json)
 struct CancelChannelHandshakeResponse:
     Optional[CancelChannelHandshakeDetail] channelHandshakeDetail
+
+# no @derive(Json): member(s) details: ChannelContractDetails not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ChannelContractDetail:
+    str id
+    str arn
+    str catalog
+    str contractType
+    ChannelContractStatus status
+    DateTime createdAt
+    DateTime updatedAt
+    Optional[DateTime] respondedAt
+    Optional[str] cancellationReason
+    ChannelContractDetails details
+
+# no @derive(Json): member(s) managedServicesAttestationDetails: ManagedServicesAttestationDetails not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ChannelContractDetails:
+    Optional[ManagedServicesAttestationDetails] managedServicesAttestationDetails
+
+# no @derive(Json): member(s) managedServicesAttestationPayload: ManagedServicesAttestationPayload not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ChannelContractPayload:
+    Optional[ManagedServicesAttestationPayload] managedServicesAttestationPayload
+
+# no @derive(Json): member(s) details: ChannelContractSummaryDetails not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ChannelContractSummary:
+    str id
+    str arn
+    str catalog
+    str contractType
+    ChannelContractStatus status
+    DateTime createdAt
+    DateTime updatedAt
+    Optional[DateTime] respondedAt
+    ChannelContractSummaryDetails details
+
+# no @derive(Json): member(s) managedServicesAttestationDetails: ManagedServicesAttestationSummaryDetails not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ChannelContractSummaryDetails:
+    Optional[ManagedServicesAttestationSummaryDetails] managedServicesAttestationDetails
 
 @derive(Json)
 struct ChannelHandshakePayload:
@@ -203,6 +317,25 @@ struct ConflictException:
     str message
     str resourceId
     str resourceType
+
+@derive(Json)
+struct CreateChannelContractDetail:
+    Optional[str] id
+    Optional[str] arn
+
+# no @derive(Json): member(s) payload: ChannelContractPayload, tags: list[Tag] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateChannelContractRequest:
+    str contractType
+    str catalog
+    ChannelContractPayload payload
+    Optional[str] clientToken
+    Optional[list[Tag]] tags
+
+@derive(Json)
+struct CreateChannelContractResponse:
+    Optional[CreateChannelContractDetail] channelContractDetail
 
 @derive(Json)
 struct CreateChannelHandshakeDetail:
@@ -239,6 +372,7 @@ struct CreateProgramManagementAccountRequest:
     str accountId
     Optional[str] clientToken
     Optional[list[Tag]] tags
+    Optional[ProgramManagementAccountType] type
 
 @derive(Json)
 struct CreateProgramManagementAccountResponse:
@@ -256,13 +390,15 @@ struct CreateRelationshipRequest:
     str catalog
     AssociationType associationType
     str programManagementAccountIdentifier
-    str associatedAccountId
+    Optional[str] associatedAccountId
     str displayName
     Optional[ResaleAccountModel] resaleAccountModel
     Sector sector
     Optional[str] clientToken
     Optional[list[Tag]] tags
     Optional[SupportPlan] requestedSupportPlan
+    Optional[AccountScope] accountScope
+    Optional[DateTime] startDate
 
 @derive(Json)
 struct CreateRelationshipResponse:
@@ -292,6 +428,17 @@ struct DeleteRelationshipResponse:
     Optional[str] reserved
 
 @derive(Json)
+struct GetChannelContractRequest:
+    str catalog
+    str identifier
+
+# no @derive(Json): member(s) channelContractDetail: ChannelContractDetail not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetChannelContractResponse:
+    Optional[ChannelContractDetail] channelContractDetail
+
+@derive(Json)
 struct GetRelationshipRequest:
     str catalog
     str programManagementAccountIdentifier
@@ -310,6 +457,35 @@ struct HandshakeDetail:
 @derive(Json)
 struct InternalServerException:
     str message
+
+# no @derive(Json): member(s) statuses: list[ChannelContractStatus], contractTypeFilters: ListChannelContractsTypeFilters not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListChannelContractsRequest:
+    str catalog
+    str contractType
+    Optional[list[ChannelContractStatus]] statuses
+    Optional[ListChannelContractsTypeFilters] contractTypeFilters
+    Optional[ListChannelContractsTypeSort] contractTypeSort
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) items: list[ChannelContractSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListChannelContractsResponse:
+    list[ChannelContractSummary] items
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) managedServicesAttestationTypeFilters: ManagedServicesAttestationTypeFilters not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListChannelContractsTypeFilters:
+    Optional[ManagedServicesAttestationTypeFilters] managedServicesAttestationTypeFilters
+
+@derive(Json)
+struct ListChannelContractsTypeSort:
+    Optional[ManagedServicesAttestationTypeSort] managedServicesAttestationTypeSort
 
 # no @derive(Json): member(s) statuses: list[HandshakeStatus], associatedResourceIdentifiers: list[str], handshakeTypeFilters: ListChannelHandshakesTypeFilters not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -358,6 +534,7 @@ struct ListProgramManagementAccountsRequest:
     Optional[list[ProgramManagementAccountStatus]] statuses
     Optional[ListProgramManagementAccountsSortBase] sort
     Optional[str] nextToken
+    Optional[ProgramManagementAccountType] type
 
 # no @derive(Json): member(s) items: list[ProgramManagementAccountSummary] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -406,6 +583,57 @@ struct ListTagsForResourceRequest:
 struct ListTagsForResourceResponse:
     Optional[list[Tag]] tags
 
+# no @derive(Json): member(s) memberAccountIds: list[str], supportedServices: list[ManagedServicesSupportedService] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ManagedServicesAttestationDetails:
+    str legalEntityName
+    str relationshipIdentifier
+    str programManagementAccountIdentifier
+    Optional[list[str]] memberAccountIds
+    DateTime endDate
+    list[ManagedServicesSupportedService] supportedServices
+    str signatoryName
+    str signatoryEmail
+    Optional[Address] legalEntityAddress
+
+# no @derive(Json): member(s) memberAccountIds: list[str], supportedServices: list[ManagedServicesSupportedService] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ManagedServicesAttestationPayload:
+    str legalEntityName
+    str relationshipIdentifier
+    str programManagementAccountIdentifier
+    Optional[list[str]] memberAccountIds
+    DateTime endDate
+    list[ManagedServicesSupportedService] supportedServices
+    Address legalEntityAddress
+    str signatoryName
+    str signatoryEmail
+
+# no @derive(Json): member(s) memberAccountIds: list[str], supportedServices: list[ManagedServicesSupportedService] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ManagedServicesAttestationSummaryDetails:
+    str legalEntityName
+    str relationshipIdentifier
+    str programManagementAccountIdentifier
+    Optional[list[str]] memberAccountIds
+    DateTime endDate
+    list[ManagedServicesSupportedService] supportedServices
+
+# no @derive(Json): member(s) relationshipIdentifiers: list[str], legalEntityNames: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ManagedServicesAttestationTypeFilters:
+    Optional[list[str]] relationshipIdentifiers
+    Optional[list[str]] legalEntityNames
+
+@derive(Json)
+struct ManagedServicesAttestationTypeSort:
+    SortOrder sortOrder
+    str sortBy
+
 @derive(Json)
 struct PartnerLedSupport:
     Coverage coverage
@@ -432,6 +660,7 @@ struct ProgramManagementAccountSummary:
     @json(timestamp="iso8601")
     Optional[DateTime] startDate
     Optional[ProgramManagementAccountStatus] status
+    Optional[ProgramManagementAccountType] type
 
 # no @derive(Json): member(s) programs: list[Program] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -471,12 +700,16 @@ struct RelationshipDetail:
     Optional[str] displayName
     Optional[ResaleAccountModel] resaleAccountModel
     Optional[Sector] sector
+    Optional[AccountScope] accountScope
+    Optional[str] channelContractId
     @json(timestamp="iso8601")
     Optional[DateTime] createdAt
     @json(timestamp="iso8601")
     Optional[DateTime] updatedAt
     @json(timestamp="iso8601")
     Optional[DateTime] startDate
+    @json(timestamp="iso8601")
+    Optional[DateTime] endDate
 
 @derive(Json)
 struct RelationshipSummary:
@@ -766,8 +999,37 @@ def partnercentral_channel_json_arr(list[str] parts) -> str:
         i = i + 1
     return "[" + body + "]"
 
+# A timestamp as an ISO-8601 JSON string (`@json(timestamp="iso8601")`).
+def partnercentral_channel_json_ts_iso(DateTime dt) -> str:
+    return "\"" + datetime.strftime(dt, "%Y-%m-%dT%H:%M:%SZ") + "\""
+
 # Explicit JSON serializers for input shapes with collection/nested members
 # (the @derive(Json) collection follow-up, zaplang-io/zap#424).
+
+# Serialize ChannelContractPayload to a compact JSON object (declaration order).
+def channel_contract_payload_to_json(ChannelContractPayload v) -> str:
+    list[str] parts = []
+    if v.managedServicesAttestationPayload.is_some():
+        auto u0 = v.managedServicesAttestationPayload.unwrap()
+        parts.append("\"managedServicesAttestationPayload\":" + managed_services_attestation_payload_to_json(u0))
+    return partnercentral_channel_json_obj(parts)
+
+# Serialize CreateChannelContractRequest to a compact JSON object (declaration order).
+def create_channel_contract_request_to_json(CreateChannelContractRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"contractType\":" + partnercentral_channel_json_str(v.contractType))
+    parts.append("\"catalog\":" + partnercentral_channel_json_str(v.catalog))
+    parts.append("\"payload\":" + channel_contract_payload_to_json(v.payload))
+    if v.clientToken.is_some():
+        auto u0 = v.clientToken.unwrap()
+        parts.append("\"clientToken\":" + partnercentral_channel_json_str(u0))
+    if v.tags.is_some():
+        auto u1 = v.tags.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(x2.to_json())
+        parts.append("\"tags\":" + partnercentral_channel_json_arr(e2))
+    return partnercentral_channel_json_obj(parts)
 
 # Serialize CreateChannelHandshakeRequest to a compact JSON object (declaration order).
 def create_channel_handshake_request_to_json(CreateChannelHandshakeRequest v) -> str:
@@ -805,6 +1067,9 @@ def create_program_management_account_request_to_json(CreateProgramManagementAcc
         for x2 in u1:
             e2.append(x2.to_json())
         parts.append("\"tags\":" + partnercentral_channel_json_arr(e2))
+    if v.type.is_some():
+        auto u3 = v.type.unwrap()
+        parts.append("\"type\":" + u3.to_json())
     return partnercentral_channel_json_obj(parts)
 
 # Serialize CreateRelationshipRequest to a compact JSON object (declaration order).
@@ -813,24 +1078,65 @@ def create_relationship_request_to_json(CreateRelationshipRequest v) -> str:
     parts.append("\"catalog\":" + partnercentral_channel_json_str(v.catalog))
     parts.append("\"associationType\":" + v.associationType.to_json())
     parts.append("\"programManagementAccountIdentifier\":" + partnercentral_channel_json_str(v.programManagementAccountIdentifier))
-    parts.append("\"associatedAccountId\":" + partnercentral_channel_json_str(v.associatedAccountId))
+    if v.associatedAccountId.is_some():
+        auto u0 = v.associatedAccountId.unwrap()
+        parts.append("\"associatedAccountId\":" + partnercentral_channel_json_str(u0))
     parts.append("\"displayName\":" + partnercentral_channel_json_str(v.displayName))
     if v.resaleAccountModel.is_some():
-        auto u0 = v.resaleAccountModel.unwrap()
-        parts.append("\"resaleAccountModel\":" + u0.to_json())
+        auto u1 = v.resaleAccountModel.unwrap()
+        parts.append("\"resaleAccountModel\":" + u1.to_json())
     parts.append("\"sector\":" + v.sector.to_json())
     if v.clientToken.is_some():
-        auto u1 = v.clientToken.unwrap()
-        parts.append("\"clientToken\":" + partnercentral_channel_json_str(u1))
+        auto u2 = v.clientToken.unwrap()
+        parts.append("\"clientToken\":" + partnercentral_channel_json_str(u2))
     if v.tags.is_some():
-        auto u2 = v.tags.unwrap()
-        list[str] e3 = []
-        for x3 in u2:
-            e3.append(x3.to_json())
-        parts.append("\"tags\":" + partnercentral_channel_json_arr(e3))
+        auto u3 = v.tags.unwrap()
+        list[str] e4 = []
+        for x4 in u3:
+            e4.append(x4.to_json())
+        parts.append("\"tags\":" + partnercentral_channel_json_arr(e4))
     if v.requestedSupportPlan.is_some():
-        auto u4 = v.requestedSupportPlan.unwrap()
-        parts.append("\"requestedSupportPlan\":" + u4.to_json())
+        auto u5 = v.requestedSupportPlan.unwrap()
+        parts.append("\"requestedSupportPlan\":" + u5.to_json())
+    if v.accountScope.is_some():
+        auto u6 = v.accountScope.unwrap()
+        parts.append("\"accountScope\":" + u6.to_json())
+    if v.startDate.is_some():
+        auto u7 = v.startDate.unwrap()
+        parts.append("\"startDate\":" + partnercentral_channel_json_ts_iso(u7))
+    return partnercentral_channel_json_obj(parts)
+
+# Serialize ListChannelContractsRequest to a compact JSON object (declaration order).
+def list_channel_contracts_request_to_json(ListChannelContractsRequest v) -> str:
+    list[str] parts = []
+    parts.append("\"catalog\":" + partnercentral_channel_json_str(v.catalog))
+    parts.append("\"contractType\":" + partnercentral_channel_json_str(v.contractType))
+    if v.statuses.is_some():
+        auto u0 = v.statuses.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"statuses\":" + partnercentral_channel_json_arr(e1))
+    if v.contractTypeFilters.is_some():
+        auto u2 = v.contractTypeFilters.unwrap()
+        parts.append("\"contractTypeFilters\":" + list_channel_contracts_type_filters_to_json(u2))
+    if v.contractTypeSort.is_some():
+        auto u3 = v.contractTypeSort.unwrap()
+        parts.append("\"contractTypeSort\":" + u3.to_json())
+    if v.maxResults.is_some():
+        auto u4 = v.maxResults.unwrap()
+        parts.append("\"maxResults\":" + str(u4))
+    if v.nextToken.is_some():
+        auto u5 = v.nextToken.unwrap()
+        parts.append("\"nextToken\":" + partnercentral_channel_json_str(u5))
+    return partnercentral_channel_json_obj(parts)
+
+# Serialize ListChannelContractsTypeFilters to a compact JSON object (declaration order).
+def list_channel_contracts_type_filters_to_json(ListChannelContractsTypeFilters v) -> str:
+    list[str] parts = []
+    if v.managedServicesAttestationTypeFilters.is_some():
+        auto u0 = v.managedServicesAttestationTypeFilters.unwrap()
+        parts.append("\"managedServicesAttestationTypeFilters\":" + managed_services_attestation_type_filters_to_json(u0))
     return partnercentral_channel_json_obj(parts)
 
 # Serialize ListChannelHandshakesRequest to a compact JSON object (declaration order).
@@ -916,6 +1222,9 @@ def list_program_management_accounts_request_to_json(ListProgramManagementAccoun
     if v.nextToken.is_some():
         auto u10 = v.nextToken.unwrap()
         parts.append("\"nextToken\":" + partnercentral_channel_json_str(u10))
+    if v.type.is_some():
+        auto u11 = v.type.unwrap()
+        parts.append("\"type\":" + u11.to_json())
     return partnercentral_channel_json_obj(parts)
 
 # Serialize ListRelationshipsRequest to a compact JSON object (declaration order).
@@ -955,6 +1264,45 @@ def list_relationships_request_to_json(ListRelationshipsRequest v) -> str:
     if v.nextToken.is_some():
         auto u10 = v.nextToken.unwrap()
         parts.append("\"nextToken\":" + partnercentral_channel_json_str(u10))
+    return partnercentral_channel_json_obj(parts)
+
+# Serialize ManagedServicesAttestationPayload to a compact JSON object (declaration order).
+def managed_services_attestation_payload_to_json(ManagedServicesAttestationPayload v) -> str:
+    list[str] parts = []
+    parts.append("\"legalEntityName\":" + partnercentral_channel_json_str(v.legalEntityName))
+    parts.append("\"relationshipIdentifier\":" + partnercentral_channel_json_str(v.relationshipIdentifier))
+    parts.append("\"programManagementAccountIdentifier\":" + partnercentral_channel_json_str(v.programManagementAccountIdentifier))
+    if v.memberAccountIds.is_some():
+        auto u0 = v.memberAccountIds.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(partnercentral_channel_json_str(x1))
+        parts.append("\"memberAccountIds\":" + partnercentral_channel_json_arr(e1))
+    parts.append("\"endDate\":" + partnercentral_channel_json_ts_iso(v.endDate))
+    list[str] e2 = []
+    for x2 in v.supportedServices:
+        e2.append(x2.to_json())
+    parts.append("\"supportedServices\":" + partnercentral_channel_json_arr(e2))
+    parts.append("\"legalEntityAddress\":" + v.legalEntityAddress.to_json())
+    parts.append("\"signatoryName\":" + partnercentral_channel_json_str(v.signatoryName))
+    parts.append("\"signatoryEmail\":" + partnercentral_channel_json_str(v.signatoryEmail))
+    return partnercentral_channel_json_obj(parts)
+
+# Serialize ManagedServicesAttestationTypeFilters to a compact JSON object (declaration order).
+def managed_services_attestation_type_filters_to_json(ManagedServicesAttestationTypeFilters v) -> str:
+    list[str] parts = []
+    if v.relationshipIdentifiers.is_some():
+        auto u0 = v.relationshipIdentifiers.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(partnercentral_channel_json_str(x1))
+        parts.append("\"relationshipIdentifiers\":" + partnercentral_channel_json_arr(e1))
+    if v.legalEntityNames.is_some():
+        auto u2 = v.legalEntityNames.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(partnercentral_channel_json_str(x3))
+        parts.append("\"legalEntityNames\":" + partnercentral_channel_json_arr(e3))
     return partnercentral_channel_json_obj(parts)
 
 # Serialize ProgramManagementAccountTypeFilters to a compact JSON object (declaration order).
@@ -1021,11 +1369,23 @@ struct PartnerCentral_ChannelClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(partnercentral_channel_protocol(), self.creds, self.region, "AcceptChannelHandshake", body)
 
+    # CancelChannelContract
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def cancel_channel_contract(self, CancelChannelContractRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(partnercentral_channel_protocol(), self.creds, self.region, "CancelChannelContract", body)
+
     # CancelChannelHandshake
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def cancel_channel_handshake(self, CancelChannelHandshakeRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(partnercentral_channel_protocol(), self.creds, self.region, "CancelChannelHandshake", body)
+
+    # CreateChannelContract
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_channel_contract(self, CreateChannelContractRequest input) -> str:
+        auto body = create_channel_contract_request_to_json(input)
+        return awsjson.awsjson_request_now(partnercentral_channel_protocol(), self.creds, self.region, "CreateChannelContract", body)
 
     # CreateChannelHandshake
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
@@ -1057,11 +1417,23 @@ struct PartnerCentral_ChannelClient:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(partnercentral_channel_protocol(), self.creds, self.region, "DeleteRelationship", body)
 
+    # GetChannelContract
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_channel_contract(self, GetChannelContractRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(partnercentral_channel_protocol(), self.creds, self.region, "GetChannelContract", body)
+
     # GetRelationship
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def get_relationship(self, GetRelationshipRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(partnercentral_channel_protocol(), self.creds, self.region, "GetRelationship", body)
+
+    # ListChannelContracts
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_channel_contracts(self, ListChannelContractsRequest input) -> str:
+        auto body = list_channel_contracts_request_to_json(input)
+        return awsjson.awsjson_request_now(partnercentral_channel_protocol(), self.creds, self.region, "ListChannelContracts", body)
 
     # ListChannelHandshakes
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
@@ -1116,6 +1488,20 @@ struct PartnerCentral_ChannelClient:
     def update_relationship(self, UpdateRelationshipRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(partnercentral_channel_protocol(), self.creds, self.region, "UpdateRelationship", body)
+
+    # Paginator for ListChannelContracts — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until the output token is absent (result key: items).
+    def paginate_list_channel_contracts(self, ListChannelContractsRequest input):
+        auto host = endpoints.regional_host(partnercentral_channel_protocol().service, self.region)
+        while True:
+            auto body = list_channel_contracts_request_to_json(input)
+            auto raw = awsjson.awsjson_request_now(partnercentral_channel_protocol(), self.creds, self.region, "ListChannelContracts", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
 
     # Paginator for ListChannelHandshakes — yields each Response page, threading the
     # nextToken -> nextToken continuation token until the output token is absent (result key: items).

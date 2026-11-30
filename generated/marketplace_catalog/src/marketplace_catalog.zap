@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 15 operations — 15 with a generated method,
+# Coverage (rest-json): 16 operations — 16 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   179 structs (91 @derive(Json)), 31 enums, 8 error variants.
+#   204 structs (101 @derive(Json)), 38 enums, 8 error variants.
 #   4 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -98,6 +98,13 @@ enum ContainerProductVisibilityString:
 
 @derive(Json)
 @json(open)
+enum ContentRecommendationStatus:
+    GENERATED
+    INSUFFICIENT_CONTEXT
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ControlAssessmentResult:
     PASS
     FAIL
@@ -156,6 +163,22 @@ enum Intent:
 
 @derive(Json)
 @json(open)
+enum ListingFindingStatus:
+    PASS
+    FAIL
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ListingQualityTier:
+    NEEDS_IMPROVEMENT
+    BASIC
+    STRONG
+    EXCELLENT
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum MachineLearningProductSortBy:
     EntityId
     LastModifiedDate
@@ -204,6 +227,7 @@ enum OfferSortBy:
     Name
     ProductId
     ResaleAuthorizationId
+    SubsidiaryAuthorizationId
     ReleaseDate
     AvailabilityEndDate
     BuyerAccounts
@@ -237,6 +261,30 @@ enum OfferTargetingString:
 enum OwnershipType:
     SELF
     SHARED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RecommendationSeverity:
+    BLOCKING
+    ADVISORY
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RecommendedFeatureId:
+    REQUEST_PRIVATE_OFFER
+    REQUEST_A_DEMO
+    PROMOTIONAL_MEDIA
+    FREE_TRIAL
+    QUICK_LAUNCH
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum RecommendedFeatureStatus:
+    PASS
+    FAIL
     Unknown(str value)
 
 @derive(Json)
@@ -329,6 +377,13 @@ enum ValidationExceptionReason:
     Other
     Unknown(str value)
 
+@derive(Json)
+@json(open)
+enum VerificationSource:
+    AWS_VERIFIED
+    SELF_ATTESTED
+    Unknown(str value)
+
 # --- shapes ----------------------------------------------------------------
 
 @derive(Json)
@@ -342,6 +397,19 @@ struct AMISecuritySummary:
 @derive(Json)
 struct AccessDeniedException:
     Optional[str] Message
+
+@derive(Json)
+struct AdditionalResource:
+    str Type
+    str Text
+    str Url
+
+# no @derive(Json): member(s) Value: list[AdditionalResource] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AdditionalResourcesAlternative:
+    list[AdditionalResource] Value
+    str Rationale
 
 # no @derive(Json): member(s) ValueList: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -401,10 +469,13 @@ struct AssessmentSummary:
     Optional[str] CreatedAt
     Optional[str] ExpiresAt
 
-@derive(Json)
+# no @derive(Json): member(s) EntityIds: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
 struct AssessmentTargetFilter:
     Optional[str] EntityId
     Optional[str] ChangeSetId
+    Optional[list[str]] EntityIds
 
 @derive(Json)
 struct AssessmentTargetSummary:
@@ -438,6 +509,13 @@ struct CancelChangeSetRequest:
 struct CancelChangeSetResponse:
     Optional[str] ChangeSetId
     Optional[str] ChangeSetArn
+
+# no @derive(Json): member(s) Value: list[ListingCaseStudy] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CaseStudiesAlternative:
+    list[ListingCaseStudy] Value
+    str Rationale
 
 # no @derive(Json): member(s) EntityTags: list[Tag] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -529,13 +607,34 @@ struct ContainerSecurityFilters:
 struct ContainerSecuritySummary:
     Optional[str] DeliveryOptionId
 
-# no @derive(Json): member(s) Errors: list[ControlError] not derivable (list/map collections);
+# no @derive(Json): member(s) Text: list[TextAlternative], TextList: list[TextListAlternative], AdditionalResources: list[AdditionalResourcesAlternative], UseCases: list[UseCasesAlternative], CaseStudies: list[CaseStudiesAlternative] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ContentAlternatives:
+    Optional[list[TextAlternative]] Text
+    Optional[list[TextListAlternative]] TextList
+    Optional[list[AdditionalResourcesAlternative]] AdditionalResources
+    Optional[list[UseCasesAlternative]] UseCases
+    Optional[list[CaseStudiesAlternative]] CaseStudies
+
+# no @derive(Json): member(s) Alternatives: ContentAlternatives, FollowUpQuestions: list[FollowUpQuestion], Findings: list[ListingFinding] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ContentRecommendation:
+    ContentRecommendationStatus Status
+    ContentAlternatives Alternatives
+    list[FollowUpQuestion] FollowUpQuestions
+    list[ListingFinding] Findings
+
+# no @derive(Json): member(s) Errors: list[ControlError], ControlSummary: ControlSummary not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ControlAssessment:
     Optional[str] ControlId
     Optional[ControlAssessmentResult] ControlAssessmentResult
+    Optional[VerificationSource] VerificationSource
     Optional[list[ControlError]] Errors
+    Optional[ControlSummary] ControlSummary
 
 # no @derive(Json): member(s) Scope: list[ErrorScope] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -544,6 +643,17 @@ struct ControlError:
     Optional[str] Code
     Optional[str] Message
     Optional[list[ErrorScope]] Scope
+
+@derive(Json)
+struct ControlInput:
+    str ControlId
+    Optional[JsonDocumentType] Input
+
+# no @derive(Json): member(s) ListingRecommendations: ListingRecommendations not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ControlSummary:
+    Optional[ListingRecommendations] ListingRecommendations
 
 # no @derive(Json): member(s) ValueList: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -774,12 +884,31 @@ struct ExpressPrivateOfferConfigurationSummary:
     Optional[str] ProductId
     Optional[ExpressPrivateOfferConfigurationStateString] State
 
+@derive(Json)
+struct FeatureRecommendation:
+    RecommendedFeatureId FeatureId
+    str Action
+    str Rationale
+    RecommendationSeverity Severity
+    RecommendedFeatureStatus Status
+
+# no @derive(Json): member(s) Recommendations: list[FeatureRecommendation] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct FeatureRecommendations:
+    list[FeatureRecommendation] Recommendations
+
 # no @derive(Json): member(s) ValueList: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct Filter:
     Optional[str] Name
     Optional[list[str]] ValueList
+
+@derive(Json)
+struct FollowUpQuestion:
+    str Question
+    str Justification
 
 @derive(Json)
 struct FrameworkFilters:
@@ -790,6 +919,8 @@ struct FrameworkFilters:
 struct FrameworkSummary:
     Optional[AMISecuritySummary] AMISecuritySummary
     Optional[ContainerSecuritySummary] ContainerSecuritySummary
+    Optional[ListingQualitySummary] ListingQualitySummary
+    Optional[ListingRecommendationsSummary] ListingRecommendationsSummary
 
 # rest-json request for GetResourcePolicyRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -874,6 +1005,47 @@ struct ListTagsForResourceResponse:
     Optional[str] ResourceArn
     Optional[list[Tag]] Tags
 
+@derive(Json)
+struct ListingCaseStudy:
+    str Id
+    str Title
+    str Rationale
+
+@derive(Json)
+struct ListingFinding:
+    str Action
+    str Description
+    RecommendationSeverity Severity
+    ListingFindingStatus Status
+
+@derive(Json)
+struct ListingQualitySummary:
+    ListingQualityTier Tier
+    Optional[str] EntityRevision
+
+# no @derive(Json): member(s) ProductContentRecommendations: ProductContentRecommendations, SolutionContentRecommendations: SolutionContentRecommendations, FeatureRecommendations: FeatureRecommendations not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListingRecommendations:
+    Optional[ProductContentRecommendations] ProductContentRecommendations
+    Optional[SolutionContentRecommendations] SolutionContentRecommendations
+    Optional[FeatureRecommendations] FeatureRecommendations
+
+@derive(Json)
+struct ListingRecommendationsSummary:
+    ListingQualityTier Tier
+    Optional[str] EntityRevision
+
+@derive(Json)
+struct ListingUseCase:
+    str Id
+    int64 Rank
+    str Name
+    str Group
+    str Subgroup
+    Optional[str] UseCaseDetails
+    str Rationale
+
 # no @derive(Json): member(s) ValueList: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -946,7 +1118,7 @@ struct OfferCreatedBySourceFilter:
 struct OfferEntityIdFilter:
     Optional[list[str]] ValueList
 
-# no @derive(Json): member(s) EntityId: OfferEntityIdFilter, Name: OfferNameFilter, ProductId: OfferProductIdFilter, ResaleAuthorizationId: OfferResaleAuthorizationIdFilter, State: OfferStateFilter, Targeting: OfferTargetingFilter, OfferSetId: OfferSetIdFilter, TargetAgreementId: OfferTargetAgreementIdFilter, TargetAgreementIntent: OfferTargetAgreementIntentFilter, CreatedBySource: OfferCreatedBySourceFilter not derivable (list/map collections);
+# no @derive(Json): member(s) EntityId: OfferEntityIdFilter, Name: OfferNameFilter, ProductId: OfferProductIdFilter, ResaleAuthorizationId: OfferResaleAuthorizationIdFilter, SubsidiaryAuthorizationId: OfferSubsidiaryAuthorizationIdFilter, State: OfferStateFilter, Targeting: OfferTargetingFilter, OfferSetId: OfferSetIdFilter, TargetAgreementId: OfferTargetAgreementIdFilter, TargetAgreementIntent: OfferTargetAgreementIntentFilter, CreatedBySource: OfferCreatedBySourceFilter not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct OfferFilters:
@@ -954,6 +1126,7 @@ struct OfferFilters:
     Optional[OfferNameFilter] Name
     Optional[OfferProductIdFilter] ProductId
     Optional[OfferResaleAuthorizationIdFilter] ResaleAuthorizationId
+    Optional[OfferSubsidiaryAuthorizationIdFilter] SubsidiaryAuthorizationId
     Optional[OfferReleaseDateFilter] ReleaseDate
     Optional[OfferAvailabilityEndDateFilter] AvailabilityEndDate
     Optional[OfferBuyerAccountsFilter] BuyerAccounts
@@ -1094,6 +1267,12 @@ struct OfferSort:
 struct OfferStateFilter:
     Optional[list[OfferStateString]] ValueList
 
+# no @derive(Json): member(s) ValueList: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct OfferSubsidiaryAuthorizationIdFilter:
+    Optional[list[str]] ValueList
+
 # no @derive(Json): member(s) BuyerAccounts: list[str], Targeting: list[OfferTargetingString] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -1101,6 +1280,7 @@ struct OfferSummary:
     Optional[str] Name
     Optional[str] ProductId
     Optional[str] ResaleAuthorizationId
+    Optional[str] SubsidiaryAuthorizationId
     Optional[str] ReleaseDate
     Optional[str] AvailabilityEndDate
     Optional[list[str]] BuyerAccounts
@@ -1129,6 +1309,20 @@ struct OfferTargetAgreementIntentFilter:
 struct OfferTargetingFilter:
     Optional[list[OfferTargetingString]] ValueList
 
+# no @derive(Json): member(s) ProductTitle: ContentRecommendation, ShortDescription: ContentRecommendation, LongDescription: ContentRecommendation, SupportDescription: ContentRecommendation, Highlights: ContentRecommendation, SearchKeywords: ContentRecommendation, Categories: ContentRecommendation, AdditionalResources: ContentRecommendation, Citations: list[RecommendationCitation] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ProductContentRecommendations:
+    Optional[ContentRecommendation] ProductTitle
+    Optional[ContentRecommendation] ShortDescription
+    Optional[ContentRecommendation] LongDescription
+    Optional[ContentRecommendation] SupportDescription
+    Optional[ContentRecommendation] Highlights
+    Optional[ContentRecommendation] SearchKeywords
+    Optional[ContentRecommendation] Categories
+    Optional[ContentRecommendation] AdditionalResources
+    list[RecommendationCitation] Citations
+
 # rest-json request for PutResourcePolicyRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct PutResourcePolicyRequest:
@@ -1139,6 +1333,10 @@ struct PutResourcePolicyRequest:
 struct PutResourcePolicyResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
+
+@derive(Json)
+struct RecommendationCitation:
+    str Url
 
 # no @derive(Json): member(s) ValueList: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1364,10 +1562,37 @@ struct SaaSProductVisibilityFilter:
 struct ServiceQuotaExceededException:
     Optional[str] Message
 
+# no @derive(Json): member(s) Title: ContentRecommendation, ShortDescription: ContentRecommendation, LongDescription: ContentRecommendation, IntegrationDetails: ContentRecommendation, AdditionalResources: ContentRecommendation, UseCases: ContentRecommendation, CaseStudies: ContentRecommendation, Citations: list[RecommendationCitation] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SolutionContentRecommendations:
+    Optional[ContentRecommendation] Title
+    Optional[ContentRecommendation] ShortDescription
+    Optional[ContentRecommendation] LongDescription
+    Optional[ContentRecommendation] IntegrationDetails
+    Optional[ContentRecommendation] AdditionalResources
+    Optional[ContentRecommendation] UseCases
+    Optional[ContentRecommendation] CaseStudies
+    list[RecommendationCitation] Citations
+
 @derive(Json)
 struct Sort:
     Optional[str] SortBy
     Optional[SortOrder] SortOrder
+
+# rest-json request for StartAssessmentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StartAssessmentRequest:
+    str Catalog
+    Optional[str] ClientToken
+    str FrameworkId
+    str EntityId
+    Optional[list[ControlInput]] Controls
+    Optional[dict[str, str]] Tags
+
+@derive(Json)
+struct StartAssessmentResponse:
+    Optional[str] AssessmentId
 
 # rest-json request for StartChangeSetRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1484,6 +1709,18 @@ struct TagResourceResponse:
     Optional[str] reserved
 
 @derive(Json)
+struct TextAlternative:
+    str Value
+    str Rationale
+
+# no @derive(Json): member(s) Value: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct TextListAlternative:
+    list[str] Value
+    str Rationale
+
+@derive(Json)
 struct ThrottlingException:
     Optional[str] Message
 
@@ -1497,6 +1734,13 @@ struct UntagResourceRequest:
 struct UntagResourceResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
+
+# no @derive(Json): member(s) Value: list[ListingUseCase] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UseCasesAlternative:
+    list[ListingUseCase] Value
+    str Rationale
 
 # no @derive(Json): member(s) ValidationExceptionFieldList: list[ValidationExceptionField] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1600,16 +1844,6 @@ struct DescribeAssessmentDocument:
     Optional[str] NextToken
 
 @derive(Json)
-struct ListAssessmentsDocument:
-    # document members of ListAssessments
-    str Catalog
-    Optional[str] FrameworkId
-    Optional[AssessmentTargetFilter] AssessmentTargetFilter
-    Optional[FrameworkFilters] FrameworkFilters
-    Optional[int64] MaxResults
-    Optional[str] NextToken
-
-@derive(Json)
 struct ListTagsForResourceDocument:
     # document members of ListTagsForResource
     str ResourceArn
@@ -1701,6 +1935,23 @@ def ami_product_visibility_filter_to_json(AmiProductVisibilityFilter v) -> str:
         for x1 in u0:
             e1.append(x1.to_json())
         parts.append("\"ValueList\":" + catalog_marketplace_json_arr(e1))
+    return catalog_marketplace_json_obj(parts)
+
+# Serialize AssessmentTargetFilter to a compact JSON object (declaration order).
+def assessment_target_filter_to_json(AssessmentTargetFilter v) -> str:
+    list[str] parts = []
+    if v.EntityId.is_some():
+        auto u0 = v.EntityId.unwrap()
+        parts.append("\"EntityId\":" + catalog_marketplace_json_str(u0))
+    if v.ChangeSetId.is_some():
+        auto u1 = v.ChangeSetId.unwrap()
+        parts.append("\"ChangeSetId\":" + catalog_marketplace_json_str(u1))
+    if v.EntityIds.is_some():
+        auto u2 = v.EntityIds.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(catalog_marketplace_json_str(x3))
+        parts.append("\"EntityIds\":" + catalog_marketplace_json_arr(e3))
     return catalog_marketplace_json_obj(parts)
 
 # Serialize Change to a compact JSON object (declaration order).
@@ -2017,36 +2268,39 @@ def offer_filters_to_json(OfferFilters v) -> str:
     if v.ResaleAuthorizationId.is_some():
         auto u3 = v.ResaleAuthorizationId.unwrap()
         parts.append("\"ResaleAuthorizationId\":" + offer_resale_authorization_id_filter_to_json(u3))
+    if v.SubsidiaryAuthorizationId.is_some():
+        auto u4 = v.SubsidiaryAuthorizationId.unwrap()
+        parts.append("\"SubsidiaryAuthorizationId\":" + offer_subsidiary_authorization_id_filter_to_json(u4))
     if v.ReleaseDate.is_some():
-        auto u4 = v.ReleaseDate.unwrap()
-        parts.append("\"ReleaseDate\":" + u4.to_json())
+        auto u5 = v.ReleaseDate.unwrap()
+        parts.append("\"ReleaseDate\":" + u5.to_json())
     if v.AvailabilityEndDate.is_some():
-        auto u5 = v.AvailabilityEndDate.unwrap()
-        parts.append("\"AvailabilityEndDate\":" + u5.to_json())
+        auto u6 = v.AvailabilityEndDate.unwrap()
+        parts.append("\"AvailabilityEndDate\":" + u6.to_json())
     if v.BuyerAccounts.is_some():
-        auto u6 = v.BuyerAccounts.unwrap()
-        parts.append("\"BuyerAccounts\":" + u6.to_json())
+        auto u7 = v.BuyerAccounts.unwrap()
+        parts.append("\"BuyerAccounts\":" + u7.to_json())
     if v.State.is_some():
-        auto u7 = v.State.unwrap()
-        parts.append("\"State\":" + offer_state_filter_to_json(u7))
+        auto u8 = v.State.unwrap()
+        parts.append("\"State\":" + offer_state_filter_to_json(u8))
     if v.Targeting.is_some():
-        auto u8 = v.Targeting.unwrap()
-        parts.append("\"Targeting\":" + offer_targeting_filter_to_json(u8))
+        auto u9 = v.Targeting.unwrap()
+        parts.append("\"Targeting\":" + offer_targeting_filter_to_json(u9))
     if v.LastModifiedDate.is_some():
-        auto u9 = v.LastModifiedDate.unwrap()
-        parts.append("\"LastModifiedDate\":" + u9.to_json())
+        auto u10 = v.LastModifiedDate.unwrap()
+        parts.append("\"LastModifiedDate\":" + u10.to_json())
     if v.OfferSetId.is_some():
-        auto u10 = v.OfferSetId.unwrap()
-        parts.append("\"OfferSetId\":" + offer_set_id_filter_to_json(u10))
+        auto u11 = v.OfferSetId.unwrap()
+        parts.append("\"OfferSetId\":" + offer_set_id_filter_to_json(u11))
     if v.TargetAgreementId.is_some():
-        auto u11 = v.TargetAgreementId.unwrap()
-        parts.append("\"TargetAgreementId\":" + offer_target_agreement_id_filter_to_json(u11))
+        auto u12 = v.TargetAgreementId.unwrap()
+        parts.append("\"TargetAgreementId\":" + offer_target_agreement_id_filter_to_json(u12))
     if v.TargetAgreementIntent.is_some():
-        auto u12 = v.TargetAgreementIntent.unwrap()
-        parts.append("\"TargetAgreementIntent\":" + offer_target_agreement_intent_filter_to_json(u12))
+        auto u13 = v.TargetAgreementIntent.unwrap()
+        parts.append("\"TargetAgreementIntent\":" + offer_target_agreement_intent_filter_to_json(u13))
     if v.CreatedBySource.is_some():
-        auto u13 = v.CreatedBySource.unwrap()
-        parts.append("\"CreatedBySource\":" + offer_created_by_source_filter_to_json(u13))
+        auto u14 = v.CreatedBySource.unwrap()
+        parts.append("\"CreatedBySource\":" + offer_created_by_source_filter_to_json(u14))
     return catalog_marketplace_json_obj(parts)
 
 # Serialize OfferNameFilter to a compact JSON object (declaration order).
@@ -2185,6 +2439,17 @@ def offer_state_filter_to_json(OfferStateFilter v) -> str:
         list[str] e1 = []
         for x1 in u0:
             e1.append(x1.to_json())
+        parts.append("\"ValueList\":" + catalog_marketplace_json_arr(e1))
+    return catalog_marketplace_json_obj(parts)
+
+# Serialize OfferSubsidiaryAuthorizationIdFilter to a compact JSON object (declaration order).
+def offer_subsidiary_authorization_id_filter_to_json(OfferSubsidiaryAuthorizationIdFilter v) -> str:
+    list[str] parts = []
+    if v.ValueList.is_some():
+        auto u0 = v.ValueList.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(catalog_marketplace_json_str(x1))
         parts.append("\"ValueList\":" + catalog_marketplace_json_arr(e1))
     return catalog_marketplace_json_obj(parts)
 
@@ -2700,8 +2965,24 @@ struct Marketplace_CatalogClient:
     def list_assessments(self, ListAssessmentsRequest input) -> str:
         auto host = endpoints.regional_host(catalog_marketplace_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/ListAssessments", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto doc = ListAssessmentsDocument(Catalog=input.Catalog, FrameworkId=input.FrameworkId, AssessmentTargetFilter=input.AssessmentTargetFilter, FrameworkFilters=input.FrameworkFilters, MaxResults=input.MaxResults, NextToken=input.NextToken)
-        auto bp = restjson.rest_json_document(b, doc.to_json())
+        list[str] parts = []
+        parts.append("\"Catalog\":" + catalog_marketplace_json_str(input.Catalog))
+        if input.FrameworkId.is_some():
+            auto u0 = input.FrameworkId.unwrap()
+            parts.append("\"FrameworkId\":" + catalog_marketplace_json_str(u0))
+        if input.AssessmentTargetFilter.is_some():
+            auto u1 = input.AssessmentTargetFilter.unwrap()
+            parts.append("\"AssessmentTargetFilter\":" + assessment_target_filter_to_json(u1))
+        if input.FrameworkFilters.is_some():
+            auto u2 = input.FrameworkFilters.unwrap()
+            parts.append("\"FrameworkFilters\":" + u2.to_json())
+        if input.MaxResults.is_some():
+            auto u3 = input.MaxResults.unwrap()
+            parts.append("\"MaxResults\":" + str(u3))
+        if input.NextToken.is_some():
+            auto u4 = input.NextToken.unwrap()
+            parts.append("\"NextToken\":" + catalog_marketplace_json_str(u4))
+        auto bp = restjson.rest_json_document(b, catalog_marketplace_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, catalog_marketplace_service(), self.region, host)
 
     # ListChangeSets  POST /ListChangeSets
@@ -2780,6 +3061,33 @@ struct Marketplace_CatalogClient:
         auto b = binding.HttpBinding(method="POST", path_template="/PutResourcePolicy", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = PutResourcePolicyDocument(ResourceArn=input.ResourceArn, Policy=input.Policy)
         auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, catalog_marketplace_service(), self.region, host)
+
+    # StartAssessment  POST /StartAssessment
+    # errors: AccessDeniedException, InternalServiceException, ResourceInUseException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def start_assessment(self, StartAssessmentRequest input) -> str:
+        auto host = endpoints.regional_host(catalog_marketplace_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/StartAssessment", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"Catalog\":" + catalog_marketplace_json_str(input.Catalog))
+        if input.ClientToken.is_some():
+            auto u0 = input.ClientToken.unwrap()
+            parts.append("\"ClientToken\":" + catalog_marketplace_json_str(u0))
+        parts.append("\"FrameworkId\":" + catalog_marketplace_json_str(input.FrameworkId))
+        parts.append("\"EntityId\":" + catalog_marketplace_json_str(input.EntityId))
+        if input.Controls.is_some():
+            auto u1 = input.Controls.unwrap()
+            list[str] e2 = []
+            for x2 in u1:
+                e2.append(x2.to_json())
+            parts.append("\"Controls\":" + catalog_marketplace_json_arr(e2))
+        if input.Tags.is_some():
+            auto u3 = input.Tags.unwrap()
+            list[str] m4 = []
+            for k4 in sorted(u3.keys()):
+                m4.append(catalog_marketplace_json_str(k4) + ":" + catalog_marketplace_json_str(u3[k4]))
+            parts.append("\"Tags\":" + catalog_marketplace_json_obj(m4))
+        auto bp = restjson.rest_json_document(b, catalog_marketplace_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, catalog_marketplace_service(), self.region, host)
 
     # StartChangeSet  POST /StartChangeSet

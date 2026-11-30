@@ -15,9 +15,9 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (query): 180 operations — 180 with a generated method,
+# Coverage (query): 181 operations — 181 with a generated method,
 #   0 skipped (a member type is not yet serializable (nesting/map)).
-#   373 structs (plain carriers), 28 enums, 38 error variants.
+#   377 structs (plain carriers), 28 enums, 38 error variants.
 #   0 paginators generated (34 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (4 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
@@ -408,6 +408,16 @@ struct ContextEntry:
     Optional[list[str]] ContextKeyValues
     Optional[str] ContextKeyType
 
+struct ContextProvider:
+    Optional[list[ContextProviderKeyDefinition]] KeyDefinitionList
+    str SubjectSourceKey
+    Optional[str] SubjectTypeValue
+    Optional[str] SubjectTypeSourceKey
+
+struct ContextProviderKeyDefinition:
+    str SourceKey
+    Optional[str] TargetKey
+
 struct CreateAccessKeyRequest:
     Optional[str] UserName
 
@@ -451,6 +461,7 @@ struct CreateLoginProfileRequest:
     Optional[str] UserName
     Optional[str] Password
     Optional[bool] PasswordResetRequired
+    Optional[int64] MaxSigninSessionDuration
 
 struct CreateLoginProfileResponse:
     LoginProfile LoginProfile
@@ -460,6 +471,8 @@ struct CreateOpenIDConnectProviderRequest:
     Optional[list[str]] ClientIDList
     Optional[list[str]] ThumbprintList
     Optional[list[Tag]] Tags
+    Optional[ContextProvider] ContextProvider
+    Optional[str] IdentityCenterInstanceArn
 
 struct CreateOpenIDConnectProviderResponse:
     Optional[str] OpenIDConnectProviderArn
@@ -489,6 +502,7 @@ struct CreateRoleRequest:
     str AssumeRolePolicyDocument
     Optional[str] Description
     Optional[int64] MaxSessionDuration
+    Optional[int64] MaxSigninSessionDuration
     Optional[str] PermissionsBoundary
     Optional[list[Tag]] Tags
 
@@ -501,6 +515,8 @@ struct CreateSAMLProviderRequest:
     Optional[list[Tag]] Tags
     Optional[str] AssertionEncryptionMode
     Optional[str] AddPrivateKey
+    Optional[ContextProvider] ContextProvider
+    Optional[str] IdentityCenterInstanceArn
 
 struct CreateSAMLProviderResponse:
     Optional[str] SAMLProviderArn
@@ -894,6 +910,9 @@ struct GetOpenIDConnectProviderResponse:
     Optional[list[str]] ThumbprintList
     Optional[DateTime] CreateDate
     Optional[list[Tag]] Tags
+    Optional[ContextProvider] ContextProvider
+    Optional[str] IdentityCenterInstanceArn
+    Optional[str] IdentityStoreArn
 
 struct GetOrganizationsAccessReportRequest:
     str JobId
@@ -957,11 +976,15 @@ struct GetSAMLProviderRequest:
 struct GetSAMLProviderResponse:
     Optional[str] SAMLProviderUUID
     Optional[str] SAMLMetadataDocument
+    Optional[ContextProvider] ContextProvider
+    Optional[list[SAMLKeyHashEntry]] SAMLKeyHashes
     Optional[DateTime] CreateDate
     Optional[DateTime] ValidUntil
     Optional[list[Tag]] Tags
     Optional[str] AssertionEncryptionMode
     Optional[list[SAMLPrivateKey]] PrivateKeyList
+    Optional[str] IdentityCenterInstanceArn
+    Optional[str] IdentityStoreArn
 
 struct GetSSHPublicKeyRequest:
     str UserName
@@ -1456,6 +1479,7 @@ struct LoginProfile:
     str UserName
     DateTime CreateDate
     Optional[bool] PasswordResetRequired
+    Optional[int64] MaxSigninSessionDuration
 
 struct MFADevice:
     str UserName
@@ -1490,6 +1514,7 @@ struct NoSuchEntityException:
 
 struct OpenIDConnectProviderListEntry:
     Optional[str] Arn
+    Optional[bool] IsTrustedIdentityPropagationEnabled
 
 struct OpenIdIdpCommunicationErrorException:
     Optional[str] message
@@ -1680,6 +1705,7 @@ struct Role:
     Optional[str] AssumeRolePolicyDocument
     Optional[str] Description
     Optional[int64] MaxSessionDuration
+    Optional[int64] MaxSigninSessionDuration
     Optional[AttachedPermissionsBoundary] PermissionsBoundary
     Optional[list[Tag]] Tags
     Optional[RoleLastUsed] RoleLastUsed
@@ -1738,6 +1764,10 @@ struct RoleUsageType:
     Optional[str] Region
     Optional[list[str]] Resources
 
+struct SAMLKeyHashEntry:
+    Optional[str] IssuerURL
+    Optional[list[str]] KeyHashes
+
 struct SAMLPrivateKey:
     Optional[str] KeyId
     Optional[DateTime] Timestamp
@@ -1746,6 +1776,7 @@ struct SAMLProviderListEntry:
     Optional[str] Arn
     Optional[DateTime] ValidUntil
     Optional[DateTime] CreateDate
+    Optional[bool] IsTrustedIdentityPropagationEnabled
 
 struct SSHPublicKey:
     str UserName
@@ -1994,6 +2025,15 @@ struct UpdateLoginProfileRequest:
     str UserName
     Optional[str] Password
     Optional[bool] PasswordResetRequired
+    Optional[int64] MaxSigninSessionDuration
+    Optional[bool] ResetMaxSigninSessionDuration
+
+struct UpdateOpenIDConnectProviderRequest:
+    str OpenIDConnectProviderArn
+    Optional[ContextProvider] ContextProvider
+    Optional[str] IdentityCenterInstanceArn
+    Optional[bool] RemoveContextProvider
+    Optional[bool] RemoveIdentityCenterInstance
 
 struct UpdateOpenIDConnectProviderThumbprintRequest:
     str OpenIDConnectProviderArn
@@ -2010,6 +2050,8 @@ struct UpdateRoleRequest:
     str RoleName
     Optional[str] Description
     Optional[int64] MaxSessionDuration
+    Optional[int64] MaxSigninSessionDuration
+    Optional[bool] ResetMaxSigninSessionDuration
 
 struct UpdateRoleResponse:
     # empty shape in the model; reserved field keeps it valid
@@ -2021,6 +2063,10 @@ struct UpdateSAMLProviderRequest:
     Optional[str] AssertionEncryptionMode
     Optional[str] AddPrivateKey
     Optional[str] RemovePrivateKey
+    Optional[ContextProvider] ContextProvider
+    Optional[str] IdentityCenterInstanceArn
+    Optional[bool] RemoveContextProvider
+    Optional[bool] RemoveIdentityCenterInstance
 
 struct UpdateSAMLProviderResponse:
     Optional[str] SAMLProviderArn
@@ -2389,6 +2435,31 @@ def context_entry_to_query(list[query.QueryPair] p, str prefix, ContextEntry v) 
         p = query.query_scalar(p, query.query_key(prefix, "ContextKeyType"), t2)
     return p
 
+# Serialize ContextProvider into the query form parameters under `prefix`.
+def context_provider_to_query(list[query.QueryPair] p, str prefix, ContextProvider v) -> list[query.QueryPair]:
+    auto qi0 = 1
+    for qe1 in v.KeyDefinitionList.unwrap_or([]):
+        auto t2 = qe1
+        p = context_provider_key_definition_to_query(p, query.query_key(prefix, "KeyDefinitionList") + ".member" + "." + str(qi0), t2)
+        qi0 = qi0 + 1
+    auto t3 = v.SubjectSourceKey
+    p = query.query_scalar(p, query.query_key(prefix, "SubjectSourceKey"), t3)
+    if v.SubjectTypeValue.is_some():
+        auto t4 = v.SubjectTypeValue.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "SubjectTypeValue"), t4)
+    if v.SubjectTypeSourceKey.is_some():
+        auto t5 = v.SubjectTypeSourceKey.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "SubjectTypeSourceKey"), t5)
+    return p
+
+# Serialize ContextProviderKeyDefinition into the query form parameters under `prefix`.
+def context_provider_key_definition_to_query(list[query.QueryPair] p, str prefix, ContextProviderKeyDefinition v) -> list[query.QueryPair]:
+    p = query.query_scalar(p, query.query_key(prefix, "SourceKey"), v.SourceKey)
+    if v.TargetKey.is_some():
+        auto t0 = v.TargetKey.unwrap()
+        p = query.query_scalar(p, query.query_key(prefix, "TargetKey"), t0)
+    return p
+
 # Serialize DelegationPermission into the query form parameters under `prefix`.
 def delegation_permission_to_query(list[query.QueryPair] p, str prefix, DelegationPermission v) -> list[query.QueryPair]:
     if v.PolicyTemplateArn.is_some():
@@ -2611,6 +2682,9 @@ struct IAMClient:
         if input.PasswordResetRequired.is_some():
             auto t0 = query.query_bool(input.PasswordResetRequired.unwrap())
             p = query.query_scalar(p, "PasswordResetRequired", t0)
+        if input.MaxSigninSessionDuration.is_some():
+            auto t1 = str(input.MaxSigninSessionDuration.unwrap())
+            p = query.query_scalar(p, "MaxSigninSessionDuration", t1)
         return query.query_request(self.creds, iam_service(), self.region, p)
 
     # CreateOpenIDConnectProvider
@@ -2626,6 +2700,12 @@ struct IAMClient:
         for qe3 in input.Tags.unwrap_or([]):
             p = tag_to_query(p, "Tags.member." + str(qi2), qe3)
             qi2 = qi2 + 1
+        if input.ContextProvider.is_some():
+            auto t4 = input.ContextProvider.unwrap()
+            p = context_provider_to_query(p, "ContextProvider", t4)
+        if input.IdentityCenterInstanceArn.is_some():
+            auto t5 = input.IdentityCenterInstanceArn.unwrap()
+            p = query.query_scalar(p, "IdentityCenterInstanceArn", t5)
         return query.query_request(self.creds, iam_service(), self.region, p)
 
     # CreatePolicy
@@ -2669,13 +2749,16 @@ struct IAMClient:
         if input.MaxSessionDuration.is_some():
             auto t1 = str(input.MaxSessionDuration.unwrap())
             p = query.query_scalar(p, "MaxSessionDuration", t1)
+        if input.MaxSigninSessionDuration.is_some():
+            auto t2 = str(input.MaxSigninSessionDuration.unwrap())
+            p = query.query_scalar(p, "MaxSigninSessionDuration", t2)
         if input.PermissionsBoundary.is_some():
-            auto t2 = input.PermissionsBoundary.unwrap()
-            p = query.query_scalar(p, "PermissionsBoundary", t2)
-        auto qi3 = 1
-        for qe4 in input.Tags.unwrap_or([]):
-            p = tag_to_query(p, "Tags.member." + str(qi3), qe4)
-            qi3 = qi3 + 1
+            auto t3 = input.PermissionsBoundary.unwrap()
+            p = query.query_scalar(p, "PermissionsBoundary", t3)
+        auto qi4 = 1
+        for qe5 in input.Tags.unwrap_or([]):
+            p = tag_to_query(p, "Tags.member." + str(qi4), qe5)
+            qi4 = qi4 + 1
         return query.query_request(self.creds, iam_service(), self.region, p)
 
     # CreateSAMLProvider
@@ -2693,6 +2776,12 @@ struct IAMClient:
             p = query.query_scalar(p, "AssertionEncryptionMode", t2)
         if input.AddPrivateKey.is_some():
             p = query.query_scalar(p, "AddPrivateKey", input.AddPrivateKey.unwrap())
+        if input.ContextProvider.is_some():
+            auto t3 = input.ContextProvider.unwrap()
+            p = context_provider_to_query(p, "ContextProvider", t3)
+        if input.IdentityCenterInstanceArn.is_some():
+            auto t4 = input.IdentityCenterInstanceArn.unwrap()
+            p = query.query_scalar(p, "IdentityCenterInstanceArn", t4)
         return query.query_request(self.creds, iam_service(), self.region, p)
 
     # CreateServiceLinkedRole
@@ -2808,7 +2897,7 @@ struct IAMClient:
         return query.query_request(self.creds, iam_service(), self.region, p)
 
     # DeleteOpenIDConnectProvider
-    # errors: InvalidInputException, NoSuchEntityException, ServiceFailureException
+    # errors: ConcurrentModificationException, InvalidInputException, NoSuchEntityException, ServiceFailureException
     def delete_open_id_connect_provider(self, DeleteOpenIDConnectProviderRequest input) -> str:
         auto p = query.query_params("DeleteOpenIDConnectProvider", "2010-05-08")
         auto t0 = input.OpenIDConnectProviderArn
@@ -2853,7 +2942,7 @@ struct IAMClient:
         return query.query_request(self.creds, iam_service(), self.region, p)
 
     # DeleteSAMLProvider
-    # errors: InvalidInputException, LimitExceededException, NoSuchEntityException, ServiceFailureException
+    # errors: ConcurrentModificationException, InvalidInputException, LimitExceededException, NoSuchEntityException, ServiceFailureException
     def delete_saml_provider(self, DeleteSAMLProviderRequest input) -> str:
         auto p = query.query_params("DeleteSAMLProvider", "2010-05-08")
         p = query.query_scalar(p, "SAMLProviderArn", input.SAMLProviderArn)
@@ -4125,7 +4214,7 @@ struct IAMClient:
         return query.query_request(self.creds, iam_service(), self.region, p)
 
     # UpdateLoginProfile
-    # errors: EntityTemporarilyUnmodifiableException, LimitExceededException, NoSuchEntityException, PasswordPolicyViolationException, ServiceFailureException
+    # errors: EntityTemporarilyUnmodifiableException, InvalidInputException, LimitExceededException, NoSuchEntityException, PasswordPolicyViolationException, ServiceFailureException
     def update_login_profile(self, UpdateLoginProfileRequest input) -> str:
         auto p = query.query_params("UpdateLoginProfile", "2010-05-08")
         p = query.query_scalar(p, "UserName", input.UserName)
@@ -4134,6 +4223,32 @@ struct IAMClient:
         if input.PasswordResetRequired.is_some():
             auto t0 = query.query_bool(input.PasswordResetRequired.unwrap())
             p = query.query_scalar(p, "PasswordResetRequired", t0)
+        if input.MaxSigninSessionDuration.is_some():
+            auto t1 = str(input.MaxSigninSessionDuration.unwrap())
+            p = query.query_scalar(p, "MaxSigninSessionDuration", t1)
+        if input.ResetMaxSigninSessionDuration.is_some():
+            auto t2 = query.query_bool(input.ResetMaxSigninSessionDuration.unwrap())
+            p = query.query_scalar(p, "ResetMaxSigninSessionDuration", t2)
+        return query.query_request(self.creds, iam_service(), self.region, p)
+
+    # UpdateOpenIDConnectProvider
+    # errors: ConcurrentModificationException, InvalidInputException, NoSuchEntityException, ServiceFailureException
+    def update_open_id_connect_provider(self, UpdateOpenIDConnectProviderRequest input) -> str:
+        auto p = query.query_params("UpdateOpenIDConnectProvider", "2010-05-08")
+        auto t0 = input.OpenIDConnectProviderArn
+        p = query.query_scalar(p, "OpenIDConnectProviderArn", t0)
+        if input.ContextProvider.is_some():
+            auto t1 = input.ContextProvider.unwrap()
+            p = context_provider_to_query(p, "ContextProvider", t1)
+        if input.IdentityCenterInstanceArn.is_some():
+            auto t2 = input.IdentityCenterInstanceArn.unwrap()
+            p = query.query_scalar(p, "IdentityCenterInstanceArn", t2)
+        if input.RemoveContextProvider.is_some():
+            auto t3 = query.query_bool(input.RemoveContextProvider.unwrap())
+            p = query.query_scalar(p, "RemoveContextProvider", t3)
+        if input.RemoveIdentityCenterInstance.is_some():
+            auto t4 = query.query_bool(input.RemoveIdentityCenterInstance.unwrap())
+            p = query.query_scalar(p, "RemoveIdentityCenterInstance", t4)
         return query.query_request(self.creds, iam_service(), self.region, p)
 
     # UpdateOpenIDConnectProviderThumbprint
@@ -4146,7 +4261,7 @@ struct IAMClient:
         return query.query_request(self.creds, iam_service(), self.region, p)
 
     # UpdateRole
-    # errors: NoSuchEntityException, ServiceFailureException, UnmodifiableEntityException
+    # errors: InvalidInputException, NoSuchEntityException, ServiceFailureException, UnmodifiableEntityException
     def update_role(self, UpdateRoleRequest input) -> str:
         auto p = query.query_params("UpdateRole", "2010-05-08")
         p = query.query_scalar(p, "RoleName", input.RoleName)
@@ -4155,6 +4270,12 @@ struct IAMClient:
         if input.MaxSessionDuration.is_some():
             auto t0 = str(input.MaxSessionDuration.unwrap())
             p = query.query_scalar(p, "MaxSessionDuration", t0)
+        if input.MaxSigninSessionDuration.is_some():
+            auto t1 = str(input.MaxSigninSessionDuration.unwrap())
+            p = query.query_scalar(p, "MaxSigninSessionDuration", t1)
+        if input.ResetMaxSigninSessionDuration.is_some():
+            auto t2 = query.query_bool(input.ResetMaxSigninSessionDuration.unwrap())
+            p = query.query_scalar(p, "ResetMaxSigninSessionDuration", t2)
         return query.query_request(self.creds, iam_service(), self.region, p)
 
     # UpdateRoleDescription
@@ -4181,6 +4302,18 @@ struct IAMClient:
         if input.RemovePrivateKey.is_some():
             auto t2 = input.RemovePrivateKey.unwrap()
             p = query.query_scalar(p, "RemovePrivateKey", t2)
+        if input.ContextProvider.is_some():
+            auto t3 = input.ContextProvider.unwrap()
+            p = context_provider_to_query(p, "ContextProvider", t3)
+        if input.IdentityCenterInstanceArn.is_some():
+            auto t4 = input.IdentityCenterInstanceArn.unwrap()
+            p = query.query_scalar(p, "IdentityCenterInstanceArn", t4)
+        if input.RemoveContextProvider.is_some():
+            auto t5 = query.query_bool(input.RemoveContextProvider.unwrap())
+            p = query.query_scalar(p, "RemoveContextProvider", t5)
+        if input.RemoveIdentityCenterInstance.is_some():
+            auto t6 = query.query_bool(input.RemoveIdentityCenterInstance.unwrap())
+            p = query.query_scalar(p, "RemoveIdentityCenterInstance", t6)
         return query.query_request(self.creds, iam_service(), self.region, p)
 
     # UpdateSSHPublicKey

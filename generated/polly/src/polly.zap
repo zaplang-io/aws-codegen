@@ -15,11 +15,11 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 10 operations — 9 with a generated method,
+# Coverage (rest-json): 16 operations — 15 with a generated method,
 #   1 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   58 structs (44 @derive(Json)), 10 enums, 24 error variants.
+#   79 structs (56 @derive(Json)), 15 enums, 29 error variants.
 #   3 paginators generated (0 paginated ops skipped) from paginators-1.json.
-#   0 waiters generated (0 skipped) from waiters-2.json.
+#   1 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
 # serialized by an explicit `<shape>_to_json` (zaplang-io/zap#424).
@@ -33,6 +33,7 @@ import aws_core.errors
 import aws_core.endpoints
 import aws_core.binding
 import aws_core.restjson
+import aws_core.waiters
 
 # The Polly rest-json protocol: SigV4 service "polly" (also the endpoint
 # prefix for host resolution). Each operation binds its input members to the
@@ -41,6 +42,27 @@ def polly_service() -> str:
     return "polly"
 
 # --- enums -----------------------------------------------------------------
+
+@derive(Json)
+@json(open)
+enum AudioFormat:
+    wav
+    flac
+    ogg_vorbis
+    mp3
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CustomVoiceLanguageCode:
+    de_DE
+    en_US
+    es_US
+    fr_FR
+    hi_IN
+    it_IT
+    pt_BR
+    Unknown(str value)
 
 @derive(Json)
 @json(open)
@@ -122,6 +144,14 @@ enum OutputFormat:
 enum QuotaCode:
     input_stream_inbound_event_timeout
     input_stream_timeout
+    custom_voice_max_count
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ResourceType:
+    lexicon
+    voice
     Unknown(str value)
 
 @derive(Json)
@@ -156,6 +186,8 @@ enum ValidationExceptionReason:
     fieldValidationFailed
     other
     invalidInboundEvent
+    kmsKeyNotFound
+    kmsKeyUnusable
     Unknown(str value)
 
 @derive(Json)
@@ -279,7 +311,26 @@ enum VoiceId:
     Tina
     Unknown(str value)
 
+@derive(Json)
+@json(open)
+enum VoiceOrigin:
+    aws
+    customer
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum VoiceStatus:
+    pending
+    active
+    failed
+    Unknown(str value)
+
 # --- shapes ----------------------------------------------------------------
+
+@derive(Json)
+struct AccessDeniedException:
+    Optional[str] Message
 
 @derive(Json)
 struct AudioEvent:
@@ -290,6 +341,36 @@ struct CloseStreamEvent:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
+@derive(Json)
+struct ConflictException:
+    str message
+    str resourceId
+    ResourceType resourceType
+
+# rest-json request for CreateVoiceInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateVoiceInput:
+    str Name
+    CustomVoiceLanguageCode LanguageCode
+    bool TermsAccepted
+    VoiceCreationData VoiceCreationData
+    Optional[CustomerManagedEncryption] CustomerManagedEncryption
+    Optional[dict[str, str]] Tags
+    Optional[str] ClientToken
+
+# no @derive(Json): member(s) Voice: Voice not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateVoiceOutput:
+    Optional[Voice] Voice
+
+# no @derive(Json): member(s) EncryptionContext: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CustomerManagedEncryption:
+    str KmsKeyArn
+    Optional[dict[str, str]] EncryptionContext
+
 # rest-json request for DeleteLexiconInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct DeleteLexiconInput:
@@ -297,6 +378,16 @@ struct DeleteLexiconInput:
 
 @derive(Json)
 struct DeleteLexiconOutput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+# rest-json request for DeleteVoiceInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteVoiceInput:
+    str VoiceId
+
+@derive(Json)
+struct DeleteVoiceOutput:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
@@ -346,6 +437,17 @@ struct GetSpeechSynthesisTaskInput:
 struct GetSpeechSynthesisTaskOutput:
     Optional[SynthesisTask] SynthesisTask
 
+# rest-json request for GetVoiceInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetVoiceInput:
+    str VoiceId
+
+# no @derive(Json): member(s) Voice: Voice not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetVoiceOutput:
+    Optional[Voice] Voice
+
 @derive(Json)
 struct InvalidLexiconException:
     Optional[str] message
@@ -372,6 +474,10 @@ struct InvalidSnsTopicArnException:
 
 @derive(Json)
 struct InvalidSsmlException:
+    Optional[str] message
+
+@derive(Json)
+struct InvalidTagParameterException:
     Optional[str] message
 
 @derive(Json)
@@ -436,6 +542,17 @@ struct ListSpeechSynthesisTasksOutput:
     Optional[str] NextToken
     Optional[list[SynthesisTask]] SynthesisTasks
 
+# rest-json request for ListTagsForResourceInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListTagsForResourceInput:
+    str ResourceArn
+
+# no @derive(Json): member(s) Tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListTagsForResourceOutput:
+    Optional[dict[str, str]] Tags
+
 @derive(Json)
 struct MarksNotSupportedForFormatException:
     Optional[str] message
@@ -453,11 +570,28 @@ struct MaxLexiconsNumberExceededException:
 struct PutLexiconInput:
     str Name
     str Content
+    Optional[dict[str, str]] Tags
 
 @derive(Json)
 struct PutLexiconOutput:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
+
+@derive(Json)
+struct Recording:
+    AudioFormat Format
+    RecordingData Data
+
+@derive(Json)
+struct RecordingData:
+    Optional[str] S3Url
+    Optional[bytes] Bytes
+
+@derive(Json)
+struct ResourceNotFoundException:
+    str message
+    str resourceId
+    ResourceType resourceType
 
 @derive(Json)
 struct ServiceFailureException:
@@ -579,6 +713,17 @@ struct SynthesizeSpeechOutput:
     Optional[str] ContentType
     Optional[int64] RequestCharacters
 
+# rest-json request for TagResourceInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct TagResourceInput:
+    str ResourceArn
+    dict[str, str] Tags
+
+@derive(Json)
+struct TagResourceOutput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
 @derive(Json)
 struct TextEvent:
     str Text
@@ -602,12 +747,27 @@ struct ThrottlingReason:
     Optional[str] resource
 
 @derive(Json)
+struct TooManyTagsException:
+    Optional[str] message
+
+@derive(Json)
 struct UnsupportedPlsAlphabetException:
     Optional[str] message
 
 @derive(Json)
 struct UnsupportedPlsLanguageException:
     Optional[str] message
+
+# rest-json request for UntagResourceInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UntagResourceInput:
+    str ResourceArn
+    list[str] TagKeys
+
+@derive(Json)
+struct UntagResourceOutput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 # no @derive(Json): member(s) fields: list[ValidationExceptionField] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -622,17 +782,30 @@ struct ValidationExceptionField:
     str name
     str message
 
-# no @derive(Json): member(s) AdditionalLanguageCodes: list[LanguageCode], SupportedEngines: list[Engine] not derivable (list/map collections);
+# no @derive(Json): member(s) AdditionalLanguageCodes: list[LanguageCode], SupportedEngines: list[Engine], VoiceCreationData: VoiceCreationData, CustomerManagedEncryption: CustomerManagedEncryption not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct Voice:
+    Optional[str] Arn
     Optional[Gender] Gender
     Optional[VoiceId] Id
     Optional[LanguageCode] LanguageCode
     Optional[str] LanguageName
     Optional[str] Name
+    Optional[VoiceOrigin] Origin
+    Optional[VoiceStatus] Status
+    Optional[str] StatusReason
     Optional[list[LanguageCode]] AdditionalLanguageCodes
     Optional[list[Engine]] SupportedEngines
+    Optional[VoiceCreationData] VoiceCreationData
+    Optional[CustomerManagedEncryption] CustomerManagedEncryption
+    Optional[DateTime] CreationTime
+
+# no @derive(Json): member(s) Recordings: list[Recording] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct VoiceCreationData:
+    list[Recording] Recordings
 
 # --- errors ----------------------------------------------------------------
 
@@ -646,6 +819,8 @@ struct Voice:
 # the base carrier, the X-Amzn-ErrorType fallback and the raise/check bridge
 # are inherited from `aws_core.errors` and not re-emitted here.
 enum PollyErrorKind:
+    AccessDeniedException
+    ConflictException
     EngineNotSupportedException
     InvalidLexiconException
     InvalidNextTokenException
@@ -654,6 +829,7 @@ enum PollyErrorKind:
     InvalidSampleRateException
     InvalidSnsTopicArnException
     InvalidSsmlException
+    InvalidTagParameterException
     InvalidTaskIdException
     LanguageNotSupportedException
     LexiconNotFoundException
@@ -661,12 +837,14 @@ enum PollyErrorKind:
     MarksNotSupportedForFormatException
     MaxLexemeLengthExceededException
     MaxLexiconsNumberExceededException
+    ResourceNotFoundException
     ServiceFailureException
     ServiceQuotaExceededException
     SsmlMarksNotSupportedForTextTypeException
     SynthesisTaskNotFoundException
     TextLengthExceededException
     ThrottlingException
+    TooManyTagsException
     UnsupportedPlsAlphabetException
     UnsupportedPlsLanguageException
     ValidationException
@@ -677,6 +855,10 @@ enum PollyErrorKind:
 # matching by name; an unmodeled code becomes `Unknown(name)`, carrying it.
 def polly_error_kind(str code) -> PollyErrorKind:
     auto name = errors.error_code(code)
+    if name == "AccessDeniedException":
+        return PollyErrorKind.AccessDeniedException
+    if name == "ConflictException":
+        return PollyErrorKind.ConflictException
     if name == "EngineNotSupportedException":
         return PollyErrorKind.EngineNotSupportedException
     if name == "InvalidLexiconException":
@@ -693,6 +875,8 @@ def polly_error_kind(str code) -> PollyErrorKind:
         return PollyErrorKind.InvalidSnsTopicArnException
     if name == "InvalidSsmlException":
         return PollyErrorKind.InvalidSsmlException
+    if name == "InvalidTagParameterException":
+        return PollyErrorKind.InvalidTagParameterException
     if name == "InvalidTaskIdException":
         return PollyErrorKind.InvalidTaskIdException
     if name == "LanguageNotSupportedException":
@@ -707,6 +891,8 @@ def polly_error_kind(str code) -> PollyErrorKind:
         return PollyErrorKind.MaxLexemeLengthExceededException
     if name == "MaxLexiconsNumberExceededException":
         return PollyErrorKind.MaxLexiconsNumberExceededException
+    if name == "ResourceNotFoundException":
+        return PollyErrorKind.ResourceNotFoundException
     if name == "ServiceFailureException":
         return PollyErrorKind.ServiceFailureException
     if name == "ServiceQuotaExceededException":
@@ -719,6 +905,8 @@ def polly_error_kind(str code) -> PollyErrorKind:
         return PollyErrorKind.TextLengthExceededException
     if name == "ThrottlingException":
         return PollyErrorKind.ThrottlingException
+    if name == "TooManyTagsException":
+        return PollyErrorKind.TooManyTagsException
     if name == "UnsupportedPlsAlphabetException":
         return PollyErrorKind.UnsupportedPlsAlphabetException
     if name == "UnsupportedPlsLanguageException":
@@ -735,6 +923,10 @@ def polly_error_kind(str code) -> PollyErrorKind:
 # caller's own `match` (DECISIONS.md D-0006). `Unknown` carries its code.
 def polly_error_name(PollyErrorKind k) -> str:
     match k:
+        case PollyErrorKind.AccessDeniedException:
+            return "AccessDeniedException"
+        case PollyErrorKind.ConflictException:
+            return "ConflictException"
         case PollyErrorKind.EngineNotSupportedException:
             return "EngineNotSupportedException"
         case PollyErrorKind.InvalidLexiconException:
@@ -751,6 +943,8 @@ def polly_error_name(PollyErrorKind k) -> str:
             return "InvalidSnsTopicArnException"
         case PollyErrorKind.InvalidSsmlException:
             return "InvalidSsmlException"
+        case PollyErrorKind.InvalidTagParameterException:
+            return "InvalidTagParameterException"
         case PollyErrorKind.InvalidTaskIdException:
             return "InvalidTaskIdException"
         case PollyErrorKind.LanguageNotSupportedException:
@@ -765,6 +959,8 @@ def polly_error_name(PollyErrorKind k) -> str:
             return "MaxLexemeLengthExceededException"
         case PollyErrorKind.MaxLexiconsNumberExceededException:
             return "MaxLexiconsNumberExceededException"
+        case PollyErrorKind.ResourceNotFoundException:
+            return "ResourceNotFoundException"
         case PollyErrorKind.ServiceFailureException:
             return "ServiceFailureException"
         case PollyErrorKind.ServiceQuotaExceededException:
@@ -777,6 +973,8 @@ def polly_error_name(PollyErrorKind k) -> str:
             return "TextLengthExceededException"
         case PollyErrorKind.ThrottlingException:
             return "ThrottlingException"
+        case PollyErrorKind.TooManyTagsException:
+            return "TooManyTagsException"
         case PollyErrorKind.UnsupportedPlsAlphabetException:
             return "UnsupportedPlsAlphabetException"
         case PollyErrorKind.UnsupportedPlsLanguageException:
@@ -793,13 +991,56 @@ def polly_error_name(PollyErrorKind k) -> str:
 # document member, or an unsupported httpPayload):
 #   StartSpeechSynthesisStream (httpHeader `LexiconNames` has unsupported type list[str])
 
-# Per-operation JSON document bodies (the unbound "document" members of an
-# operation's input, serialized with @derive(Json)).
+# JSON body helpers (compact, declaration-order objects): the collection
+# serialization @derive(Json) does not emit yet (zaplang-io/zap#424). `_json_str`
+# escapes+quotes via the prelude JSON writer; `_json_obj`/`_json_arr` comma-join
+# pre-serialized members.
+def polly_json_str(str s) -> str:
+    return json.dumps(JsonValue.Str(s))
 
-@derive(Json)
-struct PutLexiconDocument:
-    # document members of PutLexicon
-    str Content
+def polly_json_obj(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "{" + body + "}"
+
+def polly_json_arr(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "[" + body + "]"
+
+# Explicit JSON serializers for document bodies with collection/nested
+# members (the @derive(Json) collection follow-up, zaplang-io/zap#424).
+
+# Serialize CustomerManagedEncryption to a compact JSON object (declaration order).
+def customer_managed_encryption_to_json(CustomerManagedEncryption v) -> str:
+    list[str] parts = []
+    parts.append("\"KmsKeyArn\":" + polly_json_str(v.KmsKeyArn))
+    if v.EncryptionContext.is_some():
+        auto u0 = v.EncryptionContext.unwrap()
+        list[str] m1 = []
+        for k1 in sorted(u0.keys()):
+            m1.append(polly_json_str(k1) + ":" + polly_json_str(u0[k1]))
+        parts.append("\"EncryptionContext\":" + polly_json_obj(m1))
+    return polly_json_obj(parts)
+
+# Serialize VoiceCreationData to a compact JSON object (declaration order).
+def voice_creation_data_to_json(VoiceCreationData v) -> str:
+    list[str] parts = []
+    list[str] e0 = []
+    for x0 in v.Recordings:
+        e0.append(x0.to_json())
+    parts.append("\"Recordings\":" + polly_json_arr(e0))
+    return polly_json_obj(parts)
 
 # Render a bool bound to a URI/query/header slot as its wire text.
 def polly_bind_bool(bool b) -> str:
@@ -812,6 +1053,31 @@ struct PollyClient:
     core.Credentials creds
     str region
 
+    # CreateVoice  POST /v1/voices
+    # errors: AccessDeniedException, InvalidTagParameterException, ServiceFailureException, ServiceQuotaExceededException, ThrottlingException, TooManyTagsException, ValidationException
+    def create_voice(self, CreateVoiceInput input) -> str:
+        auto host = endpoints.regional_host(polly_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/v1/voices", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"Name\":" + polly_json_str(input.Name))
+        parts.append("\"LanguageCode\":" + input.LanguageCode.to_json())
+        parts.append("\"TermsAccepted\":" + json.dumps(JsonValue.Bool(input.TermsAccepted)))
+        parts.append("\"VoiceCreationData\":" + voice_creation_data_to_json(input.VoiceCreationData))
+        if input.CustomerManagedEncryption.is_some():
+            auto u0 = input.CustomerManagedEncryption.unwrap()
+            parts.append("\"CustomerManagedEncryption\":" + customer_managed_encryption_to_json(u0))
+        if input.Tags.is_some():
+            auto u1 = input.Tags.unwrap()
+            list[str] m2 = []
+            for k2 in sorted(u1.keys()):
+                m2.append(polly_json_str(k2) + ":" + polly_json_str(u1[k2]))
+            parts.append("\"Tags\":" + polly_json_obj(m2))
+        if input.ClientToken.is_some():
+            auto u3 = input.ClientToken.unwrap()
+            parts.append("\"ClientToken\":" + polly_json_str(u3))
+        auto bp = restjson.rest_json_document(b, polly_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, polly_service(), self.region, host)
+
     # DeleteLexicon  DELETE /v1/lexicons/{LexiconName}
     # errors: LexiconNotFoundException, ServiceFailureException
     def delete_lexicon(self, DeleteLexiconInput input) -> str:
@@ -819,6 +1085,15 @@ struct PollyClient:
         dict[str, str] labels = {}
         labels["LexiconName"] = input.Name
         auto b = binding.HttpBinding(method="DELETE", path_template="/v1/lexicons/{LexiconName}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, polly_service(), self.region, host)
+
+    # DeleteVoice  DELETE /v1/voices/{VoiceId}
+    # errors: ConflictException, ResourceNotFoundException, ServiceFailureException, ThrottlingException, ValidationException
+    def delete_voice(self, DeleteVoiceInput input) -> str:
+        auto host = endpoints.regional_host(polly_service(), self.region)
+        dict[str, str] labels = {}
+        labels["VoiceId"] = input.VoiceId
+        auto b = binding.HttpBinding(method="DELETE", path_template="/v1/voices/{VoiceId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, polly_service(), self.region, host)
 
     # DescribeVoices  GET /v1/voices
@@ -856,6 +1131,15 @@ struct PollyClient:
         auto b = binding.HttpBinding(method="GET", path_template="/v1/synthesisTasks/{TaskId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, polly_service(), self.region, host)
 
+    # GetVoice  GET /v1/voices/{VoiceId}
+    # errors: ResourceNotFoundException, ServiceFailureException, ThrottlingException, ValidationException
+    def get_voice(self, GetVoiceInput input) -> str:
+        auto host = endpoints.regional_host(polly_service(), self.region)
+        dict[str, str] labels = {}
+        labels["VoiceId"] = input.VoiceId
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/voices/{VoiceId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, polly_service(), self.region, host)
+
     # ListLexicons  GET /v1/lexicons
     # errors: InvalidNextTokenException, ServiceFailureException
     def list_lexicons(self, ListLexiconsInput input) -> str:
@@ -880,19 +1164,35 @@ struct PollyClient:
         auto b = binding.HttpBinding(method="GET", path_template="/v1/synthesisTasks", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, polly_service(), self.region, host)
 
+    # ListTagsForResource  GET /v1/listTagsForResource/
+    # errors: InvalidTagParameterException, ResourceNotFoundException, ServiceFailureException, ThrottlingException, ValidationException
+    def list_tags_for_resource(self, ListTagsForResourceInput input) -> str:
+        auto host = endpoints.regional_host(polly_service(), self.region)
+        dict[str, str] query = {}
+        query["arn"] = input.ResourceArn
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/listTagsForResource/", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, polly_service(), self.region, host)
+
     # PutLexicon  PUT /v1/lexicons/{LexiconName}
-    # errors: InvalidLexiconException, LexiconSizeExceededException, MaxLexemeLengthExceededException, MaxLexiconsNumberExceededException, ServiceFailureException, UnsupportedPlsAlphabetException, UnsupportedPlsLanguageException
+    # errors: InvalidLexiconException, InvalidTagParameterException, LexiconSizeExceededException, MaxLexemeLengthExceededException, MaxLexiconsNumberExceededException, ServiceFailureException, TooManyTagsException, UnsupportedPlsAlphabetException, UnsupportedPlsLanguageException, ValidationException
     def put_lexicon(self, PutLexiconInput input) -> str:
         auto host = endpoints.regional_host(polly_service(), self.region)
         dict[str, str] labels = {}
         labels["LexiconName"] = input.Name
         auto b = binding.HttpBinding(method="PUT", path_template="/v1/lexicons/{LexiconName}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto doc = PutLexiconDocument(Content=input.Content)
-        auto bp = restjson.rest_json_document(b, doc.to_json())
+        list[str] parts = []
+        parts.append("\"Content\":" + polly_json_str(input.Content))
+        if input.Tags.is_some():
+            auto u0 = input.Tags.unwrap()
+            list[str] m1 = []
+            for k1 in sorted(u0.keys()):
+                m1.append(polly_json_str(k1) + ":" + polly_json_str(u0[k1]))
+            parts.append("\"Tags\":" + polly_json_obj(m1))
+        auto bp = restjson.rest_json_document(b, polly_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, polly_service(), self.region, host)
 
     # StartSpeechSynthesisTask  POST /v1/synthesisTasks
-    # errors: EngineNotSupportedException, InvalidS3BucketException, InvalidS3KeyException, InvalidSampleRateException, InvalidSnsTopicArnException, InvalidSsmlException, LanguageNotSupportedException, LexiconNotFoundException, MarksNotSupportedForFormatException, ServiceFailureException, SsmlMarksNotSupportedForTextTypeException, TextLengthExceededException
+    # errors: ConflictException, EngineNotSupportedException, InvalidS3BucketException, InvalidS3KeyException, InvalidSampleRateException, InvalidSnsTopicArnException, InvalidSsmlException, LanguageNotSupportedException, LexiconNotFoundException, MarksNotSupportedForFormatException, ResourceNotFoundException, ServiceFailureException, SsmlMarksNotSupportedForTextTypeException, TextLengthExceededException
     def start_speech_synthesis_task(self, StartSpeechSynthesisTaskInput input) -> str:
         auto host = endpoints.regional_host(polly_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/v1/synthesisTasks", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
@@ -935,7 +1235,7 @@ struct PollyClient:
         return restjson.rest_json_request(self.creds, bp, polly_service(), self.region, host)
 
     # SynthesizeSpeech  POST /v1/speech
-    # errors: EngineNotSupportedException, InvalidSampleRateException, InvalidSsmlException, LanguageNotSupportedException, LexiconNotFoundException, MarksNotSupportedForFormatException, ServiceFailureException, SsmlMarksNotSupportedForTextTypeException, TextLengthExceededException
+    # errors: ConflictException, EngineNotSupportedException, InvalidSampleRateException, InvalidSsmlException, LanguageNotSupportedException, LexiconNotFoundException, MarksNotSupportedForFormatException, ResourceNotFoundException, ServiceFailureException, SsmlMarksNotSupportedForTextTypeException, TextLengthExceededException
     def synthesize_speech(self, SynthesizeSpeechInput input) -> str:
         auto host = endpoints.regional_host(polly_service(), self.region)
         auto b = binding.HttpBinding(method="POST", path_template="/v1/speech", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
@@ -967,6 +1267,34 @@ struct PollyClient:
             auto u7 = input.TextType.unwrap()
             parts.append("\"TextType\":" + u7.to_json())
         parts.append("\"VoiceId\":" + input.VoiceId.to_json())
+        auto bp = restjson.rest_json_document(b, polly_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, polly_service(), self.region, host)
+
+    # TagResource  POST /v1/tagResource
+    # errors: InvalidTagParameterException, ResourceNotFoundException, ServiceFailureException, ThrottlingException, TooManyTagsException, ValidationException
+    def tag_resource(self, TagResourceInput input) -> str:
+        auto host = endpoints.regional_host(polly_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/v1/tagResource", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"ResourceArn\":" + polly_json_str(input.ResourceArn))
+        list[str] m0 = []
+        for k0 in sorted(input.Tags.keys()):
+            m0.append(polly_json_str(k0) + ":" + polly_json_str(input.Tags[k0]))
+        parts.append("\"Tags\":" + polly_json_obj(m0))
+        auto bp = restjson.rest_json_document(b, polly_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, polly_service(), self.region, host)
+
+    # UntagResource  POST /v1/untagResource
+    # errors: InvalidTagParameterException, ResourceNotFoundException, ServiceFailureException, ThrottlingException, ValidationException
+    def untag_resource(self, UntagResourceInput input) -> str:
+        auto host = endpoints.regional_host(polly_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/v1/untagResource", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"ResourceArn\":" + polly_json_str(input.ResourceArn))
+        list[str] e0 = []
+        for x0 in input.TagKeys:
+            e0.append(polly_json_str(x0))
+        parts.append("\"TagKeys\":" + polly_json_arr(e0))
         auto bp = restjson.rest_json_document(b, polly_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, polly_service(), self.region, host)
 
@@ -1008,6 +1336,29 @@ struct PollyClient:
             if not np.has_more:
                 break
             input.NextToken = Optional.Some(np.token)
+
+    # One poll of GetVoice for its waiter(s): send the signed operation request
+    # and parse the response body into the matcher DOM.
+    def _waiter_poll_get_voice(self, GetVoiceInput input) -> waiters.Poll:
+        auto host = endpoints.regional_host(polly_service(), self.region)
+        auto resp = core.send(host, self.get_voice(input))
+        return waiters.Poll(response=resp, parsed=waiters.parse_body(resp))
+
+    # Waiter VoiceActive — polls GetVoice until a success acceptor fires (delay 15s,
+    # max 480 attempts), then returns; raises on a failure acceptor or timeout.
+    # boto3: wait_voice_active.
+    def wait_voice_active(self, GetVoiceInput input):
+        auto cfg = waiters.WaiterConfig(
+            name="VoiceActive",
+            delay=15,
+            max_attempts=480,
+            acceptors=[
+                waiters.acceptor_path(waiters.state_success(), "Voice.Status", "active"),
+                waiters.acceptor_path(waiters.state_failure(), "Voice.Status", "failed")
+            ],
+        )
+        fn() -> waiters.Poll poll = lambda: self._waiter_poll_get_voice(input)
+        waiters.waiter(cfg, poll).wait_or_raise()
 
 # Construct a PollyClient bound to credentials + region.
 def polly_client(core.Credentials creds, str region) -> PollyClient:

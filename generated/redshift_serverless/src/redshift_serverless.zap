@@ -16,7 +16,7 @@
 #
 # Coverage (v0, awsJson only): 65 operations — 65 with a generated method,
 #   0 skipped (input has a non-string-keyed map or free-form document member).
-#   170 structs (107 @derive(Json)), 16 enums, 12 error variants.
+#   173 structs (108 @derive(Json)), 17 enums, 12 error variants.
 #   14 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -38,6 +38,14 @@ def redshift_serverless_protocol() -> awsjson.AwsJson:
     return awsjson.awsjson_1_1("RedshiftServerless", "redshift-serverless")
 
 # --- enums -----------------------------------------------------------------
+
+@derive(Json)
+@json(open)
+enum IdentityFederationMode:
+    DEFAULT
+    FEDERATED
+    FEDERATED_WITH_GROUPS
+    Unknown(str value)
 
 @derive(Json)
 @json(open)
@@ -193,8 +201,8 @@ struct ConflictException:
 # (zaplang-io/zap#424).
 struct ConvertRecoveryPointToSnapshotRequest:
     str recoveryPointId
-    Optional[int64] retentionPeriod
     str snapshotName
+    Optional[int64] retentionPeriod
     Optional[list[Tag]] tags
 
 # no @derive(Json): member(s) snapshot: Snapshot not derivable (list/map collections);
@@ -205,27 +213,27 @@ struct ConvertRecoveryPointToSnapshotResponse:
 
 @derive(Json)
 struct CreateCustomDomainAssociationRequest:
-    str customDomainCertificateArn
-    str customDomainName
     str workgroupName
+    str customDomainName
+    str customDomainCertificateArn
 
 @derive(Json)
 struct CreateCustomDomainAssociationResponse:
+    Optional[str] customDomainName
+    Optional[str] workgroupName
     Optional[str] customDomainCertificateArn
     @json(timestamp="iso8601")
     Optional[DateTime] customDomainCertificateExpiryTime
-    Optional[str] customDomainName
-    Optional[str] workgroupName
 
 # no @derive(Json): member(s) subnetIds: list[str], vpcSecurityGroupIds: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CreateEndpointAccessRequest:
     str endpointName
-    Optional[str] ownerAccount
     list[str] subnetIds
-    Optional[list[str]] vpcSecurityGroupIds
     str workgroupName
+    Optional[list[str]] vpcSecurityGroupIds
+    Optional[str] ownerAccount
 
 # no @derive(Json): member(s) endpoint: EndpointAccess not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -233,22 +241,23 @@ struct CreateEndpointAccessRequest:
 struct CreateEndpointAccessResponse:
     Optional[EndpointAccess] endpoint
 
-# no @derive(Json): member(s) iamRoles: list[str], logExports: list[LogExport], tags: list[Tag] not derivable (list/map collections);
+# no @derive(Json): member(s) iamRoles: list[str], logExports: list[LogExport], tags: list[Tag], identityConfiguration: IdentityConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CreateNamespaceRequest:
-    Optional[str] adminPasswordSecretKmsKeyId
-    Optional[str] adminUserPassword
+    str namespaceName
     Optional[str] adminUsername
+    Optional[str] adminUserPassword
     Optional[str] dbName
+    Optional[str] kmsKeyId
     Optional[str] defaultIamRoleArn
     Optional[list[str]] iamRoles
-    Optional[str] kmsKeyId
     Optional[list[LogExport]] logExports
-    Optional[bool] manageAdminPassword
-    str namespaceName
-    Optional[str] redshiftIdcApplicationArn
     Optional[list[Tag]] tags
+    Optional[bool] manageAdminPassword
+    Optional[str] adminPasswordSecretKmsKeyId
+    Optional[str] redshiftIdcApplicationArn
+    Optional[IdentityConfiguration] identityConfiguration
 
 # no @derive(Json): member(s) namespace: Namespace not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -259,8 +268,8 @@ struct CreateNamespaceResponse:
 @derive(Json)
 struct CreateReservationRequest:
     int64 capacity
-    Optional[str] clientToken
     str offeringId
+    Optional[str] clientToken
 
 @derive(Json)
 struct CreateReservationResponse:
@@ -270,15 +279,15 @@ struct CreateReservationResponse:
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CreateScheduledActionRequest:
-    Optional[bool] enabled
-    Optional[DateTime] endTime
-    str namespaceName
-    str roleArn
-    Schedule schedule
-    Optional[str] scheduledActionDescription
     str scheduledActionName
-    Optional[DateTime] startTime
     TargetAction targetAction
+    Schedule schedule
+    str roleArn
+    str namespaceName
+    Optional[bool] enabled
+    Optional[str] scheduledActionDescription
+    Optional[DateTime] startTime
+    Optional[DateTime] endTime
 
 # no @derive(Json): member(s) scheduledAction: ScheduledActionResponse not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -288,10 +297,10 @@ struct CreateScheduledActionResponse:
 
 @derive(Json)
 struct CreateSnapshotCopyConfigurationRequest:
-    Optional[str] destinationKmsKeyId
-    str destinationRegion
     str namespaceName
+    str destinationRegion
     Optional[int64] snapshotRetentionPeriod
+    Optional[str] destinationKmsKeyId
 
 @derive(Json)
 struct CreateSnapshotCopyConfigurationResponse:
@@ -302,8 +311,8 @@ struct CreateSnapshotCopyConfigurationResponse:
 # (zaplang-io/zap#424).
 struct CreateSnapshotRequest:
     str namespaceName
-    Optional[int64] retentionPeriod
     str snapshotName
+    Optional[int64] retentionPeriod
     Optional[list[Tag]] tags
 
 # no @derive(Json): member(s) snapshot: Snapshot not derivable (list/map collections);
@@ -317,17 +326,17 @@ struct CreateSnapshotResponse:
 # (zaplang-io/zap#424).
 struct CreateSnapshotScheduleActionParameters:
     str namespaceName
-    Optional[int64] retentionPeriod
     str snapshotNamePrefix
+    Optional[int64] retentionPeriod
     Optional[list[Tag]] tags
 
 @derive(Json)
 struct CreateUsageLimitRequest:
-    int64 amount
-    Optional[UsageLimitBreachAction] breachAction
-    Optional[UsageLimitPeriod] period
     str resourceArn
     UsageLimitUsageType usageType
+    int64 amount
+    Optional[UsageLimitPeriod] period
+    Optional[UsageLimitBreachAction] breachAction
 
 @derive(Json)
 struct CreateUsageLimitResponse:
@@ -337,21 +346,21 @@ struct CreateUsageLimitResponse:
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CreateWorkgroupRequest:
-    Optional[int64] baseCapacity
-    Optional[list[ConfigParameter]] configParameters
-    Optional[bool] enhancedVpcRouting
-    Optional[bool] extraComputeForAutomaticOptimization
-    Optional[str] ipAddressType
-    Optional[int64] maxCapacity
+    str workgroupName
     str namespaceName
-    Optional[int64] port
-    Optional[PerformanceTarget] pricePerformanceTarget
-    Optional[bool] publiclyAccessible
+    Optional[int64] baseCapacity
+    Optional[bool] enhancedVpcRouting
+    Optional[list[ConfigParameter]] configParameters
     Optional[list[str]] securityGroupIds
     Optional[list[str]] subnetIds
+    Optional[bool] publiclyAccessible
     Optional[list[Tag]] tags
+    Optional[int64] port
+    Optional[int64] maxCapacity
+    Optional[PerformanceTarget] pricePerformanceTarget
+    Optional[str] ipAddressType
     Optional[str] trackName
-    str workgroupName
+    Optional[bool] extraComputeForAutomaticOptimization
 
 # no @derive(Json): member(s) workgroup: Workgroup not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -361,8 +370,8 @@ struct CreateWorkgroupResponse:
 
 @derive(Json)
 struct DeleteCustomDomainAssociationRequest:
-    str customDomainName
     str workgroupName
+    str customDomainName
 
 @derive(Json)
 struct DeleteCustomDomainAssociationResponse:
@@ -381,9 +390,9 @@ struct DeleteEndpointAccessResponse:
 
 @derive(Json)
 struct DeleteNamespaceRequest:
+    str namespaceName
     Optional[str] finalSnapshotName
     Optional[int64] finalSnapshotRetentionPeriod
-    str namespaceName
 
 # no @derive(Json): member(s) namespace: Namespace not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -458,32 +467,32 @@ struct Endpoint:
     Optional[int64] port
     Optional[list[VpcEndpoint]] vpcEndpoints
 
-# no @derive(Json): member(s) subnetIds: list[str], vpcEndpoint: VpcEndpoint, vpcSecurityGroups: list[VpcSecurityGroupMembership] not derivable (list/map collections);
+# no @derive(Json): member(s) subnetIds: list[str], vpcSecurityGroups: list[VpcSecurityGroupMembership], vpcEndpoint: VpcEndpoint not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct EndpointAccess:
-    Optional[str] address
-    Optional[str] endpointArn
-    Optional[DateTime] endpointCreateTime
     Optional[str] endpointName
     Optional[str] endpointStatus
-    Optional[int64] port
-    Optional[list[str]] subnetIds
-    Optional[VpcEndpoint] vpcEndpoint
-    Optional[list[VpcSecurityGroupMembership]] vpcSecurityGroups
     Optional[str] workgroupName
+    Optional[DateTime] endpointCreateTime
+    Optional[int64] port
+    Optional[str] address
+    Optional[list[str]] subnetIds
+    Optional[list[VpcSecurityGroupMembership]] vpcSecurityGroups
+    Optional[VpcEndpoint] vpcEndpoint
+    Optional[str] endpointArn
 
 @derive(Json)
 struct GetCredentialsRequest:
-    Optional[str] customDomainName
     Optional[str] dbName
     Optional[int64] durationSeconds
     Optional[str] workgroupName
+    Optional[str] customDomainName
 
 @derive(Json)
 struct GetCredentialsResponse:
-    Optional[str] dbPassword
     Optional[str] dbUser
+    Optional[str] dbPassword
     Optional[DateTime] expiration
     Optional[DateTime] nextRefreshTime
 
@@ -494,11 +503,11 @@ struct GetCustomDomainAssociationRequest:
 
 @derive(Json)
 struct GetCustomDomainAssociationResponse:
+    Optional[str] customDomainName
+    Optional[str] workgroupName
     Optional[str] customDomainCertificateArn
     @json(timestamp="iso8601")
     Optional[DateTime] customDomainCertificateExpiryTime
-    Optional[str] customDomainName
-    Optional[str] workgroupName
 
 @derive(Json)
 struct GetEndpointAccessRequest:
@@ -518,9 +527,9 @@ struct GetIdentityCenterAuthTokenRequest:
 
 @derive(Json)
 struct GetIdentityCenterAuthTokenResponse:
+    Optional[str] token
     @json(timestamp="iso8601")
     Optional[DateTime] expirationTime
-    Optional[str] token
 
 @derive(Json)
 struct GetNamespaceRequest:
@@ -576,9 +585,9 @@ struct GetScheduledActionResponse:
 
 @derive(Json)
 struct GetSnapshotRequest:
+    Optional[str] snapshotName
     Optional[str] ownerAccount
     Optional[str] snapshotArn
-    Optional[str] snapshotName
 
 # no @derive(Json): member(s) snapshot: Snapshot not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -622,6 +631,18 @@ struct GetWorkgroupRequest:
 struct GetWorkgroupResponse:
     Workgroup workgroup
 
+# no @derive(Json): member(s) systemRolesFederation: SystemRolesFederationSetting not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct IdentityConfiguration:
+    Optional[IdentityFederationSetting] identityFederation
+    Optional[SystemRolesFederationSetting] systemRolesFederation
+
+@derive(Json)
+struct IdentityFederationSetting:
+    Optional[IdentityFederationMode] mode
+    Optional[bool] inherited
+
 @derive(Json)
 struct InsufficientCapacityException:
     str message
@@ -640,103 +661,103 @@ struct Ipv6CidrBlockNotFoundException:
 
 @derive(Json)
 struct ListCustomDomainAssociationsRequest:
-    Optional[str] customDomainCertificateArn
-    Optional[str] customDomainName
-    Optional[int64] maxResults
     Optional[str] nextToken
+    Optional[int64] maxResults
+    Optional[str] customDomainName
+    Optional[str] customDomainCertificateArn
 
 # no @derive(Json): member(s) associations: list[Association] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ListCustomDomainAssociationsResponse:
-    Optional[list[Association]] associations
     Optional[str] nextToken
+    Optional[list[Association]] associations
 
 @derive(Json)
 struct ListEndpointAccessRequest:
-    Optional[int64] maxResults
     Optional[str] nextToken
-    Optional[str] ownerAccount
-    Optional[str] vpcId
+    Optional[int64] maxResults
     Optional[str] workgroupName
+    Optional[str] vpcId
+    Optional[str] ownerAccount
 
 # no @derive(Json): member(s) endpoints: list[EndpointAccess] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ListEndpointAccessResponse:
-    list[EndpointAccess] endpoints
     Optional[str] nextToken
+    list[EndpointAccess] endpoints
 
 @derive(Json)
 struct ListManagedWorkgroupsRequest:
-    Optional[int64] maxResults
-    Optional[str] nextToken
     Optional[str] sourceArn
+    Optional[str] nextToken
+    Optional[int64] maxResults
 
 # no @derive(Json): member(s) managedWorkgroups: list[ManagedWorkgroupListItem] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ListManagedWorkgroupsResponse:
-    Optional[list[ManagedWorkgroupListItem]] managedWorkgroups
     Optional[str] nextToken
+    Optional[list[ManagedWorkgroupListItem]] managedWorkgroups
 
 @derive(Json)
 struct ListNamespacesRequest:
-    Optional[int64] maxResults
     Optional[str] nextToken
+    Optional[int64] maxResults
 
 # no @derive(Json): member(s) namespaces: list[Namespace] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ListNamespacesResponse:
-    list[Namespace] namespaces
     Optional[str] nextToken
+    list[Namespace] namespaces
 
 @derive(Json)
 struct ListRecoveryPointsRequest:
-    Optional[DateTime] endTime
-    Optional[int64] maxResults
-    Optional[str] namespaceArn
-    Optional[str] namespaceName
     Optional[str] nextToken
+    Optional[int64] maxResults
     Optional[DateTime] startTime
+    Optional[DateTime] endTime
+    Optional[str] namespaceName
+    Optional[str] namespaceArn
 
 # no @derive(Json): member(s) recoveryPoints: list[RecoveryPoint] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ListRecoveryPointsResponse:
-    Optional[str] nextToken
     Optional[list[RecoveryPoint]] recoveryPoints
+    Optional[str] nextToken
 
 @derive(Json)
 struct ListReservationOfferingsRequest:
-    Optional[int64] maxResults
     Optional[str] nextToken
+    Optional[int64] maxResults
 
 # no @derive(Json): member(s) reservationOfferingsList: list[ReservationOffering] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ListReservationOfferingsResponse:
-    Optional[str] nextToken
     list[ReservationOffering] reservationOfferingsList
+    Optional[str] nextToken
 
 @derive(Json)
 struct ListReservationsRequest:
-    Optional[int64] maxResults
     Optional[str] nextToken
+    Optional[int64] maxResults
 
 # no @derive(Json): member(s) reservationsList: list[Reservation] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ListReservationsResponse:
-    Optional[str] nextToken
     list[Reservation] reservationsList
+    Optional[str] nextToken
 
 @derive(Json)
 struct ListScheduledActionsRequest:
+    Optional[str] nextToken
     Optional[int64] maxResults
     Optional[str] namespaceName
-    Optional[str] nextToken
 
 # no @derive(Json): member(s) scheduledActions: list[ScheduledActionAssociation] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -747,9 +768,9 @@ struct ListScheduledActionsResponse:
 
 @derive(Json)
 struct ListSnapshotCopyConfigurationsRequest:
-    Optional[int64] maxResults
     Optional[str] namespaceName
     Optional[str] nextToken
+    Optional[int64] maxResults
 
 # no @derive(Json): member(s) snapshotCopyConfigurations: list[SnapshotCopyConfiguration] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -760,13 +781,13 @@ struct ListSnapshotCopyConfigurationsResponse:
 
 @derive(Json)
 struct ListSnapshotsRequest:
-    Optional[DateTime] endTime
-    Optional[int64] maxResults
-    Optional[str] namespaceArn
-    Optional[str] namespaceName
     Optional[str] nextToken
+    Optional[int64] maxResults
+    Optional[str] namespaceName
+    Optional[str] namespaceArn
     Optional[str] ownerAccount
     Optional[DateTime] startTime
+    Optional[DateTime] endTime
 
 # no @derive(Json): member(s) snapshots: list[Snapshot] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -777,9 +798,9 @@ struct ListSnapshotsResponse:
 
 @derive(Json)
 struct ListTableRestoreStatusRequest:
+    Optional[str] nextToken
     Optional[int64] maxResults
     Optional[str] namespaceName
-    Optional[str] nextToken
     Optional[str] workgroupName
 
 # no @derive(Json): member(s) tableRestoreStatuses: list[TableRestoreStatus] not derivable (list/map collections);
@@ -801,34 +822,34 @@ struct ListTagsForResourceResponse:
 
 @derive(Json)
 struct ListTracksRequest:
-    Optional[int64] maxResults
     Optional[str] nextToken
+    Optional[int64] maxResults
 
 # no @derive(Json): member(s) tracks: list[ServerlessTrack] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ListTracksResponse:
-    Optional[str] nextToken
     Optional[list[ServerlessTrack]] tracks
+    Optional[str] nextToken
 
 @derive(Json)
 struct ListUsageLimitsRequest:
-    Optional[int64] maxResults
-    Optional[str] nextToken
     Optional[str] resourceArn
     Optional[UsageLimitUsageType] usageType
+    Optional[str] nextToken
+    Optional[int64] maxResults
 
 # no @derive(Json): member(s) usageLimits: list[UsageLimit] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ListUsageLimitsResponse:
-    Optional[str] nextToken
     Optional[list[UsageLimit]] usageLimits
+    Optional[str] nextToken
 
 @derive(Json)
 struct ListWorkgroupsRequest:
-    Optional[int64] maxResults
     Optional[str] nextToken
+    Optional[int64] maxResults
     Optional[str] ownerAccount
 
 # no @derive(Json): member(s) workgroups: list[Workgroup] not derivable (list/map collections);
@@ -840,51 +861,52 @@ struct ListWorkgroupsResponse:
 
 @derive(Json)
 struct ManagedWorkgroupListItem:
-    @json(timestamp="iso8601")
-    Optional[DateTime] creationDate
-    Optional[str] managedWorkgroupId
     Optional[str] managedWorkgroupName
+    Optional[str] managedWorkgroupId
     Optional[str] sourceArn
     Optional[ManagedWorkgroupStatus] status
+    @json(timestamp="iso8601")
+    Optional[DateTime] creationDate
 
-# no @derive(Json): member(s) iamRoles: list[str], logExports: list[LogExport], s3TablePublishStatus: S3TablePublishStatus not derivable (list/map collections);
+# no @derive(Json): member(s) iamRoles: list[str], logExports: list[LogExport], s3TablePublishStatus: S3TablePublishStatus, identityConfiguration: IdentityConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct Namespace:
-    Optional[str] adminPasswordSecretArn
-    Optional[str] adminPasswordSecretKmsKeyId
-    Optional[str] adminUsername
-    Optional[str] catalogArn
-    Optional[DateTime] creationDate
-    Optional[str] dbName
-    Optional[str] defaultIamRoleArn
-    Optional[list[str]] iamRoles
-    Optional[str] kmsKeyId
-    Optional[str] lakehouseRegistrationStatus
-    Optional[list[LogExport]] logExports
     Optional[str] namespaceArn
     Optional[str] namespaceId
     Optional[str] namespaceName
-    Optional[S3TablePublishStatus] s3TablePublishStatus
+    Optional[str] adminUsername
+    Optional[str] dbName
+    Optional[str] kmsKeyId
+    Optional[str] defaultIamRoleArn
+    Optional[list[str]] iamRoles
+    Optional[list[LogExport]] logExports
     Optional[NamespaceStatus] status
+    Optional[DateTime] creationDate
+    Optional[str] adminPasswordSecretArn
+    Optional[str] adminPasswordSecretKmsKeyId
+    Optional[str] lakehouseRegistrationStatus
+    Optional[str] catalogArn
+    Optional[S3TablePublishStatus] s3TablePublishStatus
+    Optional[IdentityConfiguration] identityConfiguration
 
 @derive(Json)
 struct NetworkInterface:
+    Optional[str] networkInterfaceId
+    Optional[str] subnetId
+    Optional[str] privateIpAddress
     Optional[str] availabilityZone
     Optional[str] ipv6Address
-    Optional[str] networkInterfaceId
-    Optional[str] privateIpAddress
-    Optional[str] subnetId
 
 @derive(Json)
 struct PerformanceTarget:
-    Optional[int64] level
     Optional[PerformanceTargetStatus] status
+    Optional[int64] level
 
 @derive(Json)
 struct PutResourcePolicyRequest:
-    str policy
     str resourceArn
+    str policy
 
 @derive(Json)
 struct PutResourcePolicyResponse:
@@ -892,34 +914,34 @@ struct PutResourcePolicyResponse:
 
 @derive(Json)
 struct RecoveryPoint:
-    Optional[str] namespaceArn
-    Optional[str] namespaceName
+    Optional[str] recoveryPointId
     @json(timestamp="iso8601")
     Optional[DateTime] recoveryPointCreateTime
-    Optional[str] recoveryPointId
     Optional[float64] totalSizeInMegaBytes
+    Optional[str] namespaceName
     Optional[str] workgroupName
+    Optional[str] namespaceArn
 
 @derive(Json)
 struct Reservation:
-    Optional[int64] capacity
-    @json(timestamp="iso8601")
-    Optional[DateTime] endDate
-    Optional[ReservationOffering] offering
-    Optional[str] reservationArn
     Optional[str] reservationId
+    Optional[str] reservationArn
     @json(timestamp="iso8601")
     Optional[DateTime] startDate
+    @json(timestamp="iso8601")
+    Optional[DateTime] endDate
+    Optional[int64] capacity
+    Optional[ReservationOffering] offering
     Optional[str] status
 
 @derive(Json)
 struct ReservationOffering:
-    Optional[str] currencyCode
-    Optional[int64] duration
-    Optional[float64] hourlyCharge
     Optional[str] offeringId
-    Optional[OfferingType] offeringType
+    Optional[int64] duration
     Optional[float64] upfrontCharge
+    Optional[float64] hourlyCharge
+    Optional[str] currencyCode
+    Optional[OfferingType] offeringType
 
 @derive(Json)
 struct ResourceNotFoundException:
@@ -928,54 +950,54 @@ struct ResourceNotFoundException:
 
 @derive(Json)
 struct ResourcePolicy:
-    Optional[str] policy
     Optional[str] resourceArn
+    Optional[str] policy
 
 @derive(Json)
 struct RestoreFromRecoveryPointRequest:
-    Optional[bool] maintainIntegration
-    str namespaceName
     str recoveryPointId
+    str namespaceName
     str workgroupName
+    Optional[bool] maintainIntegration
 
 # no @derive(Json): member(s) namespace: Namespace not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct RestoreFromRecoveryPointResponse:
-    Optional[Namespace] namespace
     Optional[str] recoveryPointId
+    Optional[Namespace] namespace
 
 @derive(Json)
 struct RestoreFromSnapshotRequest:
+    str namespaceName
+    str workgroupName
+    Optional[str] snapshotName
+    Optional[str] snapshotArn
+    Optional[str] ownerAccount
+    Optional[bool] manageAdminPassword
     Optional[str] adminPasswordSecretKmsKeyId
     Optional[bool] maintainIntegration
-    Optional[bool] manageAdminPassword
-    str namespaceName
-    Optional[str] ownerAccount
-    Optional[str] snapshotArn
-    Optional[str] snapshotName
-    str workgroupName
 
 # no @derive(Json): member(s) namespace: Namespace not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct RestoreFromSnapshotResponse:
-    Optional[Namespace] namespace
-    Optional[str] ownerAccount
     Optional[str] snapshotName
+    Optional[str] ownerAccount
+    Optional[Namespace] namespace
 
 @derive(Json)
 struct RestoreTableFromRecoveryPointRequest:
-    Optional[bool] activateCaseSensitiveIdentifier
     str namespaceName
-    str newTableName
+    str workgroupName
     str recoveryPointId
     str sourceDatabaseName
     Optional[str] sourceSchemaName
     str sourceTableName
     Optional[str] targetDatabaseName
     Optional[str] targetSchemaName
-    str workgroupName
+    str newTableName
+    Optional[bool] activateCaseSensitiveIdentifier
 
 @derive(Json)
 struct RestoreTableFromRecoveryPointResponse:
@@ -983,30 +1005,30 @@ struct RestoreTableFromRecoveryPointResponse:
 
 @derive(Json)
 struct RestoreTableFromSnapshotRequest:
-    Optional[bool] activateCaseSensitiveIdentifier
     str namespaceName
-    str newTableName
+    str workgroupName
     str snapshotName
     str sourceDatabaseName
     Optional[str] sourceSchemaName
     str sourceTableName
     Optional[str] targetDatabaseName
     Optional[str] targetSchemaName
-    str workgroupName
+    str newTableName
+    Optional[bool] activateCaseSensitiveIdentifier
 
 @derive(Json)
 struct RestoreTableFromSnapshotResponse:
     Optional[TableRestoreStatus] tableRestoreStatus
 
-# no @derive(Json): member(s) lastIngestionTimes: dict[str, str], s3Tables: list[str] not derivable (list/map collections);
+# no @derive(Json): member(s) s3Tables: list[str], lastIngestionTimes: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct S3TablePublishStatus:
+    Optional[list[str]] s3Tables
+    Optional[str] s3TableNamespace
+    Optional[S3TableGranularity] s3TableGranularity
     Optional[bool] enabledAll
     Optional[dict[str, str]] lastIngestionTimes
-    Optional[S3TableGranularity] s3TableGranularity
-    Optional[str] s3TableNamespace
-    Optional[list[str]] s3Tables
 
 @derive(Json)
 struct Schedule:
@@ -1022,84 +1044,91 @@ struct ScheduledActionAssociation:
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ScheduledActionResponse:
-    Optional[DateTime] endTime
-    Optional[str] namespaceName
-    Optional[list[DateTime]] nextInvocations
-    Optional[str] roleArn
+    Optional[str] scheduledActionName
     Optional[Schedule] schedule
     Optional[str] scheduledActionDescription
-    Optional[str] scheduledActionName
-    Optional[str] scheduledActionUuid
-    Optional[DateTime] startTime
+    Optional[list[DateTime]] nextInvocations
+    Optional[str] roleArn
     Optional[State] state
+    Optional[DateTime] startTime
+    Optional[DateTime] endTime
     Optional[TargetAction] targetAction
+    Optional[str] namespaceName
+    Optional[str] scheduledActionUuid
 
 # no @derive(Json): member(s) updateTargets: list[UpdateTarget] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct ServerlessTrack:
     Optional[str] trackName
-    Optional[list[UpdateTarget]] updateTargets
     Optional[str] workgroupVersion
+    Optional[list[UpdateTarget]] updateTargets
 
 @derive(Json)
 struct ServiceQuotaExceededException:
     str message
 
-# no @derive(Json): member(s) accountsWithProvisionedRestoreAccess: list[str], accountsWithRestoreAccess: list[str] not derivable (list/map collections);
+# no @derive(Json): member(s) accountsWithRestoreAccess: list[str], accountsWithProvisionedRestoreAccess: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct Snapshot:
-    Optional[list[str]] accountsWithProvisionedRestoreAccess
-    Optional[list[str]] accountsWithRestoreAccess
-    Optional[float64] actualIncrementalBackupSizeInMegaBytes
-    Optional[str] adminPasswordSecretArn
-    Optional[str] adminPasswordSecretKmsKeyId
+    Optional[str] namespaceName
+    Optional[str] namespaceArn
+    Optional[str] snapshotName
+    Optional[DateTime] snapshotCreateTime
     Optional[str] adminUsername
+    Optional[SnapshotStatus] status
+    Optional[str] kmsKeyId
+    Optional[str] ownerAccount
+    Optional[float64] totalBackupSizeInMegaBytes
+    Optional[float64] actualIncrementalBackupSizeInMegaBytes
     Optional[float64] backupProgressInMegaBytes
     Optional[float64] currentBackupRateInMegaBytesPerSecond
-    Optional[int64] elapsedTimeInSeconds
     Optional[int64] estimatedSecondsToCompletion
-    Optional[str] kmsKeyId
-    Optional[str] namespaceArn
-    Optional[str] namespaceName
-    Optional[str] ownerAccount
-    Optional[str] snapshotArn
-    Optional[DateTime] snapshotCreateTime
-    Optional[str] snapshotName
-    Optional[int64] snapshotRemainingDays
+    Optional[int64] elapsedTimeInSeconds
     Optional[int64] snapshotRetentionPeriod
+    Optional[int64] snapshotRemainingDays
     Optional[DateTime] snapshotRetentionStartTime
-    Optional[SnapshotStatus] status
-    Optional[float64] totalBackupSizeInMegaBytes
+    Optional[str] snapshotArn
+    Optional[list[str]] accountsWithRestoreAccess
+    Optional[list[str]] accountsWithProvisionedRestoreAccess
+    Optional[str] adminPasswordSecretArn
+    Optional[str] adminPasswordSecretKmsKeyId
 
 @derive(Json)
 struct SnapshotCopyConfiguration:
-    Optional[str] destinationKmsKeyId
-    Optional[str] destinationRegion
-    Optional[str] namespaceName
-    Optional[str] snapshotCopyConfigurationArn
     Optional[str] snapshotCopyConfigurationId
+    Optional[str] snapshotCopyConfigurationArn
+    Optional[str] namespaceName
+    Optional[str] destinationRegion
     Optional[int64] snapshotRetentionPeriod
+    Optional[str] destinationKmsKeyId
+
+# no @derive(Json): member(s) roles: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct SystemRolesFederationSetting:
+    Optional[list[str]] roles
+    Optional[bool] inherited
 
 @derive(Json)
 struct TableRestoreStatus:
+    Optional[str] tableRestoreRequestId
+    Optional[str] status
     Optional[str] message
-    Optional[str] namespaceName
-    Optional[str] newTableName
-    Optional[int64] progressInMegaBytes
-    Optional[str] recoveryPointId
     Optional[DateTime] requestTime
+    Optional[str] namespaceName
+    Optional[str] workgroupName
     Optional[str] snapshotName
+    Optional[int64] progressInMegaBytes
+    Optional[int64] totalDataInMegaBytes
     Optional[str] sourceDatabaseName
     Optional[str] sourceSchemaName
     Optional[str] sourceTableName
-    Optional[str] status
-    Optional[str] tableRestoreRequestId
     Optional[str] targetDatabaseName
     Optional[str] targetSchemaName
-    Optional[int64] totalDataInMegaBytes
-    Optional[str] workgroupName
+    Optional[str] newTableName
+    Optional[str] recoveryPointId
 
 @derive(Json)
 struct Tag:
@@ -1148,17 +1177,17 @@ struct UntagResourceResponse:
 
 @derive(Json)
 struct UpdateCustomDomainAssociationRequest:
-    str customDomainCertificateArn
-    str customDomainName
     str workgroupName
+    str customDomainName
+    str customDomainCertificateArn
 
 @derive(Json)
 struct UpdateCustomDomainAssociationResponse:
+    Optional[str] customDomainName
+    Optional[str] workgroupName
     Optional[str] customDomainCertificateArn
     @json(timestamp="iso8601")
     Optional[DateTime] customDomainCertificateExpiryTime
-    Optional[str] customDomainName
-    Optional[str] workgroupName
 
 # no @derive(Json): member(s) vpcSecurityGroupIds: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1175,38 +1204,39 @@ struct UpdateEndpointAccessResponse:
 
 @derive(Json)
 struct UpdateLakehouseConfigurationRequest:
-    Optional[str] catalogName
-    Optional[bool] dryRun
-    Optional[str] lakehouseIdcApplicationArn
-    Optional[LakehouseIdcRegistration] lakehouseIdcRegistration
-    Optional[LakehouseRegistration] lakehouseRegistration
     str namespaceName
+    Optional[LakehouseRegistration] lakehouseRegistration
+    Optional[str] catalogName
+    Optional[LakehouseIdcRegistration] lakehouseIdcRegistration
+    Optional[str] lakehouseIdcApplicationArn
+    Optional[bool] dryRun
 
 @derive(Json)
 struct UpdateLakehouseConfigurationResponse:
-    Optional[str] catalogArn
+    Optional[str] namespaceName
     Optional[str] lakehouseIdcApplicationArn
     Optional[str] lakehouseRegistrationStatus
-    Optional[str] namespaceName
+    Optional[str] catalogArn
 
-# no @derive(Json): member(s) iamRoles: list[str], logExports: list[LogExport], s3TableNames: list[str] not derivable (list/map collections);
+# no @derive(Json): member(s) iamRoles: list[str], logExports: list[LogExport], s3TableNames: list[str], identityConfiguration: IdentityConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct UpdateNamespaceRequest:
-    Optional[str] adminPasswordSecretKmsKeyId
+    str namespaceName
     Optional[str] adminUserPassword
     Optional[str] adminUsername
+    Optional[str] kmsKeyId
     Optional[str] defaultIamRoleArn
     Optional[list[str]] iamRoles
-    Optional[str] kmsKeyId
-    Optional[LogDestinationType] logDestinationType
     Optional[list[LogExport]] logExports
     Optional[bool] manageAdminPassword
-    str namespaceName
+    Optional[str] adminPasswordSecretKmsKeyId
+    Optional[LogDestinationType] logDestinationType
     Optional[S3TableAction] s3TableAction
-    Optional[S3TableGranularity] s3TableGranularity
-    Optional[str] s3TableKmsKeyId
     Optional[list[str]] s3TableNames
+    Optional[str] s3TableKmsKeyId
+    Optional[S3TableGranularity] s3TableGranularity
+    Optional[IdentityConfiguration] identityConfiguration
 
 # no @derive(Json): member(s) namespace: Namespace not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1218,14 +1248,14 @@ struct UpdateNamespaceResponse:
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct UpdateScheduledActionRequest:
-    Optional[bool] enabled
-    Optional[DateTime] endTime
-    Optional[str] roleArn
-    Optional[Schedule] schedule
-    Optional[str] scheduledActionDescription
     str scheduledActionName
-    Optional[DateTime] startTime
     Optional[TargetAction] targetAction
+    Optional[Schedule] schedule
+    Optional[str] roleArn
+    Optional[bool] enabled
+    Optional[str] scheduledActionDescription
+    Optional[DateTime] startTime
+    Optional[DateTime] endTime
 
 # no @derive(Json): member(s) scheduledAction: ScheduledActionResponse not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1244,8 +1274,8 @@ struct UpdateSnapshotCopyConfigurationResponse:
 
 @derive(Json)
 struct UpdateSnapshotRequest:
-    Optional[int64] retentionPeriod
     str snapshotName
+    Optional[int64] retentionPeriod
 
 # no @derive(Json): member(s) snapshot: Snapshot not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1260,31 +1290,31 @@ struct UpdateTarget:
 
 @derive(Json)
 struct UpdateUsageLimitRequest:
+    str usageLimitId
     Optional[int64] amount
     Optional[UsageLimitBreachAction] breachAction
-    str usageLimitId
 
 @derive(Json)
 struct UpdateUsageLimitResponse:
     Optional[UsageLimit] usageLimit
 
-# no @derive(Json): member(s) configParameters: list[ConfigParameter], securityGroupIds: list[str], subnetIds: list[str] not derivable (list/map collections);
+# no @derive(Json): member(s) configParameters: list[ConfigParameter], subnetIds: list[str], securityGroupIds: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct UpdateWorkgroupRequest:
-    Optional[int64] baseCapacity
-    Optional[list[ConfigParameter]] configParameters
-    Optional[bool] enhancedVpcRouting
-    Optional[bool] extraComputeForAutomaticOptimization
-    Optional[str] ipAddressType
-    Optional[int64] maxCapacity
-    Optional[int64] port
-    Optional[PerformanceTarget] pricePerformanceTarget
-    Optional[bool] publiclyAccessible
-    Optional[list[str]] securityGroupIds
-    Optional[list[str]] subnetIds
-    Optional[str] trackName
     str workgroupName
+    Optional[int64] baseCapacity
+    Optional[bool] enhancedVpcRouting
+    Optional[list[ConfigParameter]] configParameters
+    Optional[bool] publiclyAccessible
+    Optional[list[str]] subnetIds
+    Optional[list[str]] securityGroupIds
+    Optional[int64] port
+    Optional[int64] maxCapacity
+    Optional[str] ipAddressType
+    Optional[PerformanceTarget] pricePerformanceTarget
+    Optional[str] trackName
+    Optional[bool] extraComputeForAutomaticOptimization
 
 # no @derive(Json): member(s) workgroup: Workgroup not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1294,13 +1324,13 @@ struct UpdateWorkgroupResponse:
 
 @derive(Json)
 struct UsageLimit:
-    Optional[int64] amount
-    Optional[UsageLimitBreachAction] breachAction
-    Optional[UsageLimitPeriod] period
-    Optional[str] resourceArn
-    Optional[str] usageLimitArn
     Optional[str] usageLimitId
+    Optional[str] usageLimitArn
+    Optional[str] resourceArn
     Optional[UsageLimitUsageType] usageType
+    Optional[int64] amount
+    Optional[UsageLimitPeriod] period
+    Optional[UsageLimitBreachAction] breachAction
 
 @derive(Json)
 struct ValidationException:
@@ -1310,45 +1340,45 @@ struct ValidationException:
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct VpcEndpoint:
-    Optional[list[NetworkInterface]] networkInterfaces
     Optional[str] vpcEndpointId
     Optional[str] vpcId
+    Optional[list[NetworkInterface]] networkInterfaces
 
 @derive(Json)
 struct VpcSecurityGroupMembership:
-    Optional[str] status
     Optional[str] vpcSecurityGroupId
+    Optional[str] status
 
-# no @derive(Json): member(s) configParameters: list[ConfigParameter], crossAccountVpcs: list[str], endpoint: Endpoint, securityGroupIds: list[str], subnetIds: list[str] not derivable (list/map collections);
+# no @derive(Json): member(s) configParameters: list[ConfigParameter], securityGroupIds: list[str], subnetIds: list[str], endpoint: Endpoint, crossAccountVpcs: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct Workgroup:
+    Optional[str] workgroupId
+    Optional[str] workgroupArn
+    Optional[str] workgroupName
+    Optional[str] namespaceName
     Optional[int64] baseCapacity
+    Optional[bool] enhancedVpcRouting
     Optional[list[ConfigParameter]] configParameters
+    Optional[list[str]] securityGroupIds
+    Optional[list[str]] subnetIds
+    Optional[WorkgroupStatus] status
+    Optional[Endpoint] endpoint
+    Optional[bool] publiclyAccessible
     Optional[DateTime] creationDate
-    Optional[list[str]] crossAccountVpcs
+    Optional[int64] port
+    Optional[str] customDomainName
     Optional[str] customDomainCertificateArn
     Optional[DateTime] customDomainCertificateExpiryTime
-    Optional[str] customDomainName
-    Optional[Endpoint] endpoint
-    Optional[bool] enhancedVpcRouting
-    Optional[bool] extraComputeForAutomaticOptimization
-    Optional[str] ipAddressType
-    Optional[int64] maxCapacity
-    Optional[str] namespaceName
-    Optional[str] patchVersion
-    Optional[str] pendingTrackName
-    Optional[int64] port
-    Optional[PerformanceTarget] pricePerformanceTarget
-    Optional[bool] publiclyAccessible
-    Optional[list[str]] securityGroupIds
-    Optional[WorkgroupStatus] status
-    Optional[list[str]] subnetIds
-    Optional[str] trackName
-    Optional[str] workgroupArn
-    Optional[str] workgroupId
-    Optional[str] workgroupName
     Optional[str] workgroupVersion
+    Optional[str] patchVersion
+    Optional[int64] maxCapacity
+    Optional[list[str]] crossAccountVpcs
+    Optional[str] ipAddressType
+    Optional[PerformanceTarget] pricePerformanceTarget
+    Optional[str] trackName
+    Optional[str] pendingTrackName
+    Optional[bool] extraComputeForAutomaticOptimization
 
 # --- errors ----------------------------------------------------------------
 
@@ -1478,10 +1508,10 @@ def redshift_serverless_json_arr(list[str] parts) -> str:
 def convert_recovery_point_to_snapshot_request_to_json(ConvertRecoveryPointToSnapshotRequest v) -> str:
     list[str] parts = []
     parts.append("\"recoveryPointId\":" + redshift_serverless_json_str(v.recoveryPointId))
+    parts.append("\"snapshotName\":" + redshift_serverless_json_str(v.snapshotName))
     if v.retentionPeriod.is_some():
         auto u0 = v.retentionPeriod.unwrap()
         parts.append("\"retentionPeriod\":" + str(u0))
-    parts.append("\"snapshotName\":" + redshift_serverless_json_str(v.snapshotName))
     if v.tags.is_some():
         auto u1 = v.tags.unwrap()
         list[str] e2 = []
@@ -1494,37 +1524,38 @@ def convert_recovery_point_to_snapshot_request_to_json(ConvertRecoveryPointToSna
 def create_endpoint_access_request_to_json(CreateEndpointAccessRequest v) -> str:
     list[str] parts = []
     parts.append("\"endpointName\":" + redshift_serverless_json_str(v.endpointName))
-    if v.ownerAccount.is_some():
-        auto u0 = v.ownerAccount.unwrap()
-        parts.append("\"ownerAccount\":" + redshift_serverless_json_str(u0))
-    list[str] e1 = []
-    for x1 in v.subnetIds:
-        e1.append(redshift_serverless_json_str(x1))
-    parts.append("\"subnetIds\":" + redshift_serverless_json_arr(e1))
-    if v.vpcSecurityGroupIds.is_some():
-        auto u2 = v.vpcSecurityGroupIds.unwrap()
-        list[str] e3 = []
-        for x3 in u2:
-            e3.append(redshift_serverless_json_str(x3))
-        parts.append("\"vpcSecurityGroupIds\":" + redshift_serverless_json_arr(e3))
+    list[str] e0 = []
+    for x0 in v.subnetIds:
+        e0.append(redshift_serverless_json_str(x0))
+    parts.append("\"subnetIds\":" + redshift_serverless_json_arr(e0))
     parts.append("\"workgroupName\":" + redshift_serverless_json_str(v.workgroupName))
+    if v.vpcSecurityGroupIds.is_some():
+        auto u1 = v.vpcSecurityGroupIds.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(redshift_serverless_json_str(x2))
+        parts.append("\"vpcSecurityGroupIds\":" + redshift_serverless_json_arr(e2))
+    if v.ownerAccount.is_some():
+        auto u3 = v.ownerAccount.unwrap()
+        parts.append("\"ownerAccount\":" + redshift_serverless_json_str(u3))
     return redshift_serverless_json_obj(parts)
 
 # Serialize CreateNamespaceRequest to a compact JSON object (declaration order).
 def create_namespace_request_to_json(CreateNamespaceRequest v) -> str:
     list[str] parts = []
-    if v.adminPasswordSecretKmsKeyId.is_some():
-        auto u0 = v.adminPasswordSecretKmsKeyId.unwrap()
-        parts.append("\"adminPasswordSecretKmsKeyId\":" + redshift_serverless_json_str(u0))
+    parts.append("\"namespaceName\":" + redshift_serverless_json_str(v.namespaceName))
+    if v.adminUsername.is_some():
+        auto u0 = v.adminUsername.unwrap()
+        parts.append("\"adminUsername\":" + redshift_serverless_json_str(u0))
     if v.adminUserPassword.is_some():
         auto u1 = v.adminUserPassword.unwrap()
         parts.append("\"adminUserPassword\":" + redshift_serverless_json_str(u1))
-    if v.adminUsername.is_some():
-        auto u2 = v.adminUsername.unwrap()
-        parts.append("\"adminUsername\":" + redshift_serverless_json_str(u2))
     if v.dbName.is_some():
-        auto u3 = v.dbName.unwrap()
-        parts.append("\"dbName\":" + redshift_serverless_json_str(u3))
+        auto u2 = v.dbName.unwrap()
+        parts.append("\"dbName\":" + redshift_serverless_json_str(u2))
+    if v.kmsKeyId.is_some():
+        auto u3 = v.kmsKeyId.unwrap()
+        parts.append("\"kmsKeyId\":" + redshift_serverless_json_str(u3))
     if v.defaultIamRoleArn.is_some():
         auto u4 = v.defaultIamRoleArn.unwrap()
         parts.append("\"defaultIamRoleArn\":" + redshift_serverless_json_str(u4))
@@ -1534,60 +1565,62 @@ def create_namespace_request_to_json(CreateNamespaceRequest v) -> str:
         for x6 in u5:
             e6.append(redshift_serverless_json_str(x6))
         parts.append("\"iamRoles\":" + redshift_serverless_json_arr(e6))
-    if v.kmsKeyId.is_some():
-        auto u7 = v.kmsKeyId.unwrap()
-        parts.append("\"kmsKeyId\":" + redshift_serverless_json_str(u7))
     if v.logExports.is_some():
-        auto u8 = v.logExports.unwrap()
-        list[str] e9 = []
-        for x9 in u8:
-            e9.append(x9.to_json())
-        parts.append("\"logExports\":" + redshift_serverless_json_arr(e9))
-    if v.manageAdminPassword.is_some():
-        auto u10 = v.manageAdminPassword.unwrap()
-        parts.append("\"manageAdminPassword\":" + json.dumps(JsonValue.Bool(u10)))
-    parts.append("\"namespaceName\":" + redshift_serverless_json_str(v.namespaceName))
-    if v.redshiftIdcApplicationArn.is_some():
-        auto u11 = v.redshiftIdcApplicationArn.unwrap()
-        parts.append("\"redshiftIdcApplicationArn\":" + redshift_serverless_json_str(u11))
+        auto u7 = v.logExports.unwrap()
+        list[str] e8 = []
+        for x8 in u7:
+            e8.append(x8.to_json())
+        parts.append("\"logExports\":" + redshift_serverless_json_arr(e8))
     if v.tags.is_some():
-        auto u12 = v.tags.unwrap()
-        list[str] e13 = []
-        for x13 in u12:
-            e13.append(x13.to_json())
-        parts.append("\"tags\":" + redshift_serverless_json_arr(e13))
+        auto u9 = v.tags.unwrap()
+        list[str] e10 = []
+        for x10 in u9:
+            e10.append(x10.to_json())
+        parts.append("\"tags\":" + redshift_serverless_json_arr(e10))
+    if v.manageAdminPassword.is_some():
+        auto u11 = v.manageAdminPassword.unwrap()
+        parts.append("\"manageAdminPassword\":" + json.dumps(JsonValue.Bool(u11)))
+    if v.adminPasswordSecretKmsKeyId.is_some():
+        auto u12 = v.adminPasswordSecretKmsKeyId.unwrap()
+        parts.append("\"adminPasswordSecretKmsKeyId\":" + redshift_serverless_json_str(u12))
+    if v.redshiftIdcApplicationArn.is_some():
+        auto u13 = v.redshiftIdcApplicationArn.unwrap()
+        parts.append("\"redshiftIdcApplicationArn\":" + redshift_serverless_json_str(u13))
+    if v.identityConfiguration.is_some():
+        auto u14 = v.identityConfiguration.unwrap()
+        parts.append("\"identityConfiguration\":" + identity_configuration_to_json(u14))
     return redshift_serverless_json_obj(parts)
 
 # Serialize CreateScheduledActionRequest to a compact JSON object (declaration order).
 def create_scheduled_action_request_to_json(CreateScheduledActionRequest v) -> str:
     list[str] parts = []
+    parts.append("\"scheduledActionName\":" + redshift_serverless_json_str(v.scheduledActionName))
+    parts.append("\"targetAction\":" + target_action_to_json(v.targetAction))
+    parts.append("\"schedule\":" + v.schedule.to_json())
+    parts.append("\"roleArn\":" + redshift_serverless_json_str(v.roleArn))
+    parts.append("\"namespaceName\":" + redshift_serverless_json_str(v.namespaceName))
     if v.enabled.is_some():
         auto u0 = v.enabled.unwrap()
         parts.append("\"enabled\":" + json.dumps(JsonValue.Bool(u0)))
-    if v.endTime.is_some():
-        auto u1 = v.endTime.unwrap()
-        parts.append("\"endTime\":" + str(datetime.to_timestamp(u1)))
-    parts.append("\"namespaceName\":" + redshift_serverless_json_str(v.namespaceName))
-    parts.append("\"roleArn\":" + redshift_serverless_json_str(v.roleArn))
-    parts.append("\"schedule\":" + v.schedule.to_json())
     if v.scheduledActionDescription.is_some():
-        auto u2 = v.scheduledActionDescription.unwrap()
-        parts.append("\"scheduledActionDescription\":" + redshift_serverless_json_str(u2))
-    parts.append("\"scheduledActionName\":" + redshift_serverless_json_str(v.scheduledActionName))
+        auto u1 = v.scheduledActionDescription.unwrap()
+        parts.append("\"scheduledActionDescription\":" + redshift_serverless_json_str(u1))
     if v.startTime.is_some():
-        auto u3 = v.startTime.unwrap()
-        parts.append("\"startTime\":" + str(datetime.to_timestamp(u3)))
-    parts.append("\"targetAction\":" + target_action_to_json(v.targetAction))
+        auto u2 = v.startTime.unwrap()
+        parts.append("\"startTime\":" + str(datetime.to_timestamp(u2)))
+    if v.endTime.is_some():
+        auto u3 = v.endTime.unwrap()
+        parts.append("\"endTime\":" + str(datetime.to_timestamp(u3)))
     return redshift_serverless_json_obj(parts)
 
 # Serialize CreateSnapshotRequest to a compact JSON object (declaration order).
 def create_snapshot_request_to_json(CreateSnapshotRequest v) -> str:
     list[str] parts = []
     parts.append("\"namespaceName\":" + redshift_serverless_json_str(v.namespaceName))
+    parts.append("\"snapshotName\":" + redshift_serverless_json_str(v.snapshotName))
     if v.retentionPeriod.is_some():
         auto u0 = v.retentionPeriod.unwrap()
         parts.append("\"retentionPeriod\":" + str(u0))
-    parts.append("\"snapshotName\":" + redshift_serverless_json_str(v.snapshotName))
     if v.tags.is_some():
         auto u1 = v.tags.unwrap()
         list[str] e2 = []
@@ -1600,10 +1633,10 @@ def create_snapshot_request_to_json(CreateSnapshotRequest v) -> str:
 def create_snapshot_schedule_action_parameters_to_json(CreateSnapshotScheduleActionParameters v) -> str:
     list[str] parts = []
     parts.append("\"namespaceName\":" + redshift_serverless_json_str(v.namespaceName))
+    parts.append("\"snapshotNamePrefix\":" + redshift_serverless_json_str(v.snapshotNamePrefix))
     if v.retentionPeriod.is_some():
         auto u0 = v.retentionPeriod.unwrap()
         parts.append("\"retentionPeriod\":" + str(u0))
-    parts.append("\"snapshotNamePrefix\":" + redshift_serverless_json_str(v.snapshotNamePrefix))
     if v.tags.is_some():
         auto u1 = v.tags.unwrap()
         list[str] e2 = []
@@ -1615,59 +1648,59 @@ def create_snapshot_schedule_action_parameters_to_json(CreateSnapshotScheduleAct
 # Serialize CreateWorkgroupRequest to a compact JSON object (declaration order).
 def create_workgroup_request_to_json(CreateWorkgroupRequest v) -> str:
     list[str] parts = []
+    parts.append("\"workgroupName\":" + redshift_serverless_json_str(v.workgroupName))
+    parts.append("\"namespaceName\":" + redshift_serverless_json_str(v.namespaceName))
     if v.baseCapacity.is_some():
         auto u0 = v.baseCapacity.unwrap()
         parts.append("\"baseCapacity\":" + str(u0))
-    if v.configParameters.is_some():
-        auto u1 = v.configParameters.unwrap()
-        list[str] e2 = []
-        for x2 in u1:
-            e2.append(x2.to_json())
-        parts.append("\"configParameters\":" + redshift_serverless_json_arr(e2))
     if v.enhancedVpcRouting.is_some():
-        auto u3 = v.enhancedVpcRouting.unwrap()
-        parts.append("\"enhancedVpcRouting\":" + json.dumps(JsonValue.Bool(u3)))
-    if v.extraComputeForAutomaticOptimization.is_some():
-        auto u4 = v.extraComputeForAutomaticOptimization.unwrap()
-        parts.append("\"extraComputeForAutomaticOptimization\":" + json.dumps(JsonValue.Bool(u4)))
-    if v.ipAddressType.is_some():
-        auto u5 = v.ipAddressType.unwrap()
-        parts.append("\"ipAddressType\":" + redshift_serverless_json_str(u5))
-    if v.maxCapacity.is_some():
-        auto u6 = v.maxCapacity.unwrap()
-        parts.append("\"maxCapacity\":" + str(u6))
-    parts.append("\"namespaceName\":" + redshift_serverless_json_str(v.namespaceName))
-    if v.port.is_some():
-        auto u7 = v.port.unwrap()
-        parts.append("\"port\":" + str(u7))
-    if v.pricePerformanceTarget.is_some():
-        auto u8 = v.pricePerformanceTarget.unwrap()
-        parts.append("\"pricePerformanceTarget\":" + u8.to_json())
-    if v.publiclyAccessible.is_some():
-        auto u9 = v.publiclyAccessible.unwrap()
-        parts.append("\"publiclyAccessible\":" + json.dumps(JsonValue.Bool(u9)))
+        auto u1 = v.enhancedVpcRouting.unwrap()
+        parts.append("\"enhancedVpcRouting\":" + json.dumps(JsonValue.Bool(u1)))
+    if v.configParameters.is_some():
+        auto u2 = v.configParameters.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(x3.to_json())
+        parts.append("\"configParameters\":" + redshift_serverless_json_arr(e3))
     if v.securityGroupIds.is_some():
-        auto u10 = v.securityGroupIds.unwrap()
-        list[str] e11 = []
-        for x11 in u10:
-            e11.append(redshift_serverless_json_str(x11))
-        parts.append("\"securityGroupIds\":" + redshift_serverless_json_arr(e11))
+        auto u4 = v.securityGroupIds.unwrap()
+        list[str] e5 = []
+        for x5 in u4:
+            e5.append(redshift_serverless_json_str(x5))
+        parts.append("\"securityGroupIds\":" + redshift_serverless_json_arr(e5))
     if v.subnetIds.is_some():
-        auto u12 = v.subnetIds.unwrap()
-        list[str] e13 = []
-        for x13 in u12:
-            e13.append(redshift_serverless_json_str(x13))
-        parts.append("\"subnetIds\":" + redshift_serverless_json_arr(e13))
+        auto u6 = v.subnetIds.unwrap()
+        list[str] e7 = []
+        for x7 in u6:
+            e7.append(redshift_serverless_json_str(x7))
+        parts.append("\"subnetIds\":" + redshift_serverless_json_arr(e7))
+    if v.publiclyAccessible.is_some():
+        auto u8 = v.publiclyAccessible.unwrap()
+        parts.append("\"publiclyAccessible\":" + json.dumps(JsonValue.Bool(u8)))
     if v.tags.is_some():
-        auto u14 = v.tags.unwrap()
-        list[str] e15 = []
-        for x15 in u14:
-            e15.append(x15.to_json())
-        parts.append("\"tags\":" + redshift_serverless_json_arr(e15))
+        auto u9 = v.tags.unwrap()
+        list[str] e10 = []
+        for x10 in u9:
+            e10.append(x10.to_json())
+        parts.append("\"tags\":" + redshift_serverless_json_arr(e10))
+    if v.port.is_some():
+        auto u11 = v.port.unwrap()
+        parts.append("\"port\":" + str(u11))
+    if v.maxCapacity.is_some():
+        auto u12 = v.maxCapacity.unwrap()
+        parts.append("\"maxCapacity\":" + str(u12))
+    if v.pricePerformanceTarget.is_some():
+        auto u13 = v.pricePerformanceTarget.unwrap()
+        parts.append("\"pricePerformanceTarget\":" + u13.to_json())
+    if v.ipAddressType.is_some():
+        auto u14 = v.ipAddressType.unwrap()
+        parts.append("\"ipAddressType\":" + redshift_serverless_json_str(u14))
     if v.trackName.is_some():
-        auto u16 = v.trackName.unwrap()
-        parts.append("\"trackName\":" + redshift_serverless_json_str(u16))
-    parts.append("\"workgroupName\":" + redshift_serverless_json_str(v.workgroupName))
+        auto u15 = v.trackName.unwrap()
+        parts.append("\"trackName\":" + redshift_serverless_json_str(u15))
+    if v.extraComputeForAutomaticOptimization.is_some():
+        auto u16 = v.extraComputeForAutomaticOptimization.unwrap()
+        parts.append("\"extraComputeForAutomaticOptimization\":" + json.dumps(JsonValue.Bool(u16)))
     return redshift_serverless_json_obj(parts)
 
 # Serialize GetIdentityCenterAuthTokenRequest to a compact JSON object (declaration order).
@@ -1677,6 +1710,31 @@ def get_identity_center_auth_token_request_to_json(GetIdentityCenterAuthTokenReq
     for x0 in v.workgroupNames:
         e0.append(redshift_serverless_json_str(x0))
     parts.append("\"workgroupNames\":" + redshift_serverless_json_arr(e0))
+    return redshift_serverless_json_obj(parts)
+
+# Serialize IdentityConfiguration to a compact JSON object (declaration order).
+def identity_configuration_to_json(IdentityConfiguration v) -> str:
+    list[str] parts = []
+    if v.identityFederation.is_some():
+        auto u0 = v.identityFederation.unwrap()
+        parts.append("\"identityFederation\":" + u0.to_json())
+    if v.systemRolesFederation.is_some():
+        auto u1 = v.systemRolesFederation.unwrap()
+        parts.append("\"systemRolesFederation\":" + system_roles_federation_setting_to_json(u1))
+    return redshift_serverless_json_obj(parts)
+
+# Serialize SystemRolesFederationSetting to a compact JSON object (declaration order).
+def system_roles_federation_setting_to_json(SystemRolesFederationSetting v) -> str:
+    list[str] parts = []
+    if v.roles.is_some():
+        auto u0 = v.roles.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(redshift_serverless_json_str(x1))
+        parts.append("\"roles\":" + redshift_serverless_json_arr(e1))
+    if v.inherited.is_some():
+        auto u2 = v.inherited.unwrap()
+        parts.append("\"inherited\":" + json.dumps(JsonValue.Bool(u2)))
     return redshift_serverless_json_obj(parts)
 
 # Serialize TagResourceRequest to a compact JSON object (declaration order).
@@ -1722,15 +1780,16 @@ def update_endpoint_access_request_to_json(UpdateEndpointAccessRequest v) -> str
 # Serialize UpdateNamespaceRequest to a compact JSON object (declaration order).
 def update_namespace_request_to_json(UpdateNamespaceRequest v) -> str:
     list[str] parts = []
-    if v.adminPasswordSecretKmsKeyId.is_some():
-        auto u0 = v.adminPasswordSecretKmsKeyId.unwrap()
-        parts.append("\"adminPasswordSecretKmsKeyId\":" + redshift_serverless_json_str(u0))
+    parts.append("\"namespaceName\":" + redshift_serverless_json_str(v.namespaceName))
     if v.adminUserPassword.is_some():
-        auto u1 = v.adminUserPassword.unwrap()
-        parts.append("\"adminUserPassword\":" + redshift_serverless_json_str(u1))
+        auto u0 = v.adminUserPassword.unwrap()
+        parts.append("\"adminUserPassword\":" + redshift_serverless_json_str(u0))
     if v.adminUsername.is_some():
-        auto u2 = v.adminUsername.unwrap()
-        parts.append("\"adminUsername\":" + redshift_serverless_json_str(u2))
+        auto u1 = v.adminUsername.unwrap()
+        parts.append("\"adminUsername\":" + redshift_serverless_json_str(u1))
+    if v.kmsKeyId.is_some():
+        auto u2 = v.kmsKeyId.unwrap()
+        parts.append("\"kmsKeyId\":" + redshift_serverless_json_str(u2))
     if v.defaultIamRoleArn.is_some():
         auto u3 = v.defaultIamRoleArn.unwrap()
         parts.append("\"defaultIamRoleArn\":" + redshift_serverless_json_str(u3))
@@ -1740,115 +1799,117 @@ def update_namespace_request_to_json(UpdateNamespaceRequest v) -> str:
         for x5 in u4:
             e5.append(redshift_serverless_json_str(x5))
         parts.append("\"iamRoles\":" + redshift_serverless_json_arr(e5))
-    if v.kmsKeyId.is_some():
-        auto u6 = v.kmsKeyId.unwrap()
-        parts.append("\"kmsKeyId\":" + redshift_serverless_json_str(u6))
-    if v.logDestinationType.is_some():
-        auto u7 = v.logDestinationType.unwrap()
-        parts.append("\"logDestinationType\":" + u7.to_json())
     if v.logExports.is_some():
-        auto u8 = v.logExports.unwrap()
-        list[str] e9 = []
-        for x9 in u8:
-            e9.append(x9.to_json())
-        parts.append("\"logExports\":" + redshift_serverless_json_arr(e9))
+        auto u6 = v.logExports.unwrap()
+        list[str] e7 = []
+        for x7 in u6:
+            e7.append(x7.to_json())
+        parts.append("\"logExports\":" + redshift_serverless_json_arr(e7))
     if v.manageAdminPassword.is_some():
-        auto u10 = v.manageAdminPassword.unwrap()
-        parts.append("\"manageAdminPassword\":" + json.dumps(JsonValue.Bool(u10)))
-    parts.append("\"namespaceName\":" + redshift_serverless_json_str(v.namespaceName))
+        auto u8 = v.manageAdminPassword.unwrap()
+        parts.append("\"manageAdminPassword\":" + json.dumps(JsonValue.Bool(u8)))
+    if v.adminPasswordSecretKmsKeyId.is_some():
+        auto u9 = v.adminPasswordSecretKmsKeyId.unwrap()
+        parts.append("\"adminPasswordSecretKmsKeyId\":" + redshift_serverless_json_str(u9))
+    if v.logDestinationType.is_some():
+        auto u10 = v.logDestinationType.unwrap()
+        parts.append("\"logDestinationType\":" + u10.to_json())
     if v.s3TableAction.is_some():
         auto u11 = v.s3TableAction.unwrap()
         parts.append("\"s3TableAction\":" + u11.to_json())
-    if v.s3TableGranularity.is_some():
-        auto u12 = v.s3TableGranularity.unwrap()
-        parts.append("\"s3TableGranularity\":" + u12.to_json())
-    if v.s3TableKmsKeyId.is_some():
-        auto u13 = v.s3TableKmsKeyId.unwrap()
-        parts.append("\"s3TableKmsKeyId\":" + redshift_serverless_json_str(u13))
     if v.s3TableNames.is_some():
-        auto u14 = v.s3TableNames.unwrap()
-        list[str] e15 = []
-        for x15 in u14:
-            e15.append(redshift_serverless_json_str(x15))
-        parts.append("\"s3TableNames\":" + redshift_serverless_json_arr(e15))
+        auto u12 = v.s3TableNames.unwrap()
+        list[str] e13 = []
+        for x13 in u12:
+            e13.append(redshift_serverless_json_str(x13))
+        parts.append("\"s3TableNames\":" + redshift_serverless_json_arr(e13))
+    if v.s3TableKmsKeyId.is_some():
+        auto u14 = v.s3TableKmsKeyId.unwrap()
+        parts.append("\"s3TableKmsKeyId\":" + redshift_serverless_json_str(u14))
+    if v.s3TableGranularity.is_some():
+        auto u15 = v.s3TableGranularity.unwrap()
+        parts.append("\"s3TableGranularity\":" + u15.to_json())
+    if v.identityConfiguration.is_some():
+        auto u16 = v.identityConfiguration.unwrap()
+        parts.append("\"identityConfiguration\":" + identity_configuration_to_json(u16))
     return redshift_serverless_json_obj(parts)
 
 # Serialize UpdateScheduledActionRequest to a compact JSON object (declaration order).
 def update_scheduled_action_request_to_json(UpdateScheduledActionRequest v) -> str:
     list[str] parts = []
-    if v.enabled.is_some():
-        auto u0 = v.enabled.unwrap()
-        parts.append("\"enabled\":" + json.dumps(JsonValue.Bool(u0)))
-    if v.endTime.is_some():
-        auto u1 = v.endTime.unwrap()
-        parts.append("\"endTime\":" + str(datetime.to_timestamp(u1)))
+    parts.append("\"scheduledActionName\":" + redshift_serverless_json_str(v.scheduledActionName))
+    if v.targetAction.is_some():
+        auto u0 = v.targetAction.unwrap()
+        parts.append("\"targetAction\":" + target_action_to_json(u0))
+    if v.schedule.is_some():
+        auto u1 = v.schedule.unwrap()
+        parts.append("\"schedule\":" + u1.to_json())
     if v.roleArn.is_some():
         auto u2 = v.roleArn.unwrap()
         parts.append("\"roleArn\":" + redshift_serverless_json_str(u2))
-    if v.schedule.is_some():
-        auto u3 = v.schedule.unwrap()
-        parts.append("\"schedule\":" + u3.to_json())
+    if v.enabled.is_some():
+        auto u3 = v.enabled.unwrap()
+        parts.append("\"enabled\":" + json.dumps(JsonValue.Bool(u3)))
     if v.scheduledActionDescription.is_some():
         auto u4 = v.scheduledActionDescription.unwrap()
         parts.append("\"scheduledActionDescription\":" + redshift_serverless_json_str(u4))
-    parts.append("\"scheduledActionName\":" + redshift_serverless_json_str(v.scheduledActionName))
     if v.startTime.is_some():
         auto u5 = v.startTime.unwrap()
         parts.append("\"startTime\":" + str(datetime.to_timestamp(u5)))
-    if v.targetAction.is_some():
-        auto u6 = v.targetAction.unwrap()
-        parts.append("\"targetAction\":" + target_action_to_json(u6))
+    if v.endTime.is_some():
+        auto u6 = v.endTime.unwrap()
+        parts.append("\"endTime\":" + str(datetime.to_timestamp(u6)))
     return redshift_serverless_json_obj(parts)
 
 # Serialize UpdateWorkgroupRequest to a compact JSON object (declaration order).
 def update_workgroup_request_to_json(UpdateWorkgroupRequest v) -> str:
     list[str] parts = []
+    parts.append("\"workgroupName\":" + redshift_serverless_json_str(v.workgroupName))
     if v.baseCapacity.is_some():
         auto u0 = v.baseCapacity.unwrap()
         parts.append("\"baseCapacity\":" + str(u0))
-    if v.configParameters.is_some():
-        auto u1 = v.configParameters.unwrap()
-        list[str] e2 = []
-        for x2 in u1:
-            e2.append(x2.to_json())
-        parts.append("\"configParameters\":" + redshift_serverless_json_arr(e2))
     if v.enhancedVpcRouting.is_some():
-        auto u3 = v.enhancedVpcRouting.unwrap()
-        parts.append("\"enhancedVpcRouting\":" + json.dumps(JsonValue.Bool(u3)))
-    if v.extraComputeForAutomaticOptimization.is_some():
-        auto u4 = v.extraComputeForAutomaticOptimization.unwrap()
-        parts.append("\"extraComputeForAutomaticOptimization\":" + json.dumps(JsonValue.Bool(u4)))
-    if v.ipAddressType.is_some():
-        auto u5 = v.ipAddressType.unwrap()
-        parts.append("\"ipAddressType\":" + redshift_serverless_json_str(u5))
-    if v.maxCapacity.is_some():
-        auto u6 = v.maxCapacity.unwrap()
-        parts.append("\"maxCapacity\":" + str(u6))
-    if v.port.is_some():
-        auto u7 = v.port.unwrap()
-        parts.append("\"port\":" + str(u7))
-    if v.pricePerformanceTarget.is_some():
-        auto u8 = v.pricePerformanceTarget.unwrap()
-        parts.append("\"pricePerformanceTarget\":" + u8.to_json())
+        auto u1 = v.enhancedVpcRouting.unwrap()
+        parts.append("\"enhancedVpcRouting\":" + json.dumps(JsonValue.Bool(u1)))
+    if v.configParameters.is_some():
+        auto u2 = v.configParameters.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(x3.to_json())
+        parts.append("\"configParameters\":" + redshift_serverless_json_arr(e3))
     if v.publiclyAccessible.is_some():
-        auto u9 = v.publiclyAccessible.unwrap()
-        parts.append("\"publiclyAccessible\":" + json.dumps(JsonValue.Bool(u9)))
-    if v.securityGroupIds.is_some():
-        auto u10 = v.securityGroupIds.unwrap()
-        list[str] e11 = []
-        for x11 in u10:
-            e11.append(redshift_serverless_json_str(x11))
-        parts.append("\"securityGroupIds\":" + redshift_serverless_json_arr(e11))
+        auto u4 = v.publiclyAccessible.unwrap()
+        parts.append("\"publiclyAccessible\":" + json.dumps(JsonValue.Bool(u4)))
     if v.subnetIds.is_some():
-        auto u12 = v.subnetIds.unwrap()
-        list[str] e13 = []
-        for x13 in u12:
-            e13.append(redshift_serverless_json_str(x13))
-        parts.append("\"subnetIds\":" + redshift_serverless_json_arr(e13))
+        auto u5 = v.subnetIds.unwrap()
+        list[str] e6 = []
+        for x6 in u5:
+            e6.append(redshift_serverless_json_str(x6))
+        parts.append("\"subnetIds\":" + redshift_serverless_json_arr(e6))
+    if v.securityGroupIds.is_some():
+        auto u7 = v.securityGroupIds.unwrap()
+        list[str] e8 = []
+        for x8 in u7:
+            e8.append(redshift_serverless_json_str(x8))
+        parts.append("\"securityGroupIds\":" + redshift_serverless_json_arr(e8))
+    if v.port.is_some():
+        auto u9 = v.port.unwrap()
+        parts.append("\"port\":" + str(u9))
+    if v.maxCapacity.is_some():
+        auto u10 = v.maxCapacity.unwrap()
+        parts.append("\"maxCapacity\":" + str(u10))
+    if v.ipAddressType.is_some():
+        auto u11 = v.ipAddressType.unwrap()
+        parts.append("\"ipAddressType\":" + redshift_serverless_json_str(u11))
+    if v.pricePerformanceTarget.is_some():
+        auto u12 = v.pricePerformanceTarget.unwrap()
+        parts.append("\"pricePerformanceTarget\":" + u12.to_json())
     if v.trackName.is_some():
-        auto u14 = v.trackName.unwrap()
-        parts.append("\"trackName\":" + redshift_serverless_json_str(u14))
-    parts.append("\"workgroupName\":" + redshift_serverless_json_str(v.workgroupName))
+        auto u13 = v.trackName.unwrap()
+        parts.append("\"trackName\":" + redshift_serverless_json_str(u13))
+    if v.extraComputeForAutomaticOptimization.is_some():
+        auto u14 = v.extraComputeForAutomaticOptimization.unwrap()
+        parts.append("\"extraComputeForAutomaticOptimization\":" + json.dumps(JsonValue.Bool(u14)))
     return redshift_serverless_json_obj(parts)
 
 # A bound Redshift_Serverless client: credentials + region, threaded into every operation.

@@ -427,6 +427,7 @@ struct PutRumEventsRequest:
     UserDetails UserDetails
     list[RumEvent] RumEvents
     Optional[str] Alias
+    Optional[str] SessionMetadata
 
 @derive(Json)
 struct PutRumEventsResponse:
@@ -997,6 +998,9 @@ struct RUMClient:
         if input.Alias.is_some():
             auto u1 = input.Alias.unwrap()
             parts.append("\"Alias\":" + rum_json_str(u1))
+        if input.SessionMetadata.is_some():
+            auto u2 = input.SessionMetadata.unwrap()
+            parts.append("\"SessionMetadata\":" + rum_json_str(u2))
         auto bp = restjson.rest_json_document(b, rum_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, rum_service(), self.region, host)
 

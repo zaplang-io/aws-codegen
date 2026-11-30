@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 172 operations — 172 with a generated method,
+# Coverage (rest-json): 175 operations — 175 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   786 structs (459 @derive(Json)), 102 enums, 16 error variants.
-#   39 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   823 structs (486 @derive(Json)), 113 enums, 16 error variants.
+#   40 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   6 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -53,6 +53,29 @@ enum ActorTokenContentType:
 
 @derive(Json)
 @json(open)
+enum AgentInsightStoreEnablementStatus:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AgentInsightStoreEncryptionMode:
+    AWS_OWNED_KMS_KEY
+    CUSTOMER_MANAGED_KMS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AgentInsightStoreStatus:
+    ACTIVE
+    UPDATING
+    INACTIVE
+    ERROR
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum AgentManagedRuntimeType:
     PYTHON_3_10
     PYTHON_3_11
@@ -60,6 +83,13 @@ enum AgentManagedRuntimeType:
     PYTHON_3_13
     PYTHON_3_14
     NODE_22
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AgentRuntimeArchitecture:
+    ARM64
+    X86_64
     Unknown(str value)
 
 @derive(Json)
@@ -84,6 +114,20 @@ enum AgentRuntimeStatus:
     READY
     DELETING
     DELETE_FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AmazonPayEnvironmentType:
+    LIVE
+    SANDBOX
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AmazonPayRegionType:
+    NA
+    EU
     Unknown(str value)
 
 @derive(Json)
@@ -386,6 +430,14 @@ enum EvaluatorType:
 
 @derive(Json)
 @json(open)
+enum ExampleField:
+    TURNS
+    INPUT
+    ACTOR_PROFILE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ExtractionType:
     LLM_INFERRED
     STRICTLY_CONSISTENT
@@ -628,6 +680,13 @@ enum Monitoring:
 
 @derive(Json)
 @json(open)
+enum NestedVirtualization:
+    ENABLED
+    DISABLED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum NetworkMode:
     PUBLIC
     VPC
@@ -695,6 +754,13 @@ enum PassthroughProtocolType:
 
 @derive(Json)
 @json(open)
+enum PayPalEnvironmentType:
+    LIVE
+    SANDBOX
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum PaymentConnectorProvisionMode:
     MANUAL
     QUICK_CREATE
@@ -722,6 +788,10 @@ enum PaymentConnectorStatus:
 enum PaymentConnectorType:
     CoinbaseCDP
     StripePrivy
+    Stripe
+    PayPal
+    AmazonPay
+    AwsBilling
     Unknown(str value)
 
 @derive(Json)
@@ -729,6 +799,9 @@ enum PaymentConnectorType:
 enum PaymentCredentialProviderVendorType:
     CoinbaseCDP
     StripePrivy
+    Stripe
+    PayPal
+    AmazonPay
     Unknown(str value)
 
 @derive(Json)
@@ -806,6 +879,13 @@ enum PrincipalMatchOperator:
 
 @derive(Json)
 @json(open)
+enum PrivilegeMode:
+    STANDARD
+    PRIVILEGED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum Provider:
     AWS
     DeepEval
@@ -858,6 +938,13 @@ enum RegistryStatus:
 enum ResourceType:
     SYSTEM
     CUSTOM
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ResponseInterceptionMode:
+    BUFFERED
+    STREAM
     Unknown(str value)
 
 @derive(Json)
@@ -1034,6 +1121,21 @@ struct AgentCardDefinition:
     Optional[str] inlineContent
 
 @derive(Json)
+struct AgentInsightStoreEncryptionConfiguration:
+    AgentInsightStoreEncryptionMode mode
+    Optional[str] kmsKeyArn
+
+@derive(Json)
+struct AgentInsightStoreSummary:
+    str agentInsightStoreArn
+    str agentInsightStoreId
+    AgentInsightStoreStatus status
+    AgentInsightStoreEnablementStatus enablementStatus
+    AgentInsightStoreEncryptionConfiguration encryptionConfiguration
+    DateTime createdAt
+    DateTime updatedAt
+
+@derive(Json)
 struct AgentRuntime:
     str agentRuntimeArn
     str agentRuntimeId
@@ -1077,12 +1179,37 @@ struct AgentSkillsDescriptor:
     Optional[SkillMdDefinition] skillMd
     Optional[SkillDefinition] skillDefinition
 
+@derive(Json)
+struct AllowedPort:
+    Optional[int64] port
+    Optional[PortRange] portRange
+
 # no @derive(Json): member(s) hostingEnvironments: list[HostingEnvironment], workloadIdentities: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct AllowedWorkloadConfiguration:
     Optional[list[HostingEnvironment]] hostingEnvironments
     Optional[list[str]] workloadIdentities
+
+@derive(Json)
+struct AmazonPayConfigurationInput:
+    str merchantId
+    str storeId
+    Optional[str] authorizationToken
+    Optional[SecretSourceType] authorizationTokenSource
+    Optional[SecretReference] authorizationTokenConfig
+    AmazonPayEnvironmentType environment
+    AmazonPayRegionType amazonPayRegion
+
+@derive(Json)
+struct AmazonPayConfigurationOutput:
+    str merchantId
+    str storeId
+    Secret authorizationTokenArn
+    Optional[str] authorizationTokenJsonKey
+    Optional[SecretSourceType] authorizationTokenSource
+    AmazonPayEnvironmentType environment
+    Optional[AmazonPayRegionType] amazonPayRegion
 
 # no @derive(Json): member(s) apiGatewayToolConfiguration: ApiGatewayToolConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1167,6 +1294,10 @@ struct AuthorizingClaimMatchValueType:
     ClaimMatchValueType claimMatchValue
     ClaimMatchOperatorType claimMatchOperator
 
+@derive(Json)
+struct AwsBillingConnectorConfiguration:
+    str iamRoleArn
+
 # rest-json request for BatchPutGatewayRateLimitsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct BatchPutGatewayRateLimitsRequest:
@@ -1246,8 +1377,13 @@ struct BrowserSummary:
     Optional[DateTime] lastUpdatedAt
 
 @derive(Json)
+struct BuildLifecycleHooks:
+    Optional[LifecycleHook] warmup
+
+@derive(Json)
 struct CapacityProviderConfiguration:
     str capacityProviderArn
+    Optional[OperatingSystemConfiguration] operatingSystemConfiguration
 
 @derive(Json)
 struct CapacityProviderSummary:
@@ -1514,6 +1650,14 @@ struct ContentConfiguration:
     str type
     Optional[ContentLevel] level
 
+@derive(Json)
+struct CpuConfiguration:
+    AgentRuntimeArchitecture architecture
+
+@derive(Json)
+struct CpuOptions:
+    Optional[NestedVirtualization] nestedVirtualization
+
 # rest-json request for CreateAgentRuntimeEndpointRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct CreateAgentRuntimeEndpointRequest:
@@ -1548,11 +1692,15 @@ struct CreateAgentRuntimeRequest:
     Optional[RequestHeaderConfiguration] requestHeaderConfiguration
     Optional[ProtocolConfiguration] protocolConfiguration
     Optional[LifecycleConfiguration] lifecycleConfiguration
+    Optional[RuntimeHooksConfiguration] hooksConfiguration
     Optional[dict[str, str]] environmentVariables
     Optional[list[FilesystemConfiguration]] filesystemConfigurations
     Optional[CapacityProviderConfiguration] capacityProviderConfiguration
+    Optional[list[CpuConfiguration]] cpuConfigurations
     Optional[dict[str, str]] tags
     Optional[str] platformVersion
+    Optional[list[AllowedPort]] allowedPorts
+    Optional[list[ResourceConfiguration]] resourceConfigurations
 
 @derive(Json)
 struct CreateAgentRuntimeResponse:
@@ -1710,8 +1858,8 @@ struct CreateDatasetRequest:
     Optional[str] clientToken
     str datasetName
     Optional[str] description
-    DataSourceType source
-    DatasetSchemaType schemaType
+    Optional[DataSourceType] source
+    Optional[DatasetSchemaType] schemaType
     Optional[str] kmsKeyArn
     Optional[dict[str, str]] tags
 
@@ -1793,8 +1941,9 @@ struct CreateGatewayRequest:
     Optional[GatewayPolicyEngineConfiguration] policyEngineConfiguration
     Optional[str] exceptionLevel
     Optional[dict[str, str]] tags
+    Optional[DomainOverride] domainOverride
 
-# no @derive(Json): member(s) statusReasons: list[str], protocolConfiguration: GatewayProtocolConfiguration, authorizerConfiguration: AuthorizerConfiguration, interceptorConfigurations: list[GatewayInterceptorConfiguration] not derivable (list/map collections);
+# no @derive(Json): member(s) statusReasons: list[str], protocolConfiguration: GatewayProtocolConfiguration, authorizerConfiguration: AuthorizerConfiguration, interceptorConfigurations: list[GatewayInterceptorConfiguration], domainOverride: DomainOverride not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CreateGatewayResponse:
@@ -1820,6 +1969,7 @@ struct CreateGatewayResponse:
     Optional[str] exceptionLevel
     Optional[str] webAclArn
     Optional[WafConfiguration] wafConfiguration
+    Optional[DomainOverride] domainOverride
 
 # rest-json request for CreateGatewayRuleRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1998,7 +2148,7 @@ struct CreatePaymentConnectorRequest:
     str name
     Optional[str] description
     PaymentConnectorType type
-    list[CredentialsProviderConfiguration] credentialProviderConfigurations
+    Optional[list[CredentialsProviderConfiguration]] credentialProviderConfigurations
     Optional[PaymentConnectorProvisionMode] provisionMode
     Optional[str] clientToken
 
@@ -2180,6 +2330,10 @@ struct CredentialRotationConfig:
 struct CredentialsProviderConfiguration:
     Optional[PaymentCredentialProviderConfiguration] coinbaseCDP
     Optional[PaymentCredentialProviderConfiguration] stripePrivy
+    Optional[PaymentCredentialProviderConfiguration] stripe
+    Optional[PaymentCredentialProviderConfiguration] payPal
+    Optional[PaymentCredentialProviderConfiguration] amazonPay
+    Optional[AwsBillingConnectorConfiguration] awsBilling
 
 # no @derive(Json): member(s) authorizingClaimMatchValue: AuthorizingClaimMatchValueType not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2229,7 +2383,7 @@ struct CustomExtractionConfigurationInput:
     Optional[UserPreferenceOverrideExtractionConfigurationInput] userPreferenceExtractionOverride
     Optional[EpisodicOverrideExtractionConfigurationInput] episodicExtractionOverride
 
-# no @derive(Json): member(s) allowedAudience: list[str], allowedClients: list[str], allowedScopes: list[str], advertisedScopeMapping: dict[str, str], customClaims: list[CustomClaimValidationType], privateEndpoint: PrivateEndpoint, privateEndpointOverrides: list[PrivateEndpointOverride], allowedWorkloadConfiguration: AllowedWorkloadConfiguration not derivable (list/map collections);
+# no @derive(Json): member(s) allowedAudience: list[str], allowedClients: list[str], allowedScopes: list[str], advertisedScopeMapping: dict[str, str], customClaims: list[CustomClaimValidationType], privateEndpoint: PrivateEndpoint, privateEndpointOverrides: list[PrivateEndpointOverride], certificateConfigurations: list[CertificateConfiguration], allowedWorkloadConfiguration: AllowedWorkloadConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CustomJWTAuthorizerConfiguration:
@@ -2241,6 +2395,7 @@ struct CustomJWTAuthorizerConfiguration:
     Optional[list[CustomClaimValidationType]] customClaims
     Optional[PrivateEndpoint] privateEndpoint
     Optional[list[PrivateEndpointOverride]] privateEndpointOverrides
+    Optional[list[CertificateConfiguration]] certificateConfigurations
     Optional[AllowedWorkloadConfiguration] allowedWorkloadConfiguration
 
 # no @derive(Json): member(s) namespaces: list[str], namespaceTemplates: list[str], configuration: CustomConfigurationInput, memoryRecordSchema: MemoryRecordSchema not derivable (list/map collections);
@@ -2255,7 +2410,7 @@ struct CustomMemoryStrategyInput:
     Optional[MemoryRecordSchema] memoryRecordSchema
     Optional[RecordExpirySpecification] recordExpirySpecification
 
-# no @derive(Json): member(s) oauthDiscovery: Oauth2Discovery, onBehalfOfTokenExchangeConfig: OnBehalfOfTokenExchangeConfigType, privateKeyJwtConfig: PrivateKeyJwtConfig, privateEndpoint: PrivateEndpoint, privateEndpointOverrides: list[PrivateEndpointOverride] not derivable (list/map collections);
+# no @derive(Json): member(s) oauthDiscovery: Oauth2Discovery, onBehalfOfTokenExchangeConfig: OnBehalfOfTokenExchangeConfigType, privateKeyJwtConfig: PrivateKeyJwtConfig, privateEndpoint: PrivateEndpoint, privateEndpointOverrides: list[PrivateEndpointOverride], certificateConfigurations: list[CertificateConfiguration] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CustomOauth2ProviderConfigInput:
@@ -2269,8 +2424,9 @@ struct CustomOauth2ProviderConfigInput:
     Optional[PrivateKeyJwtConfig] privateKeyJwtConfig
     Optional[PrivateEndpoint] privateEndpoint
     Optional[list[PrivateEndpointOverride]] privateEndpointOverrides
+    Optional[list[CertificateConfiguration]] certificateConfigurations
 
-# no @derive(Json): member(s) oauthDiscovery: Oauth2Discovery, onBehalfOfTokenExchangeConfig: OnBehalfOfTokenExchangeConfigType, privateEndpoint: PrivateEndpoint, privateEndpointOverrides: list[PrivateEndpointOverride], privateKeyJwtConfig: PrivateKeyJwtConfig not derivable (list/map collections);
+# no @derive(Json): member(s) oauthDiscovery: Oauth2Discovery, onBehalfOfTokenExchangeConfig: OnBehalfOfTokenExchangeConfigType, privateEndpoint: PrivateEndpoint, privateEndpointOverrides: list[PrivateEndpointOverride], certificateConfigurations: list[CertificateConfiguration], privateKeyJwtConfig: PrivateKeyJwtConfig not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct CustomOauth2ProviderConfigOutput:
@@ -2280,6 +2436,7 @@ struct CustomOauth2ProviderConfigOutput:
     Optional[ClientAuthenticationMethodType] clientAuthenticationMethod
     Optional[PrivateEndpoint] privateEndpoint
     Optional[list[PrivateEndpointOverride]] privateEndpointOverrides
+    Optional[list[CertificateConfiguration]] certificateConfigurations
     Optional[PrivateKeyJwtConfig] privateKeyJwtConfig
 
 # no @derive(Json): member(s) episodicReflectionOverride: EpisodicReflectionOverride not derivable (list/map collections);
@@ -2320,8 +2477,9 @@ struct DatasetSummary:
     Optional[str] description
     DatasetStatus status
     Optional[DraftStatus] draftStatus
-    DatasetSchemaType schemaType
+    Optional[DatasetSchemaType] schemaType
     int64 exampleCount
+    Optional[ExampleCountByField] exampleCountByField
     DateTime createdAt
     DateTime updatedAt
 
@@ -2329,6 +2487,7 @@ struct DatasetSummary:
 struct DatasetVersionSummary:
     str datasetVersion
     int64 exampleCount
+    Optional[ExampleCountByField] exampleCountByField
     DateTime createdAt
 
 @derive(Json)
@@ -2735,6 +2894,13 @@ struct Document:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
+# no @derive(Json): member(s) alternateDomains: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DomainOverride:
+    str defaultDomain
+    Optional[list[str]] alternateDomains
+
 @derive(Json)
 struct EbsVolumeConfiguration:
     str name
@@ -2907,6 +3073,26 @@ struct EvaluatorSummary:
     Optional[bool] lockedForModification
     Optional[str] kmsKeyArn
 
+@derive(Json)
+struct ExampleCountByField:
+    int64 turns
+    int64 input
+    int64 actorProfile
+
+# no @derive(Json): member(s) anyOf: list[ExampleField] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ExampleCountByFieldCondition:
+    Optional[list[ExampleField]] anyOf
+    Optional[int64] min
+    Optional[int64] max
+
+# no @derive(Json): member(s) anyOf: list[ExampleField] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ExampleFieldCondition:
+    Optional[list[ExampleField]] anyOf
+
 # no @derive(Json): member(s) llmExtractionConfig: LlmExtractionConfig not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -2948,6 +3134,7 @@ struct FilesystemConfiguration:
     Optional[S3FilesAccessPointConfiguration] s3FilesAccessPoint
     Optional[EfsAccessPointConfiguration] efsAccessPoint
     Optional[CapacityProviderVolumeConfiguration] capacityProviderVolume
+    Optional[S3BucketMountConfiguration] s3BucketMount
 
 @derive(Json)
 struct Filter:
@@ -2980,6 +3167,8 @@ struct GatewayInterceptorConfiguration:
     InterceptorConfiguration interceptor
     list[GatewayInterceptionPoint] interceptionPoints
     Optional[InterceptorInputConfiguration] inputConfiguration
+    Optional[ResponseInterceptionMode] responseInterceptionMode
+    Optional[ResponseStreamingConfiguration] responseStreamingConfiguration
 
 @derive(Json)
 struct GatewayPolicyEngineConfiguration:
@@ -3055,6 +3244,22 @@ struct GatewayTarget:
     Optional[TargetProtocolType] protocolType
     Optional[list[CertificateConfiguration]] certificateConfigurations
 
+# rest-json request for GetAgentInsightStoreRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetAgentInsightStoreRequest:
+    str agentInsightStoreId
+
+@derive(Json)
+struct GetAgentInsightStoreResponse:
+    str agentInsightStoreArn
+    str agentInsightStoreId
+    AgentInsightStoreStatus status
+    AgentInsightStoreEnablementStatus enablementStatus
+    AgentInsightStoreEncryptionConfiguration encryptionConfiguration
+    DateTime createdAt
+    DateTime updatedAt
+    Optional[str] failureReason
+
 # rest-json request for GetAgentRuntimeEndpointRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetAgentRuntimeEndpointRequest:
@@ -3083,7 +3288,7 @@ struct GetAgentRuntimeRequest:
     str agentRuntimeId
     Optional[str] agentRuntimeVersion
 
-# no @derive(Json): member(s) networkConfiguration: NetworkConfiguration, agentRuntimeArtifact: AgentRuntimeArtifact, environmentVariables: dict[str, str], authorizerConfiguration: AuthorizerConfiguration, requestHeaderConfiguration: RequestHeaderConfiguration, filesystemConfigurations: list[FilesystemConfiguration] not derivable (list/map collections);
+# no @derive(Json): member(s) networkConfiguration: NetworkConfiguration, agentRuntimeArtifact: AgentRuntimeArtifact, environmentVariables: dict[str, str], authorizerConfiguration: AuthorizerConfiguration, requestHeaderConfiguration: RequestHeaderConfiguration, filesystemConfigurations: list[FilesystemConfiguration], allowedPorts: list[AllowedPort], resourceConfigurations: list[ResourceConfiguration], cpuConfigurations: list[CpuConfiguration] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetAgentRuntimeResponse:
@@ -3097,6 +3302,7 @@ struct GetAgentRuntimeResponse:
     Optional[NetworkConfiguration] networkConfiguration
     AgentRuntimeStatus status
     LifecycleConfiguration lifecycleConfiguration
+    Optional[RuntimeHooksConfiguration] hooksConfiguration
     Optional[str] failureReason
     Optional[str] description
     Optional[WorkloadIdentityDetails] workloadIdentityDetails
@@ -3109,6 +3315,9 @@ struct GetAgentRuntimeResponse:
     Optional[list[FilesystemConfiguration]] filesystemConfigurations
     Optional[CapacityProviderConfiguration] capacityProviderConfiguration
     Optional[str] platformVersion
+    Optional[list[AllowedPort]] allowedPorts
+    Optional[list[ResourceConfiguration]] resourceConfigurations
+    Optional[list[CpuConfiguration]] cpuConfigurations
 
 # rest-json request for GetApiKeyCredentialProviderRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -3296,9 +3505,10 @@ struct GetDatasetResponse:
     DatasetStatus status
     Optional[DraftStatus] draftStatus
     Optional[str] failureReason
-    DatasetSchemaType schemaType
+    Optional[DatasetSchemaType] schemaType
     Optional[str] kmsKeyArn
     int64 exampleCount
+    Optional[ExampleCountByField] exampleCountByField
     Optional[str] downloadUrl
     Optional[DateTime] downloadUrlExpiresAt
     DateTime createdAt
@@ -3354,7 +3564,7 @@ struct GetGatewayRateLimitResponse:
 struct GetGatewayRequest:
     str gatewayIdentifier
 
-# no @derive(Json): member(s) statusReasons: list[str], protocolConfiguration: GatewayProtocolConfiguration, authorizerConfiguration: AuthorizerConfiguration, interceptorConfigurations: list[GatewayInterceptorConfiguration] not derivable (list/map collections);
+# no @derive(Json): member(s) statusReasons: list[str], protocolConfiguration: GatewayProtocolConfiguration, authorizerConfiguration: AuthorizerConfiguration, interceptorConfigurations: list[GatewayInterceptorConfiguration], domainOverride: DomainOverride not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct GetGatewayResponse:
@@ -3380,6 +3590,7 @@ struct GetGatewayResponse:
     Optional[str] exceptionLevel
     Optional[str] webAclArn
     Optional[WafConfiguration] wafConfiguration
+    Optional[DomainOverride] domainOverride
 
 # rest-json request for GetGatewayRuleRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -4048,6 +4259,12 @@ struct HarnessOpenAiModelConfig:
 struct HarnessRemoteMcpConfig:
     str url
     Optional[dict[str, str]] headers
+    Optional[HarnessRemoteMcpOutboundAuth] outboundAuth
+
+@derive(Json)
+struct HarnessRemoteMcpOutboundAuth:
+    Optional[IamCredentialProvider] awsIam
+    Optional[Unit] none
 
 # no @derive(Json): member(s) awsSkills: HarnessSkillAwsSkillsSource not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -4164,6 +4381,11 @@ struct HttpConnectorSource:
 struct HttpConnectorTargetConfiguration:
     HttpConnectorSource source
     Optional[dict[str, str]] parameters
+
+@derive(Json)
+struct HttpPostLifecycleHookAction:
+    str path
+    Optional[int64] port
 
 # no @derive(Json): member(s) passthrough: PassthroughTargetConfiguration, connector: HttpConnectorTargetConfiguration not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -4344,6 +4566,7 @@ struct LaunchParameters:
     Optional[str] sshKeyName
     Optional[str] instanceProfileArn
     Optional[dict[str, str]] propagatedTags
+    Optional[CpuOptions] cpuOptions
 
 # no @derive(Json): member(s) launchParameters: LaunchParameters not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -4359,6 +4582,14 @@ struct LicenseSpecification:
 struct LifecycleConfiguration:
     Optional[int64] idleRuntimeSessionTimeout
     Optional[int64] maxLifetime
+
+@derive(Json)
+struct LifecycleHook:
+    LifecycleHookAction action
+
+@derive(Json)
+struct LifecycleHookAction:
+    Optional[HttpPostLifecycleHookAction] httpPost
 
 # no @derive(Json): member(s) dimensions: dict[str, str], requests: list[RateConfig], tokens: list[RateConfig], connections: list[RateConfig] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -4382,6 +4613,23 @@ struct LinkedinOauth2ProviderConfigInput:
 struct LinkedinOauth2ProviderConfigOutput:
     Oauth2Discovery oauthDiscovery
     Optional[str] clientId
+
+@derive(Json)
+struct LinuxOperatingSystemConfiguration:
+    Optional[PrivilegeMode] privilegeMode
+
+# rest-json request for ListAgentInsightStoresRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListAgentInsightStoresRequest:
+    Optional[str] nextToken
+    Optional[int64] maxResults
+
+# no @derive(Json): member(s) agentInsightStores: list[AgentInsightStoreSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListAgentInsightStoresResponse:
+    list[AgentInsightStoreSummary] agentInsightStores
+    Optional[str] nextToken
 
 # rest-json request for ListAgentRuntimeEndpointsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -4549,11 +4797,19 @@ struct ListConsentPortalsResponse:
     list[ConsentPortalSummary] consentPortals
     Optional[str] nextToken
 
+# no @derive(Json): member(s) generationIds: list[str], exampleFields: list[ExampleFieldCondition] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListDatasetExamplesFilter:
+    Optional[list[str]] generationIds
+    Optional[list[ExampleFieldCondition]] exampleFields
+
 # rest-json request for ListDatasetExamplesRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct ListDatasetExamplesRequest:
     str datasetId
     Optional[str] datasetVersion
+    Optional[ListDatasetExamplesFilter] filter
     Optional[int64] maxResults
     Optional[str] nextToken
 
@@ -4567,10 +4823,17 @@ struct ListDatasetExamplesResponse:
     list[SensitiveJson] examples
     Optional[str] nextToken
 
+# no @derive(Json): member(s) exampleCountByField: list[ExampleCountByFieldCondition] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListDatasetVersionsFilter:
+    Optional[list[ExampleCountByFieldCondition]] exampleCountByField
+
 # rest-json request for ListDatasetVersionsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct ListDatasetVersionsRequest:
     str datasetId
+    Optional[ListDatasetVersionsFilter] filter
     Optional[str] nextToken
     Optional[int64] maxResults
 
@@ -4581,9 +4844,16 @@ struct ListDatasetVersionsResponse:
     list[DatasetVersionSummary] versions
     Optional[str] nextToken
 
+# no @derive(Json): member(s) exampleCountByField: list[ExampleCountByFieldCondition] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListDatasetsFilter:
+    Optional[list[ExampleCountByFieldCondition]] exampleCountByField
+
 # rest-json request for ListDatasetsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct ListDatasetsRequest:
+    Optional[ListDatasetsFilter] filter
     Optional[str] nextToken
     Optional[int64] maxResults
 
@@ -5353,6 +5623,10 @@ struct OpenResponsesEvaluatorModelConfig:
     Optional[ReasoningConfiguration] reasoning
 
 @derive(Json)
+struct OperatingSystemConfiguration:
+    Optional[LinuxOperatingSystemConfiguration] linux
+
+@derive(Json)
 struct OutputConfig:
     CloudWatchOutputConfig cloudWatchConfig
 
@@ -5366,6 +5640,22 @@ struct PassthroughTargetConfiguration:
     Optional[StickinessConfiguration] stickinessConfiguration
     Optional[dict[str, str]] staticQueryParameters
     Optional[StaticQueryParameterConflictResolution] staticQueryParameterConflictResolution
+
+@derive(Json)
+struct PayPalConfigurationInput:
+    str clientId
+    Optional[str] clientSecret
+    Optional[SecretSourceType] clientSecretSource
+    Optional[SecretReference] clientSecretConfig
+    PayPalEnvironmentType environment
+
+@derive(Json)
+struct PayPalConfigurationOutput:
+    str clientId
+    Secret clientSecretArn
+    Optional[str] clientSecretJsonKey
+    Optional[SecretSourceType] clientSecretSource
+    PayPalEnvironmentType environment
 
 @derive(Json)
 struct PaymentConnectorSummary:
@@ -5408,11 +5698,17 @@ struct PaymentManagerSummary:
 struct PaymentProviderConfigurationInput:
     Optional[CoinbaseCdpConfigurationInput] coinbaseCdpConfiguration
     Optional[StripePrivyConfigurationInput] stripePrivyConfiguration
+    Optional[StripeConfigurationInput] stripeConfiguration
+    Optional[PayPalConfigurationInput] payPalConfiguration
+    Optional[AmazonPayConfigurationInput] amazonPayConfiguration
 
 @derive(Json)
 struct PaymentProviderConfigurationOutput:
     Optional[CoinbaseCdpConfigurationOutput] coinbaseCdpConfiguration
     Optional[StripePrivyConfigurationOutput] stripePrivyConfiguration
+    Optional[StripeConfigurationOutput] stripeConfiguration
+    Optional[PayPalConfigurationOutput] payPalConfiguration
+    Optional[AmazonPayConfigurationOutput] amazonPayConfiguration
 
 @derive(Json)
 struct PermissionsConfiguration:
@@ -5526,6 +5822,11 @@ struct PolicySummary:
     PolicyStatus status
     Optional[EnforcementMode] enforcementMode
 
+@derive(Json)
+struct PortRange:
+    int64 from
+    int64 to
+
 # no @derive(Json): member(s) managedVpcResource: ManagedVpcResource not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -5556,6 +5857,8 @@ struct PrivateKeySource:
 @derive(Json)
 struct ProtocolConfiguration:
     ServerProtocol serverProtocol
+    Optional[int64] port
+    Optional[str] path
 
 @derive(Json)
 struct ProviderPrefix:
@@ -5686,6 +5989,10 @@ struct Resource:
     Optional[str] arn
 
 @derive(Json)
+struct ResourceConfiguration:
+    int64 minimumMemoryInMiB
+
+@derive(Json)
 struct ResourceLimitExceededException:
     Optional[str] message
 
@@ -5696,6 +6003,10 @@ struct ResourceLocation:
 @derive(Json)
 struct ResourceNotFoundException:
     Optional[str] message
+
+@derive(Json)
+struct ResponseStreamingConfiguration:
+    Optional[int64] maxEventsPerInvocation
 
 @derive(Json)
 struct RetryableConflictException:
@@ -5742,6 +6053,10 @@ struct Rule:
     Optional[SessionConfig] sessionConfig
 
 @derive(Json)
+struct RuntimeHooksConfiguration:
+    Optional[BuildLifecycleHooks] build
+
+@derive(Json)
 struct RuntimeMetadataConfiguration:
     bool requireMMDSV2
 
@@ -5750,6 +6065,14 @@ struct RuntimeTargetConfiguration:
     str arn
     Optional[str] qualifier
     Optional[HttpApiSchemaConfiguration] schema
+
+@derive(Json)
+struct S3BucketMountConfiguration:
+    str bucket
+    str mountPath
+    Optional[str] prefix
+    Optional[str] s3BucketOwner
+    Optional[str] s3BucketRegion
 
 @derive(Json)
 struct S3CertificateConfiguration:
@@ -6033,6 +6356,21 @@ struct StringValidation:
     list[str] allowedValues
 
 @derive(Json)
+struct StripeConfigurationInput:
+    Optional[str] restrictedKey
+    Optional[SecretSourceType] restrictedKeySource
+    Optional[SecretReference] restrictedKeyConfig
+    Optional[str] publishableKey
+
+@derive(Json)
+struct StripeConfigurationOutput:
+    Secret restrictedKeyArn
+    Optional[str] restrictedKeyJsonKey
+    Optional[SecretSourceType] restrictedKeySource
+    Optional[str] connectedAccountId
+    Optional[str] publishableKey
+
+@derive(Json)
 struct StripePrivyConfigurationInput:
     str appId
     Optional[str] appSecret
@@ -6269,6 +6607,23 @@ struct UntagResourceResponse:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
 
+# rest-json request for UpdateAgentInsightStoreRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateAgentInsightStoreRequest:
+    Optional[str] clientToken
+    str agentInsightStoreId
+    Optional[AgentInsightStoreEnablementStatus] enablementStatus
+    Optional[AgentInsightStoreEncryptionConfiguration] encryptionConfiguration
+
+@derive(Json)
+struct UpdateAgentInsightStoreResponse:
+    str agentInsightStoreArn
+    str agentInsightStoreId
+    AgentInsightStoreStatus status
+    AgentInsightStoreEnablementStatus enablementStatus
+    DateTime updatedAt
+    Optional[str] failureReason
+
 # rest-json request for UpdateAgentRuntimeEndpointRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct UpdateAgentRuntimeEndpointRequest:
@@ -6302,12 +6657,16 @@ struct UpdateAgentRuntimeRequest:
     Optional[RequestHeaderConfiguration] requestHeaderConfiguration
     Optional[ProtocolConfiguration] protocolConfiguration
     Optional[LifecycleConfiguration] lifecycleConfiguration
+    Optional[RuntimeHooksConfiguration] hooksConfiguration
     Optional[RuntimeMetadataConfiguration] metadataConfiguration
     Optional[dict[str, str]] environmentVariables
     Optional[list[FilesystemConfiguration]] filesystemConfigurations
     Optional[CapacityProviderConfiguration] capacityProviderConfiguration
     Optional[str] platformVersion
+    Optional[list[AllowedPort]] allowedPorts
+    Optional[list[ResourceConfiguration]] resourceConfigurations
     Optional[str] clientToken
+    Optional[list[CpuConfiguration]] cpuConfigurations
 
 @derive(Json)
 struct UpdateAgentRuntimeResponse:
@@ -6486,8 +6845,9 @@ struct UpdateGatewayRequest:
     Optional[GatewayPolicyEngineConfiguration] policyEngineConfiguration
     Optional[str] exceptionLevel
     Optional[WafConfiguration] wafConfiguration
+    Optional[DomainOverride] domainOverride
 
-# no @derive(Json): member(s) statusReasons: list[str], protocolConfiguration: GatewayProtocolConfiguration, authorizerConfiguration: AuthorizerConfiguration, interceptorConfigurations: list[GatewayInterceptorConfiguration] not derivable (list/map collections);
+# no @derive(Json): member(s) statusReasons: list[str], protocolConfiguration: GatewayProtocolConfiguration, authorizerConfiguration: AuthorizerConfiguration, interceptorConfigurations: list[GatewayInterceptorConfiguration], domainOverride: DomainOverride not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
 struct UpdateGatewayResponse:
@@ -6513,6 +6873,7 @@ struct UpdateGatewayResponse:
     Optional[str] exceptionLevel
     Optional[str] webAclArn
     Optional[WafConfiguration] wafConfiguration
+    Optional[DomainOverride] domainOverride
 
 # rest-json request for UpdateGatewayRuleRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -7348,6 +7709,13 @@ struct StartPolicyGenerationDocument:
     Optional[str] clientToken
 
 @derive(Json)
+struct UpdateAgentInsightStoreDocument:
+    # document members of UpdateAgentInsightStore
+    Optional[str] clientToken
+    Optional[AgentInsightStoreEnablementStatus] enablementStatus
+    Optional[AgentInsightStoreEncryptionConfiguration] encryptionConfiguration
+
+@derive(Json)
 struct UpdateAgentRuntimeEndpointDocument:
     # document members of UpdateAgentRuntimeEndpoint
     Optional[str] agentRuntimeVersion
@@ -7821,9 +8189,15 @@ def custom_jwt_authorizer_configuration_to_json(CustomJWTAuthorizerConfiguration
         for x12 in u11:
             e12.append(private_endpoint_override_to_json(x12))
         parts.append("\"privateEndpointOverrides\":" + bedrock_agentcore_control_json_arr(e12))
+    if v.certificateConfigurations.is_some():
+        auto u13 = v.certificateConfigurations.unwrap()
+        list[str] e14 = []
+        for x14 in u13:
+            e14.append(x14.to_json())
+        parts.append("\"certificateConfigurations\":" + bedrock_agentcore_control_json_arr(e14))
     if v.allowedWorkloadConfiguration.is_some():
-        auto u13 = v.allowedWorkloadConfiguration.unwrap()
-        parts.append("\"allowedWorkloadConfiguration\":" + allowed_workload_configuration_to_json(u13))
+        auto u15 = v.allowedWorkloadConfiguration.unwrap()
+        parts.append("\"allowedWorkloadConfiguration\":" + allowed_workload_configuration_to_json(u15))
     return bedrock_agentcore_control_json_obj(parts)
 
 # Serialize CustomMemoryStrategyInput to a compact JSON object (declaration order).
@@ -7890,6 +8264,12 @@ def custom_oauth2_provider_config_input_to_json(CustomOauth2ProviderConfigInput 
         for x9 in u8:
             e9.append(private_endpoint_override_to_json(x9))
         parts.append("\"privateEndpointOverrides\":" + bedrock_agentcore_control_json_arr(e9))
+    if v.certificateConfigurations.is_some():
+        auto u10 = v.certificateConfigurations.unwrap()
+        list[str] e11 = []
+        for x11 in u10:
+            e11.append(x11.to_json())
+        parts.append("\"certificateConfigurations\":" + bedrock_agentcore_control_json_arr(e11))
     return bedrock_agentcore_control_json_obj(parts)
 
 # Serialize CustomReflectionConfigurationInput to a compact JSON object (declaration order).
@@ -7941,6 +8321,18 @@ def dimension_rating_scale_to_json(DimensionRatingScale v) -> str:
         for x3 in u2:
             e3.append(x3.to_json())
         parts.append("\"categorical\":" + bedrock_agentcore_control_json_arr(e3))
+    return bedrock_agentcore_control_json_obj(parts)
+
+# Serialize DomainOverride to a compact JSON object (declaration order).
+def domain_override_to_json(DomainOverride v) -> str:
+    list[str] parts = []
+    parts.append("\"default\":" + bedrock_agentcore_control_json_str(v.defaultDomain))
+    if v.alternateDomains.is_some():
+        auto u0 = v.alternateDomains.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(bedrock_agentcore_control_json_str(x1))
+        parts.append("\"alternateDomains\":" + bedrock_agentcore_control_json_arr(e1))
     return bedrock_agentcore_control_json_obj(parts)
 
 # Serialize Ec2Configuration to a compact JSON object (declaration order).
@@ -8081,6 +8473,34 @@ def evaluator_model_config_to_json(EvaluatorModelConfig v) -> str:
         parts.append("\"responsesEvaluatorModelConfig\":" + u1.to_json())
     return bedrock_agentcore_control_json_obj(parts)
 
+# Serialize ExampleCountByFieldCondition to a compact JSON object (declaration order).
+def example_count_by_field_condition_to_json(ExampleCountByFieldCondition v) -> str:
+    list[str] parts = []
+    if v.anyOf.is_some():
+        auto u0 = v.anyOf.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"anyOf\":" + bedrock_agentcore_control_json_arr(e1))
+    if v.min.is_some():
+        auto u2 = v.min.unwrap()
+        parts.append("\"min\":" + str(u2))
+    if v.max.is_some():
+        auto u3 = v.max.unwrap()
+        parts.append("\"max\":" + str(u3))
+    return bedrock_agentcore_control_json_obj(parts)
+
+# Serialize ExampleFieldCondition to a compact JSON object (declaration order).
+def example_field_condition_to_json(ExampleFieldCondition v) -> str:
+    list[str] parts = []
+    if v.anyOf.is_some():
+        auto u0 = v.anyOf.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"anyOf\":" + bedrock_agentcore_control_json_arr(e1))
+    return bedrock_agentcore_control_json_obj(parts)
+
 # Serialize ExtractionConfig to a compact JSON object (declaration order).
 def extraction_config_to_json(ExtractionConfig v) -> str:
     list[str] parts = []
@@ -8162,6 +8582,12 @@ def gateway_interceptor_configuration_to_json(GatewayInterceptorConfiguration v)
     if v.inputConfiguration.is_some():
         auto u1 = v.inputConfiguration.unwrap()
         parts.append("\"inputConfiguration\":" + interceptor_input_configuration_to_json(u1))
+    if v.responseInterceptionMode.is_some():
+        auto u2 = v.responseInterceptionMode.unwrap()
+        parts.append("\"responseInterceptionMode\":" + u2.to_json())
+    if v.responseStreamingConfiguration.is_some():
+        auto u3 = v.responseStreamingConfiguration.unwrap()
+        parts.append("\"responseStreamingConfiguration\":" + u3.to_json())
     return bedrock_agentcore_control_json_obj(parts)
 
 # Serialize GatewayProtocolConfiguration to a compact JSON object (declaration order).
@@ -8282,6 +8708,9 @@ def harness_remote_mcp_config_to_json(HarnessRemoteMcpConfig v) -> str:
         for k1 in sorted(u0.keys()):
             m1.append(bedrock_agentcore_control_json_str(k1) + ":" + bedrock_agentcore_control_json_str(u0[k1]))
         parts.append("\"headers\":" + bedrock_agentcore_control_json_obj(m1))
+    if v.outboundAuth.is_some():
+        auto u2 = v.outboundAuth.unwrap()
+        parts.append("\"outboundAuth\":" + u2.to_json())
     return bedrock_agentcore_control_json_obj(parts)
 
 # Serialize HarnessSkill to a compact JSON object (declaration order).
@@ -8512,6 +8941,9 @@ def launch_parameters_to_json(LaunchParameters v) -> str:
         for k9 in sorted(u8.keys()):
             m9.append(bedrock_agentcore_control_json_str(k9) + ":" + bedrock_agentcore_control_json_str(u8[k9]))
         parts.append("\"propagatedTags\":" + bedrock_agentcore_control_json_obj(m9))
+    if v.cpuOptions.is_some():
+        auto u10 = v.cpuOptions.unwrap()
+        parts.append("\"cpuOptions\":" + u10.to_json())
     return bedrock_agentcore_control_json_obj(parts)
 
 # Serialize LaunchTemplateSource to a compact JSON object (declaration order).
@@ -8547,6 +8979,45 @@ def limit_entry_to_json(LimitEntry v) -> str:
         for x6 in u5:
             e6.append(x6.to_json())
         parts.append("\"connections\":" + bedrock_agentcore_control_json_arr(e6))
+    return bedrock_agentcore_control_json_obj(parts)
+
+# Serialize ListDatasetExamplesFilter to a compact JSON object (declaration order).
+def list_dataset_examples_filter_to_json(ListDatasetExamplesFilter v) -> str:
+    list[str] parts = []
+    if v.generationIds.is_some():
+        auto u0 = v.generationIds.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(bedrock_agentcore_control_json_str(x1))
+        parts.append("\"generationIds\":" + bedrock_agentcore_control_json_arr(e1))
+    if v.exampleFields.is_some():
+        auto u2 = v.exampleFields.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(example_field_condition_to_json(x3))
+        parts.append("\"exampleFields\":" + bedrock_agentcore_control_json_arr(e3))
+    return bedrock_agentcore_control_json_obj(parts)
+
+# Serialize ListDatasetVersionsFilter to a compact JSON object (declaration order).
+def list_dataset_versions_filter_to_json(ListDatasetVersionsFilter v) -> str:
+    list[str] parts = []
+    if v.exampleCountByField.is_some():
+        auto u0 = v.exampleCountByField.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(example_count_by_field_condition_to_json(x1))
+        parts.append("\"exampleCountByField\":" + bedrock_agentcore_control_json_arr(e1))
+    return bedrock_agentcore_control_json_obj(parts)
+
+# Serialize ListDatasetsFilter to a compact JSON object (declaration order).
+def list_datasets_filter_to_json(ListDatasetsFilter v) -> str:
+    list[str] parts = []
+    if v.exampleCountByField.is_some():
+        auto u0 = v.exampleCountByField.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(example_count_by_field_condition_to_json(x1))
+        parts.append("\"exampleCountByField\":" + bedrock_agentcore_control_json_arr(e1))
     return bedrock_agentcore_control_json_obj(parts)
 
 # Serialize LlmAsAJudgeEvaluatorConfig to a compact JSON object (declaration order).
@@ -9581,30 +10052,51 @@ struct Bedrock_AgentCore_ControlClient:
         if input.lifecycleConfiguration.is_some():
             auto u6 = input.lifecycleConfiguration.unwrap()
             parts.append("\"lifecycleConfiguration\":" + u6.to_json())
+        if input.hooksConfiguration.is_some():
+            auto u7 = input.hooksConfiguration.unwrap()
+            parts.append("\"hooksConfiguration\":" + u7.to_json())
         if input.environmentVariables.is_some():
-            auto u7 = input.environmentVariables.unwrap()
-            list[str] m8 = []
-            for k8 in sorted(u7.keys()):
-                m8.append(bedrock_agentcore_control_json_str(k8) + ":" + bedrock_agentcore_control_json_str(u7[k8]))
-            parts.append("\"environmentVariables\":" + bedrock_agentcore_control_json_obj(m8))
+            auto u8 = input.environmentVariables.unwrap()
+            list[str] m9 = []
+            for k9 in sorted(u8.keys()):
+                m9.append(bedrock_agentcore_control_json_str(k9) + ":" + bedrock_agentcore_control_json_str(u8[k9]))
+            parts.append("\"environmentVariables\":" + bedrock_agentcore_control_json_obj(m9))
         if input.filesystemConfigurations.is_some():
-            auto u9 = input.filesystemConfigurations.unwrap()
-            list[str] e10 = []
-            for x10 in u9:
-                e10.append(x10.to_json())
-            parts.append("\"filesystemConfigurations\":" + bedrock_agentcore_control_json_arr(e10))
+            auto u10 = input.filesystemConfigurations.unwrap()
+            list[str] e11 = []
+            for x11 in u10:
+                e11.append(x11.to_json())
+            parts.append("\"filesystemConfigurations\":" + bedrock_agentcore_control_json_arr(e11))
         if input.capacityProviderConfiguration.is_some():
-            auto u11 = input.capacityProviderConfiguration.unwrap()
-            parts.append("\"capacityProviderConfiguration\":" + u11.to_json())
+            auto u12 = input.capacityProviderConfiguration.unwrap()
+            parts.append("\"capacityProviderConfiguration\":" + u12.to_json())
+        if input.cpuConfigurations.is_some():
+            auto u13 = input.cpuConfigurations.unwrap()
+            list[str] e14 = []
+            for x14 in u13:
+                e14.append(x14.to_json())
+            parts.append("\"cpuConfigurations\":" + bedrock_agentcore_control_json_arr(e14))
         if input.tags.is_some():
-            auto u12 = input.tags.unwrap()
-            list[str] m13 = []
-            for k13 in sorted(u12.keys()):
-                m13.append(bedrock_agentcore_control_json_str(k13) + ":" + bedrock_agentcore_control_json_str(u12[k13]))
-            parts.append("\"tags\":" + bedrock_agentcore_control_json_obj(m13))
+            auto u15 = input.tags.unwrap()
+            list[str] m16 = []
+            for k16 in sorted(u15.keys()):
+                m16.append(bedrock_agentcore_control_json_str(k16) + ":" + bedrock_agentcore_control_json_str(u15[k16]))
+            parts.append("\"tags\":" + bedrock_agentcore_control_json_obj(m16))
         if input.platformVersion.is_some():
-            auto u14 = input.platformVersion.unwrap()
-            parts.append("\"platformVersion\":" + bedrock_agentcore_control_json_str(u14))
+            auto u17 = input.platformVersion.unwrap()
+            parts.append("\"platformVersion\":" + bedrock_agentcore_control_json_str(u17))
+        if input.allowedPorts.is_some():
+            auto u18 = input.allowedPorts.unwrap()
+            list[str] e19 = []
+            for x19 in u18:
+                e19.append(x19.to_json())
+            parts.append("\"allowedPorts\":" + bedrock_agentcore_control_json_arr(e19))
+        if input.resourceConfigurations.is_some():
+            auto u20 = input.resourceConfigurations.unwrap()
+            list[str] e21 = []
+            for x21 in u20:
+                e21.append(x21.to_json())
+            parts.append("\"resourceConfigurations\":" + bedrock_agentcore_control_json_arr(e21))
         auto bp = restjson.rest_json_document(b, bedrock_agentcore_control_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_control_service(), self.region, host)
 
@@ -9870,17 +10362,21 @@ struct Bedrock_AgentCore_ControlClient:
         if input.description.is_some():
             auto u1 = input.description.unwrap()
             parts.append("\"description\":" + bedrock_agentcore_control_json_str(u1))
-        parts.append("\"source\":" + data_source_type_to_json(input.source))
-        parts.append("\"schemaType\":" + input.schemaType.to_json())
+        if input.source.is_some():
+            auto u2 = input.source.unwrap()
+            parts.append("\"source\":" + data_source_type_to_json(u2))
+        if input.schemaType.is_some():
+            auto u3 = input.schemaType.unwrap()
+            parts.append("\"schemaType\":" + u3.to_json())
         if input.kmsKeyArn.is_some():
-            auto u2 = input.kmsKeyArn.unwrap()
-            parts.append("\"kmsKeyArn\":" + bedrock_agentcore_control_json_str(u2))
+            auto u4 = input.kmsKeyArn.unwrap()
+            parts.append("\"kmsKeyArn\":" + bedrock_agentcore_control_json_str(u4))
         if input.tags.is_some():
-            auto u3 = input.tags.unwrap()
-            list[str] m4 = []
-            for k4 in sorted(u3.keys()):
-                m4.append(bedrock_agentcore_control_json_str(k4) + ":" + bedrock_agentcore_control_json_str(u3[k4]))
-            parts.append("\"tags\":" + bedrock_agentcore_control_json_obj(m4))
+            auto u5 = input.tags.unwrap()
+            list[str] m6 = []
+            for k6 in sorted(u5.keys()):
+                m6.append(bedrock_agentcore_control_json_str(k6) + ":" + bedrock_agentcore_control_json_str(u5[k6]))
+            parts.append("\"tags\":" + bedrock_agentcore_control_json_obj(m6))
         auto bp = restjson.rest_json_document(b, bedrock_agentcore_control_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_control_service(), self.region, host)
 
@@ -9967,6 +10463,9 @@ struct Bedrock_AgentCore_ControlClient:
             for k11 in sorted(u10.keys()):
                 m11.append(bedrock_agentcore_control_json_str(k11) + ":" + bedrock_agentcore_control_json_str(u10[k11]))
             parts.append("\"tags\":" + bedrock_agentcore_control_json_obj(m11))
+        if input.domainOverride.is_some():
+            auto u12 = input.domainOverride.unwrap()
+            parts.append("\"domainOverride\":" + domain_override_to_json(u12))
         auto bp = restjson.rest_json_document(b, bedrock_agentcore_control_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_control_service(), self.region, host)
 
@@ -10300,16 +10799,18 @@ struct Bedrock_AgentCore_ControlClient:
             auto u0 = input.description.unwrap()
             parts.append("\"description\":" + bedrock_agentcore_control_json_str(u0))
         parts.append("\"type\":" + input.type.to_json())
-        list[str] e1 = []
-        for x1 in input.credentialProviderConfigurations:
-            e1.append(x1.to_json())
-        parts.append("\"credentialProviderConfigurations\":" + bedrock_agentcore_control_json_arr(e1))
+        if input.credentialProviderConfigurations.is_some():
+            auto u1 = input.credentialProviderConfigurations.unwrap()
+            list[str] e2 = []
+            for x2 in u1:
+                e2.append(x2.to_json())
+            parts.append("\"credentialProviderConfigurations\":" + bedrock_agentcore_control_json_arr(e2))
         if input.provisionMode.is_some():
-            auto u2 = input.provisionMode.unwrap()
-            parts.append("\"provisionMode\":" + u2.to_json())
+            auto u3 = input.provisionMode.unwrap()
+            parts.append("\"provisionMode\":" + u3.to_json())
         if input.clientToken.is_some():
-            auto u3 = input.clientToken.unwrap()
-            parts.append("\"clientToken\":" + bedrock_agentcore_control_json_str(u3))
+            auto u4 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + bedrock_agentcore_control_json_str(u4))
         auto bp = restjson.rest_json_document(b, bedrock_agentcore_control_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_control_service(), self.region, host)
 
@@ -10803,6 +11304,15 @@ struct Bedrock_AgentCore_ControlClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_control_service(), self.region, host)
 
+    # GetAgentInsightStore  GET /agent-insight-stores/{agentInsightStoreId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_agent_insight_store(self, GetAgentInsightStoreRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_control_service(), self.region)
+        dict[str, str] labels = {}
+        labels["agentInsightStoreId"] = input.agentInsightStoreId
+        auto b = binding.HttpBinding(method="GET", path_template="/agent-insight-stores/{agentInsightStoreId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_agentcore_control_service(), self.region, host)
+
     # GetAgentRuntime  GET /runtimes/{agentRuntimeId}/
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def get_agent_runtime(self, GetAgentRuntimeRequest input) -> str:
@@ -11148,6 +11658,18 @@ struct Bedrock_AgentCore_ControlClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_control_service(), self.region, host)
 
+    # ListAgentInsightStores  POST /agent-insight-stores
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_agent_insight_stores(self, ListAgentInsightStoresRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_control_service(), self.region)
+        dict[str, str] query = {}
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        auto b = binding.HttpBinding(method="POST", path_template="/agent-insight-stores", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_agentcore_control_service(), self.region, host)
+
     # ListAgentRuntimeEndpoints  POST /runtimes/{agentRuntimeId}/runtime-endpoints/
     # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
     def list_agent_runtime_endpoints(self, ListAgentRuntimeEndpointsRequest input) -> str:
@@ -11302,47 +11824,66 @@ struct Bedrock_AgentCore_ControlClient:
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_control_service(), self.region, host)
 
-    # ListDatasetExamples  GET /datasets/{datasetId}/examples
+    # ListDatasetExamples  POST /datasets/{datasetId}/examples/list
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def list_dataset_examples(self, ListDatasetExamplesRequest input) -> str:
         auto host = endpoints.regional_host(bedrock_agentcore_control_service(), self.region)
         dict[str, str] labels = {}
         labels["datasetId"] = input.datasetId
-        dict[str, str] query = {}
+        auto b = binding.HttpBinding(method="POST", path_template="/datasets/{datasetId}/examples/list", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
         if input.datasetVersion.is_some():
-            query["datasetVersion"] = input.datasetVersion.unwrap_or("")
+            auto u0 = input.datasetVersion.unwrap()
+            parts.append("\"datasetVersion\":" + bedrock_agentcore_control_json_str(u0))
+        if input.filter.is_some():
+            auto u1 = input.filter.unwrap()
+            parts.append("\"filter\":" + list_dataset_examples_filter_to_json(u1))
         if input.maxResults.is_some():
-            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+            auto u2 = input.maxResults.unwrap()
+            parts.append("\"maxResults\":" + str(u2))
         if input.nextToken.is_some():
-            query["nextToken"] = input.nextToken.unwrap_or("")
-        auto b = binding.HttpBinding(method="GET", path_template="/datasets/{datasetId}/examples", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        return restjson.rest_json_request(self.creds, b, bedrock_agentcore_control_service(), self.region, host)
+            auto u3 = input.nextToken.unwrap()
+            parts.append("\"nextToken\":" + bedrock_agentcore_control_json_str(u3))
+        auto bp = restjson.rest_json_document(b, bedrock_agentcore_control_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_control_service(), self.region, host)
 
-    # ListDatasetVersions  GET /datasets/{datasetId}/versions
+    # ListDatasetVersions  POST /datasets/{datasetId}/versions/list
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
     def list_dataset_versions(self, ListDatasetVersionsRequest input) -> str:
         auto host = endpoints.regional_host(bedrock_agentcore_control_service(), self.region)
         dict[str, str] labels = {}
         labels["datasetId"] = input.datasetId
-        dict[str, str] query = {}
+        auto b = binding.HttpBinding(method="POST", path_template="/datasets/{datasetId}/versions/list", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.filter.is_some():
+            auto u0 = input.filter.unwrap()
+            parts.append("\"filter\":" + list_dataset_versions_filter_to_json(u0))
         if input.nextToken.is_some():
-            query["nextToken"] = input.nextToken.unwrap_or("")
+            auto u1 = input.nextToken.unwrap()
+            parts.append("\"nextToken\":" + bedrock_agentcore_control_json_str(u1))
         if input.maxResults.is_some():
-            query["maxResults"] = str(input.maxResults.unwrap_or(0))
-        auto b = binding.HttpBinding(method="GET", path_template="/datasets/{datasetId}/versions", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        return restjson.rest_json_request(self.creds, b, bedrock_agentcore_control_service(), self.region, host)
+            auto u2 = input.maxResults.unwrap()
+            parts.append("\"maxResults\":" + str(u2))
+        auto bp = restjson.rest_json_document(b, bedrock_agentcore_control_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_control_service(), self.region, host)
 
-    # ListDatasets  GET /datasets
+    # ListDatasets  POST /datasets/list
     # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
     def list_datasets(self, ListDatasetsRequest input) -> str:
         auto host = endpoints.regional_host(bedrock_agentcore_control_service(), self.region)
-        dict[str, str] query = {}
+        auto b = binding.HttpBinding(method="POST", path_template="/datasets/list", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.filter.is_some():
+            auto u0 = input.filter.unwrap()
+            parts.append("\"filter\":" + list_datasets_filter_to_json(u0))
         if input.nextToken.is_some():
-            query["nextToken"] = input.nextToken.unwrap_or("")
+            auto u1 = input.nextToken.unwrap()
+            parts.append("\"nextToken\":" + bedrock_agentcore_control_json_str(u1))
         if input.maxResults.is_some():
-            query["maxResults"] = str(input.maxResults.unwrap_or(0))
-        auto b = binding.HttpBinding(method="GET", path_template="/datasets", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        return restjson.rest_json_request(self.creds, b, bedrock_agentcore_control_service(), self.region, host)
+            auto u2 = input.maxResults.unwrap()
+            parts.append("\"maxResults\":" + str(u2))
+        auto bp = restjson.rest_json_document(b, bedrock_agentcore_control_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_control_service(), self.region, host)
 
     # ListEvaluators  POST /evaluators
     # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
@@ -11775,6 +12316,17 @@ struct Bedrock_AgentCore_ControlClient:
         auto b = binding.HttpBinding(method="DELETE", path_template="/tags/{resourceArn}", labels=labels, greedy_labels={}, query={}, multi_query=multi_query, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, bedrock_agentcore_control_service(), self.region, host)
 
+    # UpdateAgentInsightStore  PUT /agent-insight-stores/{agentInsightStoreId}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def update_agent_insight_store(self, UpdateAgentInsightStoreRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_control_service(), self.region)
+        dict[str, str] labels = {}
+        labels["agentInsightStoreId"] = input.agentInsightStoreId
+        auto b = binding.HttpBinding(method="PUT", path_template="/agent-insight-stores/{agentInsightStoreId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = UpdateAgentInsightStoreDocument(clientToken=input.clientToken, enablementStatus=input.enablementStatus, encryptionConfiguration=input.encryptionConfiguration)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_control_service(), self.region, host)
+
     # UpdateAgentRuntime  PUT /runtimes/{agentRuntimeId}/
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def update_agent_runtime(self, UpdateAgentRuntimeRequest input) -> str:
@@ -11803,30 +12355,51 @@ struct Bedrock_AgentCore_ControlClient:
         if input.lifecycleConfiguration.is_some():
             auto u5 = input.lifecycleConfiguration.unwrap()
             parts.append("\"lifecycleConfiguration\":" + u5.to_json())
+        if input.hooksConfiguration.is_some():
+            auto u6 = input.hooksConfiguration.unwrap()
+            parts.append("\"hooksConfiguration\":" + u6.to_json())
         if input.metadataConfiguration.is_some():
-            auto u6 = input.metadataConfiguration.unwrap()
-            parts.append("\"metadataConfiguration\":" + u6.to_json())
+            auto u7 = input.metadataConfiguration.unwrap()
+            parts.append("\"metadataConfiguration\":" + u7.to_json())
         if input.environmentVariables.is_some():
-            auto u7 = input.environmentVariables.unwrap()
-            list[str] m8 = []
-            for k8 in sorted(u7.keys()):
-                m8.append(bedrock_agentcore_control_json_str(k8) + ":" + bedrock_agentcore_control_json_str(u7[k8]))
-            parts.append("\"environmentVariables\":" + bedrock_agentcore_control_json_obj(m8))
+            auto u8 = input.environmentVariables.unwrap()
+            list[str] m9 = []
+            for k9 in sorted(u8.keys()):
+                m9.append(bedrock_agentcore_control_json_str(k9) + ":" + bedrock_agentcore_control_json_str(u8[k9]))
+            parts.append("\"environmentVariables\":" + bedrock_agentcore_control_json_obj(m9))
         if input.filesystemConfigurations.is_some():
-            auto u9 = input.filesystemConfigurations.unwrap()
-            list[str] e10 = []
-            for x10 in u9:
-                e10.append(x10.to_json())
-            parts.append("\"filesystemConfigurations\":" + bedrock_agentcore_control_json_arr(e10))
+            auto u10 = input.filesystemConfigurations.unwrap()
+            list[str] e11 = []
+            for x11 in u10:
+                e11.append(x11.to_json())
+            parts.append("\"filesystemConfigurations\":" + bedrock_agentcore_control_json_arr(e11))
         if input.capacityProviderConfiguration.is_some():
-            auto u11 = input.capacityProviderConfiguration.unwrap()
-            parts.append("\"capacityProviderConfiguration\":" + u11.to_json())
+            auto u12 = input.capacityProviderConfiguration.unwrap()
+            parts.append("\"capacityProviderConfiguration\":" + u12.to_json())
         if input.platformVersion.is_some():
-            auto u12 = input.platformVersion.unwrap()
-            parts.append("\"platformVersion\":" + bedrock_agentcore_control_json_str(u12))
+            auto u13 = input.platformVersion.unwrap()
+            parts.append("\"platformVersion\":" + bedrock_agentcore_control_json_str(u13))
+        if input.allowedPorts.is_some():
+            auto u14 = input.allowedPorts.unwrap()
+            list[str] e15 = []
+            for x15 in u14:
+                e15.append(x15.to_json())
+            parts.append("\"allowedPorts\":" + bedrock_agentcore_control_json_arr(e15))
+        if input.resourceConfigurations.is_some():
+            auto u16 = input.resourceConfigurations.unwrap()
+            list[str] e17 = []
+            for x17 in u16:
+                e17.append(x17.to_json())
+            parts.append("\"resourceConfigurations\":" + bedrock_agentcore_control_json_arr(e17))
         if input.clientToken.is_some():
-            auto u13 = input.clientToken.unwrap()
-            parts.append("\"clientToken\":" + bedrock_agentcore_control_json_str(u13))
+            auto u18 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + bedrock_agentcore_control_json_str(u18))
+        if input.cpuConfigurations.is_some():
+            auto u19 = input.cpuConfigurations.unwrap()
+            list[str] e20 = []
+            for x20 in u19:
+                e20.append(x20.to_json())
+            parts.append("\"cpuConfigurations\":" + bedrock_agentcore_control_json_arr(e20))
         auto bp = restjson.rest_json_document(b, bedrock_agentcore_control_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_control_service(), self.region, host)
 
@@ -12020,6 +12593,9 @@ struct Bedrock_AgentCore_ControlClient:
         if input.wafConfiguration.is_some():
             auto u10 = input.wafConfiguration.unwrap()
             parts.append("\"wafConfiguration\":" + u10.to_json())
+        if input.domainOverride.is_some():
+            auto u11 = input.domainOverride.unwrap()
+            parts.append("\"domainOverride\":" + domain_override_to_json(u11))
         auto bp = restjson.rest_json_document(b, bedrock_agentcore_control_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_control_service(), self.region, host)
 
@@ -12475,6 +13051,19 @@ struct Bedrock_AgentCore_ControlClient:
             parts.append("\"allowedResourceOauth2ReturnUrls\":" + bedrock_agentcore_control_json_arr(e1))
         auto bp = restjson.rest_json_document(b, bedrock_agentcore_control_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_control_service(), self.region, host)
+
+    # Paginator for ListAgentInsightStores — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: agentInsightStores).
+    def paginate_list_agent_insight_stores(self, ListAgentInsightStoresRequest input):
+        auto host = endpoints.regional_host(bedrock_agentcore_control_service(), self.region)
+        while True:
+            auto raw = self.list_agent_insight_stores(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
 
     # Paginator for ListAgentRuntimeEndpoints — yields each Response page, threading the
     # nextToken -> nextToken continuation token until it is absent (result key: runtimeEndpoints).

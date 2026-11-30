@@ -14,10 +14,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (v0, awsJson only): 72 operations — 72 with a generated method,
+# Coverage (v0, awsJson only): 73 operations — 73 with a generated method,
 #   0 skipped (input has a non-string-keyed map or free-form document member).
-#   197 structs (142 @derive(Json)), 30 enums, 17 error variants.
-#   17 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   202 structs (146 @derive(Json)), 34 enums, 17 error variants.
+#   18 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -83,6 +83,7 @@ enum DnsThreatProtection:
 enum DomainListType:
     THREAT
     CONTENT
+    AUTOALLOWLIST
     Unknown(str value)
 
 @derive(Json)
@@ -104,10 +105,28 @@ enum FirewallDomainRedirectionAction:
 
 @derive(Json)
 @json(open)
+enum FirewallDomainStatus:
+    OBSERVED
+    ALLOWED
+    DENIED
+    UNKNOWN
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FirewallDomainStatusFilter:
+    OBSERVED
+    ALLOWED
+    DENIED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum FirewallDomainUpdateOperation:
     ADD
     REMOVE
     REPLACE
+    DENY
     Unknown(str value)
 
 @derive(Json)
@@ -116,6 +135,21 @@ enum FirewallFailOpenStatus:
     ENABLED
     DISABLED
     USE_LOCAL_RESOURCE_SETTING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FirewallRuleDomainSortBy:
+    TIME_ADDED
+    DAILY_TOTAL
+    TOTAL_REQUESTS
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FirewallRuleDomainSortOrder:
+    ASC
+    DESC
     Unknown(str value)
 
 @derive(Json)
@@ -359,6 +393,12 @@ struct AssociateResolverRuleRequest:
 @derive(Json)
 struct AssociateResolverRuleResponse:
     Optional[ResolverRuleAssociation] ResolverRuleAssociation
+
+@derive(Json)
+struct AutoAllowlistConfig:
+    int64 InitialDataTimeframeHours
+    Optional[str] ImportFromFirewallDomainListId
+    Optional[str] AutoAllowlistFirewallDomainListId
 
 @derive(Json)
 struct BatchCreateFirewallRuleError:
@@ -715,6 +755,9 @@ struct FirewallDomainListMetadata:
     Optional[str] ManagedOwnerName
     Optional[DomainListType] ManagedListType
     Optional[str] Category
+    Optional[str] FirewallRuleGroupId
+    Optional[str] FirewallThreatProtectionId
+    Optional[FirewallDomainListStatus] Status
 
 @derive(Json)
 struct FirewallRule:
@@ -738,6 +781,14 @@ struct FirewallRule:
     Optional[FirewallRuleType] FirewallRuleType
     Optional[str] Status
     Optional[str] StatusMessage
+
+@derive(Json)
+struct FirewallRuleDomain:
+    Optional[str] DomainName
+    Optional[FirewallDomainStatus] DomainStatus
+    Optional[int64] Last24HourRequests
+    Optional[int64] TotalRequests
+    Optional[str] AddedTime
 
 @derive(Json)
 struct FirewallRuleGroup:
@@ -784,6 +835,7 @@ struct FirewallRuleType:
     Optional[FirewallAdvancedContentCategoryConfig] FirewallAdvancedContentCategory
     Optional[FirewallAdvancedThreatCategoryConfig] FirewallAdvancedThreatCategory
     Optional[DnsThreatProtectionRuleTypeConfig] DnsThreatProtection
+    Optional[AutoAllowlistConfig] AutoAllowlist
 
 @derive(Json)
 struct FirewallRuleTypeDefinition:
@@ -808,6 +860,8 @@ struct GetFirewallDomainListRequest:
 @derive(Json)
 struct GetFirewallDomainListResponse:
     Optional[FirewallDomainList] FirewallDomainList
+    Optional[str] FirewallRuleGroupId
+    Optional[str] FirewallThreatProtectionId
 
 @derive(Json)
 struct GetFirewallRuleGroupAssociationRequest:
@@ -1020,6 +1074,29 @@ struct ListFirewallDomainsRequest:
 struct ListFirewallDomainsResponse:
     Optional[str] NextToken
     Optional[list[str]] Domains
+
+@derive(Json)
+struct ListFirewallRuleDomainsQueryOptions:
+    Optional[FirewallDomainStatusFilter] DomainStatus
+    Optional[FirewallRuleDomainSortBy] SortBy
+    Optional[FirewallRuleDomainSortOrder] SortOrder
+    Optional[str] DomainNameFilter
+
+@derive(Json)
+struct ListFirewallRuleDomainsRequest:
+    str FirewallRuleGroupId
+    Optional[str] FirewallThreatProtectionId
+    Optional[str] FirewallDomainListId
+    Optional[ListFirewallRuleDomainsQueryOptions] QueryOptions
+    Optional[int64] MaxResults
+    Optional[str] NextToken
+
+# no @derive(Json): member(s) Domains: list[FirewallRuleDomain] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListFirewallRuleDomainsResponse:
+    Optional[list[FirewallRuleDomain]] Domains
+    Optional[str] NextToken
 
 @derive(Json)
 struct ListFirewallRuleGroupAssociationsRequest:
@@ -2160,7 +2237,7 @@ struct Route53ResolverClient:
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "AssociateFirewallRuleGroup", body)
 
     # AssociateResolverEndpointIpAddress
-    # errors: InternalServiceErrorException, InvalidParameterException, InvalidRequestException, LimitExceededException, ResourceExistsException, ResourceNotFoundException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidParameterException, InvalidRequestException, LimitExceededException, ResourceExistsException, ResourceNotFoundException, ThrottlingException
     def associate_resolver_endpoint_ip_address(self, AssociateResolverEndpointIpAddressRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "AssociateResolverEndpointIpAddress", body)
@@ -2172,7 +2249,7 @@ struct Route53ResolverClient:
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "AssociateResolverQueryLogConfig", body)
 
     # AssociateResolverRule
-    # errors: InternalServiceErrorException, InvalidParameterException, InvalidRequestException, LimitExceededException, ResourceExistsException, ResourceNotFoundException, ResourceUnavailableException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidParameterException, InvalidRequestException, LimitExceededException, ResourceExistsException, ResourceNotFoundException, ResourceUnavailableException, ThrottlingException
     def associate_resolver_rule(self, AssociateResolverRuleRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "AssociateResolverRule", body)
@@ -2262,7 +2339,7 @@ struct Route53ResolverClient:
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "DeleteOutpostResolver", body)
 
     # DeleteResolverEndpoint
-    # errors: InternalServiceErrorException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException
     def delete_resolver_endpoint(self, DeleteResolverEndpointRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "DeleteResolverEndpoint", body)
@@ -2274,7 +2351,7 @@ struct Route53ResolverClient:
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "DeleteResolverQueryLogConfig", body)
 
     # DeleteResolverRule
-    # errors: InternalServiceErrorException, InvalidParameterException, InvalidRequestException, ResourceInUseException, ResourceNotFoundException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidParameterException, InvalidRequestException, ResourceInUseException, ResourceNotFoundException, ThrottlingException
     def delete_resolver_rule(self, DeleteResolverRuleRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "DeleteResolverRule", body)
@@ -2286,7 +2363,7 @@ struct Route53ResolverClient:
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "DisassociateFirewallRuleGroup", body)
 
     # DisassociateResolverEndpointIpAddress
-    # errors: InternalServiceErrorException, InvalidParameterException, InvalidRequestException, ResourceExistsException, ResourceNotFoundException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidParameterException, InvalidRequestException, ResourceExistsException, ResourceNotFoundException, ThrottlingException
     def disassociate_resolver_endpoint_ip_address(self, DisassociateResolverEndpointIpAddressRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "DisassociateResolverEndpointIpAddress", body)
@@ -2298,7 +2375,7 @@ struct Route53ResolverClient:
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "DisassociateResolverQueryLogConfig", body)
 
     # DisassociateResolverRule
-    # errors: InternalServiceErrorException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException
     def disassociate_resolver_rule(self, DisassociateResolverRuleRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "DisassociateResolverRule", body)
@@ -2352,7 +2429,7 @@ struct Route53ResolverClient:
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "GetResolverDnssecConfig", body)
 
     # GetResolverEndpoint
-    # errors: InternalServiceErrorException, InvalidParameterException, ResourceNotFoundException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidParameterException, ResourceNotFoundException, ThrottlingException
     def get_resolver_endpoint(self, GetResolverEndpointRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "GetResolverEndpoint", body)
@@ -2376,13 +2453,13 @@ struct Route53ResolverClient:
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "GetResolverQueryLogConfigPolicy", body)
 
     # GetResolverRule
-    # errors: InternalServiceErrorException, InvalidParameterException, ResourceNotFoundException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidParameterException, ResourceNotFoundException, ThrottlingException
     def get_resolver_rule(self, GetResolverRuleRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "GetResolverRule", body)
 
     # GetResolverRuleAssociation
-    # errors: InternalServiceErrorException, InvalidParameterException, ResourceNotFoundException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidParameterException, ResourceNotFoundException, ThrottlingException
     def get_resolver_rule_association(self, GetResolverRuleAssociationRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "GetResolverRuleAssociation", body)
@@ -2416,6 +2493,12 @@ struct Route53ResolverClient:
     def list_firewall_domains(self, ListFirewallDomainsRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "ListFirewallDomains", body)
+
+    # ListFirewallRuleDomains
+    # errors: AccessDeniedException, InternalServiceErrorException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def list_firewall_rule_domains(self, ListFirewallRuleDomainsRequest input) -> str:
+        auto body = input.to_json()
+        return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "ListFirewallRuleDomains", body)
 
     # ListFirewallRuleGroupAssociations
     # errors: AccessDeniedException, InternalServiceErrorException, ThrottlingException, ValidationException
@@ -2460,13 +2543,13 @@ struct Route53ResolverClient:
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "ListResolverDnssecConfigs", body)
 
     # ListResolverEndpointIpAddresses
-    # errors: InternalServiceErrorException, InvalidNextTokenException, InvalidParameterException, ResourceNotFoundException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidNextTokenException, InvalidParameterException, ResourceNotFoundException, ThrottlingException
     def list_resolver_endpoint_ip_addresses(self, ListResolverEndpointIpAddressesRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "ListResolverEndpointIpAddresses", body)
 
     # ListResolverEndpoints
-    # errors: InternalServiceErrorException, InvalidNextTokenException, InvalidParameterException, InvalidRequestException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidNextTokenException, InvalidParameterException, InvalidRequestException, ThrottlingException
     def list_resolver_endpoints(self, ListResolverEndpointsRequest input) -> str:
         auto body = list_resolver_endpoints_request_to_json(input)
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "ListResolverEndpoints", body)
@@ -2484,19 +2567,19 @@ struct Route53ResolverClient:
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "ListResolverQueryLogConfigs", body)
 
     # ListResolverRuleAssociations
-    # errors: InternalServiceErrorException, InvalidNextTokenException, InvalidParameterException, InvalidRequestException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidNextTokenException, InvalidParameterException, InvalidRequestException, ThrottlingException
     def list_resolver_rule_associations(self, ListResolverRuleAssociationsRequest input) -> str:
         auto body = list_resolver_rule_associations_request_to_json(input)
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "ListResolverRuleAssociations", body)
 
     # ListResolverRules
-    # errors: InternalServiceErrorException, InvalidNextTokenException, InvalidParameterException, InvalidRequestException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidNextTokenException, InvalidParameterException, InvalidRequestException, ThrottlingException
     def list_resolver_rules(self, ListResolverRulesRequest input) -> str:
         auto body = list_resolver_rules_request_to_json(input)
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "ListResolverRules", body)
 
     # ListTagsForResource
-    # errors: InternalServiceErrorException, InvalidNextTokenException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidNextTokenException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException
     def list_tags_for_resource(self, ListTagsForResourceRequest input) -> str:
         auto body = input.to_json()
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "ListTagsForResource", body)
@@ -2520,13 +2603,13 @@ struct Route53ResolverClient:
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "PutResolverRulePolicy", body)
 
     # TagResource
-    # errors: InternalServiceErrorException, InvalidParameterException, InvalidRequestException, InvalidTagException, LimitExceededException, ResourceNotFoundException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidParameterException, InvalidRequestException, InvalidTagException, LimitExceededException, ResourceNotFoundException, ThrottlingException
     def tag_resource(self, TagResourceRequest input) -> str:
         auto body = tag_resource_request_to_json(input)
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "TagResource", body)
 
     # UntagResource
-    # errors: InternalServiceErrorException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException
+    # errors: AccessDeniedException, InternalServiceErrorException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException
     def untag_resource(self, UntagResourceRequest input) -> str:
         auto body = untag_resource_request_to_json(input)
         return awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "UntagResource", body)
@@ -2620,6 +2703,20 @@ struct Route53ResolverClient:
         while True:
             auto body = input.to_json()
             auto raw = awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "ListFirewallDomains", body)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "NextToken")
+            if not np.has_more:
+                break
+            input.NextToken = Optional.Some(np.token)
+
+    # Paginator for ListFirewallRuleDomains — yields each Response page, threading the
+    # NextToken -> NextToken continuation token until the output token is absent (result key: Domains).
+    def paginate_list_firewall_rule_domains(self, ListFirewallRuleDomainsRequest input):
+        auto host = endpoints.regional_host(route53resolver_protocol().service, self.region)
+        while True:
+            auto body = input.to_json()
+            auto raw = awsjson.awsjson_request_now(route53resolver_protocol(), self.creds, self.region, "ListFirewallRuleDomains", body)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "NextToken")

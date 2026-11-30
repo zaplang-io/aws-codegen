@@ -36,6 +36,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ]
   },
@@ -58,6 +61,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ]
   },
@@ -83,6 +89,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "idempotent": true
@@ -106,6 +115,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "idempotent": true
@@ -129,6 +141,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "idempotent": true
@@ -152,6 +167,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "idempotent": true
@@ -175,6 +193,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ]
   },
@@ -197,6 +218,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ]
   },
@@ -219,6 +243,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ]
   },
@@ -241,6 +268,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ]
   },
@@ -263,6 +293,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ]
   },
@@ -285,6 +318,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ]
   },
@@ -304,6 +340,9 @@
    "errors": [
     {
      "shape": "ResourceNotFoundException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "readonly": true
@@ -327,6 +366,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "readonly": true
@@ -350,6 +392,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "readonly": true
@@ -376,6 +421,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "readonly": true
@@ -399,6 +447,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ]
   },
@@ -421,6 +472,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "readonly": true
@@ -444,6 +498,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "readonly": true
@@ -467,6 +524,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "readonly": true
@@ -493,6 +553,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "readonly": true
@@ -516,6 +579,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "readonly": true
@@ -542,6 +608,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "idempotent": true
@@ -568,6 +637,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ]
   },
@@ -593,6 +665,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ]
   },
@@ -618,6 +693,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     },
     {
      "shape": "TooManyTagsException"
@@ -646,6 +724,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ]
   },
@@ -671,6 +752,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ]
   },
@@ -696,6 +780,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "idempotent": true
@@ -722,6 +809,9 @@
     },
     {
      "shape": "AccessDeniedException"
+    },
+    {
+     "shape": "ServiceUnavailableException"
     }
    ],
    "idempotent": true
@@ -740,6 +830,12 @@
     "senderFault": true
    },
    "exception": true
+  },
+  "AliasName": {
+   "type": "string",
+   "max": 256,
+   "min": 0,
+   "pattern": "(?!.*//)([A-Za-z]([A-Za-z0-9_/-]*[A-Za-z0-9_-])?)?"
   },
   "AmazonResourceName": {
    "type": "string",
@@ -811,6 +907,12 @@
     },
     "acceptRoleSessionName": {
      "shape": "Boolean"
+    },
+    "aliasName": {
+     "shape": "AliasName"
+    },
+    "tipConfiguration": {
+     "shape": "TipConfiguration"
     }
    }
   },
@@ -836,11 +938,17 @@
     "enabled": {
      "shape": "Boolean"
     },
+    "crlDpRevocationEnabled": {
+     "shape": "Boolean"
+    },
     "tags": {
      "shape": "TagList"
     },
     "notificationSettings": {
      "shape": "NotificationSettings"
+    },
+    "aliasName": {
+     "shape": "AliasName"
     }
    }
   },
@@ -873,6 +981,12 @@
     }
    }
   },
+  "CrlAliasArn": {
+   "type": "string",
+   "max": 1011,
+   "min": 1,
+   "pattern": "arn:aws(-[^:]+)?:rolesanywhere(:.*){2}(:alias/crl/.*)"
+  },
   "CrlDetail": {
    "type": "structure",
    "members": {
@@ -880,7 +994,7 @@
      "shape": "Uuid"
     },
     "crlArn": {
-     "shape": "String"
+     "shape": "CrlResourceArn"
     },
     "name": {
      "shape": "String"
@@ -892,13 +1006,22 @@
      "shape": "Blob"
     },
     "trustAnchorArn": {
-     "shape": "String"
+     "shape": "TrustAnchorResourceArn"
     },
     "createdAt": {
      "shape": "SyntheticTimestamp_date_time"
     },
     "updatedAt": {
      "shape": "SyntheticTimestamp_date_time"
+    },
+    "aliasName": {
+     "shape": "AliasName"
+    },
+    "aliasArn": {
+     "shape": "CrlAliasArn"
+    },
+    "previousAliasName": {
+     "shape": "AliasName"
     }
    }
   },
@@ -919,6 +1042,18 @@
     "shape": "CrlDetail"
    }
   },
+  "CrlIdentifier": {
+   "type": "string",
+   "max": 1011,
+   "min": 1,
+   "pattern": "([a-f0-9]{8}-([a-z0-9]{4}-){3}[a-z0-9]{12}|arn:aws(-[^:]+)?:rolesanywhere(:.*){2}:(crl|alias/crl)/.*)"
+  },
+  "CrlResourceArn": {
+   "type": "string",
+   "max": 1011,
+   "min": 1,
+   "pattern": "arn:aws(-[^:]+)?:rolesanywhere(:.*){2}(:crl/.*)"
+  },
   "DeleteAttributeMappingRequest": {
    "type": "structure",
    "required": [
@@ -927,7 +1062,7 @@
    ],
    "members": {
     "profileId": {
-     "shape": "Uuid",
+     "shape": "ProfileIdentifier",
      "location": "uri",
      "locationName": "profileId"
     },
@@ -975,7 +1110,10 @@
      "shape": "TagList"
     },
     "trustAnchorArn": {
-     "shape": "TrustAnchorArn"
+     "shape": "TrustAnchorIdentifierArn"
+    },
+    "aliasName": {
+     "shape": "AliasName"
     }
    }
   },
@@ -1262,11 +1400,11 @@
    "max": 50,
    "min": 0
   },
-  "ProfileArn": {
+  "ProfileAliasArn": {
    "type": "string",
    "max": 1011,
    "min": 1,
-   "pattern": "arn:aws(-[^:]+)?:rolesanywhere(:.*){2}(:profile.*)"
+   "pattern": "arn:aws(-[^:]+)?:rolesanywhere(:.*){2}(:alias/profile/.*)"
   },
   "ProfileDetail": {
    "type": "structure",
@@ -1275,7 +1413,7 @@
      "shape": "Uuid"
     },
     "profileArn": {
-     "shape": "ProfileArn"
+     "shape": "ProfileResourceArn"
     },
     "name": {
      "shape": "ResourceName"
@@ -1312,6 +1450,18 @@
     },
     "attributeMappings": {
      "shape": "AttributeMappings"
+    },
+    "aliasName": {
+     "shape": "AliasName"
+    },
+    "aliasArn": {
+     "shape": "ProfileAliasArn"
+    },
+    "tipConfiguration": {
+     "shape": "TipConfiguration"
+    },
+    "previousAliasName": {
+     "shape": "AliasName"
     }
    }
   },
@@ -1329,6 +1479,18 @@
     "shape": "ProfileDetail"
    }
   },
+  "ProfileIdentifier": {
+   "type": "string",
+   "max": 1011,
+   "min": 1,
+   "pattern": "([a-f0-9]{8}-([a-z0-9]{4}-){3}[a-z0-9]{12}|arn:aws(-[^:]+)?:rolesanywhere(:.*){2}:(profile|alias/profile)/.*)"
+  },
+  "ProfileResourceArn": {
+   "type": "string",
+   "max": 1011,
+   "min": 1,
+   "pattern": "arn:aws(-[^:]+)?:rolesanywhere(:.*){2}(:profile/.*)"
+  },
   "PutAttributeMappingRequest": {
    "type": "structure",
    "required": [
@@ -1338,7 +1500,7 @@
    ],
    "members": {
     "profileId": {
-     "shape": "Uuid",
+     "shape": "ProfileIdentifier",
      "location": "uri",
      "locationName": "profileId"
     },
@@ -1453,7 +1615,7 @@
    ],
    "members": {
     "crlId": {
-     "shape": "Uuid",
+     "shape": "CrlIdentifier",
      "location": "uri",
      "locationName": "crlId"
     }
@@ -1466,7 +1628,7 @@
    ],
    "members": {
     "profileId": {
-     "shape": "Uuid",
+     "shape": "ProfileIdentifier",
      "location": "uri",
      "locationName": "profileId"
     }
@@ -1492,10 +1654,32 @@
    ],
    "members": {
     "trustAnchorId": {
-     "shape": "Uuid",
+     "shape": "TrustAnchorIdentifier",
      "location": "uri",
      "locationName": "trustAnchorId"
     }
+   }
+  },
+  "ServiceUnavailableException": {
+   "type": "structure",
+   "required": [
+    "message"
+   ],
+   "members": {
+    "message": {
+     "shape": "String"
+    },
+    "retryAfterSeconds": {
+     "shape": "Integer"
+    }
+   },
+   "error": {
+    "httpStatusCode": 503
+   },
+   "exception": true,
+   "fault": true,
+   "retryable": {
+    "throttling": false
    }
   },
   "Source": {
@@ -1675,6 +1859,44 @@
    "pattern": "[ a-zA-Z0-9_.:/=+@-]*",
    "sensitive": true
   },
+  "TipConfiguration": {
+   "type": "structure",
+   "required": [
+    "status"
+   ],
+   "members": {
+    "status": {
+     "shape": "TipStatus"
+    },
+    "subjectType": {
+     "shape": "TipSubjectType"
+    },
+    "subjectSource": {
+     "shape": "TipSubjectSource"
+    }
+   }
+  },
+  "TipStatus": {
+   "type": "string",
+   "enum": [
+    "ENABLED",
+    "DISABLED"
+   ]
+  },
+  "TipSubjectSource": {
+   "type": "string",
+   "enum": [
+    "x509SAN/URI",
+    "x509Subject/CN"
+   ]
+  },
+  "TipSubjectType": {
+   "type": "string",
+   "enum": [
+    "user",
+    "workload"
+   ]
+  },
   "TooManyTagsException": {
    "type": "structure",
    "members": {
@@ -1688,11 +1910,11 @@
    },
    "exception": true
   },
-  "TrustAnchorArn": {
+  "TrustAnchorAliasArn": {
    "type": "string",
    "max": 1011,
    "min": 1,
-   "pattern": "arn:aws(-[^:]+)?:rolesanywhere(:.*){2}(:trust-anchor.*)"
+   "pattern": "arn:aws(-[^:]+)?:rolesanywhere(:.*){2}(:alias/trust-anchor/.*)"
   },
   "TrustAnchorDetail": {
    "type": "structure",
@@ -1701,7 +1923,7 @@
      "shape": "Uuid"
     },
     "trustAnchorArn": {
-     "shape": "String"
+     "shape": "TrustAnchorResourceArn"
     },
     "name": {
      "shape": "ResourceName"
@@ -1712,6 +1934,9 @@
     "enabled": {
      "shape": "Boolean"
     },
+    "crlDpRevocationEnabled": {
+     "shape": "Boolean"
+    },
     "createdAt": {
      "shape": "SyntheticTimestamp_date_time"
     },
@@ -1720,6 +1945,15 @@
     },
     "notificationSettings": {
      "shape": "NotificationSettingDetails"
+    },
+    "aliasName": {
+     "shape": "AliasName"
+    },
+    "aliasArn": {
+     "shape": "TrustAnchorAliasArn"
+    },
+    "previousAliasName": {
+     "shape": "AliasName"
     }
    }
   },
@@ -1739,6 +1973,24 @@
    "member": {
     "shape": "TrustAnchorDetail"
    }
+  },
+  "TrustAnchorIdentifier": {
+   "type": "string",
+   "max": 1011,
+   "min": 1,
+   "pattern": "([a-f0-9]{8}-([a-z0-9]{4}-){3}[a-z0-9]{12}|arn:aws(-[^:]+)?:rolesanywhere(:.*){2}:(trust-anchor|alias/trust-anchor)/.*)"
+  },
+  "TrustAnchorIdentifierArn": {
+   "type": "string",
+   "max": 1011,
+   "min": 1,
+   "pattern": "arn:aws(-[^:]+)?:rolesanywhere(:.*){2}(:trust-anchor.*|:alias/trust-anchor/.*)"
+  },
+  "TrustAnchorResourceArn": {
+   "type": "string",
+   "max": 1011,
+   "min": 1,
+   "pattern": "arn:aws(-[^:]+)?:rolesanywhere(:.*){2}(:trust-anchor/.*)"
   },
   "TrustAnchorType": {
    "type": "string",
@@ -1774,7 +2026,7 @@
    ],
    "members": {
     "crlId": {
-     "shape": "Uuid",
+     "shape": "CrlIdentifier",
      "location": "uri",
      "locationName": "crlId"
     },
@@ -1783,6 +2035,9 @@
     },
     "crlData": {
      "shape": "UpdateCrlRequestCrlDataBlob"
+    },
+    "aliasName": {
+     "shape": "AliasName"
     }
    }
   },
@@ -1798,7 +2053,7 @@
    ],
    "members": {
     "profileId": {
-     "shape": "Uuid",
+     "shape": "ProfileIdentifier",
      "location": "uri",
      "locationName": "profileId"
     },
@@ -1819,6 +2074,12 @@
     },
     "acceptRoleSessionName": {
      "shape": "Boolean"
+    },
+    "aliasName": {
+     "shape": "AliasName"
+    },
+    "tipConfiguration": {
+     "shape": "TipConfiguration"
     }
    }
   },
@@ -1840,7 +2101,7 @@
    ],
    "members": {
     "trustAnchorId": {
-     "shape": "Uuid",
+     "shape": "TrustAnchorIdentifier",
      "location": "uri",
      "locationName": "trustAnchorId"
     },
@@ -1849,6 +2110,12 @@
     },
     "source": {
      "shape": "Source"
+    },
+    "crlDpRevocationEnabled": {
+     "shape": "Boolean"
+    },
+    "aliasName": {
+     "shape": "AliasName"
     }
    }
   },

@@ -16,11 +16,11 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (smithy-rpc-v2-cbor): 25 operations — 25 with a generated method,
+# Coverage (smithy-rpc-v2-cbor): 26 operations — 26 with a generated method,
 #   0 skipped (input has a non-text-keyed map member).
-#   106 structs (plain carriers), 14 enums, 15 error variants.
+#   121 structs (plain carriers), 22 enums, 15 error variants.
 #   0 paginators generated (4 paginated ops skipped) from paginators-1.json.
-#   0 waiters generated (2 skipped) from waiters-2.json.
+#   0 waiters generated (3 skipped) from waiters-2.json.
 # Structs are plain data carriers (the body is built explicitly by each
 # method); enum-typed members are carried as their plain wire string.
 # ===========================================================================
@@ -57,6 +57,14 @@ enum BusState:
 
 @derive(Json)
 @json(open)
+enum ConnectivityState:
+    PROVISIONING
+    PROVISION_FAILED
+    ACTIVE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum EventSourceState:
     CREATING
     ACTIVE
@@ -72,6 +80,7 @@ enum EventSourceState:
 enum EventSourceType:
     AWS_SERVICE_EVENTS
     PARTNER_EVENTS
+    WEBHOOK_EVENTS
     Unknown(str value)
 
 @derive(Json)
@@ -102,6 +111,30 @@ enum LogLevel:
     OFF
     ERROR
     INFO
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum MskAcks:
+    ALL
+    LEADER
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum MskCompression:
+    NONE
+    GZIP
+    SNAPPY
+    LZ4
+    ZSTD
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum MskConnectivity:
+    PUBLIC
+    PRIVATE
     Unknown(str value)
 
 @derive(Json)
@@ -152,6 +185,35 @@ enum TransformerType:
     RAW
     WITH_METADATA
     JSONATA
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum WebhookHmacAlgorithm:
+    SHA256
+    SHA1
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum WebhookHmacEncoding:
+    HEX
+    BASE64
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum WebhookSecretEncoding:
+    RAW
+    BASE64
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum WebhookSignedMessageComposition:
+    BODY
+    TIMESTAMP_DOT_BODY
+    MESSAGE_ID_DOT_TIMESTAMP_DOT_BODY
     Unknown(str value)
 
 # --- shapes ----------------------------------------------------------------
@@ -208,6 +270,7 @@ struct CreateEventSourceResponse:
     Optional[str] Name
     Optional[str] EventBusArn
     Optional[str] State
+    Optional[EventSourceDetails] EventSourceDetails
     Optional[DateTime] CreationTime
 
 struct CreateSubscriberRequest:
@@ -237,6 +300,7 @@ struct CreateSubscriberResponse:
     Optional[PointInTimeConfiguration] PointInTimeConfiguration
     Optional[str] State
     Optional[DateTime] CreationTime
+    Optional[SubscriberDetails] SubscriberDetails
 
 struct DeduplicationConfiguration:
     str DeduplicationType
@@ -295,6 +359,7 @@ struct DescribeEventSourceResponse:
     Optional[str] Description
     Optional[str] State
     Optional[bool] Revoked
+    Optional[EventSourceDetails] EventSourceDetails
     Optional[DateTime] CreationTime
     Optional[DateTime] LastModifiedTime
 
@@ -320,6 +385,7 @@ struct DescribeSubscriberResponse:
     Optional[bool] Revoked
     Optional[DateTime] CreationTime
     Optional[DateTime] LastModifiedTime
+    Optional[SubscriberDetails] SubscriberDetails
 
 struct EncryptionConfiguration:
     Optional[str] KmsKeyIdentifier
@@ -346,6 +412,10 @@ struct EventBusV2SystemMetadata:
 struct EventSourceConfiguration:
     Optional[AwsServiceEventsSourceConfiguration] AwsServiceEventsConfiguration
     Optional[PartnerEventsSourceConfiguration] PartnerEventsConfiguration
+    Optional[WebhookEventsSourceConfiguration] WebhookEventsConfiguration
+
+struct EventSourceDetails:
+    Optional[WebhookDetails] WebhookDetails
 
 struct EventSourceSummary:
     Optional[str] EventSourceArn
@@ -404,6 +474,7 @@ struct InvokeConfiguration:
     Optional[HttpParameters] HttpParameters
     Optional[UniversalTargetParameters] UniversalTargetParameters
     Optional[EventBusV2Parameters] EventBusV2Parameters
+    Optional[MskParameters] MskParameters
     str TargetArn
 
 struct JsonataConfiguration:
@@ -471,6 +542,24 @@ struct ListTagsForResourceResponse:
 struct LogConfiguration:
     Optional[str] Level
     Optional[str] IncludePayload
+
+struct MskDetails:
+    Optional[str] ConnectivityState
+    Optional[str] StateReason
+    Optional[str] VpcConnectionArn
+
+struct MskHeader:
+    str Key
+    Optional[str] Value
+
+struct MskParameters:
+    str TopicName
+    Optional[str] Compression
+    Optional[str] Acks
+    Optional[str] PartitionKey
+    Optional[list[MskHeader]] Headers
+    Optional[str] ClientId
+    str Connectivity
 
 struct OnFailureConfiguration:
     Optional[str] Arn
@@ -582,6 +671,14 @@ struct RevokeResourceRequest:
 struct RevokeResourceResponse:
     Optional[str] Arn
 
+struct RotateWebhookCredentialsRequest:
+    str EventSourceArn
+    Optional[WebhookCredential] Credential
+    Optional[str] ClientToken
+
+struct RotateWebhookCredentialsResponse:
+    str SecretArn
+
 struct SchemaRegistryConfiguration:
     str RegistryUri
     Optional[ConfluentPublicRegistryConfiguration] ConfluentPublicRegistryConfiguration
@@ -625,6 +722,9 @@ struct StorageConfiguration:
 struct StorageConfigurationOutput:
     Optional[int64] RetentionPeriodInDays
     Optional[DateTime] RetentionWindowStartTime
+
+struct SubscriberDetails:
+    Optional[MskDetails] MskDetails
 
 struct SubscriberSummary:
     Optional[str] SubscriberArn
@@ -703,6 +803,7 @@ struct UpdateInvokeConfiguration:
     Optional[HttpParameters] HttpParameters
     Optional[UniversalTargetParameters] UniversalTargetParameters
     Optional[EventBusV2Parameters] EventBusV2Parameters
+    Optional[MskParameters] MskParameters
 
 struct UpdateSubscriberRequest:
     str SubscriberArn
@@ -726,6 +827,54 @@ struct UpdateSubscriberResponse:
     Optional[PointInTimeConfiguration] PointInTimeConfiguration
     Optional[str] State
     Optional[DateTime] LastModifiedTime
+    Optional[SubscriberDetails] SubscriberDetails
+
+struct WebhookAuthConfiguration:
+    Optional[WebhookStaticTokenAuthConfiguration] StaticTokenAuthConfiguration
+    Optional[WebhookBasicHttpAuthConfiguration] BasicHttpAuthConfiguration
+    Optional[WebhookHmacAuthConfiguration] HmacAuthConfiguration
+
+struct WebhookBasicHttpAuthConfiguration:
+    Optional[str] Username
+    Optional[str] Password
+
+struct WebhookCredential:
+    Optional[str] StaticTokenSecretValue
+    Optional[str] BasicHttpPassword
+    Optional[str] HmacSecretValue
+
+struct WebhookDeduplicationConfiguration:
+    str DeduplicationType
+
+struct WebhookDetails:
+    Optional[str] WebhookUrl
+    Optional[str] SecretArn
+
+struct WebhookEventsSourceConfiguration:
+    WebhookAuthConfiguration AuthConfiguration
+    Optional[str] KmsKeyIdentifier
+    str RoleArn
+    Optional[list[str]] MetadataHttpHeaders
+    Optional[WebhookDeduplicationConfiguration] DeduplicationConfiguration
+    Optional[LogConfiguration] LogConfiguration
+
+struct WebhookHmacAuthConfiguration:
+    str Algorithm
+    str Encoding
+    str SignatureHttpHeader
+    Optional[str] SignaturePrefix
+    Optional[str] Delimiter
+    Optional[str] TimestampHttpHeader
+    Optional[str] TimestampPrefix
+    Optional[int64] TimestampToleranceInSeconds
+    Optional[str] MessageIdHttpHeader
+    str SignedMessageComposition
+    Optional[str] SecretValue
+    Optional[str] SecretEncoding
+
+struct WebhookStaticTokenAuthConfiguration:
+    str TokenHttpHeader
+    Optional[str] SecretValue
 
 # --- errors ----------------------------------------------------------------
 
@@ -847,6 +996,7 @@ def eventsv2_error_name(EventBridgeV2ErrorKind k) -> str:
 # waiter-response matcher DOM needs this protocol's parse adapter (a follow-up):
 #   EventBusActive
 #   EventBusDeleted
+#   MskSubscriberActive
 
 # CBOR body serializers: each builds a `cbor.CborValue` map for its shape
 # (member wire name -> value, model order) for `cbor.cbor_encode` (zaplang-io/
@@ -1152,6 +1302,10 @@ def event_source_configuration_to_cbor(EventSourceConfiguration v) -> cbor.CborV
         auto u1 = v.PartnerEventsConfiguration.unwrap()
         keys.append("PartnerEventsConfiguration")
         vals.append(partner_events_source_configuration_to_cbor(u1))
+    if v.WebhookEventsConfiguration.is_some():
+        auto u2 = v.WebhookEventsConfiguration.unwrap()
+        keys.append("WebhookEventsConfiguration")
+        vals.append(webhook_events_source_configuration_to_cbor(u2))
     return cbor.cbor_map(keys, vals)
 
 # Serialize Filter to a CBOR map (member wire name -> value, model order).
@@ -1266,6 +1420,10 @@ def invoke_configuration_to_cbor(InvokeConfiguration v) -> cbor.CborValue:
         auto u7 = v.EventBusV2Parameters.unwrap()
         keys.append("EventBusV2Parameters")
         vals.append(event_bus_v2_parameters_to_cbor(u7))
+    if v.MskParameters.is_some():
+        auto u8 = v.MskParameters.unwrap()
+        keys.append("MskParameters")
+        vals.append(msk_parameters_to_cbor(u8))
     keys.append("TargetArn")
     vals.append(cbor.cbor_text(v.TargetArn))
     return cbor.cbor_map(keys, vals)
@@ -1420,6 +1578,51 @@ def log_configuration_to_cbor(LogConfiguration v) -> cbor.CborValue:
         auto u1 = v.IncludePayload.unwrap()
         keys.append("IncludePayload")
         vals.append(cbor.cbor_text(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize MskHeader to a CBOR map (member wire name -> value, model order).
+def msk_header_to_cbor(MskHeader v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("Key")
+    vals.append(cbor.cbor_text(v.Key))
+    if v.Value.is_some():
+        auto u0 = v.Value.unwrap()
+        keys.append("Value")
+        vals.append(cbor.cbor_text(u0))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize MskParameters to a CBOR map (member wire name -> value, model order).
+def msk_parameters_to_cbor(MskParameters v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("TopicName")
+    vals.append(cbor.cbor_text(v.TopicName))
+    if v.Compression.is_some():
+        auto u0 = v.Compression.unwrap()
+        keys.append("Compression")
+        vals.append(cbor.cbor_text(u0))
+    if v.Acks.is_some():
+        auto u1 = v.Acks.unwrap()
+        keys.append("Acks")
+        vals.append(cbor.cbor_text(u1))
+    if v.PartitionKey.is_some():
+        auto u2 = v.PartitionKey.unwrap()
+        keys.append("PartitionKey")
+        vals.append(cbor.cbor_text(u2))
+    if v.Headers.is_some():
+        auto u3 = v.Headers.unwrap()
+        list[cbor.CborValue] e4 = []
+        for x4 in u3:
+            e4.append(msk_header_to_cbor(x4))
+        keys.append("Headers")
+        vals.append(cbor.cbor_list(e4))
+    if v.ClientId.is_some():
+        auto u5 = v.ClientId.unwrap()
+        keys.append("ClientId")
+        vals.append(cbor.cbor_text(u5))
+    keys.append("Connectivity")
+    vals.append(cbor.cbor_text(v.Connectivity))
     return cbor.cbor_map(keys, vals)
 
 # Serialize OnFailureConfiguration to a CBOR map (member wire name -> value, model order).
@@ -1626,6 +1829,22 @@ def revoke_resource_request_to_cbor(RevokeResourceRequest v) -> cbor.CborValue:
     list[cbor.CborValue] vals = []
     keys.append("Arn")
     vals.append(cbor.cbor_text(v.Arn))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize RotateWebhookCredentialsRequest to a CBOR map (member wire name -> value, model order).
+def rotate_webhook_credentials_request_to_cbor(RotateWebhookCredentialsRequest v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("EventSourceArn")
+    vals.append(cbor.cbor_text(v.EventSourceArn))
+    if v.Credential.is_some():
+        auto u0 = v.Credential.unwrap()
+        keys.append("Credential")
+        vals.append(webhook_credential_to_cbor(u0))
+    if v.ClientToken.is_some():
+        auto u1 = v.ClientToken.unwrap()
+        keys.append("ClientToken")
+        vals.append(cbor.cbor_text(u1))
     return cbor.cbor_map(keys, vals)
 
 # Serialize SchemaRegistryConfiguration to a CBOR map (member wire name -> value, model order).
@@ -1903,6 +2122,10 @@ def update_invoke_configuration_to_cbor(UpdateInvokeConfiguration v) -> cbor.Cbo
         auto u7 = v.EventBusV2Parameters.unwrap()
         keys.append("EventBusV2Parameters")
         vals.append(event_bus_v2_parameters_to_cbor(u7))
+    if v.MskParameters.is_some():
+        auto u8 = v.MskParameters.unwrap()
+        keys.append("MskParameters")
+        vals.append(msk_parameters_to_cbor(u8))
     return cbor.cbor_map(keys, vals)
 
 # Serialize UpdateSubscriberRequest to a CBOR map (member wire name -> value, model order).
@@ -1951,6 +2174,151 @@ def update_subscriber_request_to_cbor(UpdateSubscriberRequest v) -> cbor.CborVal
         auto u9 = v.LogConfiguration.unwrap()
         keys.append("LogConfiguration")
         vals.append(log_configuration_to_cbor(u9))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize WebhookAuthConfiguration to a CBOR map (member wire name -> value, model order).
+def webhook_auth_configuration_to_cbor(WebhookAuthConfiguration v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.StaticTokenAuthConfiguration.is_some():
+        auto u0 = v.StaticTokenAuthConfiguration.unwrap()
+        keys.append("StaticTokenAuthConfiguration")
+        vals.append(webhook_static_token_auth_configuration_to_cbor(u0))
+    if v.BasicHttpAuthConfiguration.is_some():
+        auto u1 = v.BasicHttpAuthConfiguration.unwrap()
+        keys.append("BasicHttpAuthConfiguration")
+        vals.append(webhook_basic_http_auth_configuration_to_cbor(u1))
+    if v.HmacAuthConfiguration.is_some():
+        auto u2 = v.HmacAuthConfiguration.unwrap()
+        keys.append("HmacAuthConfiguration")
+        vals.append(webhook_hmac_auth_configuration_to_cbor(u2))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize WebhookBasicHttpAuthConfiguration to a CBOR map (member wire name -> value, model order).
+def webhook_basic_http_auth_configuration_to_cbor(WebhookBasicHttpAuthConfiguration v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.Username.is_some():
+        auto u0 = v.Username.unwrap()
+        keys.append("Username")
+        vals.append(cbor.cbor_text(u0))
+    if v.Password.is_some():
+        auto u1 = v.Password.unwrap()
+        keys.append("Password")
+        vals.append(cbor.cbor_text(u1))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize WebhookCredential to a CBOR map (member wire name -> value, model order).
+def webhook_credential_to_cbor(WebhookCredential v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    if v.StaticTokenSecretValue.is_some():
+        auto u0 = v.StaticTokenSecretValue.unwrap()
+        keys.append("StaticTokenSecretValue")
+        vals.append(cbor.cbor_text(u0))
+    if v.BasicHttpPassword.is_some():
+        auto u1 = v.BasicHttpPassword.unwrap()
+        keys.append("BasicHttpPassword")
+        vals.append(cbor.cbor_text(u1))
+    if v.HmacSecretValue.is_some():
+        auto u2 = v.HmacSecretValue.unwrap()
+        keys.append("HmacSecretValue")
+        vals.append(cbor.cbor_text(u2))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize WebhookDeduplicationConfiguration to a CBOR map (member wire name -> value, model order).
+def webhook_deduplication_configuration_to_cbor(WebhookDeduplicationConfiguration v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("DeduplicationType")
+    vals.append(cbor.cbor_text(v.DeduplicationType))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize WebhookEventsSourceConfiguration to a CBOR map (member wire name -> value, model order).
+def webhook_events_source_configuration_to_cbor(WebhookEventsSourceConfiguration v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("AuthConfiguration")
+    vals.append(webhook_auth_configuration_to_cbor(v.AuthConfiguration))
+    if v.KmsKeyIdentifier.is_some():
+        auto u0 = v.KmsKeyIdentifier.unwrap()
+        keys.append("KmsKeyIdentifier")
+        vals.append(cbor.cbor_text(u0))
+    keys.append("RoleArn")
+    vals.append(cbor.cbor_text(v.RoleArn))
+    if v.MetadataHttpHeaders.is_some():
+        auto u1 = v.MetadataHttpHeaders.unwrap()
+        list[cbor.CborValue] e2 = []
+        for x2 in u1:
+            e2.append(cbor.cbor_text(x2))
+        keys.append("MetadataHttpHeaders")
+        vals.append(cbor.cbor_list(e2))
+    if v.DeduplicationConfiguration.is_some():
+        auto u3 = v.DeduplicationConfiguration.unwrap()
+        keys.append("DeduplicationConfiguration")
+        vals.append(webhook_deduplication_configuration_to_cbor(u3))
+    if v.LogConfiguration.is_some():
+        auto u4 = v.LogConfiguration.unwrap()
+        keys.append("LogConfiguration")
+        vals.append(log_configuration_to_cbor(u4))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize WebhookHmacAuthConfiguration to a CBOR map (member wire name -> value, model order).
+def webhook_hmac_auth_configuration_to_cbor(WebhookHmacAuthConfiguration v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("Algorithm")
+    vals.append(cbor.cbor_text(v.Algorithm))
+    keys.append("Encoding")
+    vals.append(cbor.cbor_text(v.Encoding))
+    keys.append("SignatureHttpHeader")
+    vals.append(cbor.cbor_text(v.SignatureHttpHeader))
+    if v.SignaturePrefix.is_some():
+        auto u0 = v.SignaturePrefix.unwrap()
+        keys.append("SignaturePrefix")
+        vals.append(cbor.cbor_text(u0))
+    if v.Delimiter.is_some():
+        auto u1 = v.Delimiter.unwrap()
+        keys.append("Delimiter")
+        vals.append(cbor.cbor_text(u1))
+    if v.TimestampHttpHeader.is_some():
+        auto u2 = v.TimestampHttpHeader.unwrap()
+        keys.append("TimestampHttpHeader")
+        vals.append(cbor.cbor_text(u2))
+    if v.TimestampPrefix.is_some():
+        auto u3 = v.TimestampPrefix.unwrap()
+        keys.append("TimestampPrefix")
+        vals.append(cbor.cbor_text(u3))
+    if v.TimestampToleranceInSeconds.is_some():
+        auto u4 = v.TimestampToleranceInSeconds.unwrap()
+        keys.append("TimestampToleranceInSeconds")
+        vals.append(cbor.cbor_int(u4))
+    if v.MessageIdHttpHeader.is_some():
+        auto u5 = v.MessageIdHttpHeader.unwrap()
+        keys.append("MessageIdHttpHeader")
+        vals.append(cbor.cbor_text(u5))
+    keys.append("SignedMessageComposition")
+    vals.append(cbor.cbor_text(v.SignedMessageComposition))
+    if v.SecretValue.is_some():
+        auto u6 = v.SecretValue.unwrap()
+        keys.append("SecretValue")
+        vals.append(cbor.cbor_text(u6))
+    if v.SecretEncoding.is_some():
+        auto u7 = v.SecretEncoding.unwrap()
+        keys.append("SecretEncoding")
+        vals.append(cbor.cbor_text(u7))
+    return cbor.cbor_map(keys, vals)
+
+# Serialize WebhookStaticTokenAuthConfiguration to a CBOR map (member wire name -> value, model order).
+def webhook_static_token_auth_configuration_to_cbor(WebhookStaticTokenAuthConfiguration v) -> cbor.CborValue:
+    list[str] keys = []
+    list[cbor.CborValue] vals = []
+    keys.append("TokenHttpHeader")
+    vals.append(cbor.cbor_text(v.TokenHttpHeader))
+    if v.SecretValue.is_some():
+        auto u0 = v.SecretValue.unwrap()
+        keys.append("SecretValue")
+        vals.append(cbor.cbor_text(u0))
     return cbor.cbor_map(keys, vals)
 
 # A bound EventBridgeV2 client: credentials + region, threaded into every operation.
@@ -2138,6 +2506,15 @@ struct EventBridgeV2Client:
         auto req = cbor.cbor_build_request(eventsv2_service(), self.region, host, "AWSEventsV2", "RevokeResource", body, t.amz_date)
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
+    # RotateWebhookCredentials
+    # errors: AccessDeniedException, ConcurrentModificationException, IdempotentParameterMismatchException, InternalException, InvalidInputException, InvalidStateException, LimitExceededException, ResourceNotFoundException, ThrottlingException
+    def rotate_webhook_credentials(self, RotateWebhookCredentialsRequest input) -> bytes:
+        auto body = cbor.cbor_encode(rotate_webhook_credentials_request_to_cbor(input))
+        auto host = endpoints.regional_host(eventsv2_service(), self.region)
+        auto t = core.signing_time_now()
+        auto req = cbor.cbor_build_request(eventsv2_service(), self.region, host, "AWSEventsV2", "RotateWebhookCredentials", body, t.amz_date)
+        return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
+
     # TagResource
     # errors: AccessDeniedException, ConcurrentModificationException, InternalException, InvalidInputException, InvalidStateException, LimitExceededException, ResourceNotFoundException, ThrottlingException
     def tag_resource(self, TagResourceRequest input) -> bytes:
@@ -2166,7 +2543,7 @@ struct EventBridgeV2Client:
         return cbor.cbor_sign(self.creds, req, body, t.amz_date, t.date_stamp)
 
     # UpdateEventSource
-    # errors: AccessDeniedException, ConcurrentModificationException, InternalException, InvalidInputException, InvalidStateException, ResourceNotFoundException, ThrottlingException
+    # errors: AccessDeniedException, ConcurrentModificationException, InternalException, InvalidInputException, InvalidStateException, LimitExceededException, ResourceNotFoundException, ThrottlingException
     def update_event_source(self, UpdateEventSourceRequest input) -> bytes:
         auto body = cbor.cbor_encode(update_event_source_request_to_cbor(input))
         auto host = endpoints.regional_host(eventsv2_service(), self.region)

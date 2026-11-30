@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 24 operations — 24 with a generated method,
+# Coverage (rest-json): 37 operations — 37 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   79 structs (49 @derive(Json)), 11 enums, 9 error variants.
-#   4 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   129 structs (83 @derive(Json)), 15 enums, 9 error variants.
+#   7 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   1 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -45,6 +45,15 @@ def elemental_inference_service() -> str:
 
 @derive(Json)
 @json(open)
+enum ContextType:
+    FRAMES
+    SUBTITLES
+    CONTEXTUAL_METADATA
+    CLIP_METADATA
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum DataSourceSport:
     basketball
     american_football
@@ -59,6 +68,7 @@ enum DictionaryLanguage:
     deu
     spa
     por
+    ara
     Unknown(str value)
 
 @derive(Json)
@@ -69,6 +79,13 @@ enum DictionaryStatus:
     REFERENCED
     DELETING
     DELETED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum EventBridgeDeliveryMode:
+    ENABLED
+    DISABLED
     Unknown(str value)
 
 @derive(Json)
@@ -88,6 +105,24 @@ enum FeedStatus:
     DELETING
     DELETED
     ARCHIVED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FrameSamplingMode:
+    FIRST
+    UNIFORM
+    LAST
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum FunctionStatus:
+    CREATING
+    AVAILABLE
+    REFERENCED
+    DELETING
+    DELETED
     Unknown(str value)
 
 @derive(Json)
@@ -139,6 +174,7 @@ enum TranscriptionLanguage:
     deu
     spa
     por
+    ara
     Unknown(str value)
 
 # --- shapes ----------------------------------------------------------------
@@ -166,9 +202,31 @@ struct AssociateFeedResponse:
     str id
 
 @derive(Json)
+struct BedrockFunctionTarget:
+    str api
+    str model
+
+# no @derive(Json): member(s) options: list[QuestionOption] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ChooseOneQuestion:
+    str name
+    str question
+    list[QuestionOption] options
+
+@derive(Json)
+struct ClipTrigger:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
 struct ClippingConfig:
     Optional[str] callbackMetadata
     Optional[DataSourceConfiguration] dataSourceConfiguration
+
+@derive(Json)
+struct ClippingSettings:
+    str outputName
 
 @derive(Json)
 struct Competitor:
@@ -183,6 +241,11 @@ struct ConflictException:
 struct ContextualMetadataConfig:
     Optional[SummaryGenerationMode] summaryGeneration
     Optional[ExtendedAnalysisMode] extendedAnalysis
+    Optional[CustomQuestionsConfig] customQuestions
+
+@derive(Json)
+struct ContextualMetadataSettings:
+    str outputName
 
 # rest-json request for CreateDictionaryRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -226,6 +289,34 @@ struct CreateFeedResponse:
     Optional[FeedAssociation] association
     Optional[dict[str, str]] tags
 
+# rest-json request for CreateFunctionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateFunctionRequest:
+    str name
+    FunctionTarget target
+    str requestExpression
+    Optional[str] responseExpression
+    Optional[str] description
+    Optional[EventBridgeDeliveryMode] eventBridgeDelivery
+    Optional[dict[str, str]] tags
+
+# no @derive(Json): member(s) references: list[str], contextTypes: list[ContextType], tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateFunctionResponse:
+    str name
+    FunctionTarget target
+    str requestExpression
+    Optional[str] responseExpression
+    Optional[str] description
+    Optional[EventBridgeDeliveryMode] eventBridgeDelivery
+    str arn
+    str id
+    FunctionStatus status
+    Optional[list[str]] references
+    Optional[list[ContextType]] contextTypes
+    Optional[dict[str, str]] tags
+
 # no @derive(Json): member(s) outputConfig: OutputConfig not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -234,6 +325,56 @@ struct CreateOutput:
     OutputConfig outputConfig
     OutputStatus status
     Optional[str] description
+
+# rest-json request for CreateQuestionSetRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateQuestionSetRequest:
+    Optional[list[YesNoQuestion]] yesNo
+    Optional[list[YesNoPerOptionQuestion]] yesNoPerOption
+    Optional[list[ChooseOneQuestion]] chooseOne
+    str name
+    Optional[dict[str, str]] tags
+
+# no @derive(Json): member(s) yesNo: list[YesNoQuestion], yesNoPerOption: list[YesNoPerOptionQuestion], chooseOne: list[ChooseOneQuestion], references: list[str], tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateQuestionSetResponse:
+    Optional[list[YesNoQuestion]] yesNo
+    Optional[list[YesNoPerOptionQuestion]] yesNoPerOption
+    Optional[list[ChooseOneQuestion]] chooseOne
+    str arn
+    str id
+    str name
+    str version
+    Optional[str] description
+    Optional[str] latestVersion
+    str sha256
+    Optional[list[str]] references
+    Optional[dict[str, str]] tags
+
+# rest-json request for CreateQuestionSetVersionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateQuestionSetVersionRequest:
+    str id
+    Optional[str] sha256
+    Optional[str] description
+
+# no @derive(Json): member(s) yesNo: list[YesNoQuestion], yesNoPerOption: list[YesNoPerOptionQuestion], chooseOne: list[ChooseOneQuestion], references: list[str], tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreateQuestionSetVersionResponse:
+    Optional[list[YesNoQuestion]] yesNo
+    Optional[list[YesNoPerOptionQuestion]] yesNoPerOption
+    Optional[list[ChooseOneQuestion]] chooseOne
+    str arn
+    str id
+    str name
+    str version
+    Optional[str] description
+    Optional[str] latestVersion
+    str sha256
+    Optional[list[str]] references
+    Optional[dict[str, str]] tags
 
 # rest-json request for CreateScheduleActionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -258,6 +399,11 @@ struct CreateScheduleActionResponse:
 # (zaplang-io/zap#424).
 struct CroppingConfig:
     Optional[list[TemplateGroup]] templateGroups
+
+@derive(Json)
+struct CustomQuestionsConfig:
+    Optional[QuestionSetReference] shot
+    Optional[QuestionSetReference] scene
 
 @derive(Json)
 struct DataSourceConfiguration:
@@ -289,6 +435,38 @@ struct DeleteFeedResponse:
     str arn
     str id
     FeedStatus status
+
+# rest-json request for DeleteFunctionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteFunctionRequest:
+    str id
+
+@derive(Json)
+struct DeleteFunctionResponse:
+    str arn
+    str id
+    FunctionStatus status
+
+# rest-json request for DeleteQuestionSetRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteQuestionSetRequest:
+    str id
+
+@derive(Json)
+struct DeleteQuestionSetResponse:
+    str arn
+    str id
+
+# rest-json request for DeleteQuestionSetVersionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteQuestionSetVersionRequest:
+    str id
+    str questionSetVersion
+
+@derive(Json)
+struct DeleteQuestionSetVersionResponse:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 # rest-json request for DeleteScheduleActionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -342,6 +520,10 @@ struct FeedSummary:
     FeedStatus status
 
 @derive(Json)
+struct FixedIntervalTrigger:
+    int64 intervalSeconds
+
+@derive(Json)
 struct FixedModeScheduleActionStartSettings:
     DateTime scheduledAt
 
@@ -355,6 +537,47 @@ struct FixtureSummary:
     Optional[DateTime] scheduledStart
     str status
     list[Competitor] competitors
+
+@derive(Json)
+struct FrameSamplingStrategy:
+    FrameSamplingMode mode
+    Optional[int64] count
+
+@derive(Json)
+struct FrameSettings:
+    FrameSamplingStrategy frameSampling
+    Optional[FrameSize] frameSize
+
+@derive(Json)
+struct FrameSize:
+    int64 widthPixels
+    int64 heightPixels
+
+@derive(Json)
+struct FunctionConfig:
+    str functionArn
+    Trigger trigger
+    Optional[FrameSettings] frameSettings
+    Optional[SubtitlingSettings] subtitlingSettings
+    Optional[ContextualMetadataSettings] contextualMetadataSettings
+    Optional[ClippingSettings] clippingSettings
+
+# no @derive(Json): member(s) contextTypes: list[ContextType] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct FunctionSummary:
+    str arn
+    str id
+    str name
+    Optional[str] description
+    FunctionStatus status
+    Optional[FunctionTarget] target
+    Optional[list[ContextType]] contextTypes
+
+@derive(Json)
+struct FunctionTarget:
+    Optional[BedrockFunctionTarget] bedrock
+    Optional[PassthroughFunctionTarget] passthrough
 
 @derive(Json)
 struct GatewayTimedOutException:
@@ -421,6 +644,28 @@ struct GetFixtureResponse:
     str status
     list[Competitor] competitors
 
+# rest-json request for GetFunctionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetFunctionRequest:
+    str id
+
+# no @derive(Json): member(s) references: list[str], contextTypes: list[ContextType], tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetFunctionResponse:
+    str name
+    FunctionTarget target
+    str requestExpression
+    Optional[str] responseExpression
+    Optional[str] description
+    Optional[EventBridgeDeliveryMode] eventBridgeDelivery
+    str arn
+    str id
+    FunctionStatus status
+    Optional[list[str]] references
+    Optional[list[ContextType]] contextTypes
+    Optional[dict[str, str]] tags
+
 # no @derive(Json): member(s) outputConfig: OutputConfig not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -430,6 +675,29 @@ struct GetOutput:
     OutputStatus status
     Optional[str] description
     Optional[bool] fromAssociation
+
+# rest-json request for GetQuestionSetRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetQuestionSetRequest:
+    str id
+    Optional[str] questionSetVersion
+
+# no @derive(Json): member(s) yesNo: list[YesNoQuestion], yesNoPerOption: list[YesNoPerOptionQuestion], chooseOne: list[ChooseOneQuestion], references: list[str], tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetQuestionSetResponse:
+    Optional[list[YesNoQuestion]] yesNo
+    Optional[list[YesNoPerOptionQuestion]] yesNoPerOption
+    Optional[list[ChooseOneQuestion]] chooseOne
+    str arn
+    str id
+    str name
+    str version
+    Optional[str] description
+    Optional[str] latestVersion
+    str sha256
+    Optional[list[str]] references
+    Optional[dict[str, str]] tags
 
 @derive(Json)
 struct InternalServerErrorException:
@@ -459,6 +727,46 @@ struct ListFeedsRequest:
 # (zaplang-io/zap#424).
 struct ListFeedsResponse:
     list[FeedSummary] feeds
+    Optional[str] nextToken
+
+# rest-json request for ListFunctionsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListFunctionsRequest:
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) functions: list[FunctionSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListFunctionsResponse:
+    list[FunctionSummary] functions
+    Optional[str] nextToken
+
+# rest-json request for ListQuestionSetVersionsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListQuestionSetVersionsRequest:
+    str id
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) versions: list[QuestionSetVersionSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListQuestionSetVersionsResponse:
+    list[QuestionSetVersionSummary] versions
+    Optional[str] nextToken
+
+# rest-json request for ListQuestionSetsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListQuestionSetsRequest:
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) questionSets: list[QuestionSetSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListQuestionSetsResponse:
+    list[QuestionSetSummary] questionSets
     Optional[str] nextToken
 
 # rest-json request for ListScheduleActionsRequest: members bind to the URI/query/headers or the
@@ -494,6 +802,12 @@ struct OutputConfig:
     Optional[ClippingConfig] clipping
     Optional[SubtitlingConfig] subtitling
     Optional[ContextualMetadataConfig] contextualMetadata
+    Optional[FunctionConfig] function
+
+@derive(Json)
+struct PassthroughFunctionTarget:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 # rest-json request for PutFeedPolicyRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -507,12 +821,41 @@ struct PutFeedPolicyResponse:
     Optional[str] reserved
 
 @derive(Json)
+struct QuestionOption:
+    str name
+    str text
+
+@derive(Json)
+struct QuestionSetReference:
+    str questionSetId
+    str version
+
+@derive(Json)
+struct QuestionSetSummary:
+    str arn
+    str id
+    str name
+    Optional[str] latestVersion
+
+@derive(Json)
+struct QuestionSetVersionSummary:
+    str version
+    Optional[str] description
+    str sha256
+    DateTime lastModifiedAt
+
+@derive(Json)
 struct RemoveClippingDataSourceConfiguration:
     str outputName
 
 @derive(Json)
 struct ResourceNotFoundException:
     str message
+
+@derive(Json)
+struct SceneTrigger:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
 
 # no @derive(Json): member(s) operations: list[ScheduleActionOperation] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -572,11 +915,20 @@ struct ServiceUnavailableException:
     str message
 
 @derive(Json)
+struct ShotTrigger:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
 struct SubtitlingConfig:
     TranscriptionLanguage language
     Optional[AspectRatio] aspectRatio
     Optional[str] dictionary
     Optional[ProfanityFilterMode] profanityFilter
+
+@derive(Json)
+struct SubtitlingSettings:
+    str outputName
 
 # rest-json request for TagResourceRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -594,6 +946,13 @@ struct TemplateGroup:
 @derive(Json)
 struct TooManyRequestException:
     str message
+
+@derive(Json)
+struct Trigger:
+    Optional[FixedIntervalTrigger] fixedInterval
+    Optional[ShotTrigger] perShot
+    Optional[SceneTrigger] perScene
+    Optional[ClipTrigger] perClip
 
 # rest-json request for UntagResourceRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -648,6 +1007,34 @@ struct UpdateFeedResponse:
     Optional[FeedAssociation] association
     Optional[dict[str, str]] tags
 
+# rest-json request for UpdateFunctionRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateFunctionRequest:
+    str id
+    Optional[str] name
+    Optional[FunctionTarget] target
+    Optional[str] requestExpression
+    Optional[str] responseExpression
+    Optional[str] description
+    Optional[EventBridgeDeliveryMode] eventBridgeDelivery
+
+# no @derive(Json): member(s) references: list[str], contextTypes: list[ContextType], tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateFunctionResponse:
+    str name
+    FunctionTarget target
+    str requestExpression
+    Optional[str] responseExpression
+    Optional[str] description
+    Optional[EventBridgeDeliveryMode] eventBridgeDelivery
+    str arn
+    str id
+    FunctionStatus status
+    Optional[list[str]] references
+    Optional[list[ContextType]] contextTypes
+    Optional[dict[str, str]] tags
+
 # no @derive(Json): member(s) outputConfig: OutputConfig not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -663,9 +1050,48 @@ struct UpdateOutputStatus:
     str outputName
     OutputStatus status
 
+# rest-json request for UpdateQuestionSetRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateQuestionSetRequest:
+    str id
+    Optional[list[YesNoQuestion]] yesNo
+    Optional[list[YesNoPerOptionQuestion]] yesNoPerOption
+    Optional[list[ChooseOneQuestion]] chooseOne
+    Optional[str] name
+
+# no @derive(Json): member(s) yesNo: list[YesNoQuestion], yesNoPerOption: list[YesNoPerOptionQuestion], chooseOne: list[ChooseOneQuestion], references: list[str], tags: dict[str, str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct UpdateQuestionSetResponse:
+    Optional[list[YesNoQuestion]] yesNo
+    Optional[list[YesNoPerOptionQuestion]] yesNoPerOption
+    Optional[list[ChooseOneQuestion]] chooseOne
+    str arn
+    str id
+    str name
+    str version
+    Optional[str] description
+    Optional[str] latestVersion
+    str sha256
+    Optional[list[str]] references
+    Optional[dict[str, str]] tags
+
 @derive(Json)
 struct ValidationException:
     str message
+
+# no @derive(Json): member(s) options: list[QuestionOption] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct YesNoPerOptionQuestion:
+    str name
+    str question
+    list[QuestionOption] options
+
+@derive(Json)
+struct YesNoQuestion:
+    str name
+    str question
 
 # --- errors ----------------------------------------------------------------
 
@@ -750,6 +1176,12 @@ def elemental_inference_error_name(ElementalInferenceErrorKind k) -> str:
 # operation's input, serialized with @derive(Json)).
 
 @derive(Json)
+struct CreateQuestionSetVersionDocument:
+    # document members of CreateQuestionSetVersion
+    Optional[str] sha256
+    Optional[str] description
+
+@derive(Json)
 struct DisassociateFeedDocument:
     # document members of DisassociateFeed
     str associatedResourceName
@@ -766,6 +1198,16 @@ struct UpdateDictionaryDocument:
     Optional[str] name
     Optional[DictionaryLanguage] language
     Optional[str] entries
+
+@derive(Json)
+struct UpdateFunctionDocument:
+    # document members of UpdateFunction
+    Optional[str] name
+    Optional[FunctionTarget] target
+    Optional[str] requestExpression
+    Optional[str] responseExpression
+    Optional[str] description
+    Optional[EventBridgeDeliveryMode] eventBridgeDelivery
 
 # JSON body helpers (compact, declaration-order objects): the collection
 # serialization @derive(Json) does not emit yet (zaplang-io/zap#424). `_json_str`
@@ -796,6 +1238,17 @@ def elemental_inference_json_arr(list[str] parts) -> str:
 
 # Explicit JSON serializers for document bodies with collection/nested
 # members (the @derive(Json) collection follow-up, zaplang-io/zap#424).
+
+# Serialize ChooseOneQuestion to a compact JSON object (declaration order).
+def choose_one_question_to_json(ChooseOneQuestion v) -> str:
+    list[str] parts = []
+    parts.append("\"name\":" + elemental_inference_json_str(v.name))
+    parts.append("\"question\":" + elemental_inference_json_str(v.question))
+    list[str] e0 = []
+    for x0 in v.options:
+        e0.append(x0.to_json())
+    parts.append("\"options\":" + elemental_inference_json_arr(e0))
+    return elemental_inference_json_obj(parts)
 
 # Serialize CreateOutput to a compact JSON object (declaration order).
 def create_output_to_json(CreateOutput v) -> str:
@@ -834,6 +1287,9 @@ def output_config_to_json(OutputConfig v) -> str:
     if v.contextualMetadata.is_some():
         auto u3 = v.contextualMetadata.unwrap()
         parts.append("\"contextualMetadata\":" + u3.to_json())
+    if v.function.is_some():
+        auto u4 = v.function.unwrap()
+        parts.append("\"function\":" + u4.to_json())
     return elemental_inference_json_obj(parts)
 
 # Serialize SearchFilter to a compact JSON object (declaration order).
@@ -868,6 +1324,17 @@ def update_output_to_json(UpdateOutput v) -> str:
     if v.fromAssociation.is_some():
         auto u1 = v.fromAssociation.unwrap()
         parts.append("\"fromAssociation\":" + json.dumps(JsonValue.Bool(u1)))
+    return elemental_inference_json_obj(parts)
+
+# Serialize YesNoPerOptionQuestion to a compact JSON object (declaration order).
+def yes_no_per_option_question_to_json(YesNoPerOptionQuestion v) -> str:
+    list[str] parts = []
+    parts.append("\"name\":" + elemental_inference_json_str(v.name))
+    parts.append("\"question\":" + elemental_inference_json_str(v.question))
+    list[str] e0 = []
+    for x0 in v.options:
+        e0.append(x0.to_json())
+    parts.append("\"options\":" + elemental_inference_json_arr(e0))
     return elemental_inference_json_obj(parts)
 
 # A bound ElementalInference client: credentials + region, threaded into every operation.
@@ -937,6 +1404,78 @@ struct ElementalInferenceClient:
         auto bp = restjson.rest_json_document(b, elemental_inference_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, elemental_inference_service(), self.region, host)
 
+    # CreateFunction  POST /v1/function
+    # errors: AccessDeniedException, ConflictException, InternalServerErrorException, ServiceQuotaExceededException, TooManyRequestException, ValidationException
+    def create_function(self, CreateFunctionRequest input) -> str:
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/v1/function", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"name\":" + elemental_inference_json_str(input.name))
+        parts.append("\"target\":" + input.target.to_json())
+        parts.append("\"requestExpression\":" + elemental_inference_json_str(input.requestExpression))
+        if input.responseExpression.is_some():
+            auto u0 = input.responseExpression.unwrap()
+            parts.append("\"responseExpression\":" + elemental_inference_json_str(u0))
+        if input.description.is_some():
+            auto u1 = input.description.unwrap()
+            parts.append("\"description\":" + elemental_inference_json_str(u1))
+        if input.eventBridgeDelivery.is_some():
+            auto u2 = input.eventBridgeDelivery.unwrap()
+            parts.append("\"eventBridgeDelivery\":" + u2.to_json())
+        if input.tags.is_some():
+            auto u3 = input.tags.unwrap()
+            list[str] m4 = []
+            for k4 in sorted(u3.keys()):
+                m4.append(elemental_inference_json_str(k4) + ":" + elemental_inference_json_str(u3[k4]))
+            parts.append("\"tags\":" + elemental_inference_json_obj(m4))
+        auto bp = restjson.rest_json_document(b, elemental_inference_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, elemental_inference_service(), self.region, host)
+
+    # CreateQuestionSet  POST /v1/question-set
+    # errors: AccessDeniedException, ConflictException, InternalServerErrorException, ServiceQuotaExceededException, TooManyRequestException, ValidationException
+    def create_question_set(self, CreateQuestionSetRequest input) -> str:
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        auto b = binding.HttpBinding(method="POST", path_template="/v1/question-set", labels={}, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.yesNo.is_some():
+            auto u0 = input.yesNo.unwrap()
+            list[str] e1 = []
+            for x1 in u0:
+                e1.append(x1.to_json())
+            parts.append("\"yesNo\":" + elemental_inference_json_arr(e1))
+        if input.yesNoPerOption.is_some():
+            auto u2 = input.yesNoPerOption.unwrap()
+            list[str] e3 = []
+            for x3 in u2:
+                e3.append(yes_no_per_option_question_to_json(x3))
+            parts.append("\"yesNoPerOption\":" + elemental_inference_json_arr(e3))
+        if input.chooseOne.is_some():
+            auto u4 = input.chooseOne.unwrap()
+            list[str] e5 = []
+            for x5 in u4:
+                e5.append(choose_one_question_to_json(x5))
+            parts.append("\"chooseOne\":" + elemental_inference_json_arr(e5))
+        parts.append("\"name\":" + elemental_inference_json_str(input.name))
+        if input.tags.is_some():
+            auto u6 = input.tags.unwrap()
+            list[str] m7 = []
+            for k7 in sorted(u6.keys()):
+                m7.append(elemental_inference_json_str(k7) + ":" + elemental_inference_json_str(u6[k7]))
+            parts.append("\"tags\":" + elemental_inference_json_obj(m7))
+        auto bp = restjson.rest_json_document(b, elemental_inference_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, elemental_inference_service(), self.region, host)
+
+    # CreateQuestionSetVersion  POST /v1/question-set/{id}/versions
+    # errors: AccessDeniedException, ConflictException, InternalServerErrorException, ResourceNotFoundException, ServiceQuotaExceededException, TooManyRequestException, ValidationException
+    def create_question_set_version(self, CreateQuestionSetVersionRequest input) -> str:
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        dict[str, str] labels = {}
+        labels["id"] = input.id
+        auto b = binding.HttpBinding(method="POST", path_template="/v1/question-set/{id}/versions", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = CreateQuestionSetVersionDocument(sha256=input.sha256, description=input.description)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, elemental_inference_service(), self.region, host)
+
     # CreateScheduleAction  POST /v1/feed/{id}/schedule-actions
     # errors: AccessDeniedException, ConflictException, InternalServerErrorException, ResourceNotFoundException, ServiceQuotaExceededException, TooManyRequestException, ValidationException
     def create_schedule_action(self, CreateScheduleActionRequest input) -> str:
@@ -979,6 +1518,34 @@ struct ElementalInferenceClient:
         dict[str, str] labels = {}
         labels["id"] = input.id
         auto b = binding.HttpBinding(method="DELETE", path_template="/v1/feed/{id}/policy", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, elemental_inference_service(), self.region, host)
+
+    # DeleteFunction  DELETE /v1/function/{id}
+    # errors: AccessDeniedException, ConflictException, InternalServerErrorException, ResourceNotFoundException, TooManyRequestException, ValidationException
+    def delete_function(self, DeleteFunctionRequest input) -> str:
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        dict[str, str] labels = {}
+        labels["id"] = input.id
+        auto b = binding.HttpBinding(method="DELETE", path_template="/v1/function/{id}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, elemental_inference_service(), self.region, host)
+
+    # DeleteQuestionSet  DELETE /v1/question-set/{id}
+    # errors: AccessDeniedException, ConflictException, InternalServerErrorException, ResourceNotFoundException, TooManyRequestException, ValidationException
+    def delete_question_set(self, DeleteQuestionSetRequest input) -> str:
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        dict[str, str] labels = {}
+        labels["id"] = input.id
+        auto b = binding.HttpBinding(method="DELETE", path_template="/v1/question-set/{id}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, elemental_inference_service(), self.region, host)
+
+    # DeleteQuestionSetVersion  DELETE /v1/question-set/{id}/versions/{questionSetVersion}
+    # errors: AccessDeniedException, ConflictException, InternalServerErrorException, ResourceNotFoundException, TooManyRequestException, ValidationException
+    def delete_question_set_version(self, DeleteQuestionSetVersionRequest input) -> str:
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        dict[str, str] labels = {}
+        labels["id"] = input.id
+        labels["questionSetVersion"] = input.questionSetVersion
+        auto b = binding.HttpBinding(method="DELETE", path_template="/v1/question-set/{id}/versions/{questionSetVersion}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, elemental_inference_service(), self.region, host)
 
     # DeleteScheduleAction  DELETE /v1/feed/{id}/schedule-actions
@@ -1048,6 +1615,27 @@ struct ElementalInferenceClient:
         auto b = binding.HttpBinding(method="GET", path_template="/v1/fixtures/{fixtureId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, elemental_inference_service(), self.region, host)
 
+    # GetFunction  GET /v1/function/{id}
+    # errors: AccessDeniedException, InternalServerErrorException, ResourceNotFoundException, TooManyRequestException, ValidationException
+    def get_function(self, GetFunctionRequest input) -> str:
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        dict[str, str] labels = {}
+        labels["id"] = input.id
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/function/{id}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, elemental_inference_service(), self.region, host)
+
+    # GetQuestionSet  GET /v1/question-set/{id}
+    # errors: AccessDeniedException, InternalServerErrorException, ResourceNotFoundException, TooManyRequestException, ValidationException
+    def get_question_set(self, GetQuestionSetRequest input) -> str:
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        dict[str, str] labels = {}
+        labels["id"] = input.id
+        dict[str, str] query = {}
+        if input.questionSetVersion.is_some():
+            query["questionSetVersion"] = input.questionSetVersion.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/question-set/{id}", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, elemental_inference_service(), self.region, host)
+
     # ListDictionaries  GET /v1/dictionaries
     # errors: AccessDeniedException, InternalServerErrorException, TooManyRequestException, ValidationException
     def list_dictionaries(self, ListDictionariesRequest input) -> str:
@@ -1070,6 +1658,44 @@ struct ElementalInferenceClient:
         if input.nextToken.is_some():
             query["nextToken"] = input.nextToken.unwrap_or("")
         auto b = binding.HttpBinding(method="GET", path_template="/v1/feeds", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, elemental_inference_service(), self.region, host)
+
+    # ListFunctions  GET /v1/functions
+    # errors: AccessDeniedException, InternalServerErrorException, TooManyRequestException, ValidationException
+    def list_functions(self, ListFunctionsRequest input) -> str:
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        dict[str, str] query = {}
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/functions", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, elemental_inference_service(), self.region, host)
+
+    # ListQuestionSetVersions  GET /v1/question-set/{id}/versions
+    # errors: AccessDeniedException, InternalServerErrorException, ResourceNotFoundException, TooManyRequestException, ValidationException
+    def list_question_set_versions(self, ListQuestionSetVersionsRequest input) -> str:
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        dict[str, str] labels = {}
+        labels["id"] = input.id
+        dict[str, str] query = {}
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/question-set/{id}/versions", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, elemental_inference_service(), self.region, host)
+
+    # ListQuestionSets  GET /v1/question-sets
+    # errors: AccessDeniedException, InternalServerErrorException, TooManyRequestException, ValidationException
+    def list_question_sets(self, ListQuestionSetsRequest input) -> str:
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        dict[str, str] query = {}
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/v1/question-sets", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, elemental_inference_service(), self.region, host)
 
     # ListScheduleActions  GET /v1/feed/{id}/schedule-actions
@@ -1188,6 +1814,49 @@ struct ElementalInferenceClient:
         auto bp = restjson.rest_json_document(b, elemental_inference_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, elemental_inference_service(), self.region, host)
 
+    # UpdateFunction  PATCH /v1/function/{id}
+    # errors: AccessDeniedException, ConflictException, InternalServerErrorException, ResourceNotFoundException, TooManyRequestException, ValidationException
+    def update_function(self, UpdateFunctionRequest input) -> str:
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        dict[str, str] labels = {}
+        labels["id"] = input.id
+        auto b = binding.HttpBinding(method="PATCH", path_template="/v1/function/{id}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = UpdateFunctionDocument(name=input.name, target=input.target, requestExpression=input.requestExpression, responseExpression=input.responseExpression, description=input.description, eventBridgeDelivery=input.eventBridgeDelivery)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, elemental_inference_service(), self.region, host)
+
+    # UpdateQuestionSet  PATCH /v1/question-set/{id}
+    # errors: AccessDeniedException, ConflictException, InternalServerErrorException, ResourceNotFoundException, TooManyRequestException, ValidationException
+    def update_question_set(self, UpdateQuestionSetRequest input) -> str:
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        dict[str, str] labels = {}
+        labels["id"] = input.id
+        auto b = binding.HttpBinding(method="PATCH", path_template="/v1/question-set/{id}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        if input.yesNo.is_some():
+            auto u0 = input.yesNo.unwrap()
+            list[str] e1 = []
+            for x1 in u0:
+                e1.append(x1.to_json())
+            parts.append("\"yesNo\":" + elemental_inference_json_arr(e1))
+        if input.yesNoPerOption.is_some():
+            auto u2 = input.yesNoPerOption.unwrap()
+            list[str] e3 = []
+            for x3 in u2:
+                e3.append(yes_no_per_option_question_to_json(x3))
+            parts.append("\"yesNoPerOption\":" + elemental_inference_json_arr(e3))
+        if input.chooseOne.is_some():
+            auto u4 = input.chooseOne.unwrap()
+            list[str] e5 = []
+            for x5 in u4:
+                e5.append(choose_one_question_to_json(x5))
+            parts.append("\"chooseOne\":" + elemental_inference_json_arr(e5))
+        if input.name.is_some():
+            auto u6 = input.name.unwrap()
+            parts.append("\"name\":" + elemental_inference_json_str(u6))
+        auto bp = restjson.rest_json_document(b, elemental_inference_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, elemental_inference_service(), self.region, host)
+
     # Paginator for ListDictionaries — yields each Response page, threading the
     # nextToken -> nextToken continuation token until it is absent (result key: dictionaries).
     def paginate_list_dictionaries(self, ListDictionariesRequest input):
@@ -1207,6 +1876,45 @@ struct ElementalInferenceClient:
         auto host = endpoints.regional_host(elemental_inference_service(), self.region)
         while True:
             auto raw = self.list_feeds(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListFunctions — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: functions).
+    def paginate_list_functions(self, ListFunctionsRequest input):
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        while True:
+            auto raw = self.list_functions(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListQuestionSetVersions — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: versions).
+    def paginate_list_question_set_versions(self, ListQuestionSetVersionsRequest input):
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        while True:
+            auto raw = self.list_question_set_versions(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListQuestionSets — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: questionSets).
+    def paginate_list_question_sets(self, ListQuestionSetsRequest input):
+        auto host = endpoints.regional_host(elemental_inference_service(), self.region)
+        while True:
+            auto raw = self.list_question_sets(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "nextToken")

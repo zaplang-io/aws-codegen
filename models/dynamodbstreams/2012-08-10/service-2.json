@@ -187,7 +187,10 @@
    ],
    "members": {
     "StreamArn": {
-     "shape": "StreamArn"
+     "shape": "StreamArn",
+     "contextParam": {
+      "name": "StreamArn"
+     }
     },
     "Limit": {
      "shape": "PositiveIntegerObject"
@@ -227,7 +230,10 @@
    ],
    "members": {
     "ShardIterator": {
-     "shape": "ShardIterator"
+     "shape": "ShardIterator",
+     "contextParam": {
+      "name": "ShardIterator"
+     }
     },
     "Limit": {
      "shape": "PositiveIntegerObject"
@@ -254,7 +260,10 @@
    ],
    "members": {
     "StreamArn": {
-     "shape": "StreamArn"
+     "shape": "StreamArn",
+     "contextParam": {
+      "name": "StreamArn"
+     }
     },
     "ShardId": {
      "shape": "ShardId"

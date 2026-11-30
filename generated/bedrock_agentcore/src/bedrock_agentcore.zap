@@ -15,10 +15,10 @@
 # endpoints.regional_host / core.next_page_json) to walk pages and yield each
 # Response.
 #
-# Coverage (rest-json): 67 operations — 67 with a generated method,
+# Coverage (rest-json): 82 operations — 82 with a generated method,
 #   0 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   422 structs (277 @derive(Json)), 48 enums, 15 error variants.
-#   11 paginators generated (0 paginated ops skipped) from paginators-1.json.
+#   510 structs (334 @derive(Json)), 64 enums, 16 error variants.
+#   13 paginators generated (0 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
 # serializable; structs with list/map members stay plain and are
@@ -63,6 +63,28 @@ enum ABTestStatus:
     DELETING
     DELETE_FAILED
     FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AgentInsightArchiveStatus:
+    ACTIVE
+    ARCHIVED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AgentInsightCustomerMetadataStatus:
+    AVAILABLE
+    CUSTOMER_KEY_UNAVAILABLE
+    UNAVAILABLE
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum AmountMode:
+    EXACT
+    UPTO
     Unknown(str value)
 
 @derive(Json)
@@ -118,6 +140,16 @@ enum BrowserSessionStatus:
 
 @derive(Json)
 @json(open)
+enum BuyerApprovalStatus:
+    BUYER_APPROVAL_REQUIRED
+    BUYER_APPROVAL_IN_PROGRESS
+    BUYER_APPROVAL_CONFIRMED
+    BUYER_APPROVAL_REJECTED
+    BUYER_APPROVAL_EXPIRED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum CapacityProviderSessionStatus:
     Provisioning
     Deprovisioning
@@ -125,6 +157,22 @@ enum CapacityProviderSessionStatus:
     Deleting
     Deleted
     Stopped
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CaptureStatus:
+    CAPTURE_PENDING
+    CAPTURED
+    FAILED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum CaptureStrategy:
+    INSTANT
+    FUTURE
+    SETUP
     Unknown(str value)
 
 @derive(Json)
@@ -172,6 +220,16 @@ enum CryptoWalletNetwork:
 
 @derive(Json)
 @json(open)
+enum DatasetGenerationStatus:
+    IN_PROGRESS
+    COMPLETED
+    COMPLETED_WITH_ERRORS
+    FAILED
+    DELETING
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum DescriptorType:
     MCP
     A2A
@@ -185,6 +243,26 @@ enum FindingTargetType:
     SPAN_ID
     TRACE_ID
     SPAN_NAME
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum GenerationFilterOperator:
+    Equals
+    NotEquals
+    GreaterThan
+    LessThan
+    GreaterThanOrEqual
+    LessThanOrEqual
+    Contains
+    NotContains
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum GroundTruthField:
+    expected_response
+    expected_trajectory
     Unknown(str value)
 
 @derive(Json)
@@ -311,6 +389,14 @@ enum InsightsFailureCategory:
 
 @derive(Json)
 @json(open)
+enum JwkEllipticCurve:
+    P_256
+    P_384
+    P_521
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum LanguageRuntime:
     nodejs
     deno
@@ -373,6 +459,13 @@ enum OperatorType:
 
 @derive(Json)
 @json(open)
+enum PayPalEnvironmentType:
+    LIVE
+    SANDBOX
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum PaymentHttpMethodType:
     GET
     POST
@@ -393,6 +486,30 @@ enum PaymentInstrumentStatus:
 
 @derive(Json)
 @json(open)
+enum PaymentIntentCurrency:
+    USD
+    EUR
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum PaymentIntentStatus:
+    CREATED
+    INITIATED
+    AUTHORIZED
+    PARTIALLY_CAPTURED
+    CAPTURED
+    FAILED
+    CANCELLED
+    SAVE_PENDING
+    SAVED
+    SAVE_FAILED
+    REAUTH_REQUIRED
+    PAYMENT_DECLINED
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum PaymentSessionStatus:
     ACTIVE
     EXPIRED
@@ -404,6 +521,7 @@ enum PaymentSessionStatus:
 enum PaymentType:
     CRYPTO_X402
     MPP
+    AWS_BILLING_X402
     Unknown(str value)
 
 @derive(Json)
@@ -433,6 +551,111 @@ enum RecommendationType:
 
 @derive(Json)
 @json(open)
+enum RedactionIdentifier:
+    ADDRESS
+    AWS_SECRET_KEY
+    BANK_ACCOUNT_NUMBER_DE
+    BANK_ACCOUNT_NUMBER_ES
+    BANK_ACCOUNT_NUMBER_FR
+    BANK_ACCOUNT_NUMBER_GB
+    BANK_ACCOUNT_NUMBER_IT
+    BANK_ACCOUNT_NUMBER_US
+    CEP_CODE_BR
+    CNPJ_BR
+    CPF_CODE_BR
+    CREDIT_CARD_EXPIRATION
+    CREDIT_CARD_MAGNETIC_STRIPE
+    CREDIT_CARD_NUMBER
+    CREDIT_CARD_SECURITY_CODE
+    DATE_OF_BIRTH
+    DRIVERS_LICENSE_AT
+    DRIVERS_LICENSE_AU
+    DRIVERS_LICENSE_BE
+    DRIVERS_LICENSE_BG
+    DRIVERS_LICENSE_CA
+    DRIVERS_LICENSE_CY
+    DRIVERS_LICENSE_CZ
+    DRIVERS_LICENSE_DE
+    DRIVERS_LICENSE_DK
+    DRIVERS_LICENSE_EE
+    DRIVERS_LICENSE_ES
+    DRIVERS_LICENSE_FI
+    DRIVERS_LICENSE_FR
+    DRIVERS_LICENSE_GB
+    DRIVERS_LICENSE_GR
+    DRIVERS_LICENSE_HR
+    DRIVERS_LICENSE_HU
+    DRIVERS_LICENSE_IE
+    DRIVERS_LICENSE_IT
+    DRIVERS_LICENSE_LT
+    DRIVERS_LICENSE_LU
+    DRIVERS_LICENSE_LV
+    DRIVERS_LICENSE_MT
+    DRIVERS_LICENSE_NL
+    DRIVERS_LICENSE_PL
+    DRIVERS_LICENSE_PT
+    DRIVERS_LICENSE_RO
+    DRIVERS_LICENSE_SE
+    DRIVERS_LICENSE_SI
+    DRIVERS_LICENSE_SK
+    DRIVERS_LICENSE_US
+    DRUG_ENFORCEMENT_AGENCY_NUMBER_US
+    ELECTORAL_ROLL_NUMBER_GB
+    EMAIL_ADDRESS
+    HEALTH_INSURANCE_CARD_NUMBER_EU
+    HEALTH_INSURANCE_CLAIM_NUMBER_US
+    HEALTH_INSURANCE_NUMBER_FR
+    HEALTHCARE_PROCEDURE_CODE_US
+    INDIVIDUAL_TAX_IDENTIFICATION_NUMBER_US
+    INSEE_CODE_FR
+    IP_ADDRESS
+    LAT_LONG
+    MEDICARE_BENEFICIARY_NUMBER_US
+    NAME
+    NATIONAL_DRUG_CODE_US
+    NATIONAL_IDENTIFICATION_NUMBER_DE
+    NATIONAL_IDENTIFICATION_NUMBER_ES
+    NATIONAL_IDENTIFICATION_NUMBER_IT
+    NATIONAL_INSURANCE_NUMBER_GB
+    NATIONAL_PROVIDER_ID_US
+    NHS_NUMBER_GB
+    NIE_NUMBER_ES
+    NIF_NUMBER_ES
+    OPEN_SSH_PRIVATE_KEY
+    PASSPORT_NUMBER_CA
+    PASSPORT_NUMBER_DE
+    PASSPORT_NUMBER_ES
+    PASSPORT_NUMBER_FR
+    PASSPORT_NUMBER_GB
+    PASSPORT_NUMBER_IT
+    PASSPORT_NUMBER_US
+    PERMANENT_RESIDENCE_NUMBER_CA
+    PERSONAL_HEALTH_NUMBER_CA
+    PGP_PRIVATE_KEY
+    PHONE_NUMBER_BR
+    PHONE_NUMBER_DE
+    PHONE_NUMBER_ES
+    PHONE_NUMBER_FR
+    PHONE_NUMBER_GB
+    PHONE_NUMBER_IT
+    PHONE_NUMBER_US
+    PKCS_PRIVATE_KEY
+    POSTAL_CODE_CA
+    PUTTY_PRIVATE_KEY
+    RG_NUMBER_BR
+    SOCIAL_INSURANCE_NUMBER_CA
+    SSN_ES
+    SSN_US
+    TAX_ID_DE
+    TAX_ID_ES
+    TAX_ID_FR
+    TAX_ID_GB
+    VEHICLE_IDENTIFICATION_NUMBER
+    ZIP_CODE_US
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum RegistryRecordStatus:
     DRAFT
     PENDING_APPROVAL
@@ -450,6 +673,16 @@ enum ResourceContentType:
 
 @derive(Json)
 @json(open)
+enum ResultAggregation:
+    Min
+    Max
+    Mean
+    AllMatch
+    AnyMatch
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
 enum ResultDestination:
     DEDICATED_LOG_GROUP
     SOURCE_LOG_GROUP
@@ -462,6 +695,13 @@ enum Role:
     USER
     TOOL
     OTHER
+    Unknown(str value)
+
+@derive(Json)
+@json(open)
+enum ScenarioType:
+    FIXED
+    DYNAMIC
     Unknown(str value)
 
 @derive(Json)
@@ -566,6 +806,43 @@ struct AgentCardDefinition:
     Optional[str] inlineContent
 
 @derive(Json)
+struct AgentCoreRuntimeInvocation:
+    str agentRuntimeEndpointArn
+    Optional[str] requestTemplate
+
+@derive(Json)
+struct AgentCoreRuntimeInvocationDetails:
+    str agentRuntimeEndpointArn
+    str agentRuntimeVersion
+    Optional[str] requestTemplate
+
+@derive(Json)
+struct AgentInsightSummary:
+    str type
+    str name
+    str description
+    @json(timestamp="iso8601")
+    DateTime createdAt
+    Optional[int64] affectedSessionCount
+    str agentInsightId
+    str applicationName
+    Optional[str] batchEvaluationId
+    AgentInsightCustomerMetadataStatus customerMetadataStatus
+    @json(timestamp="iso8601")
+    DateTime updatedAt
+    AgentInsightArchiveStatus archiveStatus
+    @json(timestamp="iso8601")
+    Optional[DateTime] lastSeenAt
+
+@derive(Json)
+struct AgentInvocationConfig:
+    Optional[AgentCoreRuntimeInvocation] agentCoreRuntime
+
+@derive(Json)
+struct AgentInvocationDetails:
+    Optional[AgentCoreRuntimeInvocationDetails] agentCoreRuntime
+
+@derive(Json)
 struct AgentSkillsDescriptor:
     SkillMdDefinition skillMd
     Optional[SkillDefinition] skillDefinition
@@ -584,6 +861,23 @@ struct Amount:
     str value
     str currency
 
+# rest-json request for AuthorizePaymentIntentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct AuthorizePaymentIntentRequest:
+    Optional[str] userId
+    Optional[str] agentName
+    str paymentManagerArn
+    str paymentIntentId
+    Optional[str] partnerCallbackResult
+    Optional[str] clientToken
+
+# no @derive(Json): member(s) paymentIntent: PaymentIntent not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct AuthorizePaymentIntentResponse:
+    PaymentIntent paymentIntent
+    Optional[Capture] capture
+
 @derive(Json)
 struct AutomationStream:
     str streamEndpoint
@@ -598,6 +892,21 @@ struct AvailableLimits:
     Optional[Amount] availableSpendAmount
     @json(timestamp="iso8601")
     Optional[DateTime] updatedAt
+
+@derive(Json)
+struct AwsBillingPaymentOptions:
+    Optional[DpopJwk] dpopJwk
+
+@derive(Json)
+struct AwsBillingX402PaymentInput:
+    str version
+    PaymentDocument payload
+    Optional[AwsBillingPaymentOptions] options
+
+@derive(Json)
+struct AwsBillingX402PaymentOutput:
+    str version
+    str paymentToken
 
 @derive(Json)
 struct BasicAuth:
@@ -630,6 +939,10 @@ struct BatchDeleteMemoryRecordsInput:
 struct BatchDeleteMemoryRecordsOutput:
     list[MemoryRecordOutput] successfulRecords
     list[MemoryRecordOutput] failedRecords
+
+@derive(Json)
+struct BatchEvaluationSourceConfig:
+    str batchEvaluationArn
 
 # no @derive(Json): member(s) evaluators: list[Evaluator], insights: list[Insight], evaluationResults: EvaluationJobResults, errorDetails: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -729,6 +1042,49 @@ struct BrowserSessionSummary:
     @json(timestamp="iso8601")
     Optional[DateTime] lastUpdatedAt
 
+# rest-json request for CancelPaymentIntentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CancelPaymentIntentRequest:
+    Optional[str] userId
+    Optional[str] agentName
+    str paymentManagerArn
+    str paymentIntentId
+    Optional[str] clientToken
+
+# no @derive(Json): member(s) paymentIntent: PaymentIntent not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CancelPaymentIntentResponse:
+    PaymentIntent paymentIntent
+
+@derive(Json)
+struct Capture:
+    str captureId
+    PaymentIntentAmount captureAmount
+    CaptureStatus status
+    Optional[str] partnerCaptureReference
+    @json(timestamp="iso8601")
+    DateTime createdAt
+    @json(timestamp="iso8601")
+    DateTime updatedAt
+
+# rest-json request for CapturePaymentIntentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CapturePaymentIntentRequest:
+    Optional[str] userId
+    Optional[str] agentName
+    str paymentManagerArn
+    str paymentIntentId
+    Optional[PaymentIntentAmount] captureAmount
+    Optional[str] clientToken
+
+# no @derive(Json): member(s) paymentIntent: PaymentIntent not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CapturePaymentIntentResponse:
+    PaymentIntent paymentIntent
+    Capture capture
+
 @derive(Json)
 struct Certificate:
     CertificateLocation location
@@ -765,6 +1121,16 @@ struct CloudWatchLogsSource:
     Optional[list[str]] logGroupNames
     Optional[list[str]] logGroupNamePrefixes
     Optional[CloudWatchFilterConfig] filterConfig
+
+# no @derive(Json): member(s) logGroupNames: list[str], logGroupNamePrefixes: list[str], serviceNames: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CloudWatchLogsSourceConfig:
+    Optional[list[str]] logGroupNames
+    Optional[list[str]] logGroupNamePrefixes
+    list[str] serviceNames
+    Optional[DateTime] startTime
+    Optional[DateTime] endTime
 
 # no @derive(Json): member(s) logGroupArns: list[str], serviceNames: list[str], rule: CloudWatchLogsRule not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -933,6 +1299,24 @@ struct CreateABTestResponse:
     ABTestExecutionStatus executionStatus
     DateTime createdAt
 
+# rest-json request for CreateBuyerApprovalUrlRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreateBuyerApprovalUrlRequest:
+    Optional[str] userId
+    Optional[str] agentName
+    str paymentManagerArn
+    str paymentIntentId
+    str parentOrigin
+    Optional[str] clientToken
+
+@derive(Json)
+struct CreateBuyerApprovalUrlResponse:
+    str paymentIntentId
+    int64 paymentIntentVersion
+    str buyerApprovalUrl
+    @json(timestamp="iso8601")
+    DateTime expiresAt
+
 # rest-json request for CreateEventInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct CreateEventInput:
@@ -970,6 +1354,23 @@ struct CreatePaymentInstrumentRequest:
 struct CreatePaymentInstrumentResponse:
     PaymentInstrument paymentInstrument
 
+# rest-json request for CreatePaymentIntentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct CreatePaymentIntentRequest:
+    Optional[str] userId
+    Optional[str] agentName
+    str paymentManagerArn
+    str paymentConnectorId
+    PaymentIntentCheckoutDetails checkoutDetails
+    CaptureStrategy captureStrategy
+    Optional[str] clientToken
+
+# no @derive(Json): member(s) paymentIntent: PaymentIntent not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct CreatePaymentIntentResponse:
+    PaymentIntent paymentIntent
+
 # rest-json request for CreatePaymentSessionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct CreatePaymentSessionRequest:
@@ -996,6 +1397,11 @@ struct CryptoX402PaymentOutput:
     PaymentDocument payload
 
 @derive(Json)
+struct CustomDataIdentifier:
+    str name
+    str regex
+
+@derive(Json)
 struct CustomDescriptor:
     Optional[str] inlineContent
 
@@ -1005,6 +1411,39 @@ struct CustomDescriptor:
 struct DataSourceConfig:
     Optional[CloudWatchLogsSource] cloudWatchLogs
     Optional[OnlineEvaluationConfigSource] onlineEvaluationConfigSource
+
+@derive(Json)
+struct DatasetDetails:
+    str datasetId
+    str datasetVersion
+
+@derive(Json)
+struct DatasetExecutionConfig:
+    DatasetSource dataset
+    AgentInvocationConfig agentInvocation
+
+@derive(Json)
+struct DatasetExecutionDetails:
+    DatasetDetails dataset
+    AgentInvocationDetails agentInvocation
+
+@derive(Json)
+struct DatasetGenerationSummary:
+    str generationId
+    str datasetId
+    str name
+    Optional[str] description
+    ScenarioType scenarioType
+    DatasetGenerationStatus status
+    @json(timestamp="iso8601")
+    DateTime createdAt
+    @json(timestamp="iso8601")
+    Optional[DateTime] completedAt
+
+@derive(Json)
+struct DatasetSource:
+    str datasetId
+    Optional[str] datasetVersion
 
 # rest-json request for DeleteABTestRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1039,6 +1478,17 @@ struct DeleteCapacityProviderSessionResponse:
     str capacityProviderArn
     str sessionId
     CapacityProviderSessionStatus status
+
+# rest-json request for DeleteDatasetGenerationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct DeleteDatasetGenerationRequest:
+    str datasetId
+    str generationId
+
+@derive(Json)
+struct DeleteDatasetGenerationResponse:
+    str generationId
+    DatasetGenerationStatus status
 
 # rest-json request for DeleteEventInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1107,6 +1557,20 @@ struct Descriptors:
 struct Document:
     # empty shape in the model; reserved field keeps it valid (sends nothing)
     Optional[str] reserved
+
+# no @derive(Json): member(s) include: list[str], exclude: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct DomainFilter:
+    Optional[list[str]] include
+    Optional[list[str]] exclude
+
+@derive(Json)
+struct DpopJwk:
+    str kty
+    JwkEllipticCurve crv
+    str x
+    str y
 
 @derive(Json)
 struct DuplicateIdException:
@@ -1210,6 +1674,14 @@ struct EvaluationTarget:
 @derive(Json)
 struct Evaluator:
     str evaluatorId
+
+@derive(Json)
+struct EvaluatorFilter:
+    str evaluatorId
+    Optional[str] evaluationDimensionName
+    GenerationFilterOperator operator
+    GenerationFilterValue value
+    Optional[ResultAggregation] aggregation
 
 # no @derive(Json): member(s) variantResults: list[VariantResult] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1369,6 +1841,88 @@ struct FilterValue:
 struct GatewayFilter:
     Optional[list[str]] targetPaths
 
+@derive(Json)
+struct GenerationAttributeFilter:
+    str key
+    GenerationFilterOperator operator
+    GenerationFilterValue value
+
+# no @derive(Json): member(s) sessionIds: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GenerationErrorDetail:
+    Optional[str] errorCode
+    Optional[str] errorMessage
+    Optional[int64] count
+    Optional[list[str]] sessionIds
+
+@derive(Json)
+struct GenerationFilterValue:
+    Optional[str] stringValue
+    Optional[float64] doubleValue
+    Optional[bool] booleanValue
+
+# no @derive(Json): member(s) attributeFilters: list[GenerationAttributeFilter], evaluatorFilters: list[EvaluatorFilter] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GenerationFilters:
+    Optional[list[GenerationAttributeFilter]] attributeFilters
+    Optional[TurnCountRange] turnCount
+    Optional[list[EvaluatorFilter]] evaluatorFilters
+
+@derive(Json)
+struct GenerationIdentifierCounts:
+    Optional[int64] sessionIdCount
+    Optional[int64] traceIdCount
+
+# no @derive(Json): member(s) sessionIds: list[str], traceIds: list[str] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GenerationIdentifiers:
+    Optional[list[str]] sessionIds
+    Optional[list[str]] traceIds
+
+@derive(Json)
+struct GenerationResults:
+    Optional[int64] sessionsMatched
+    Optional[int64] sessionsSelected
+    Optional[int64] sessionsUnscored
+    Optional[int64] sessionsFailed
+    Optional[int64] scenariosGenerated
+    Optional[int64] scenariosDeduplicated
+    Optional[int64] examplesWritten
+    Optional[int64] examplesWithGroundTruth
+
+@derive(Json)
+struct GenerationSamplingConfig:
+    Optional[int64] maxScenarios
+
+# no @derive(Json): member(s) filters: GenerationFilters, identifiers: GenerationIdentifiers not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GenerationSelection:
+    Optional[GenerationFilters] filters
+    Optional[GenerationIdentifiers] identifiers
+
+# no @derive(Json): member(s) filters: GenerationFilters not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GenerationSelectionRecord:
+    Optional[GenerationFilters] filters
+    Optional[GenerationIdentifierCounts] identifiers
+
+# no @derive(Json): member(s) traceGeneration: TraceGenerationSource not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GenerationSource:
+    Optional[TraceGenerationSource] traceGeneration
+
+# no @derive(Json): member(s) traceGeneration: TraceGenerationRecord not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GenerationSourceRecord:
+    Optional[TraceGenerationRecord] traceGeneration
+
 # rest-json request for GetABTestRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetABTestRequest:
@@ -1411,6 +1965,31 @@ struct GetAgentCardResponse:
     AgentCard agentCard
     Optional[int64] statusCode
 
+# rest-json request for GetAgentInsightRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetAgentInsightRequest:
+    str applicationName
+    str agentInsightId
+
+# no @derive(Json): member(s) sampleSessions: list[SampleSession], rootCauses: list[InsightRootCause] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetAgentInsightResponse:
+    str type
+    str name
+    str description
+    DateTime createdAt
+    Optional[int64] affectedSessionCount
+    Optional[list[SampleSession]] sampleSessions
+    Optional[list[InsightRootCause]] rootCauses
+    str agentInsightId
+    str applicationName
+    Optional[str] batchEvaluationId
+    AgentInsightCustomerMetadataStatus customerMetadataStatus
+    DateTime updatedAt
+    AgentInsightArchiveStatus archiveStatus
+    Optional[DateTime] lastSeenAt
+
 # rest-json request for GetBatchEvaluationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetBatchEvaluationRequest:
@@ -1438,6 +2017,7 @@ struct GetBatchEvaluationResponse:
     Optional[str] description
     Optional[DateTime] updatedAt
     Optional[str] kmsKeyArn
+    Optional[DatasetExecutionDetails] datasetExecutionDetails
 
 # rest-json request for GetBrowserSessionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1484,6 +2064,31 @@ struct GetCodeInterpreterSessionResponse:
     Optional[CodeInterpreterSessionStatus] status
     Optional[list[Certificate]] certificates
     Optional[list[ToolsFileSystemConfiguration]] filesystemConfigurations
+
+# rest-json request for GetDatasetGenerationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetDatasetGenerationRequest:
+    str datasetId
+    str generationId
+
+# no @derive(Json): member(s) source: GenerationSourceRecord, redactionSummary: RedactionSummary, errorDetails: list[GenerationErrorDetail] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetDatasetGenerationResponse:
+    str generationId
+    str name
+    Optional[str] description
+    str datasetId
+    ScenarioType scenarioType
+    DatasetGenerationStatus status
+    Optional[str] failureReason
+    DateTime createdAt
+    Optional[DateTime] updatedAt
+    Optional[DateTime] completedAt
+    Optional[GenerationSourceRecord] source
+    Optional[GenerationResults] generationResults
+    Optional[RedactionSummary] redactionSummary
+    Optional[list[GenerationErrorDetail]] errorDetails
 
 # rest-json request for GetEventInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1542,6 +2147,20 @@ struct GetPaymentInstrumentRequest:
 # (zaplang-io/zap#424).
 struct GetPaymentInstrumentResponse:
     PaymentInstrument paymentInstrument
+
+# rest-json request for GetPaymentIntentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct GetPaymentIntentRequest:
+    Optional[str] userId
+    Optional[str] agentName
+    str paymentManagerArn
+    str paymentIntentId
+
+# no @derive(Json): member(s) paymentIntent: PaymentIntent not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GetPaymentIntentResponse:
+    PaymentIntent paymentIntent
 
 # rest-json request for GetPaymentSessionRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -1647,6 +2266,13 @@ struct GetWorkloadAccessTokenRequest:
 @derive(Json)
 struct GetWorkloadAccessTokenResponse:
     str workloadAccessToken
+
+# no @derive(Json): member(s) fields: list[GroundTruthField], qualityFilters: list[EvaluatorFilter] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct GroundTruthConfig:
+    list[GroundTruthField] fields
+    Optional[list[EvaluatorFilter]] qualityFilters
 
 # no @derive(Json): member(s) inline: InlineGroundTruth not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1828,6 +2454,12 @@ struct HarnessReasoningTextBlock:
 struct HarnessRemoteMcpConfig:
     str url
     Optional[dict[str, str]] headers
+    Optional[HarnessRemoteMcpOutboundAuth] outboundAuth
+
+@derive(Json)
+struct HarnessRemoteMcpOutboundAuth:
+    Optional[IamCredentialProvider] awsIam
+    Optional[Unit] none
 
 # no @derive(Json): member(s) awsSkills: HarnessSkillAwsSkillsSource not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -1940,6 +2572,11 @@ struct HarnessToolUseBlockStart:
     Optional[HarnessToolUseType] type
     Optional[str] serverName
 
+@derive(Json)
+struct IamCredentialProvider:
+    str service
+    Optional[str] region
+
 # rest-json request for IngestDataInput: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct IngestDataInput:
@@ -1960,6 +2597,23 @@ struct IngestDataOutput:
 struct IngestPayloadType:
     Optional[Conversational] conversational
     Optional[MemoryJsonData] json
+
+# rest-json request for InitiatePaymentIntentRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct InitiatePaymentIntentRequest:
+    Optional[str] userId
+    Optional[str] agentName
+    str paymentManagerArn
+    str paymentIntentId
+    Optional[str] clientToken
+
+@derive(Json)
+struct InitiatePaymentIntentResponse:
+    str paymentManagerArn
+    str paymentConnectorId
+    str paymentIntentId
+    str partnerIntentReference
+    PartnerIntentData partnerIntentData
 
 # no @derive(Json): member(s) assertions: list[EvaluationContent], expectedTrajectory: EvaluationExpectedTrajectory, turns: list[GroundTruthTurn] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2090,6 +2744,7 @@ struct InvokeAgentRuntimeRequest:
 @derive(Json)
 struct InvokeAgentRuntimeResponse:
     Optional[str] runtimeSessionId
+    Optional[str] sessionEndpointUrl
     Optional[str] mcpSessionId
     Optional[str] mcpProtocolVersion
     Optional[str] traceId
@@ -2171,6 +2826,21 @@ struct InvokeHarnessStreamOutput:
     Optional[ValidationException] validationException
     Optional[RuntimeClientError] runtimeClientError
     Optional[HarnessHookEvent] hookEvent
+
+# rest-json request for InvokeWebSearchInput: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct InvokeWebSearchInput:
+    str webSearchId
+    str searchQuery
+    Optional[int64] maxResults
+    Optional[WebSearchFilters] filters
+    Optional[WebSearchUserLocation] userLocation
+
+# no @derive(Json): member(s) results: list[WebSearchResult] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct InvokeWebSearchOutput:
+    list[WebSearchResult] results
 
 @derive(Json)
 struct KeyPressArguments:
@@ -2261,6 +2931,23 @@ struct ListActorsOutput:
     list[ActorSummary] actorSummaries
     Optional[str] nextToken
 
+# rest-json request for ListAgentInsightsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListAgentInsightsRequest:
+    Optional[str] applicationName
+    Optional[str] batchEvaluationId
+    # wire string of the AgentInsightArchiveStatus enum (querystring binding)
+    Optional[str] archiveStatus
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) agentInsights: list[AgentInsightSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListAgentInsightsResponse:
+    list[AgentInsightSummary] agentInsights
+    Optional[str] nextToken
+
 # rest-json request for ListBatchEvaluationsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct ListBatchEvaluationsRequest:
@@ -2302,6 +2989,20 @@ struct ListCodeInterpreterSessionsRequest:
 # (zaplang-io/zap#424).
 struct ListCodeInterpreterSessionsResponse:
     list[CodeInterpreterSessionSummary] items
+    Optional[str] nextToken
+
+# rest-json request for ListDatasetGenerationsRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct ListDatasetGenerationsRequest:
+    str datasetId
+    Optional[int64] maxResults
+    Optional[str] nextToken
+
+# no @derive(Json): member(s) datasetGenerations: list[DatasetGenerationSummary] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct ListDatasetGenerationsResponse:
+    list[DatasetGenerationSummary] datasetGenerations
     Optional[str] nextToken
 
 # rest-json request for ListEventsInput: members bind to the URI/query/headers or the
@@ -2536,6 +3237,11 @@ struct MemoryRecordUpdateInput:
     Optional[dict[str, MemoryRecordMetadataValue]] metadata
 
 @derive(Json)
+struct Merchant:
+    str name
+    Optional[str] website
+
+@derive(Json)
 struct MessageMetadata:
     str eventId
     int64 messageIndex
@@ -2633,6 +3339,14 @@ struct OnlineEvaluationConfigSource:
     Optional[SessionFilterConfig] timeRange
 
 @derive(Json)
+struct OnlineEvaluationSourceConfig:
+    str onlineEvaluationConfigArn
+    @json(timestamp="iso8601")
+    Optional[DateTime] startTime
+    @json(timestamp="iso8601")
+    Optional[DateTime] endTime
+
+@derive(Json)
 struct OnlineEvaluationTraceConfig:
     str onlineEvaluationConfigArn
     @json(timestamp="iso8601")
@@ -2643,6 +3357,24 @@ struct OnlineEvaluationTraceConfig:
 @derive(Json)
 struct OutputConfig:
     Optional[CloudWatchOutputConfig] cloudWatchConfig
+
+@derive(Json)
+struct PartnerIntentData:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
+struct PayPalTokenRequestInput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
+struct PayPalTokenResponseOutput:
+    str bearerToken
+    Optional[int64] tokenExpiry
+    # wire name "scope" differs from field; derive rename is a #346 follow-up
+    Optional[str] scope_
+    Optional[PayPalEnvironmentType] environment
 
 @derive(Json)
 struct PayloadType:
@@ -2661,6 +3393,7 @@ struct PaymentDocument:
 struct PaymentInput:
     Optional[CryptoX402PaymentInput] cryptoX402
     Optional[MppPaymentInput] mpp
+    Optional[AwsBillingX402PaymentInput] awsBillingX402
 
 # no @derive(Json): member(s) paymentInstrumentDetails: PaymentInstrumentDetails not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -2695,10 +3428,60 @@ struct PaymentInstrumentSummary:
     @json(timestamp="iso8601")
     DateTime updatedAt
 
+# no @derive(Json): member(s) checkoutDetails: PaymentIntentCheckoutDetails, captures: list[Capture] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PaymentIntent:
+    str paymentIntentId
+    str paymentManagerArn
+    int64 version
+    BuyerApprovalStatus buyerApprovalStatus
+    str paymentConnectorId
+    PaymentIntentCheckoutDetails checkoutDetails
+    PaymentIntentStatus status
+    Optional[CaptureStrategy] captureStrategy
+    Optional[PaymentIntentAmount] authorizedAmount
+    Optional[PaymentIntentAmount] capturedAmount
+    Optional[str] partnerIntentReference
+    Optional[str] partnerAuthorizationReference
+    Optional[list[Capture]] captures
+    DateTime createdAt
+    DateTime updatedAt
+
+@derive(Json)
+struct PaymentIntentAmount:
+    str value
+    PaymentIntentCurrency currency
+
+@derive(Json)
+struct PaymentIntentAmountBreakdown:
+    Optional[PaymentIntentAmount] shipping
+    Optional[PaymentIntentAmount] tax
+    Optional[PaymentIntentAmount] discount
+
+# no @derive(Json): member(s) lineItems: list[PaymentLineItem] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct PaymentIntentCheckoutDetails:
+    Optional[list[PaymentLineItem]] lineItems
+    PaymentIntentAmount totalAmount
+    Optional[PaymentIntentAmountBreakdown] amountBreakdown
+    Optional[AmountMode] amountMode
+    Optional[str] returnUrl
+    Optional[str] referenceId
+    Merchant merchant
+
+@derive(Json)
+struct PaymentLineItem:
+    str sku
+    int64 quantity
+    PaymentIntentAmount amount
+
 @derive(Json)
 struct PaymentOutput:
     Optional[CryptoX402PaymentOutput] cryptoX402
     Optional[MppPaymentOutput] mpp
+    Optional[AwsBillingX402PaymentOutput] awsBillingX402
 
 @derive(Json)
 struct PaymentSession:
@@ -2728,11 +3511,15 @@ struct PaymentSessionSummary:
 struct PaymentTokenRequestInput:
     Optional[CoinbaseCdpTokenRequestInput] coinbaseCdpTokenRequest
     Optional[StripePrivyTokenRequestInput] stripePrivyTokenRequest
+    Optional[StripeTokenRequestInput] stripeTokenRequest
+    Optional[PayPalTokenRequestInput] payPalTokenRequest
 
 @derive(Json)
 struct PaymentTokenResponseOutput:
     Optional[CoinbaseCdpTokenResponseOutput] coinbaseCdpTokenResponse
     Optional[StripePrivyTokenResponseOutput] stripePrivyTokenResponse
+    Optional[StripeTokenResponseOutput] stripeTokenResponse
+    Optional[PayPalTokenResponseOutput] payPalTokenResponse
 
 @derive(Json)
 struct PerVariantOnlineEvaluationConfig:
@@ -2788,6 +3575,13 @@ struct ProxyConfiguration:
 struct ProxyCredentials:
     Optional[BasicAuth] basicAuth
 
+@derive(Json)
+struct PublishedDateFilter:
+    @json(timestamp="iso8601")
+    Optional[DateTime] publishedAfter
+    @json(timestamp="iso8601")
+    Optional[DateTime] publishedBefore
+
 # no @derive(Json): member(s) systemPromptRecommendationConfig: SystemPromptRecommendationConfig, toolDescriptionRecommendationConfig: ToolDescriptionRecommendationConfig not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
 # (zaplang-io/zap#424).
@@ -2834,6 +3628,20 @@ struct RecommendationSummary:
 struct RecordExpirySpecification:
     Optional[int64] recordExpiryDurationDays
     Optional[str] action
+
+# no @derive(Json): member(s) identifiers: list[RedactionIdentifier], customDataIdentifiers: list[CustomDataIdentifier] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct RedactionConfiguration:
+    Optional[list[RedactionIdentifier]] identifiers
+    Optional[list[CustomDataIdentifier]] customDataIdentifiers
+
+# no @derive(Json): member(s) findingCounts: dict[str, int64] not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct RedactionSummary:
+    Optional[int64] scenariosScanned
+    Optional[dict[str, int64]] findingCounts
 
 @derive(Json)
 struct RegistryRecordSummary:
@@ -3007,6 +3815,11 @@ struct ServiceQuotaExceededException:
     Optional[str] message
 
 @derive(Json)
+struct ServiceUnavailableException:
+    str message
+    Optional[int64] retryAfterSeconds
+
+@derive(Json)
 struct SessionFilter:
     Optional[str] eventFilter
 
@@ -3084,6 +3897,7 @@ struct StartBatchEvaluationRequest:
     Optional[str] kmsKeyArn
     Optional[str] description
     Optional[OutputConfig] outputConfig
+    Optional[DatasetExecutionConfig] datasetExecutionConfig
 
 # no @derive(Json): member(s) evaluators: list[Evaluator], insights: list[Insight], tags: dict[str, str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -3142,6 +3956,25 @@ struct StartCodeInterpreterSessionRequest:
 struct StartCodeInterpreterSessionResponse:
     str codeInterpreterIdentifier
     str sessionId
+    @json(timestamp="iso8601")
+    DateTime createdAt
+
+# rest-json request for StartDatasetGenerationRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct StartDatasetGenerationRequest:
+    str datasetId
+    str name
+    Optional[str] description
+    Optional[ScenarioType] scenarioType
+    GenerationSource source
+    Optional[str] clientToken
+
+@derive(Json)
+struct StartDatasetGenerationResponse:
+    str generationId
+    str name
+    str datasetId
+    DatasetGenerationStatus status
     @json(timestamp="iso8601")
     DateTime createdAt
 
@@ -3255,6 +4088,16 @@ struct StripePrivyTokenResponseOutput:
     Optional[int64] requestExpiry
     str appId
     str basicAuthToken
+
+@derive(Json)
+struct StripeTokenRequestInput:
+    # empty shape in the model; reserved field keeps it valid (sends nothing)
+    Optional[str] reserved
+
+@derive(Json)
+struct StripeTokenResponseOutput:
+    str bearerToken
+    Optional[str] publishableKey
 
 @derive(Json)
 struct SubscriptionRequiredException:
@@ -3401,6 +4244,39 @@ struct ToolsFileSystemConfiguration:
     Optional[S3FilesConfiguration] s3FilesConfiguration
     Optional[EfsConfiguration] efsConfiguration
 
+# no @derive(Json): member(s) sourceConfig: TraceSourceConfig, selection: GenerationSelectionRecord, groundTruth: GroundTruthConfig, redactionConfiguration: RedactionConfiguration not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct TraceGenerationRecord:
+    Optional[TraceSourceConfig] sourceConfig
+    Optional[GenerationSelectionRecord] selection
+    Optional[GenerationSamplingConfig] sampling
+    Optional[GroundTruthConfig] groundTruth
+    Optional[RedactionConfiguration] redactionConfiguration
+
+# no @derive(Json): member(s) sourceConfig: TraceSourceConfig, selection: GenerationSelection, groundTruth: GroundTruthConfig, redactionConfiguration: RedactionConfiguration not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct TraceGenerationSource:
+    TraceSourceConfig sourceConfig
+    Optional[GenerationSelection] selection
+    Optional[GenerationSamplingConfig] sampling
+    Optional[GroundTruthConfig] groundTruth
+    Optional[RedactionConfiguration] redactionConfiguration
+
+# no @derive(Json): member(s) cloudWatchLogs: CloudWatchLogsSourceConfig not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct TraceSourceConfig:
+    Optional[CloudWatchLogsSourceConfig] cloudWatchLogs
+    Optional[OnlineEvaluationSourceConfig] onlineEvaluation
+    Optional[BatchEvaluationSourceConfig] batchEvaluation
+
+@derive(Json)
+struct TurnCountRange:
+    Optional[int64] min
+    Optional[int64] max
+
 @derive(Json)
 struct UnauthorizedException:
     Optional[str] message
@@ -3429,6 +4305,20 @@ struct UpdateABTestResponse:
     str abTestArn
     ABTestStatus status
     ABTestExecutionStatus executionStatus
+    DateTime updatedAt
+
+# rest-json request for UpdateAgentInsightRequest: members bind to the URI/query/headers or the
+# body (see the client method). A parameter carrier, not a JSON document.
+struct UpdateAgentInsightRequest:
+    str applicationName
+    str agentInsightId
+    AgentInsightArchiveStatus archiveStatus
+
+@derive(Json)
+struct UpdateAgentInsightResponse:
+    str agentInsightId
+    AgentInsightArchiveStatus archiveStatus
+    @json(timestamp="iso8601")
     DateTime updatedAt
 
 # rest-json request for UpdateBrowserStreamRequest: members bind to the URI/query/headers or the
@@ -3515,6 +4405,25 @@ struct ViewPort:
     int64 width
     int64 height
 
+# no @derive(Json): member(s) domainFilter: DomainFilter not derivable (list/map collections);
+# serialized (when used in a request) by an explicit `<shape>_to_json`
+# (zaplang-io/zap#424).
+struct WebSearchFilters:
+    Optional[DomainFilter] domainFilter
+    Optional[PublishedDateFilter] publishedDateFilter
+
+@derive(Json)
+struct WebSearchResult:
+    Optional[str] title
+    Optional[str] url
+    str text
+    @json(timestamp="iso8601")
+    Optional[DateTime] publishedAt
+
+@derive(Json)
+struct WebSearchUserLocation:
+    Optional[str] country
+
 # --- errors ----------------------------------------------------------------
 
 # Typed service errors (#361): the per-service enum + classifier + name
@@ -3537,6 +4446,7 @@ enum Bedrock_AgentCoreErrorKind:
     RuntimeClientError
     ServiceException
     ServiceQuotaExceededException
+    ServiceUnavailableException
     SubscriptionRequiredException
     ThrottledException
     ThrottlingException
@@ -3569,6 +4479,8 @@ def bedrock_agentcore_error_kind(str code) -> Bedrock_AgentCoreErrorKind:
         return Bedrock_AgentCoreErrorKind.ServiceException
     if name == "ServiceQuotaExceededException":
         return Bedrock_AgentCoreErrorKind.ServiceQuotaExceededException
+    if name == "ServiceUnavailableException":
+        return Bedrock_AgentCoreErrorKind.ServiceUnavailableException
     if name == "SubscriptionRequiredException":
         return Bedrock_AgentCoreErrorKind.SubscriptionRequiredException
     if name == "ThrottledException":
@@ -3609,6 +4521,8 @@ def bedrock_agentcore_error_name(Bedrock_AgentCoreErrorKind k) -> str:
             return "ServiceException"
         case Bedrock_AgentCoreErrorKind.ServiceQuotaExceededException:
             return "ServiceQuotaExceededException"
+        case Bedrock_AgentCoreErrorKind.ServiceUnavailableException:
+            return "ServiceUnavailableException"
         case Bedrock_AgentCoreErrorKind.SubscriptionRequiredException:
             return "SubscriptionRequiredException"
         case Bedrock_AgentCoreErrorKind.ThrottledException:
@@ -3628,10 +4542,41 @@ def bedrock_agentcore_error_name(Bedrock_AgentCoreErrorKind k) -> str:
 # operation's input, serialized with @derive(Json)).
 
 @derive(Json)
+struct AuthorizePaymentIntentDocument:
+    # document members of AuthorizePaymentIntent
+    str paymentManagerArn
+    str paymentIntentId
+    Optional[str] partnerCallbackResult
+    Optional[str] clientToken
+
+@derive(Json)
+struct CancelPaymentIntentDocument:
+    # document members of CancelPaymentIntent
+    str paymentManagerArn
+    str paymentIntentId
+    Optional[str] clientToken
+
+@derive(Json)
+struct CapturePaymentIntentDocument:
+    # document members of CapturePaymentIntent
+    str paymentManagerArn
+    str paymentIntentId
+    Optional[PaymentIntentAmount] captureAmount
+    Optional[str] clientToken
+
+@derive(Json)
 struct CompleteResourceTokenAuthDocument:
     # document members of CompleteResourceTokenAuth
     UserIdentifier userIdentifier
     str sessionUri
+
+@derive(Json)
+struct CreateBuyerApprovalUrlDocument:
+    # document members of CreateBuyerApprovalUrl
+    str paymentManagerArn
+    str paymentIntentId
+    str parentOrigin
+    Optional[str] clientToken
 
 @derive(Json)
 struct CreatePaymentSessionDocument:
@@ -3671,6 +4616,12 @@ struct GetPaymentInstrumentBalanceDocument:
     str token
 
 @derive(Json)
+struct GetPaymentIntentDocument:
+    # document members of GetPaymentIntent
+    str paymentManagerArn
+    str paymentIntentId
+
+@derive(Json)
 struct GetPaymentSessionDocument:
     # document members of GetPaymentSession
     str paymentManagerArn
@@ -3705,6 +4656,13 @@ struct GetWorkloadAccessTokenForUserIdDocument:
     # document members of GetWorkloadAccessTokenForUserId
     str workloadName
     str userId
+
+@derive(Json)
+struct InitiatePaymentIntentDocument:
+    # document members of InitiatePaymentIntent
+    str paymentManagerArn
+    str paymentIntentId
+    Optional[str] clientToken
 
 @derive(Json)
 struct ListActorsDocument:
@@ -3782,6 +4740,11 @@ struct StopCodeInterpreterSessionDocument:
 struct StopRuntimeSessionDocument:
     # document members of StopRuntimeSession
     Optional[str] clientToken
+
+@derive(Json)
+struct UpdateAgentInsightDocument:
+    # document members of UpdateAgentInsight
+    AgentInsightArchiveStatus archiveStatus
 
 @derive(Json)
 struct UpdateBrowserStreamDocument:
@@ -3941,6 +4904,33 @@ def cloud_watch_logs_source_to_json(CloudWatchLogsSource v) -> str:
         parts.append("\"filterConfig\":" + cloud_watch_filter_config_to_json(u5))
     return bedrock_agentcore_json_obj(parts)
 
+# Serialize CloudWatchLogsSourceConfig to a compact JSON object (declaration order).
+def cloud_watch_logs_source_config_to_json(CloudWatchLogsSourceConfig v) -> str:
+    list[str] parts = []
+    if v.logGroupNames.is_some():
+        auto u0 = v.logGroupNames.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(bedrock_agentcore_json_str(x1))
+        parts.append("\"logGroupNames\":" + bedrock_agentcore_json_arr(e1))
+    if v.logGroupNamePrefixes.is_some():
+        auto u2 = v.logGroupNamePrefixes.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(bedrock_agentcore_json_str(x3))
+        parts.append("\"logGroupNamePrefixes\":" + bedrock_agentcore_json_arr(e3))
+    list[str] e4 = []
+    for x4 in v.serviceNames:
+        e4.append(bedrock_agentcore_json_str(x4))
+    parts.append("\"serviceNames\":" + bedrock_agentcore_json_arr(e4))
+    if v.startTime.is_some():
+        auto u5 = v.startTime.unwrap()
+        parts.append("\"startTime\":" + bedrock_agentcore_json_ts_iso(u5))
+    if v.endTime.is_some():
+        auto u6 = v.endTime.unwrap()
+        parts.append("\"endTime\":" + bedrock_agentcore_json_ts_iso(u6))
+    return bedrock_agentcore_json_obj(parts)
+
 # Serialize CloudWatchLogsTraceConfig to a compact JSON object (declaration order).
 def cloud_watch_logs_trace_config_to_json(CloudWatchLogsTraceConfig v) -> str:
     list[str] parts = []
@@ -3976,6 +4966,23 @@ def data_source_config_to_json(DataSourceConfig v) -> str:
     if v.onlineEvaluationConfigSource.is_some():
         auto u1 = v.onlineEvaluationConfigSource.unwrap()
         parts.append("\"onlineEvaluationConfigSource\":" + u1.to_json())
+    return bedrock_agentcore_json_obj(parts)
+
+# Serialize DomainFilter to a compact JSON object (declaration order).
+def domain_filter_to_json(DomainFilter v) -> str:
+    list[str] parts = []
+    if v.include.is_some():
+        auto u0 = v.include.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(bedrock_agentcore_json_str(x1))
+        parts.append("\"include\":" + bedrock_agentcore_json_arr(e1))
+    if v.exclude.is_some():
+        auto u2 = v.exclude.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(bedrock_agentcore_json_str(x3))
+        parts.append("\"exclude\":" + bedrock_agentcore_json_arr(e3))
     return bedrock_agentcore_json_obj(parts)
 
 # Serialize EmbeddedCryptoWallet to a compact JSON object (declaration order).
@@ -4114,6 +5121,77 @@ def gateway_filter_to_json(GatewayFilter v) -> str:
         parts.append("\"targetPaths\":" + bedrock_agentcore_json_arr(e1))
     return bedrock_agentcore_json_obj(parts)
 
+# Serialize GenerationFilters to a compact JSON object (declaration order).
+def generation_filters_to_json(GenerationFilters v) -> str:
+    list[str] parts = []
+    if v.attributeFilters.is_some():
+        auto u0 = v.attributeFilters.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"attributeFilters\":" + bedrock_agentcore_json_arr(e1))
+    if v.turnCount.is_some():
+        auto u2 = v.turnCount.unwrap()
+        parts.append("\"turnCount\":" + u2.to_json())
+    if v.evaluatorFilters.is_some():
+        auto u3 = v.evaluatorFilters.unwrap()
+        list[str] e4 = []
+        for x4 in u3:
+            e4.append(x4.to_json())
+        parts.append("\"evaluatorFilters\":" + bedrock_agentcore_json_arr(e4))
+    return bedrock_agentcore_json_obj(parts)
+
+# Serialize GenerationIdentifiers to a compact JSON object (declaration order).
+def generation_identifiers_to_json(GenerationIdentifiers v) -> str:
+    list[str] parts = []
+    if v.sessionIds.is_some():
+        auto u0 = v.sessionIds.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(bedrock_agentcore_json_str(x1))
+        parts.append("\"sessionIds\":" + bedrock_agentcore_json_arr(e1))
+    if v.traceIds.is_some():
+        auto u2 = v.traceIds.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(bedrock_agentcore_json_str(x3))
+        parts.append("\"traceIds\":" + bedrock_agentcore_json_arr(e3))
+    return bedrock_agentcore_json_obj(parts)
+
+# Serialize GenerationSelection to a compact JSON object (declaration order).
+def generation_selection_to_json(GenerationSelection v) -> str:
+    list[str] parts = []
+    if v.filters.is_some():
+        auto u0 = v.filters.unwrap()
+        parts.append("\"filters\":" + generation_filters_to_json(u0))
+    if v.identifiers.is_some():
+        auto u1 = v.identifiers.unwrap()
+        parts.append("\"identifiers\":" + generation_identifiers_to_json(u1))
+    return bedrock_agentcore_json_obj(parts)
+
+# Serialize GenerationSource to a compact JSON object (declaration order).
+def generation_source_to_json(GenerationSource v) -> str:
+    list[str] parts = []
+    if v.traceGeneration.is_some():
+        auto u0 = v.traceGeneration.unwrap()
+        parts.append("\"traceGeneration\":" + trace_generation_source_to_json(u0))
+    return bedrock_agentcore_json_obj(parts)
+
+# Serialize GroundTruthConfig to a compact JSON object (declaration order).
+def ground_truth_config_to_json(GroundTruthConfig v) -> str:
+    list[str] parts = []
+    list[str] e0 = []
+    for x0 in v.fields:
+        e0.append(x0.to_json())
+    parts.append("\"fields\":" + bedrock_agentcore_json_arr(e0))
+    if v.qualityFilters.is_some():
+        auto u1 = v.qualityFilters.unwrap()
+        list[str] e2 = []
+        for x2 in u1:
+            e2.append(x2.to_json())
+        parts.append("\"qualityFilters\":" + bedrock_agentcore_json_arr(e2))
+    return bedrock_agentcore_json_obj(parts)
+
 # Serialize GroundTruthSource to a compact JSON object (declaration order).
 def ground_truth_source_to_json(GroundTruthSource v) -> str:
     list[str] parts = []
@@ -4182,6 +5260,9 @@ def harness_remote_mcp_config_to_json(HarnessRemoteMcpConfig v) -> str:
         for k1 in sorted(u0.keys()):
             m1.append(bedrock_agentcore_json_str(k1) + ":" + bedrock_agentcore_json_str(u0[k1]))
         parts.append("\"headers\":" + bedrock_agentcore_json_obj(m1))
+    if v.outboundAuth.is_some():
+        auto u2 = v.outboundAuth.unwrap()
+        parts.append("\"outboundAuth\":" + u2.to_json())
     return bedrock_agentcore_json_obj(parts)
 
 # Serialize HarnessSkill to a compact JSON object (declaration order).
@@ -4432,6 +5513,9 @@ def payment_input_to_json(PaymentInput v) -> str:
     if v.mpp.is_some():
         auto u1 = v.mpp.unwrap()
         parts.append("\"mpp\":" + mpp_payment_input_to_json(u1))
+    if v.awsBillingX402.is_some():
+        auto u2 = v.awsBillingX402.unwrap()
+        parts.append("\"awsBillingX402\":" + u2.to_json())
     return bedrock_agentcore_json_obj(parts)
 
 # Serialize PaymentInstrumentDetails to a compact JSON object (declaration order).
@@ -4440,6 +5524,31 @@ def payment_instrument_details_to_json(PaymentInstrumentDetails v) -> str:
     if v.embeddedCryptoWallet.is_some():
         auto u0 = v.embeddedCryptoWallet.unwrap()
         parts.append("\"embeddedCryptoWallet\":" + embedded_crypto_wallet_to_json(u0))
+    return bedrock_agentcore_json_obj(parts)
+
+# Serialize PaymentIntentCheckoutDetails to a compact JSON object (declaration order).
+def payment_intent_checkout_details_to_json(PaymentIntentCheckoutDetails v) -> str:
+    list[str] parts = []
+    if v.lineItems.is_some():
+        auto u0 = v.lineItems.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"lineItems\":" + bedrock_agentcore_json_arr(e1))
+    parts.append("\"totalAmount\":" + v.totalAmount.to_json())
+    if v.amountBreakdown.is_some():
+        auto u2 = v.amountBreakdown.unwrap()
+        parts.append("\"amountBreakdown\":" + u2.to_json())
+    if v.amountMode.is_some():
+        auto u3 = v.amountMode.unwrap()
+        parts.append("\"amountMode\":" + u3.to_json())
+    if v.returnUrl.is_some():
+        auto u4 = v.returnUrl.unwrap()
+        parts.append("\"returnUrl\":" + bedrock_agentcore_json_str(u4))
+    if v.referenceId.is_some():
+        auto u5 = v.referenceId.unwrap()
+        parts.append("\"referenceId\":" + bedrock_agentcore_json_str(u5))
+    parts.append("\"merchant\":" + v.merchant.to_json())
     return bedrock_agentcore_json_obj(parts)
 
 # Serialize Proxy to a compact JSON object (declaration order).
@@ -4491,6 +5600,23 @@ def recommendation_evaluation_config_to_json(RecommendationEvaluationConfig v) -
     for x0 in v.evaluators:
         e0.append(x0.to_json())
     parts.append("\"evaluators\":" + bedrock_agentcore_json_arr(e0))
+    return bedrock_agentcore_json_obj(parts)
+
+# Serialize RedactionConfiguration to a compact JSON object (declaration order).
+def redaction_configuration_to_json(RedactionConfiguration v) -> str:
+    list[str] parts = []
+    if v.identifiers.is_some():
+        auto u0 = v.identifiers.unwrap()
+        list[str] e1 = []
+        for x1 in u0:
+            e1.append(x1.to_json())
+        parts.append("\"identifiers\":" + bedrock_agentcore_json_arr(e1))
+    if v.customDataIdentifiers.is_some():
+        auto u2 = v.customDataIdentifiers.unwrap()
+        list[str] e3 = []
+        for x3 in u2:
+            e3.append(x3.to_json())
+        parts.append("\"customDataIdentifiers\":" + bedrock_agentcore_json_arr(e3))
     return bedrock_agentcore_json_obj(parts)
 
 # Serialize SearchCriteria to a compact JSON object (declaration order).
@@ -4628,10 +5754,69 @@ def tool_description_text_input_to_json(ToolDescriptionTextInput v) -> str:
     parts.append("\"tools\":" + bedrock_agentcore_json_arr(e0))
     return bedrock_agentcore_json_obj(parts)
 
+# Serialize TraceGenerationSource to a compact JSON object (declaration order).
+def trace_generation_source_to_json(TraceGenerationSource v) -> str:
+    list[str] parts = []
+    parts.append("\"sourceConfig\":" + trace_source_config_to_json(v.sourceConfig))
+    if v.selection.is_some():
+        auto u0 = v.selection.unwrap()
+        parts.append("\"selection\":" + generation_selection_to_json(u0))
+    if v.sampling.is_some():
+        auto u1 = v.sampling.unwrap()
+        parts.append("\"sampling\":" + u1.to_json())
+    if v.groundTruth.is_some():
+        auto u2 = v.groundTruth.unwrap()
+        parts.append("\"groundTruth\":" + ground_truth_config_to_json(u2))
+    if v.redactionConfiguration.is_some():
+        auto u3 = v.redactionConfiguration.unwrap()
+        parts.append("\"redactionConfiguration\":" + redaction_configuration_to_json(u3))
+    return bedrock_agentcore_json_obj(parts)
+
+# Serialize TraceSourceConfig to a compact JSON object (declaration order).
+def trace_source_config_to_json(TraceSourceConfig v) -> str:
+    list[str] parts = []
+    if v.cloudWatchLogs.is_some():
+        auto u0 = v.cloudWatchLogs.unwrap()
+        parts.append("\"cloudWatchLogs\":" + cloud_watch_logs_source_config_to_json(u0))
+    if v.onlineEvaluation.is_some():
+        auto u1 = v.onlineEvaluation.unwrap()
+        parts.append("\"onlineEvaluation\":" + u1.to_json())
+    if v.batchEvaluation.is_some():
+        auto u2 = v.batchEvaluation.unwrap()
+        parts.append("\"batchEvaluation\":" + u2.to_json())
+    return bedrock_agentcore_json_obj(parts)
+
+# Serialize WebSearchFilters to a compact JSON object (declaration order).
+def web_search_filters_to_json(WebSearchFilters v) -> str:
+    list[str] parts = []
+    if v.domainFilter.is_some():
+        auto u0 = v.domainFilter.unwrap()
+        parts.append("\"domainFilter\":" + domain_filter_to_json(u0))
+    if v.publishedDateFilter.is_some():
+        auto u1 = v.publishedDateFilter.unwrap()
+        parts.append("\"publishedDateFilter\":" + u1.to_json())
+    return bedrock_agentcore_json_obj(parts)
+
 # A bound Bedrock_AgentCore client: credentials + region, threaded into every operation.
 struct Bedrock_AgentCoreClient:
     core.Credentials creds
     str region
+
+    # AuthorizePaymentIntent  POST /payments/authorizePaymentIntent
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def authorize_payment_intent(self, AuthorizePaymentIntentRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        dict[str, str] headers = {}
+        if input.userId.is_some():
+            auto qt0 = input.userId.unwrap_or("")
+            headers["X-Amzn-Bedrock-AgentCore-Payments-User-Id"] = qt0
+        if input.agentName.is_some():
+            auto qt1 = input.agentName.unwrap_or("")
+            headers["X-Amzn-Bedrock-AgentCore-Payments-Agent-Name"] = qt1
+        auto b = binding.HttpBinding(method="POST", path_template="/payments/authorizePaymentIntent", labels={}, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = AuthorizePaymentIntentDocument(paymentManagerArn=input.paymentManagerArn, paymentIntentId=input.paymentIntentId, partnerCallbackResult=input.partnerCallbackResult, clientToken=input.clientToken)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
 
     # BatchCreateMemoryRecords  POST /memories/{memoryId}/memoryRecords/batchCreate
     # errors: AccessDeniedException, ResourceNotFoundException, ServiceException, ServiceQuotaExceededException, ThrottledException, ValidationException
@@ -4687,6 +5872,38 @@ struct Bedrock_AgentCoreClient:
         auto bp = restjson.rest_json_document(b, bedrock_agentcore_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
 
+    # CancelPaymentIntent  POST /payments/cancelPaymentIntent
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def cancel_payment_intent(self, CancelPaymentIntentRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        dict[str, str] headers = {}
+        if input.userId.is_some():
+            auto qt0 = input.userId.unwrap_or("")
+            headers["X-Amzn-Bedrock-AgentCore-Payments-User-Id"] = qt0
+        if input.agentName.is_some():
+            auto qt1 = input.agentName.unwrap_or("")
+            headers["X-Amzn-Bedrock-AgentCore-Payments-Agent-Name"] = qt1
+        auto b = binding.HttpBinding(method="POST", path_template="/payments/cancelPaymentIntent", labels={}, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = CancelPaymentIntentDocument(paymentManagerArn=input.paymentManagerArn, paymentIntentId=input.paymentIntentId, clientToken=input.clientToken)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
+
+    # CapturePaymentIntent  POST /payments/capturePaymentIntent
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def capture_payment_intent(self, CapturePaymentIntentRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        dict[str, str] headers = {}
+        if input.userId.is_some():
+            auto qt0 = input.userId.unwrap_or("")
+            headers["X-Amzn-Bedrock-AgentCore-Payments-User-Id"] = qt0
+        if input.agentName.is_some():
+            auto qt1 = input.agentName.unwrap_or("")
+            headers["X-Amzn-Bedrock-AgentCore-Payments-Agent-Name"] = qt1
+        auto b = binding.HttpBinding(method="POST", path_template="/payments/capturePaymentIntent", labels={}, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = CapturePaymentIntentDocument(paymentManagerArn=input.paymentManagerArn, paymentIntentId=input.paymentIntentId, captureAmount=input.captureAmount, clientToken=input.clientToken)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
+
     # CompleteResourceTokenAuth  POST /identities/CompleteResourceTokenAuth
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, UnauthorizedException, ValidationException
     def complete_resource_token_auth(self, CompleteResourceTokenAuthRequest input) -> str:
@@ -4729,6 +5946,22 @@ struct Bedrock_AgentCoreClient:
                 m6.append(bedrock_agentcore_json_str(k6) + ":" + bedrock_agentcore_json_str(u5[k6]))
             parts.append("\"tags\":" + bedrock_agentcore_json_obj(m6))
         auto bp = restjson.rest_json_document(b, bedrock_agentcore_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
+
+    # CreateBuyerApprovalUrl  POST /payments/createBuyerApprovalUrl
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def create_buyer_approval_url(self, CreateBuyerApprovalUrlRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        dict[str, str] headers = {}
+        if input.userId.is_some():
+            auto qt0 = input.userId.unwrap_or("")
+            headers["X-Amzn-Bedrock-AgentCore-Payments-User-Id"] = qt0
+        if input.agentName.is_some():
+            auto qt1 = input.agentName.unwrap_or("")
+            headers["X-Amzn-Bedrock-AgentCore-Payments-Agent-Name"] = qt1
+        auto b = binding.HttpBinding(method="POST", path_template="/payments/createBuyerApprovalUrl", labels={}, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = CreateBuyerApprovalUrlDocument(paymentManagerArn=input.paymentManagerArn, paymentIntentId=input.paymentIntentId, parentOrigin=input.parentOrigin, clientToken=input.clientToken)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
 
     # CreateEvent  POST /memories/{memoryId}/events
@@ -4792,6 +6025,29 @@ struct Bedrock_AgentCoreClient:
         auto bp = restjson.rest_json_document(b, bedrock_agentcore_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
 
+    # CreatePaymentIntent  POST /payments/createPaymentIntent
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
+    def create_payment_intent(self, CreatePaymentIntentRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        dict[str, str] headers = {}
+        if input.userId.is_some():
+            auto qt0 = input.userId.unwrap_or("")
+            headers["X-Amzn-Bedrock-AgentCore-Payments-User-Id"] = qt0
+        if input.agentName.is_some():
+            auto qt1 = input.agentName.unwrap_or("")
+            headers["X-Amzn-Bedrock-AgentCore-Payments-Agent-Name"] = qt1
+        auto b = binding.HttpBinding(method="POST", path_template="/payments/createPaymentIntent", labels={}, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"paymentManagerArn\":" + bedrock_agentcore_json_str(input.paymentManagerArn))
+        parts.append("\"paymentConnectorId\":" + bedrock_agentcore_json_str(input.paymentConnectorId))
+        parts.append("\"checkoutDetails\":" + payment_intent_checkout_details_to_json(input.checkoutDetails))
+        parts.append("\"captureStrategy\":" + input.captureStrategy.to_json())
+        if input.clientToken.is_some():
+            auto u0 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + bedrock_agentcore_json_str(u0))
+        auto bp = restjson.rest_json_document(b, bedrock_agentcore_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
+
     # CreatePaymentSession  POST /payments/createPaymentSession
     # errors: AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, SubscriptionRequiredException, ThrottlingException, ValidationException
     def create_payment_session(self, CreatePaymentSessionRequest input) -> str:
@@ -4834,6 +6090,16 @@ struct Bedrock_AgentCoreClient:
         labels["capacityProviderId"] = input.capacityProviderId
         labels["sessionId"] = input.sessionId
         auto b = binding.HttpBinding(method="DELETE", path_template="/capacity-providers/{capacityProviderId}/sessions/{sessionId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_agentcore_service(), self.region, host)
+
+    # DeleteDatasetGeneration  DELETE /datasets/{datasetId}/generations/{generationId}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, UnauthorizedException, ValidationException
+    def delete_dataset_generation(self, DeleteDatasetGenerationRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        dict[str, str] labels = {}
+        labels["datasetId"] = input.datasetId
+        labels["generationId"] = input.generationId
+        auto b = binding.HttpBinding(method="DELETE", path_template="/datasets/{datasetId}/generations/{generationId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, bedrock_agentcore_service(), self.region, host)
 
     # DeleteEvent  DELETE /memories/{memoryId}/actor/{actorId}/sessions/{sessionId}/events/{eventId}
@@ -4942,6 +6208,17 @@ struct Bedrock_AgentCoreClient:
         auto b = binding.HttpBinding(method="GET", path_template="/runtimes/{agentRuntimeArn}/invocations/.well-known/agent-card.json", labels=labels, greedy_labels={}, query=query, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, bedrock_agentcore_service(), self.region, host)
 
+    # GetAgentInsight  GET /agentinsights/{agentInsightId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_agent_insight(self, GetAgentInsightRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        dict[str, str] labels = {}
+        labels["agentInsightId"] = input.agentInsightId
+        dict[str, str] query = {}
+        query["applicationName"] = input.applicationName
+        auto b = binding.HttpBinding(method="GET", path_template="/agentinsights/{agentInsightId}", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_agentcore_service(), self.region, host)
+
     # GetBatchEvaluation  GET /evaluations/batch-evaluate/{batchEvaluationId}
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, UnauthorizedException, ValidationException
     def get_batch_evaluation(self, GetBatchEvaluationRequest input) -> str:
@@ -4971,6 +6248,16 @@ struct Bedrock_AgentCoreClient:
         dict[str, str] query = {}
         query["sessionId"] = input.sessionId
         auto b = binding.HttpBinding(method="GET", path_template="/code-interpreters/{codeInterpreterIdentifier}/sessions/get", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_agentcore_service(), self.region, host)
+
+    # GetDatasetGeneration  GET /datasets/{datasetId}/generations/{generationId}
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, UnauthorizedException, ValidationException
+    def get_dataset_generation(self, GetDatasetGenerationRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        dict[str, str] labels = {}
+        labels["datasetId"] = input.datasetId
+        labels["generationId"] = input.generationId
+        auto b = binding.HttpBinding(method="GET", path_template="/datasets/{datasetId}/generations/{generationId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         return restjson.rest_json_request(self.creds, b, bedrock_agentcore_service(), self.region, host)
 
     # GetEvent  GET /memories/{memoryId}/actor/{actorId}/sessions/{sessionId}/events/{eventId}
@@ -5027,6 +6314,22 @@ struct Bedrock_AgentCoreClient:
             headers["X-Amzn-Bedrock-AgentCore-Payments-Agent-Name"] = qt1
         auto b = binding.HttpBinding(method="POST", path_template="/payments/getPaymentInstrumentBalance", labels={}, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
         auto doc = GetPaymentInstrumentBalanceDocument(paymentManagerArn=input.paymentManagerArn, paymentConnectorId=input.paymentConnectorId, paymentInstrumentId=input.paymentInstrumentId, chain=input.chain, token=input.token)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
+
+    # GetPaymentIntent  POST /payments/getPaymentIntent
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def get_payment_intent(self, GetPaymentIntentRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        dict[str, str] headers = {}
+        if input.userId.is_some():
+            auto qt0 = input.userId.unwrap_or("")
+            headers["X-Amzn-Bedrock-AgentCore-Payments-User-Id"] = qt0
+        if input.agentName.is_some():
+            auto qt1 = input.agentName.unwrap_or("")
+            headers["X-Amzn-Bedrock-AgentCore-Payments-Agent-Name"] = qt1
+        auto b = binding.HttpBinding(method="POST", path_template="/payments/getPaymentIntent", labels={}, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = GetPaymentIntentDocument(paymentManagerArn=input.paymentManagerArn, paymentIntentId=input.paymentIntentId)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
 
@@ -5173,6 +6476,22 @@ struct Bedrock_AgentCoreClient:
             auto u4 = input.clientToken.unwrap()
             parts.append("\"clientToken\":" + bedrock_agentcore_json_str(u4))
         auto bp = restjson.rest_json_document(b, bedrock_agentcore_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
+
+    # InitiatePaymentIntent  POST /payments/initiatePaymentIntent
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def initiate_payment_intent(self, InitiatePaymentIntentRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        dict[str, str] headers = {}
+        if input.userId.is_some():
+            auto qt0 = input.userId.unwrap_or("")
+            headers["X-Amzn-Bedrock-AgentCore-Payments-User-Id"] = qt0
+        if input.agentName.is_some():
+            auto qt1 = input.agentName.unwrap_or("")
+            headers["X-Amzn-Bedrock-AgentCore-Payments-Agent-Name"] = qt1
+        auto b = binding.HttpBinding(method="POST", path_template="/payments/initiatePaymentIntent", labels={}, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = InitiatePaymentIntentDocument(paymentManagerArn=input.paymentManagerArn, paymentIntentId=input.paymentIntentId, clientToken=input.clientToken)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
 
     # InvokeAgentRuntime  POST /runtimes/{agentRuntimeArn}/invocations
@@ -5354,6 +6673,27 @@ struct Bedrock_AgentCoreClient:
         auto bp = restjson.rest_json_document(b, bedrock_agentcore_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
 
+    # InvokeWebSearch  POST /web-search/{webSearchId}/invoke
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ServiceUnavailableException, ThrottlingException, ValidationException
+    def invoke_web_search(self, InvokeWebSearchInput input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        dict[str, str] labels = {}
+        labels["webSearchId"] = input.webSearchId
+        auto b = binding.HttpBinding(method="POST", path_template="/web-search/{webSearchId}/invoke", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"searchQuery\":" + bedrock_agentcore_json_str(input.searchQuery))
+        if input.maxResults.is_some():
+            auto u0 = input.maxResults.unwrap()
+            parts.append("\"maxResults\":" + str(u0))
+        if input.filters.is_some():
+            auto u1 = input.filters.unwrap()
+            parts.append("\"filters\":" + web_search_filters_to_json(u1))
+        if input.userLocation.is_some():
+            auto u2 = input.userLocation.unwrap()
+            parts.append("\"userLocation\":" + u2.to_json())
+        auto bp = restjson.rest_json_document(b, bedrock_agentcore_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
+
     # ListABTests  GET /ab-tests
     # errors: AccessDeniedException, InternalServerException, ThrottlingException, UnauthorizedException, ValidationException
     def list_ab_tests(self, ListABTestsRequest input) -> str:
@@ -5376,6 +6716,24 @@ struct Bedrock_AgentCoreClient:
         auto doc = ListActorsDocument(maxResults=input.maxResults, nextToken=input.nextToken)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
+
+    # ListAgentInsights  GET /agentinsights
+    # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException
+    def list_agent_insights(self, ListAgentInsightsRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        dict[str, str] query = {}
+        if input.applicationName.is_some():
+            query["applicationName"] = input.applicationName.unwrap_or("")
+        if input.batchEvaluationId.is_some():
+            query["batchEvaluationId"] = input.batchEvaluationId.unwrap_or("")
+        if input.archiveStatus.is_some():
+            query["archiveStatus"] = input.archiveStatus.unwrap_or("")
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/agentinsights", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_agentcore_service(), self.region, host)
 
     # ListBatchEvaluations  GET /evaluations/batch-evaluate
     # errors: AccessDeniedException, InternalServerException, ThrottlingException, UnauthorizedException, ValidationException
@@ -5410,6 +6768,20 @@ struct Bedrock_AgentCoreClient:
         auto doc = ListCodeInterpreterSessionsDocument(maxResults=input.maxResults, nextToken=input.nextToken, status=input.status)
         auto bp = restjson.rest_json_document(b, doc.to_json())
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
+
+    # ListDatasetGenerations  GET /datasets/{datasetId}/generations
+    # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, UnauthorizedException, ValidationException
+    def list_dataset_generations(self, ListDatasetGenerationsRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        dict[str, str] labels = {}
+        labels["datasetId"] = input.datasetId
+        dict[str, str] query = {}
+        if input.maxResults.is_some():
+            query["maxResults"] = str(input.maxResults.unwrap_or(0))
+        if input.nextToken.is_some():
+            query["nextToken"] = input.nextToken.unwrap_or("")
+        auto b = binding.HttpBinding(method="GET", path_template="/datasets/{datasetId}/generations", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        return restjson.rest_json_request(self.creds, b, bedrock_agentcore_service(), self.region, host)
 
     # ListEvents  POST /memories/{memoryId}/actor/{actorId}/sessions/{sessionId}
     # errors: AccessDeniedException, InvalidInputException, ResourceNotFoundException, ServiceException, ServiceQuotaExceededException, ThrottledException, ValidationException
@@ -5662,6 +7034,9 @@ struct Bedrock_AgentCoreClient:
         if input.outputConfig.is_some():
             auto u10 = input.outputConfig.unwrap()
             parts.append("\"outputConfig\":" + u10.to_json())
+        if input.datasetExecutionConfig.is_some():
+            auto u11 = input.datasetExecutionConfig.unwrap()
+            parts.append("\"datasetExecutionConfig\":" + u11.to_json())
         auto bp = restjson.rest_json_document(b, bedrock_agentcore_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
 
@@ -5757,6 +7132,28 @@ struct Bedrock_AgentCoreClient:
         if input.clientToken.is_some():
             auto u6 = input.clientToken.unwrap()
             parts.append("\"clientToken\":" + bedrock_agentcore_json_str(u6))
+        auto bp = restjson.rest_json_document(b, bedrock_agentcore_json_obj(parts))
+        return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
+
+    # StartDatasetGeneration  POST /datasets/{datasetId}/generations
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, UnauthorizedException, ValidationException
+    def start_dataset_generation(self, StartDatasetGenerationRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        dict[str, str] labels = {}
+        labels["datasetId"] = input.datasetId
+        auto b = binding.HttpBinding(method="POST", path_template="/datasets/{datasetId}/generations", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        list[str] parts = []
+        parts.append("\"name\":" + bedrock_agentcore_json_str(input.name))
+        if input.description.is_some():
+            auto u0 = input.description.unwrap()
+            parts.append("\"description\":" + bedrock_agentcore_json_str(u0))
+        if input.scenarioType.is_some():
+            auto u1 = input.scenarioType.unwrap()
+            parts.append("\"scenarioType\":" + u1.to_json())
+        parts.append("\"source\":" + generation_source_to_json(input.source))
+        if input.clientToken.is_some():
+            auto u2 = input.clientToken.unwrap()
+            parts.append("\"clientToken\":" + bedrock_agentcore_json_str(u2))
         auto bp = restjson.rest_json_document(b, bedrock_agentcore_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
 
@@ -5897,6 +7294,19 @@ struct Bedrock_AgentCoreClient:
         auto bp = restjson.rest_json_document(b, bedrock_agentcore_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
 
+    # UpdateAgentInsight  PUT /agentinsights/{agentInsightId}
+    # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
+    def update_agent_insight(self, UpdateAgentInsightRequest input) -> str:
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        dict[str, str] labels = {}
+        labels["agentInsightId"] = input.agentInsightId
+        dict[str, str] query = {}
+        query["applicationName"] = input.applicationName
+        auto b = binding.HttpBinding(method="PUT", path_template="/agentinsights/{agentInsightId}", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
+        auto doc = UpdateAgentInsightDocument(archiveStatus=input.archiveStatus)
+        auto bp = restjson.rest_json_document(b, doc.to_json())
+        return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
+
     # UpdateBrowserStream  PUT /browsers/{browserIdentifier}/sessions/streams/update
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
     def update_browser_stream(self, UpdateBrowserStreamRequest input) -> str:
@@ -5936,12 +7346,38 @@ struct Bedrock_AgentCoreClient:
                 break
             input.nextToken = Optional.Some(np.token)
 
+    # Paginator for ListAgentInsights — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: agentInsights).
+    def paginate_list_agent_insights(self, ListAgentInsightsRequest input):
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        while True:
+            auto raw = self.list_agent_insights(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
     # Paginator for ListBatchEvaluations — yields each Response page, threading the
     # nextToken -> nextToken continuation token until it is absent (result key: batchEvaluations).
     def paginate_list_batch_evaluations(self, ListBatchEvaluationsRequest input):
         auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
         while True:
             auto raw = self.list_batch_evaluations(input)
+            auto page = core.send(host, raw)
+            yield page
+            auto np = core.next_page_json(page.body, "nextToken")
+            if not np.has_more:
+                break
+            input.nextToken = Optional.Some(np.token)
+
+    # Paginator for ListDatasetGenerations — yields each Response page, threading the
+    # nextToken -> nextToken continuation token until it is absent (result key: datasetGenerations).
+    def paginate_list_dataset_generations(self, ListDatasetGenerationsRequest input):
+        auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
+        while True:
+            auto raw = self.list_dataset_generations(input)
             auto page = core.send(host, raw)
             yield page
             auto np = core.next_page_json(page.body, "nextToken")

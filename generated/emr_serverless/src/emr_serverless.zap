@@ -17,7 +17,7 @@
 #
 # Coverage (rest-json): 22 operations — 19 with a generated method,
 #   3 skipped (a non-scalar URI/query/header binding, or a non-serializable payload).
-#   87 structs (56 @derive(Json)), 5 enums, 5 error variants.
+#   88 structs (57 @derive(Json)), 5 enums, 5 error variants.
 #   1 paginators generated (3 paginated ops skipped) from paginators-1.json.
 #   0 waiters generated (0 skipped) from waiters-2.json.
 # @derive(Json) is attached to structs whose members are all derive-
@@ -238,6 +238,10 @@ struct DiskEncryptionConfiguration:
     Optional[dict[str, str]] encryptionContext
     Optional[str] encryptionKeyArn
 
+@derive(Json)
+struct FlexExecution:
+    Optional[bool] enabled
+
 # rest-json request for GetApplicationRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
 struct GetApplicationRequest:
@@ -400,6 +404,7 @@ struct JobRun:
     Optional[int64] queuedDurationMilliseconds
     Optional[ImageConfiguration] imageConfiguration
     Optional[dict[str, WorkerTypeSpecification]] workerTypeSpecifications
+    Optional[FlexExecution] flexExecution
 
 @derive(Json)
 struct JobRunAttemptSummary:
@@ -418,6 +423,7 @@ struct JobRunAttemptSummary:
     str releaseLabel
     Optional[str] type
     Optional[int64] attempt
+    Optional[FlexExecution] flexExecution
 
 # no @derive(Json): member(s) policyArns: list[str] not derivable (list/map collections);
 # serialized (when used in a request) by an explicit `<shape>_to_json`
@@ -444,6 +450,7 @@ struct JobRunSummary:
     Optional[int64] attempt
     Optional[DateTime] attemptCreatedAt
     Optional[DateTime] attemptUpdatedAt
+    Optional[FlexExecution] flexExecution
 
 # rest-json request for ListApplicationsRequest: members bind to the URI/query/headers or the
 # body (see the client method). A parameter carrier, not a JSON document.
@@ -659,6 +666,7 @@ struct StartJobRunRequest:
     Optional[str] name
     Optional[JobRunMode] mode
     Optional[RetryPolicy] retryPolicy
+    Optional[FlexExecution] flexExecution
 
 @derive(Json)
 struct StartJobRunResponse:
@@ -1291,6 +1299,9 @@ struct EMR_ServerlessClient:
         if input.retryPolicy.is_some():
             auto u8 = input.retryPolicy.unwrap()
             parts.append("\"retryPolicy\":" + u8.to_json())
+        if input.flexExecution.is_some():
+            auto u9 = input.flexExecution.unwrap()
+            parts.append("\"flexExecution\":" + u9.to_json())
         auto bp = restjson.rest_json_document(b, emr_serverless_json_obj(parts))
         return restjson.rest_json_request(self.creds, bp, emr_serverless_service(), self.region, host)
 
