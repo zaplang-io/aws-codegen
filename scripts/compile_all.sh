@@ -55,29 +55,25 @@ compile_one() {
     echo "no src/$pkg.zap in $pkgdir" > "$workroot/$pkg.log"
     return 0
   fi
-  local work="$workroot/$pkg"
-  mkdir -p "$work/src"
-  # A minimal consumer: a path dep on the service package and a main that imports
-  # the client. Importing fully elaborates the service module (sema + @derive
-  # expansion) — enough to prove it compiles. aws_core is NOT declared here: the
-  # service package already path-depends on it (../../vendor/aws_core), so zenv
-  # resolves it transitively with a single source. Declaring it again with a
-  # different spec (e.g. an absolute path) makes zenv see two sources for the
-  # module `aws_core` and fail ZAP6104 — this is exactly how a real downstream
-  # consumer of a generated client depends on it.
-  printf 'import %s\n\ndef main():\n    pass\n' "$pkg" > "$work/src/main.zap"
-  cat > "$work/zap.toml" <<TOML
-[package]
-name = "compile_$pkg"
-version = "0.0.0"
-
-[dependencies]
-$pkg = { path = "$pkgdir" }
-TOML
-  if ( cd "$work" \
-        && "$zap" zenv create \
-        && source zenv/activate \
-        && "$zap" "$stage" src/main.zap ) > "$workroot/$pkg.log" 2>&1; then
+  # Compile the generated package IN PLACE: `zap zenv create` + `zap ir` on its
+  # own root module. The package already declares its aws_core path dependency
+  # (../../vendor/aws_core, relative to the package dir), and zenv resolves a
+  # dependency's relative path against the ROOT package it is building — so the
+  # package must be the root for `../../vendor/aws_core` to resolve (a throwaway
+  # consumer in a temp dir resolves it against the consumer and fails
+  # `No such file`). Compiling in place gives a single aws_core source (no
+  # ZAP6104) and elaborates the whole client (sema + @derive). `zenv create`
+  # writes a zenv/ into the package dir; it is cleaned up below and is .gitignore
+  # material locally, ephemeral in CI.
+  (
+    cd "$pkgdir" \
+      && "$zap" zenv create \
+      && source zenv/activate \
+      && "$zap" "$stage" "src/$pkg.zap"
+  ) > "$workroot/$pkg.log" 2>&1
+  local rc=$?
+  rm -rf "$pkgdir/zenv"
+  if [ "$rc" -eq 0 ]; then
     echo -e "$pkg\tPASS"
     rm -f "$workroot/$pkg.log"
   else
@@ -85,7 +81,7 @@ TOML
   fi
 }
 export -f compile_one
-export workroot zap stage core
+export workroot zap stage
 
 mapfile -t pkgdirs < <(find "$root/generated" -maxdepth 1 -mindepth 1 -type d -name "$glob" | sort)
 total=${#pkgdirs[@]}
