@@ -59,8 +59,17 @@ enum PayloadKind:
 #   * `labels` / `greedy_labels` fill the `{Name}` / `{Name+}` segments of
 #     `path_template`. A non-greedy label percent-encodes "/" (it is one path
 #     segment); a greedy label keeps "/" (it spans segments, e.g. an S3 key).
-#   * `query` is the decoded query parameters (the SigV4 signer percent-encodes
-#     and sorts them, matching botocore).
+#   * `query` is the decoded single-valued query parameters (the SigV4 signer
+#     percent-encodes and sorts them, matching botocore).
+#   * `multi_query` is the decoded list-valued query parameters — an AWS
+#     `list`-typed `httpQuery` member renders as its key repeated once per
+#     element (`k=v1&k=v2`). The generated aws-codegen clients populate this with
+#     a `dict[str, list[str]]` (a member absent ⇒ the key is not inserted; a key
+#     mapped to an empty list emits nothing). `binding_request` / the binding
+#     signer fold these pairs into the SigV4 CanonicalQueryString alongside
+#     `query`, sorted and percent-encoded identically (see
+#     `binding_canonical_query`). A key may appear in BOTH `query` and
+#     `multi_query`; all of its pairs are emitted.
 #   * `headers` are member-bound headers (lowercase names). `prefix_header_prefix`
 #     + `prefix_headers` render httpPrefixHeaders: each entry becomes a header
 #     named `prefix + suffix`.
@@ -70,6 +79,7 @@ struct HttpBinding:
     dict[str, str] labels
     dict[str, str] greedy_labels
     dict[str, str] query
+    dict[str, list[str]] multi_query
     dict[str, str] headers
     str prefix_header_prefix
     dict[str, str] prefix_headers
@@ -87,6 +97,7 @@ def new_binding(str method, str path_template) -> HttpBinding:
         labels={},
         greedy_labels={},
         query={},
+        multi_query={},
         headers={},
         prefix_header_prefix="",
         prefix_headers={},
@@ -110,6 +121,7 @@ def with_payload(
         labels=b.labels,
         greedy_labels=b.greedy_labels,
         query=b.query,
+        multi_query=b.multi_query,
         headers=b.headers,
         prefix_header_prefix=b.prefix_header_prefix,
         prefix_headers=b.prefix_headers,
@@ -204,22 +216,91 @@ def binding_headers(
     return h
 
 # ---------------------------------------------------------------------------
+# Canonical query (single + list-valued)
+# ---------------------------------------------------------------------------
+
+# The SigV4 CanonicalQueryString for a binding's `query` (single-valued) and
+# `multi_query` (list-valued) combined. Every key/value is percent-encoded with
+# `url.quote` and the `k=v` pairs are ordered by encoded key then encoded value
+# — a list member contributes one pair per element (`k=v1&k=v2`), and a key may
+# appear in both maps. This reproduces `url.canonical_query`'s algorithm (the
+# C runtime's `zap_url_build_query` with `do_sort`: encode with `zap_url_quote`,
+# then a stable sort by encoded key, encoded value) so a binding's single-query
+# canonicalization is byte-identical to the core signer's.
+#
+# WHY NOT `url.canonical_query` directly: it takes a `dict[str, str]`, which
+# cannot hold a repeated key, so list-valued members have no representation
+# there. `url.encode_query_multi` handles `dict[str, list[str]]` but does NOT
+# sort (iteration order), so it is unusable for SigV4. Hence this folds both
+# maps into one sorted, encoded stream here in the binding layer.
+#
+# The sort reuses the prelude `sorted` (stable, `zap_str_cmp` = byte `memcmp`
+# with shorter-is-less, identical to the runtime's `zap_url_strcmp`). Each pair
+# is carried as a sort key `encoded_key \x01 encoded_value`: the separator byte
+# 0x01 is strictly less than every byte a percent-encoded token can contain
+# (the smallest is '%' = 0x25), so comparing the joined strings yields exactly
+# the same order as comparing (encoded_key, encoded_value) pairwise — including
+# the "a shorter key sorts first" tie-break. `url.quote` percent-encodes 0x01
+# (→ `%01`), so the separator can never occur inside an encoded token and the
+# single split on it is unambiguous.
+#
+# When `multi_query` is empty this delegates straight to `url.canonical_query`,
+# keeping every existing single-valued signed vector byte-identical.
+def binding_canonical_query(
+    dict[str, str] query,
+    dict[str, list[str]] multi_query,
+) -> str:
+    if len(multi_query) == 0:
+        return url.canonical_query(query)
+    list[str] pairs = []
+    for k in query.keys():
+        Optional[str] v = query.get(k)
+        pairs.append(url.quote(k) + "\x01" + url.quote(v.unwrap_or("")))
+    for mk in multi_query.keys():
+        auto ek = url.quote(mk)
+        Optional[list[str]] mv = multi_query.get(mk)
+        auto vals = mv.unwrap_or([])
+        for mval in vals:
+            pairs.append(ek + "\x01" + url.quote(mval))
+    auto ordered = sorted(pairs)
+    auto out = ""
+    auto first = True
+    for p in ordered:
+        auto sep = p.find("\x01")
+        auto ek2 = p[0:sep]
+        auto ev2 = p[sep + 1:len(p)]
+        if not first:
+            out = out + "&"
+        out = out + ek2 + "=" + ev2
+        first = False
+    return out
+
+# ---------------------------------------------------------------------------
 # Request assembly
 # ---------------------------------------------------------------------------
 
 # Assemble a signed-ready core `Request` from a binding. The URI is the expanded
 # path template — already percent-encoded per label (see `expand_path`) — the
-# query is the binding's decoded query dict (the signer percent-encodes it), the
-# headers come from `binding_headers`, and the body is the binding's serialized
-# payload. x-amz-content-sha256 is set to SHA-256 of that body.
+# query is the binding's decoded single-valued query dict (the signer
+# percent-encodes it), the headers come from `binding_headers`, and the body is
+# the binding's serialized payload. x-amz-content-sha256 is set to SHA-256 of
+# that body.
+#
+# NOTE on multi_query: the core `Request.query` is `dict[str, str]`, so it holds
+# only the single-valued params; a binding's list-valued `multi_query` has no
+# home on the `Request` and is NOT carried here. Pass it alongside the `Request`
+# to `binding_sign_mq` (as `rest_json_sign` / `rest_xml_sign` do) so the signer
+# folds it into the canonical query. The single-valued `binding_sign` wrapper
+# signs a `Request` with no multi-valued params (the dynamic-dispatch / CBOR
+# paths, which never produce list-valued query members).
 #
 # NOTE on the path contract: unlike core's own `Request` producers (aws.s3 /
 # aws.dynamodb), whose `req.path` is the DECODED path that `sign_request` then
 # percent-encodes, a binding `Request` carries the ALREADY-encoded wire path,
 # because the binding owns per-label encoding (a non-greedy label must encode
 # "/" as %2F, which core's uniform `quote_path` cannot do). Sign it with
-# `binding_sign` (below), NOT core's `sign_request`, so the path is not encoded
-# twice.
+# `binding_sign` / `binding_sign_mq` (below), NOT core's `sign_request`, so the
+# path is not encoded twice.
 def binding_request(
     HttpBinding b,
     str service,
@@ -260,9 +341,33 @@ def canonical_uri_encoded(str wire_path_str, str service) -> str:
 # / sign / authorization_header) and produces byte-identical signatures for an
 # identical canonical request. The pinned SigV4 vectors sign through
 # `core.sign_request` and are untouched by this function.
+#
+# The single-valued-query entry point (`core.Request.query` is `dict[str, str]`).
+# A binding carrying list-valued query members (`multi_query`) signs through
+# `binding_sign_mq`, which `rest_json_sign` / `rest_xml_sign` call; this wrapper
+# preserves the signature every other binding caller (dynamic dispatch, CBOR)
+# uses and is exactly `binding_sign_mq` with no multi-valued params.
 def binding_sign(
     core.Credentials creds,
     core.Request req,
+    str amz_date,
+    str date_stamp,
+) -> str:
+    dict[str, list[str]] no_multi = {}
+    return binding_sign_mq(creds, req, no_multi, amz_date, date_stamp)
+
+# `binding_sign` plus the binding's list-valued query members. The canonical
+# query folds `req.query` (single-valued) and `multi_query` (list-valued) via
+# `binding_canonical_query`, so a repeated httpQuery member canonicalizes to
+# sorted, percent-encoded `k=v1&k=v2`. `multi_query` must be the SAME map the
+# `Request` was built from (`binding_request` copies only `query` into the core
+# `Request`, which has no multi-valued field — see its NOTE). When `multi_query`
+# is empty the canonical query is byte-identical to the single-valued path, so
+# the pinned signed vectors are unaffected.
+def binding_sign_mq(
+    core.Credentials creds,
+    core.Request req,
+    dict[str, list[str]] multi_query,
     str amz_date,
     str date_stamp,
 ) -> str:
@@ -275,7 +380,7 @@ def binding_sign(
     payload_sha = psha.unwrap_or(payload_sha)
 
     auto canon_uri_str = canonical_uri_encoded(req.path, req.service)
-    auto canon_q = url.canonical_query(req.query)
+    auto canon_q = binding_canonical_query(req.query, multi_query)
     auto canon = core.canonical_headers(to_sign)
     auto shead = core.signed_headers(to_sign)
     auto creq = core.canonical_request(
