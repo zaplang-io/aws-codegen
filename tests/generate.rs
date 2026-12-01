@@ -523,6 +523,26 @@ fn s3_restxml_contract_shape() {
     assert!(src.contains(
         "restxml.rest_xml_raw_payload(b, str(input.Body.unwrap_or(bytes())), \"application/octet-stream\")"
     ));
+    // A nested structure carrying its own XML namespace emits an `xmlns*`
+    // attribute via `emit_nested_ns`. That call MUST be module-qualified
+    // (`restxml.rest_xml_attribute`) like every other rest-xml helper — an
+    // unqualified `rest_xml_attribute(...)` is undefined at the call site and
+    // fails the compile gate with ZAP3003 (aws-codegen#24 surfaced exactly this
+    // on S3's `xmlns:xsi` grant attribute).
+    assert!(
+        src.contains(
+            "restxml.rest_xml_attribute(n4, \"xmlns:xsi\", \"http://www.w3.org/2001/XMLSchema-instance\")"
+        ),
+        "nested-namespace xmlns attribute must be emitted module-qualified"
+    );
+    // Walled garden: NO rest_xml_attribute call anywhere may be emitted bare
+    // (unqualified). A bare call is a statement whose trimmed line begins with
+    // `rest_xml_attribute(`; a correct one begins with `restxml.`.
+    assert!(
+        !src.lines()
+            .any(|l| l.trim_start().starts_with("rest_xml_attribute(")),
+        "every rest_xml_attribute call must be module-qualified (restxml.)"
+    );
     // zaplang-io/zap#425 bound the bool/timestamp/list[str] URI/query/header
     // types, so ops formerly skipped for a `DateTime` header (GetObject's
     // `IfModifiedSince`) or a bool header (PutObject's `BucketKeyEnabled`) now

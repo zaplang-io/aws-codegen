@@ -3156,7 +3156,7 @@ fn emit_nested_ns(
             Some(p) => format!("xmlns:{p}"),
         };
         out.push_str(&format!(
-            "{indent}rest_xml_attribute({node_var}, \"{attr}\", \"{}\")\n",
+            "{indent}restxml.rest_xml_attribute({node_var}, \"{attr}\", \"{}\")\n",
             ns.uri
         ));
     }
