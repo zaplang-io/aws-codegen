@@ -983,6 +983,33 @@ struct StopApplicationDocument:
     Optional[str] StopConnectedEntity
     Optional[bool] IncludeEc2InstanceShutdown
 
+# JSON body helpers (compact, declaration-order objects): the collection
+# serialization @derive(Json) does not emit yet (zaplang-io/zap#424). `_json_str`
+# escapes+quotes via the prelude JSON writer; `_json_obj`/`_json_arr` comma-join
+# pre-serialized members.
+def ssm_sap_json_str(str s) -> str:
+    return json.dumps(JsonValue.Str(s))
+
+def ssm_sap_json_obj(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "{" + body + "}"
+
+def ssm_sap_json_arr(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "[" + body + "]"
+
 # A bound Ssm_Sap client: credentials + region, threaded into every operation.
 struct Ssm_SapClient:
     core.Credentials creds

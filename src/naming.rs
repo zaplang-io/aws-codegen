@@ -3,23 +3,29 @@
 //! are mostly PascalCase and rarely collide with Zap keywords, but the escaping
 //! is applied uniformly so a model that *does* collide generates valid Zap.
 
-/// Every reserved word the Zap lexer recognizes (crates/syntax/src/token.rs).
-/// An identifier equal to one of these (case-sensitive, as the lexer matches)
-/// must be escaped before it can appear in generated source.
+/// Every reserved word the Zap lexer recognizes, kept in sync with
+/// `Keyword::from_ident` in zaplang-io/zap `crates/syntax/src/token.rs`. An
+/// identifier equal to one of these (case-sensitive, as the lexer matches) must
+/// be escaped before it can appear in generated source.
+///
+/// This list is a *superset* of the hard keywords: it also carries the soft
+/// keywords (`do`/`when`/`match`/`case`/`spawn`/`unsafe`/`python`/`select`/
+/// `scope`, lexed as idents today per zap#1411/#1405/#1412) and the method
+/// receiver binding `self`. Escaping a soft keyword is harmless — it is accepted
+/// as an identifier — and it keeps generated output valid if any of them is
+/// promoted to a hard keyword later.
 pub const ZAP_KEYWORDS: &[&str] = &[
+    // --- hard keywords (token.rs `Keyword::from_ident`) ---
     "def",
     "return",
     "if",
     "elif",
     "else",
     "while",
-    "do",
     "for",
     "in",
     "range",
-    "match",
-    "when",
-    "case",
+    "comptime",
     "break",
     "continue",
     "auto",
@@ -34,12 +40,8 @@ pub const ZAP_KEYWORDS: &[&str] = &[
     "yield",
     "lambda",
     "import",
-    "python",
-    "spawn",
     "channel",
-    "select",
     "close",
-    "scope",
     "struct",
     "interface",
     "enum",
@@ -51,6 +53,7 @@ pub const ZAP_KEYWORDS: &[&str] = &[
     "and",
     "or",
     "not",
+    "is",
     "int32",
     "int64",
     "float32",
@@ -59,6 +62,15 @@ pub const ZAP_KEYWORDS: &[&str] = &[
     "i64",
     "f32",
     "f64",
+    "uint8",
+    "uint16",
+    "uint32",
+    "uint64",
+    "u8",
+    "u16",
+    "u32",
+    "u64",
+    "usize",
     "bool",
     "char",
     "str",
@@ -70,6 +82,16 @@ pub const ZAP_KEYWORDS: &[&str] = &[
     "set",
     "heap",
     "array",
+    // --- soft keywords lexed as idents today (escaped defensively) ---
+    "do",
+    "when",
+    "match",
+    "case",
+    "spawn",
+    "unsafe",
+    "python",
+    "select",
+    "scope",
     // `self` is the receiver binding in methods — reserved in effect.
     "self",
 ];
@@ -160,6 +182,22 @@ mod tests {
         // PascalCase does not collide (lexer is case-sensitive).
         assert_eq!(escape_ident("Select"), ("Select".to_string(), false));
         assert_eq!(escape_ident("TableName"), ("TableName".to_string(), false));
+    }
+
+    #[test]
+    fn full_hard_keyword_set_is_escaped() {
+        // Regression for zaplang-io/aws-codegen#24: the list drifted from the
+        // lexer and missed `is` (sagemaker emitted an enum variant `is`),
+        // `comptime`, and the unsigned-int type names. Each must escape.
+        for kw in [
+            "is", "comptime", "uint8", "uint16", "uint32", "uint64", "u8", "u16", "u32", "u64",
+            "usize", "lambda",
+        ] {
+            assert!(is_keyword(kw), "`{kw}` should be a reserved word");
+            let (esc, changed) = escape_ident(kw);
+            assert_eq!(esc, format!("{kw}_"), "`{kw}` should escape to `{kw}_`");
+            assert!(changed, "`{kw}` escape should be flagged as changed");
+        }
     }
 
     #[test]

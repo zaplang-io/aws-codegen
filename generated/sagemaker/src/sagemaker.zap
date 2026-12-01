@@ -807,7 +807,7 @@ enum ClarifyTextLanguage:
     he
     hi
     hu
-    is
+    is_
     id
     ga
     it

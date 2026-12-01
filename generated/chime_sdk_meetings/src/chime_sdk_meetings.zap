@@ -649,6 +649,33 @@ struct UpdateAttendeeCapabilitiesDocument:
     # document members of UpdateAttendeeCapabilities
     AttendeeCapabilities Capabilities
 
+# JSON body helpers (compact, declaration-order objects): the collection
+# serialization @derive(Json) does not emit yet (zaplang-io/zap#424). `_json_str`
+# escapes+quotes via the prelude JSON writer; `_json_obj`/`_json_arr` comma-join
+# pre-serialized members.
+def meetings_chime_json_str(str s) -> str:
+    return json.dumps(JsonValue.Str(s))
+
+def meetings_chime_json_obj(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "{" + body + "}"
+
+def meetings_chime_json_arr(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "[" + body + "]"
+
 # A bound Chime_SDK_Meetings client: credentials + region, threaded into every operation.
 struct Chime_SDK_MeetingsClient:
     core.Credentials creds

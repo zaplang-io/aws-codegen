@@ -46,7 +46,7 @@ protocol codecs.
 | **DynamoDB** | awsJson **1.0** | `models/dynamodb/2012-08-10/` | `generated/dynamodb/src/dynamodb.zap` | The original proof (#347); byte-diffed against the hand-written reference (#348); 3 paginators (#349). |
 | **SQS** | awsJson **1.0** | `models/sqs/2012-11-05/` | `generated/sqs/src/sqs.zap` | SQS's **modern JSON** protocol (`AmazonSQS` target); 2 `List*` paginators; `GetQueueUrl` byte-diffed against a pinned golden (#350). |
 | **Kinesis** | awsJson **1.1** | `models/kinesis/2013-12-02/` | `generated/kinesis/src/kinesis.zap` | Covers the **1.1** wire variant (content type `…-json-1.1`, `awsjson_1_1`) that the 1.0 services don't; 3 `NextToken` paginators; `DescribeStreamSummary` byte-diffed; `DescribeStream`'s nested JMESPath paginator token is document-skipped (#350). |
-| **Lambda** | **rest-json** | `models/lambda/2015-03-31/` | `generated/lambda/src/lambda.zap` | The **rest-json** proof (#4): HTTP path/query/header bindings + raw httpPayload + JSON document bodies, through the `aws.binding` + `aws.restjson` codec; 14 `Marker` paginators; `GetFunction` / `ListFunctions` / `Invoke` / `PutFunctionConcurrency` byte-diffed (cross-checked vs botocore). |
+| **Lambda** | **rest-json** | `models/lambda/2015-03-31/` | `generated/lambda_/src/lambda_.zap` | The **rest-json** proof (#4): HTTP path/query/header bindings + raw httpPayload + JSON document bodies, through the `aws.binding` + `aws.restjson` codec; 14 `Marker` paginators; `GetFunction` / `ListFunctions` / `Invoke` / `PutFunctionConcurrency` byte-diffed (cross-checked vs botocore). |
 | **CloudFront** | **rest-xml** | `models/cloudfront/2015-09-17/` | `generated/cloudfront/src/cloudfront.zap` | The **rest-xml** proof (#354): XML document bodies (default namespace, nested structs, wrapped lists) over the `aws.binding` + `aws.restxml` codec; `CreateInvalidation` / `CreateCloudFrontOriginAccessIdentity` byte-diffed. Complex payloads (`DistributionConfig`) are v0-skipped. |
 | **SimpleDB** | **query** | `models/sdb/2009-04-15/` | `generated/sdb/src/sdb.zap` | The **query** (awsQuery) proof (#354): flat form-urlencoded bodies via the `aws.query` codec; `GetAttributes` (scalars + a flattened list + a boolean) byte-diffed. |
 | **EC2** | **ec2** | `models/ec2/2016-11-15/` | `generated/ec2/src/ec2.zap` | The **ec2** variant: Capitalized keys + always-flattened lists. Productionized to the **full current model** ([#357](https://github.com/zaplang-io/aws-codegen/issues/357); the #354 pin was the 154-op 2014-09-01 sample) — 811 ops → 427 methods, the large-model case the sync drift check + generator handle. `MonitorInstances` (flattened list + bool) and `GetConsoleOutput` (scalar + bools) byte-diffed against the `aws.query` oracle. `DescribeInstances` / `DescribeRegions` are v0-skipped (`Filters` list-of-struct). |
@@ -315,8 +315,10 @@ models/         service-2.json + paginators-1.json snapshots, synced from pinned
                 botocore by tools/sync-models.py (manifest.json = pin + service list)
 generated/      checked-in generated Zap, one zenv PACKAGE per service
                 (generated/<svc>/{zap.toml, src/<svc>.zap}); regenerated + diffed in CI
-vendor/         pinned aws_core PACKAGE (vendor/aws_core) + smoke mains for the compile gate
-scripts/        compile_check.sh — best-effort zenv consumer + run under the Zap image
+vendor/         pinned aws_core PACKAGE (vendor/aws_core, see VENDOR.txt for the
+                source commit) + smoke mains for the compile gate
+scripts/        compile_all.sh — whole-SDK compile gate (every client, hard-fail);
+                compile_check.sh / byte_diff_check.sh — single-service zenv consumer under the Zap image
 tools/          sync-models.py — snapshot models from pinned botocore;
                 bump-botocore.py — move the pin to the latest botocore (automation);
                 verify_*.py — independent SigV4 oracles for the byte-diff goldens
@@ -342,7 +344,7 @@ cargo test --locked   # includes the byte-diff gates (tests/byte_diff.rs, tests/
 cargo run -- models/dynamodb/2012-08-10/service-2.json --package /tmp/ddb --name dynamodb && diff -r /tmp/ddb generated/dynamodb
 cargo run -- models/sqs/2012-11-05/service-2.json       --package /tmp/sqs --name sqs      && diff -r /tmp/sqs generated/sqs
 cargo run -- models/kinesis/2013-12-02/service-2.json   --package /tmp/kin --name kinesis  && diff -r /tmp/kin generated/kinesis
-cargo run -- models/lambda/2015-03-31/service-2.json    --package /tmp/lam --name lambda   && diff -r /tmp/lam generated/lambda
+cargo run -- models/lambda/2015-03-31/service-2.json    --package /tmp/lam --name lambda_  && diff -r /tmp/lam generated/lambda_   # `lambda` is a Zap keyword → escaped to `lambda_`
 # independent-oracle byte-diff: pinned goldens are genuine SigV4
 python3 tools/verify_describe_table.py   # DynamoDB (#348)
 python3 tools/verify_goldens.py          # SQS + Kinesis JSON services (#350)
@@ -356,14 +358,19 @@ signed request from the *generated source* with a Rust SigV4 signer, while the
 `tools/verify_*.py` oracles recompute the same golden from scratch in Python — a
 regression shows up in both.
 
-A separate **non-blocking** job compiles each generated client under
-`ghcr.io/zaplang-io/zap:latest` via `scripts/compile_check.sh`, which materializes
-a throwaway zenv consumer project depending on the generated `generated/<svc>/`
-package + the pinned `vendor/aws_core` package, then `zap zenv create` + runs a
-smoke `main` (#339 step 2 retired the old `tools/bundle.py`-style concatenation).
-It is non-blocking because the published image lags the derive(Json) AWS hooks
-(#346); it turns green once those land upstream. The generated client has been
-verified to compile and run against a #346-enabled compiler.
+A separate **Compile gate** workflow (`.github/workflows/compile.yml`) compiles
+**every** generated client under `ghcr.io/zaplang-io/zap:latest` and **hard-fails**
+on any compile regression (#24). `scripts/compile_all.sh` materializes, per
+package, a throwaway zenv consumer depending on the generated `generated/<svc>/`
+package + the pinned `vendor/aws_core`, then `zap zenv create` + `zap ir` — the
+full lex → parse → sema → lowering pipeline, which elaborates every imported
+module including its `@derive(Json)` codecs (#339 step 2 retired the old
+`tools/bundle.py`-style concatenation). This supersedes the earlier best-effort
+3-service smoke now that the derive(Json) decode support (#346 / zaplang-io/zap#1696)
+has landed upstream; `scripts/compile_check.sh` remains for a single-service
+`zap run` smoke. The Compile gate needs the Docker toolchain image, so it is kept
+out of the toolchain-free **CI gate** aggregate — add it to branch protection's
+required checks alongside **CI gate**.
 
 A separate **`model-sync drift`** workflow (`.github/workflows/model-sync.yml`)
 re-runs `tools/sync-models.py --check` against the pinned botocore whenever the

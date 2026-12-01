@@ -272,13 +272,15 @@ fn supported_protocols_accepted_unknown_rejected() {
 #[test]
 fn checked_in_lambda_output_is_current() {
     let (src, _cov) = generate_lambda();
-    let checked = repo_root().join("generated/lambda/src/lambda.zap");
+    // `lambda` is a Zap keyword, so the package/module is escaped to `lambda_`
+    // (zaplang-io/aws-codegen#24): dir `generated/lambda_`, module `lambda_.zap`.
+    let checked = repo_root().join("generated/lambda_/src/lambda_.zap");
     let on_disk = std::fs::read_to_string(&checked)
         .unwrap_or_else(|e| panic!("reading {}: {e}", checked.display()));
     assert_eq!(
         src, on_disk,
-        "generated/lambda/src/lambda.zap is stale — re-run: \
-         cargo run -- models/lambda/2015-03-31/service-2.json --package generated/lambda --name lambda"
+        "generated/lambda_/src/lambda_.zap is stale — re-run: \
+         cargo run -- models/lambda/2015-03-31/service-2.json --package generated/lambda_ --name lambda_"
     );
 }
 
@@ -380,7 +382,7 @@ fn keyword_and_reserved_names_are_escaped() {
           "match":{"shape":"Mode"}
         }},
         "Str":{"type":"string"},
-        "Mode":{"type":"string","enum":["list","dict","OK"]}
+        "Mode":{"type":"string","enum":["list","dict","is","OK"]}
       }
     }"#;
     let src = aws_codegen::generate_from_json(m).unwrap().0;
@@ -391,8 +393,39 @@ fn keyword_and_reserved_names_are_escaped() {
     assert!(src.contains("enum Mode:"));
     assert!(src.contains("    list_"));
     assert!(src.contains("    dict_"));
+    // `is` is a Zap keyword (the SageMaker enum-variant collision,
+    // zaplang-io/aws-codegen#24) — it must escape, not emit a bare `is` variant.
+    assert!(src.contains("    is_"), "{src}");
+    assert!(
+        !src.contains("\n    is\n"),
+        "bare `is` variant leaked: {src}"
+    );
     assert!(src.contains("    OK"));
     assert!(src.contains("    Unknown(str value)"));
+}
+
+#[test]
+fn reserved_package_name_is_escaped_in_manifest_and_module() {
+    // zaplang-io/aws-codegen#24: `lambda` is a Zap keyword, so a consumer's
+    // `import lambda` fails to parse. The generator escapes the package/module
+    // identifier to `lambda_`, written both to zap.toml and the module filename
+    // (src/main.rs). The checked-in Lambda package must use the escaped name.
+    assert!(
+        repo_root()
+            .join("generated/lambda_/src/lambda_.zap")
+            .is_file(),
+        "the Lambda package should be generated at generated/lambda_/ with module lambda_.zap"
+    );
+    assert!(
+        !repo_root().join("generated/lambda").exists(),
+        "the un-escaped generated/lambda/ directory should not exist"
+    );
+    let toml = std::fs::read_to_string(repo_root().join("generated/lambda_/zap.toml"))
+        .expect("reading generated/lambda_/zap.toml");
+    assert!(
+        toml.contains("name = \"lambda_\""),
+        "zap.toml package name should be escaped to lambda_: {toml}"
+    );
 }
 
 // --- CloudFront (rest-xml), SimpleDB (query), EC2 (ec2) ----------------------
@@ -706,7 +739,10 @@ fn all_checked_in_packages_are_current() {
         let ver = entry["api_version"]
             .as_str()
             .expect("api_version is a string");
-        let pkg = svc.replace('-', "_");
+        // The package/dir name: `-` -> `_`, then keyword-escaped so a reserved
+        // name (`lambda`) is usable as a module identifier — mirrors
+        // tools/manifest_services.py and src/main.rs (zaplang-io/aws-codegen#24).
+        let pkg = aws_codegen::naming::escape_ident(&svc.replace('-', "_")).0;
 
         let model = read_model(&format!("models/{svc}/{ver}/service-2.json"));
         // paginators-1.json / waiters-2.json are optional sidecars; the CLI picks
