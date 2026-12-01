@@ -1,0 +1,56 @@
+# Whole-SDK compile gate (zaplang-io/aws-codegen#24).
+#
+# Compiles EVERY checked-in generated client package against the pinned in-repo
+# aws_core (vendor/aws_core), under the published Zap toolchain image
+# (ghcr.io/zaplang-io/zap:latest), and fails if any package does not compile.
+#
+# This is the real compile contract for the generated-is-product SDK (D-0001):
+# the host CI gate in ci.yml proves the generator is deterministic and the
+# byte-diff oracles hold *without* a Zap toolchain, but it cannot prove the
+# emitted Zap actually type-checks. Until #24 this ran only best-effort on a
+# 3-service smoke (ci.yml), because the published image lagged the derive(Json)
+# decode support (zaplang-io/zap#346 / #1696). Those have landed, so the gate is
+# now the whole SDK and HARD-FAILS on any compile regression.
+#
+# Kept in its own workflow (not folded into the `CI gate` aggregate) because it
+# needs the Docker toolchain image and is heavier than the toolchain-free host
+# gate; add it to branch protection's required checks alongside `CI gate`.
+name: Compile gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: compile-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  compile-all:
+    name: compile every generated client (zap ir)
+    runs-on: ubuntu-latest
+    # 435 packages, each a zenv create + `zap ir`; generous ceiling so a slow
+    # run fails loudly rather than being killed mid-sweep.
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      # The image is public; an explicit pull keeps the log honest about which
+      # digest the gate ran against.
+      - name: Pull Zap toolchain image
+        run: docker pull ghcr.io/zaplang-io/zap:latest
+
+      - name: Compile the whole generated SDK against vendored aws_core
+        # Checkout runs on the runner (needs node for the JS action); the compile
+        # itself runs inside the toolchain image with the repo mounted, matching
+        # scripts/compile_check.sh. The script hard-fails (exit 1) on any package
+        # that does not compile and prints a per-service summary.
+        run: |
+          docker run --rm -v "$PWD":/repo -w /repo \
+            ghcr.io/zaplang-io/zap:latest \
+            bash scripts/compile_all.sh
