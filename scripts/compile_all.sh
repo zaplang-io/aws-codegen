@@ -57,9 +57,14 @@ compile_one() {
   fi
   local work="$workroot/$pkg"
   mkdir -p "$work/src"
-  # A minimal consumer: a path dep on the service package + the pinned aws_core,
-  # and a main that imports the client. Importing fully elaborates the service
-  # module (sema + @derive expansion) — enough to prove it compiles.
+  # A minimal consumer: a path dep on the service package and a main that imports
+  # the client. Importing fully elaborates the service module (sema + @derive
+  # expansion) — enough to prove it compiles. aws_core is NOT declared here: the
+  # service package already path-depends on it (../../vendor/aws_core), so zenv
+  # resolves it transitively with a single source. Declaring it again with a
+  # different spec (e.g. an absolute path) makes zenv see two sources for the
+  # module `aws_core` and fail ZAP6104 — this is exactly how a real downstream
+  # consumer of a generated client depends on it.
   printf 'import %s\n\ndef main():\n    pass\n' "$pkg" > "$work/src/main.zap"
   cat > "$work/zap.toml" <<TOML
 [package]
@@ -67,7 +72,6 @@ name = "compile_$pkg"
 version = "0.0.0"
 
 [dependencies]
-aws_core = { path = "$core" }
 $pkg = { path = "$pkgdir" }
 TOML
   if ( cd "$work" \
