@@ -99,15 +99,33 @@ printf '%s\n' "${pkgdirs[@]}" \
 pass=$(grep -c $'\tPASS$' "$results" || true)
 fail=$(grep -c $'\tFAIL$' "$results" || true)
 
+# Best-effort one-line error for a package: its first `error[ZAPxxxx]` / `error:`
+# line, else (harness failures print neither) the last non-empty log line.
+pkg_error() {
+  local log="$workroot/$1.log"
+  [ -f "$log" ] || { echo "<no log>"; return; }
+  local e
+  e="$(grep -m1 -E 'error\[ZAP[0-9]+\]|error:' "$log" 2>/dev/null)"
+  [ -n "$e" ] || e="$(grep -vE '^\s*$' "$log" | tail -1)"
+  echo "${e:-<empty log>}"
+}
+
 echo
 echo "================ whole-SDK compile summary ================"
 echo "  packages: $total    PASS: $pass    FAIL: $fail"
 if [ "$fail" -gt 0 ]; then
-  echo "  failing packages (first compiler error each):"
+  # Full log of the first failure, so a systematic harness/toolchain problem
+  # (not a per-client compile error) is visible in CI without flooding the log.
+  first_fail="$(awk -F'\t' '$2=="FAIL"{print $1; exit}' "$results")"
+  if [ -n "$first_fail" ] && [ -f "$workroot/$first_fail.log" ]; then
+    echo "  --- full log of first failing package ($first_fail) ---"
+    sed 's/^/    | /' "$workroot/$first_fail.log"
+    echo "  --- end log ---"
+  fi
+  echo "  failing packages (first error each):"
   while IFS=$'\t' read -r pkg verdict; do
     [ "$verdict" = FAIL ] || continue
-    err="$(grep -m1 -E 'error\[ZAP[0-9]+\]|error:' "$workroot/$pkg.log" 2>/dev/null | head -1)"
-    printf '    %-40s %s\n' "$pkg" "${err:-<see log>}"
+    printf '    %-40s %s\n' "$pkg" "$(pkg_error "$pkg")"
   done < "$results"
 fi
 echo "==========================================================="
