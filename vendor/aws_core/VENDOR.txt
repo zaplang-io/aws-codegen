@@ -1,0 +1,14 @@
+# Vendored aws_core provenance (reproducible re-sync).
+#
+# This directory is a verbatim copy of aws-core/src from zaplang-io/aws.
+# aws-codegen does not host aws-core; it keeps this pinned copy so CI stays
+# hermetic and the generated per-service clients can resolve their
+# `import aws_core.<module>` path dependency (../../vendor/aws_core).
+#
+# Source repo:   https://github.com/zaplang-io/aws
+# Source path:   aws-core/
+# Pinned commit: 1b80c1d4b19ce3b3e52aa27f6e2dd00212333c3f
+# Vendored at:   2026-12-01T04:34:10Z
+#
+# To re-sync: clone zaplang-io/aws at a chosen commit and copy aws-core/src/*.zap
+# and aws-core/zap.toml here, then update the pinned commit above.
