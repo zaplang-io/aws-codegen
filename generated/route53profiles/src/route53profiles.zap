@@ -437,6 +437,33 @@ struct UpdateProfileResourceAssociationDocument:
     Optional[str] Name
     Optional[str] ResourceProperties
 
+# JSON body helpers (compact, declaration-order objects): the collection
+# serialization @derive(Json) does not emit yet (zaplang-io/zap#424). `_json_str`
+# escapes+quotes via the prelude JSON writer; `_json_obj`/`_json_arr` comma-join
+# pre-serialized members.
+def route53profiles_json_str(str s) -> str:
+    return json.dumps(JsonValue.Str(s))
+
+def route53profiles_json_obj(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "{" + body + "}"
+
+def route53profiles_json_arr(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "[" + body + "]"
+
 # A bound Route53Profiles client: credentials + region, threaded into every operation.
 struct Route53ProfilesClient:
     core.Credentials creds

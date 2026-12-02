@@ -79,14 +79,21 @@ fn run(args: &[String]) -> Result<(), String> {
             let name = package_name
                 .as_deref()
                 .ok_or("--package requires --name <package>")?;
+            // The package name is a Zap module identifier (a consumer writes
+            // `import <name>`), so a name that collides with a Zap keyword — the
+            // Lambda client's `lambda` is the live case — must be escaped, or the
+            // consumer's import fails ZAP2001 (zaplang-io/aws-codegen#24). Escape
+            // is idempotent on an already-safe name, so the manifest pipeline
+            // (tools/manifest_services.py) and a direct `--name` call agree.
+            let pkg = aws_codegen::naming::escape_ident(name).0;
             let dir = std::path::Path::new(dir);
             let src_dir = dir.join("src");
             std::fs::create_dir_all(&src_dir)
                 .map_err(|e| format!("creating {}: {e}", src_dir.display()))?;
             let manifest_path = dir.join("zap.toml");
-            std::fs::write(&manifest_path, aws_codegen::package_manifest(name))
+            std::fs::write(&manifest_path, aws_codegen::package_manifest(&pkg))
                 .map_err(|e| format!("writing {}: {e}", manifest_path.display()))?;
-            let client_path = src_dir.join(format!("{name}.zap"));
+            let client_path = src_dir.join(format!("{pkg}.zap"));
             std::fs::write(&client_path, &src)
                 .map_err(|e| format!("writing {}: {e}", client_path.display()))?;
         }

@@ -374,6 +374,33 @@ struct UpdateSubscriptionDocument:
     Optional[str] usageLevel
     Optional[str] clientToken
 
+# JSON body helpers (compact, declaration-order objects): the collection
+# serialization @derive(Json) does not emit yet (zaplang-io/zap#424). `_json_str`
+# escapes+quotes via the prelude JSON writer; `_json_obj`/`_json_arr` comma-join
+# pre-serialized members.
+def pricingplanmanager_json_str(str s) -> str:
+    return json.dumps(JsonValue.Str(s))
+
+def pricingplanmanager_json_obj(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "{" + body + "}"
+
+def pricingplanmanager_json_arr(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "[" + body + "]"
+
 # A bound Pricing_Plan_Manager client: credentials + region, threaded into every operation.
 struct Pricing_Plan_ManagerClient:
     core.Credentials creds

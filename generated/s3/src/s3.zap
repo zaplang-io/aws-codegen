@@ -4982,7 +4982,7 @@ struct S3Client:
                     auto n3 = restxml.rest_xml_struct(n1, "Grant")
                     if t2.Grantee.is_some():
                         auto n4 = restxml.rest_xml_struct(n3, "Grantee")
-                        rest_xml_attribute(n4, "xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance")
+                        restxml.rest_xml_attribute(n4, "xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance")
                         if t2.Grantee.unwrap().DisplayName.is_some():
                             auto t5 = t2.Grantee.unwrap().DisplayName.unwrap()
                             restxml.rest_xml_scalar(n4, "DisplayName", t5)
@@ -5452,7 +5452,7 @@ struct S3Client:
                     auto n5 = restxml.rest_xml_struct(n3, "Grant")
                     if t4.Grantee.is_some():
                         auto n6 = restxml.rest_xml_struct(n5, "Grantee")
-                        rest_xml_attribute(n6, "xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance")
+                        restxml.rest_xml_attribute(n6, "xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance")
                         if t4.Grantee.unwrap().DisplayName.is_some():
                             auto t7 = t4.Grantee.unwrap().DisplayName.unwrap()
                             restxml.rest_xml_scalar(n6, "DisplayName", t7)
@@ -6131,7 +6131,7 @@ struct S3Client:
                     auto n3 = restxml.rest_xml_struct(n1, "Grant")
                     if t2.Grantee.is_some():
                         auto n4 = restxml.rest_xml_struct(n3, "Grantee")
-                        rest_xml_attribute(n4, "xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance")
+                        restxml.rest_xml_attribute(n4, "xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance")
                         if t2.Grantee.unwrap().DisplayName.is_some():
                             auto t5 = t2.Grantee.unwrap().DisplayName.unwrap()
                             restxml.rest_xml_scalar(n4, "DisplayName", t5)
@@ -6568,7 +6568,7 @@ struct S3Client:
                             auto n39 = restxml.rest_xml_struct(n37, "Grant")
                             if t38.Grantee.is_some():
                                 auto n40 = restxml.rest_xml_struct(n39, "Grantee")
-                                rest_xml_attribute(n40, "xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance")
+                                restxml.rest_xml_attribute(n40, "xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance")
                                 if t38.Grantee.unwrap().DisplayName.is_some():
                                     auto t41 = t38.Grantee.unwrap().DisplayName.unwrap()
                                     restxml.rest_xml_scalar(n40, "DisplayName", t41)

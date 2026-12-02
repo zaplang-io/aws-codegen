@@ -1065,9 +1065,11 @@ impl<'a> Generator<'a> {
             }
             out.push('\n');
         }
-        if !serializers.is_empty() {
+        if ser.needs_helpers() {
             out.push_str(&self.json_helpers(needs_iso_helper));
             out.push('\n');
+        }
+        if !serializers.is_empty() {
             out.push_str(
                 "# Explicit JSON serializers for input shapes with collection/nested members\n# (the @derive(Json) collection follow-up, zaplang-io/zap#424).\n\n",
             );
@@ -1239,9 +1241,11 @@ impl<'a> Generator<'a> {
             out.push_str(&doc_structs);
         }
 
-        if !serializers.is_empty() {
+        if ser.needs_helpers() {
             out.push_str(&self.json_helpers(needs_iso_helper));
             out.push('\n');
+        }
+        if !serializers.is_empty() {
             out.push_str(
                 "# Explicit JSON serializers for document bodies with collection/nested\n# members (the @derive(Json) collection follow-up, zaplang-io/zap#424).\n\n",
             );
@@ -3152,7 +3156,7 @@ fn emit_nested_ns(
             Some(p) => format!("xmlns:{p}"),
         };
         out.push_str(&format!(
-            "{indent}rest_xml_attribute({node_var}, \"{attr}\", \"{}\")\n",
+            "{indent}restxml.rest_xml_attribute({node_var}, \"{attr}\", \"{}\")\n",
             ns.uri
         ));
     }

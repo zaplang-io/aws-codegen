@@ -27,10 +27,14 @@ with path dependencies on a generated `generated/<svc>/` package and this
 | `aws_core/src/query.zap`  | the query + ec2 codec: a form body + XML response                 |
 | `aws_core/src/cbor.zap`   | the smithy-rpc-v2-cbor codec: canonical CBOR body + rpc-v2 framing |
 | `aws_core/src/errors.zap` | typed-error base: `AwsServiceError` carrier, `error_code` normalization, raise/check bridge (#361; imported by every client) |
-| `aws_core/src/{credentials,retry,s3,dynamodb,aws_core}.zap` | the rest of the pinned package (not all imported by every client) |
+| `aws_core/src/waiters.zap` | the waiter runtime (acceptor polling); imported by 56 clients (`import aws_core.waiters`) |
+| `aws_core/src/{paginators,credentials,retry,s3,dynamodb,cloudfront,glacier,ec2,iam,sns,sqs,transfer,batch_writer,conditions,dynamic,marshal,middleware,presign,aws_core}.zap` | the rest of the pinned package (29 modules in all; not all imported by every client) |
+| `aws_core/VENDOR.txt`     | provenance: the exact `zaplang-io/aws` commit this copy was vendored from (reproducible re-sync) |
 | `smoke_main.zap` / `smoke_sqs_main.zap` / `smoke_kinesis_main.zap` | consumer smoke entries (import the service package + aws_core) |
 
 The generated client ships the per-service `generated/<svc>/` packages; this
 pinned copy is **not** a dependency of the Rust generator and is **not** how the
 SDK ships. Refresh it from `zaplang-io/aws` (`aws-core/`) when that runtime
-changes.
+changes: copy `aws-core/src/*.zap` + `aws-core/zap.toml` here and update the
+pinned commit in `aws_core/VENDOR.txt`. The whole generated SDK is then
+re-compiled against it by the **Compile gate** (`scripts/compile_all.sh`).

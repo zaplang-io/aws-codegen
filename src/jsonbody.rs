@@ -176,6 +176,10 @@ pub struct JsonSer<'a> {
     needs_base64: Cell<bool>,
     needs_datetime: Cell<bool>,
     needs_iso: Cell<bool>,
+    /// Set whenever emitted code references one of the per-file JSON helpers
+    /// (`_json_str` / `_json_obj` / `_json_arr` / `_json_ts_iso`). The helper
+    /// *definitions* must be emitted iff this is true — see the gate in emit.rs.
+    needs_helpers: Cell<bool>,
 }
 
 impl<'a> JsonSer<'a> {
@@ -194,6 +198,7 @@ impl<'a> JsonSer<'a> {
             needs_base64: Cell::new(false),
             needs_datetime: Cell::new(false),
             needs_iso: Cell::new(false),
+            needs_helpers: Cell::new(false),
         }
     }
 
@@ -205,6 +210,14 @@ impl<'a> JsonSer<'a> {
     }
     pub fn needs_iso(&self) -> bool {
         self.needs_iso.get()
+    }
+    /// Whether any emitted expression referenced a per-file JSON helper, so their
+    /// `def`s must be emitted. True when an explicit serializer was emitted *or*
+    /// an operation built its document body inline (the `account`-style rest-json
+    /// case: a top-level body with only scalar/list members, no nested
+    /// serializer — zaplang-io/aws-codegen#24).
+    pub fn needs_helpers(&self) -> bool {
+        self.needs_helpers.get()
     }
 
     /// Whether `shape_name` is serialized by an explicit emitted function (it is
@@ -314,7 +327,7 @@ impl<'a> JsonSer<'a> {
                 &mut out, IND, "parts", "v", &field, wire, optional, &enc, &mut ctr,
             );
         }
-        out.push_str(&format!("{IND}return {}_json_obj(parts)\n", self.prefix));
+        out.push_str(&format!("{IND}return {}(parts)\n", self.obj_helper()));
         out
     }
 
@@ -355,7 +368,9 @@ impl<'a> JsonSer<'a> {
     }
 
     /// The per-file `_json_obj` helper name (for building an inline object).
+    /// Referencing it means the helper `def`s must be emitted.
     pub fn obj_helper(&self) -> String {
+        self.needs_helpers.set(true);
         format!("{}_json_obj", self.prefix)
     }
 
@@ -372,12 +387,16 @@ impl<'a> JsonSer<'a> {
     ) -> String {
         let p = self.prefix;
         match enc {
-            JsonEnc::Str => format!("{p}_json_str({access})"),
+            JsonEnc::Str => {
+                self.needs_helpers.set(true);
+                format!("{p}_json_str({access})")
+            }
             JsonEnc::EnumVal => format!("{access}.to_json()"),
             JsonEnc::Num => format!("str({access})"),
             JsonEnc::Bool => format!("json.dumps(JsonValue.Bool({access}))"),
             JsonEnc::Blob => {
                 self.needs_base64.set(true);
+                self.needs_helpers.set(true);
                 format!("{p}_json_str(base64.encode({access}))")
             }
             JsonEnc::TsEpoch => {
@@ -387,6 +406,7 @@ impl<'a> JsonSer<'a> {
             JsonEnc::TsIso => {
                 self.needs_datetime.set(true);
                 self.needs_iso.set(true);
+                self.needs_helpers.set(true);
                 format!("{p}_json_ts_iso({access})")
             }
             JsonEnc::Struct { name, derivable } => {
@@ -406,6 +426,7 @@ impl<'a> JsonSer<'a> {
                 let inner = format!("{indent}{IND}");
                 let elem_expr = self.emit_value(elem, &xv, out, &inner, ctr);
                 out.push_str(&format!("{inner}{ev}.append({elem_expr})\n"));
+                self.needs_helpers.set(true);
                 format!("{p}_json_arr({ev})")
             }
             JsonEnc::Map(val) => {
@@ -421,6 +442,7 @@ impl<'a> JsonSer<'a> {
                 out.push_str(&format!(
                     "{inner}{mv}.append({p}_json_str({kv}) + \":\" + {val_expr})\n"
                 ));
+                self.needs_helpers.set(true);
                 format!("{p}_json_obj({mv})")
             }
         }

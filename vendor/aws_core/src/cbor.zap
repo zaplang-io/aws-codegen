@@ -618,7 +618,7 @@ def decode_at(bytes b, int64 pos) -> Decoded:
         match a.value:
             case CborValue.Int(n):
                 return Decoded(
-                    value=CborValue.Text(str(b[a.next:a.next + n])),
+                    value=CborValue.Text(str(b[a.next:a.next + n], "utf-8")),
                     next=a.next + n,
                 )
             case _:

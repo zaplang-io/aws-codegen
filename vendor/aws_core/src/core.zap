@@ -553,3 +553,371 @@ def with_query_param(Request req, str param, str value) -> Request:
         headers=req.headers,
         body=req.body,
     )
+
+# ---------------------------------------------------------------------------
+# Streaming bodies + aws-chunked SigV4 (#358)
+# ---------------------------------------------------------------------------
+#
+# S3 large objects and multipart uploads stream the payload instead of buffering
+# it whole: the request body is split into chunks, each framed with its length
+# and a per-chunk SigV4 signature, and the content hash sent as the literal
+# sentinel STREAMING-AWS4-HMAC-SHA256-PAYLOAD. The chunk signatures form a
+# rolling chain — the seed is the request's own SigV4 signature, and each chunk
+# signs over the previous chunk's signature — so the stream cannot be reordered
+# or truncated without detection. This is the aws-chunked content-encoding.
+#
+# These additions are purely additive: the non-streaming `sign_request` path and
+# its pinned byte-diff fixtures are untouched. A streaming caller builds a normal
+# `Request` plus a `StreamingBody` and calls `sign_streaming_request`; the
+# receive side decodes a Transfer-Encoding: chunked response with
+# `decode_chunked`. The rolling-signature algorithm is re-derived independently by
+# the Python oracle (tools/verify_vectors.py) against AWS's published example.
+
+# The x-amz-content-sha256 sentinel that selects aws-chunked streaming: the body
+# is not hashed up front, each chunk carries its own signature instead.
+def streaming_content_sha() -> str:
+    return "STREAMING-AWS4-HMAC-SHA256-PAYLOAD"
+
+# A streaming (aws-chunked) request body: the ordered payload chunks that will be
+# framed and signed on the wire. The trailing zero-length terminating chunk is
+# appended by the encoder, so `chunks` holds only the real data pieces.
+struct StreamingBody:
+    list[str] chunks
+
+# Build a StreamingBody from its ordered data chunks.
+def streaming_body(list[str] chunks) -> StreamingBody:
+    return StreamingBody(chunks=chunks)
+
+# The decimal total payload length across all chunks — the value for the
+# x-amz-decoded-content-length header (the length of the body AFTER aws-chunked
+# framing is stripped). Signed as part of the request.
+def decoded_content_length(list[str] chunks) -> str:
+    auto total = 0
+    for c in chunks:
+        total = total + len(c)
+    return str(total)
+
+# Lowercase hexadecimal of a non-negative integer, used for the per-chunk length
+# prefix on the wire (aws-chunked frames each chunk as "<hex-len>;...").
+def hex_lower(int64 n) -> str:
+    if n <= 0:
+        return "0"
+    auto digits = "0123456789abcdef"
+    auto s = ""
+    auto x = n
+    while x > 0:
+        auto d = x % 16
+        s = digits[d:d + 1] + s
+        x = x // 16
+    return s
+
+# The SigV4 chunk string-to-sign for one chunk (STREAMING-AWS4-HMAC-SHA256-
+# PAYLOAD):
+#   "AWS4-HMAC-SHA256-PAYLOAD" \n amz_date \n scope \n prev_sig \n
+#   hex(sha256("")) \n hex(sha256(chunk_data))
+# `prev_sig` is the previous signature in the chain (the request's seed signature
+# for the first chunk). The fifth line is always the hash of the empty string.
+def chunk_string_to_sign(
+    str amz_date,
+    str cred_scope,
+    str prev_sig,
+    str chunk_data,
+) -> str:
+    return "AWS4-HMAC-SHA256-PAYLOAD" + "\n" + amz_date + "\n" + cred_scope + "\n" + prev_sig + "\n" + crypto.sha256("") + "\n" + crypto.sha256(chunk_data)
+
+# One chunk's signature = HMAC-SHA256(signing_key, chunk_string_to_sign), hex.
+# `key` is the SigV4 signing key (from `signing_key`); `prev_sig` chains the roll.
+def chunk_signature(
+    bytes key,
+    str amz_date,
+    str cred_scope,
+    str prev_sig,
+    str chunk_data,
+) -> str:
+    auto sts = chunk_string_to_sign(amz_date, cred_scope, prev_sig, chunk_data)
+    return crypto.hmac_sha256(key, sts)
+
+# One aws-chunked wire frame for a chunk: "<hex-len>;chunk-signature=<sig>\r\n"
+# then the chunk data then "\r\n". The terminating chunk is `encode_chunk("",
+# <its signature>)`, which yields "0;chunk-signature=<sig>\r\n\r\n".
+def encode_chunk(str data, str signature) -> str:
+    return hex_lower(len(data)) + ";chunk-signature=" + signature + "\r\n" + data + "\r\n"
+
+# The full aws-chunked body plus the final (terminating-chunk) signature. Each
+# data chunk is signed in turn, chaining `prev` from `seed_sig`; then a
+# zero-length chunk is signed and appended to close the stream. `key`/`cred_scope`
+# come from the same SigV4 derivation as the seed signature.
+struct ChunkedBody:
+    str body
+    str final_sig
+
+def aws_chunked_body(
+    bytes key,
+    str amz_date,
+    str cred_scope,
+    str seed_sig,
+    list[str] chunks,
+) -> ChunkedBody:
+    auto prev = seed_sig
+    auto out = ""
+    for data in chunks:
+        auto sig = chunk_signature(key, amz_date, cred_scope, prev, data)
+        out = out + encode_chunk(data, sig)
+        prev = sig
+    auto fsig = chunk_signature(key, amz_date, cred_scope, prev, "")
+    out = out + encode_chunk("", fsig)
+    return ChunkedBody(body=out, final_sig=fsig)
+
+# The request's SigV4 signature alone (the seed of the chunk chain), computed the
+# same way as `sign_request` but returning just the hex signature. The payload
+# hash is the caller's x-amz-content-sha256 (for streaming, the sentinel) or
+# SHA-256 of the body. Factored out so streaming callers and the test vectors can
+# obtain the seed without assembling a full HTTP request.
+def request_signature(
+    Credentials creds,
+    Request req,
+    str amz_date,
+    str date_stamp,
+) -> str:
+    auto to_sign = req.headers.copy()
+    if creds.has_session:
+        to_sign["x-amz-security-token"] = creds.session_token
+    auto payload_sha = crypto.sha256(req.body)
+    Optional[str] psha = to_sign.get("x-amz-content-sha256")
+    payload_sha = psha.unwrap_or(payload_sha)
+    auto canon_uri_str = canonical_uri(req.path, req.service)
+    auto canon_q = url.canonical_query(req.query)
+    auto canon = canonical_headers(to_sign)
+    auto shead = signed_headers(to_sign)
+    auto creq = canonical_request(
+        req.method,
+        canon_uri_str,
+        canon_q,
+        canon,
+        shead,
+        payload_sha,
+    )
+    auto cred_scope = credential_scope(date_stamp, req.region, req.service)
+    auto sts = string_to_sign(amz_date, cred_scope, creq)
+    auto key = signing_key(creds.secret_key, date_stamp, req.region, req.service)
+    return sign(key, sts)
+
+# Sign `req` as an aws-chunked streaming upload and return ready-to-send HTTP/1.1
+# request text whose body is the signed chunk stream. The streaming markers are
+# injected into the signed header set: content-encoding: aws-chunked,
+# x-amz-content-sha256: STREAMING-AWS4-HMAC-SHA256-PAYLOAD, and
+# x-amz-decoded-content-length (the raw payload length). The seed signature signs
+# that header set; each chunk then signs over the previous signature. The on-wire
+# content-length is the encoded (framed) length and is not itself signed, matching
+# `sign_request`. `req.body` is ignored — the payload comes from `sbody`.
+def sign_streaming_request(
+    Credentials creds,
+    Request req,
+    StreamingBody sbody,
+    str amz_date,
+    str date_stamp,
+) -> str:
+    auto to_sign = req.headers.copy()
+    if creds.has_session:
+        to_sign["x-amz-security-token"] = creds.session_token
+    to_sign["content-encoding"] = "aws-chunked"
+    to_sign["x-amz-content-sha256"] = streaming_content_sha()
+    to_sign["x-amz-decoded-content-length"] = decoded_content_length(sbody.chunks)
+
+    auto canon_uri_str = canonical_uri(req.path, req.service)
+    auto canon_q = url.canonical_query(req.query)
+    auto canon = canonical_headers(to_sign)
+    auto shead = signed_headers(to_sign)
+    auto creq = canonical_request(
+        req.method,
+        canon_uri_str,
+        canon_q,
+        canon,
+        shead,
+        streaming_content_sha(),
+    )
+    auto cred_scope = credential_scope(date_stamp, req.region, req.service)
+    auto sts = string_to_sign(amz_date, cred_scope, creq)
+    auto key = signing_key(creds.secret_key, date_stamp, req.region, req.service)
+    auto seed_sig = sign(key, sts)
+    auto auth = authorization_header(creds.access_key, cred_scope, shead, seed_sig)
+
+    auto chunked = aws_chunked_body(key, amz_date, cred_scope, seed_sig, sbody.chunks)
+    auto headers_block = wire_headers(to_sign) + "content-length: " + str(len(chunked.body)) + "\r\n" + "authorization: " + auth + "\r\n"
+    auto target = wire_path(req.path)
+    if len(canon_q) > 0:
+        target = target + "?" + canon_q
+    return http_request_text(req.method, target, headers_block, chunked.body)
+
+# ---------------------------------------------------------------------------
+# Streaming response bodies (Transfer-Encoding: chunked)
+# ---------------------------------------------------------------------------
+
+# A response whose body is exposed as its ordered data chunks rather than one
+# buffered string — the receive side of streaming (large S3 GetObject responses
+# arrive chunked). The full body is the concatenation of `chunks`.
+struct StreamingResponse:
+    int64 status
+    dict[str, str] headers
+    list[str] chunks
+
+# The value of a hexadecimal string (lowercase or uppercase), stopping at the
+# first non-hex character — enough to read an HTTP chunk-size line, whose size
+# may be followed by a ";ext" chunk extension.
+def parse_hex(str s) -> int64:
+    auto digits = "0123456789abcdef"
+    auto v = 0
+    for i in range(0, len(s)):
+        auto d = digits.find(s[i:i + 1].lower())
+        if d < 0:
+            return v
+        v = v * 16 + d
+    return v
+
+# Decode an HTTP/1.1 Transfer-Encoding: chunked body into its ordered data
+# chunks. Each wire chunk is "<hex-len>[;ext]\r\n<data>\r\n"; a zero-length chunk
+# terminates the body. Returns the decoded chunk payloads (their concatenation is
+# the full entity body). Best-effort: a malformed frame stops decoding. This is
+# the inverse of the aws-chunked framing on the send side and fills the
+# chunked-decode gap `parse_response` left open.
+def decode_chunked(str raw_body) -> list[str]:
+    list[str] out = []
+    auto rest = raw_body
+    auto going = True
+    while going:
+        auto nl = rest.find("\r\n")
+        if nl < 0:
+            going = False
+        else:
+            auto size_line = rest[0:nl]
+            auto semi = size_line.find(";")
+            auto hexlen = size_line
+            if semi >= 0:
+                hexlen = size_line[0:semi]
+            auto clen = parse_hex(hexlen.strip())
+            if clen <= 0:
+                going = False
+            else:
+                auto data_start = nl + 2
+                out.append(rest[data_start:data_start + clen])
+                rest = rest[data_start + clen + 2:len(rest)]
+    return out
+
+# ---------------------------------------------------------------------------
+# Presigned URLs — query-parameter SigV4 (#359)
+# ---------------------------------------------------------------------------
+#
+# A presigned URL carries the SigV4 signature in the query string instead of the
+# Authorization header, so the URL alone grants time-boxed access (an S3 GET/PUT
+# link a browser or curl can use directly until X-Amz-Expires elapses). Same
+# canonicalization machinery as header signing (canonical URI / query / headers,
+# signing key, string-to-sign), with four differences:
+#   * the auth-carrying params — X-Amz-Algorithm, X-Amz-Credential, X-Amz-Date,
+#     X-Amz-Expires, X-Amz-SignedHeaders (+ X-Amz-Security-Token for temporary
+#     credentials) — are merged into the canonical query string rather than an
+#     Authorization header;
+#   * the signed-header set is usually just `host` (whatever is in req.headers);
+#   * the payload hash is the literal UNSIGNED-PAYLOAD for S3 (the body is not
+#     known when the link is minted) — overridable via `payload_sha`;
+#   * the computed X-Amz-Signature is appended to the query string as the final
+#     parameter and is NOT itself part of the canonical request.
+#
+# Purely additive: the header-signing `sign_request` path, the streaming path,
+# and their pinned byte-diff fixtures are untouched. Proven host-side against
+# AWS's published presigned-URL known-answer vector (S3 docs, "Authenticating
+# Requests: Using Query Parameters") in tests/presign_url.main.zap, re-derived
+# independently by tools/verify_vectors.py.
+
+# The X-Amz-Algorithm value shared by header signing and presigning.
+def presign_algorithm() -> str:
+    return "AWS4-HMAC-SHA256"
+
+# A minted presigned URL: the full https URL (all query params, including the
+# trailing X-Amz-Signature), the canonical query string with the signature
+# appended, and the hex X-Amz-Signature on its own.
+struct PresignedUrl:
+    str url
+    str query
+    str signature
+
+# The SigV4 presigning query parameters: the auth-carrying params that become
+# part of the canonical query string. `extra` is merged first (e.g. an S3
+# `response-content-disposition` the caller wants on the link); `signed_hdrs` is
+# the ";"-joined signed-header name list (typically "host"). X-Amz-Security-Token
+# is added only for temporary (session) credentials.
+def presign_params(
+    Credentials creds,
+    str cred_scope,
+    str amz_date,
+    int64 expires,
+    str signed_hdrs,
+    dict[str, str] extra,
+) -> dict[str, str]:
+    auto p = extra.copy()
+    p["X-Amz-Algorithm"] = presign_algorithm()
+    p["X-Amz-Credential"] = creds.access_key + "/" + cred_scope
+    p["X-Amz-Date"] = amz_date
+    p["X-Amz-Expires"] = str(expires)
+    p["X-Amz-SignedHeaders"] = signed_hdrs
+    if creds.has_session:
+        p["X-Amz-Security-Token"] = creds.session_token
+    return p
+
+# Mint a presigned URL for `req`, valid for `expires` seconds from `amz_date`.
+# `req.headers` is the set of headers to sign (usually just {"host": ...});
+# `req.query` holds any extra query params to carry on the link. The payload hash
+# defaults to UNSIGNED-PAYLOAD (the S3 presign convention); pass `payload_sha` to
+# override it (e.g. the hash of a fixed body for a non-S3 query-presigned GET).
+def presign_url(
+    Credentials creds,
+    Request req,
+    int64 expires,
+    str amz_date,
+    str date_stamp,
+    str payload_sha = "UNSIGNED-PAYLOAD",
+) -> PresignedUrl:
+    auto cred_scope = credential_scope(date_stamp, req.region, req.service)
+    auto shead = signed_headers(req.headers)
+    auto params = presign_params(creds, cred_scope, amz_date, expires, shead, req.query)
+    auto canon_q = url.canonical_query(params)
+    auto canon_uri_str = canonical_uri(req.path, req.service)
+    auto canon = canonical_headers(req.headers)
+    auto creq = canonical_request(
+        req.method,
+        canon_uri_str,
+        canon_q,
+        canon,
+        shead,
+        payload_sha,
+    )
+    auto sts = string_to_sign(amz_date, cred_scope, creq)
+    auto key = signing_key(creds.secret_key, date_stamp, req.region, req.service)
+    auto signature = sign(key, sts)
+    auto full_q = canon_q + "&X-Amz-Signature=" + signature
+    auto url_str = "https://" + req.host + wire_path(req.path) + "?" + full_q
+    return PresignedUrl(url=url_str, query=full_q, signature=signature)
+
+# The X-Amz-Signature alone for a presigned `req` (mirrors `request_signature`
+# for the header path) — the hex signature without assembling the URL. Handy for
+# test vectors that assert the signature against a known-answer value.
+def presign_signature(
+    Credentials creds,
+    Request req,
+    int64 expires,
+    str amz_date,
+    str date_stamp,
+    str payload_sha = "UNSIGNED-PAYLOAD",
+) -> str:
+    auto signed = presign_url(creds, req, expires, amz_date, date_stamp, payload_sha)
+    return signed.signature
+
+# Mint a presigned URL using the current UTC time (the usual live path).
+# Equivalent to `presign_url` with `signing_time_now()`.
+def presign_url_now(
+    Credentials creds,
+    Request req,
+    int64 expires,
+    str payload_sha = "UNSIGNED-PAYLOAD",
+) -> PresignedUrl:
+    auto t = signing_time_now()
+    return presign_url(creds, req, expires, t.amz_date, t.date_stamp, payload_sha)

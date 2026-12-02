@@ -272,6 +272,33 @@ def sustainability_error_name(SustainabilityErrorKind k) -> str:
 #   GetEstimatedCarbonEmissions (operation not generated)
 #   GetEstimatedWaterAllocation (operation not generated)
 
+# JSON body helpers (compact, declaration-order objects): the collection
+# serialization @derive(Json) does not emit yet (zaplang-io/zap#424). `_json_str`
+# escapes+quotes via the prelude JSON writer; `_json_obj`/`_json_arr` comma-join
+# pre-serialized members.
+def sustainability_json_str(str s) -> str:
+    return json.dumps(JsonValue.Str(s))
+
+def sustainability_json_obj(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "{" + body + "}"
+
+def sustainability_json_arr(list[str] parts) -> str:
+    auto body = ""
+    auto i = 0
+    for part in parts:
+        if i > 0:
+            body = body + ","
+        body = body + part
+        i = i + 1
+    return "[" + body + "]"
+
 # A bound Sustainability client: credentials + region, threaded into every operation.
 struct SustainabilityClient:
     core.Credentials creds
