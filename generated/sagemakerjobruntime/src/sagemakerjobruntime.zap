@@ -253,25 +253,25 @@ struct SagemakerJobRuntimeClient:
 
     # Sample  POST /sample
     # errors: AccessDeniedException, InternalServiceError, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
-    def sample(self, SampleRequest input) -> str:
+    def sample(self, SampleRequest input) -> bytes:
         auto host = endpoints.regional_host(job_runtime_sagemaker_service(), self.region)
         dict[str, str] headers = {}
         headers["X-Amzn-SageMaker-Job-Arn"] = input.JobArn
         headers["X-Amzn-SageMaker-Trajectory-Id"] = input.TrajectoryId
         auto b = binding.HttpBinding(method="POST", path_template="/sample", labels={}, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.Body), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, job_runtime_sagemaker_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.Body, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, job_runtime_sagemaker_service(), self.region, host)
 
     # SampleWithResponseStream  POST /sample-with-response-stream
     # errors: AccessDeniedException, InternalServiceError, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
-    def sample_with_response_stream(self, SampleWithResponseStreamRequest input) -> str:
+    def sample_with_response_stream(self, SampleWithResponseStreamRequest input) -> bytes:
         auto host = endpoints.regional_host(job_runtime_sagemaker_service(), self.region)
         dict[str, str] headers = {}
         headers["X-Amzn-SageMaker-Job-Arn"] = input.JobArn
         headers["X-Amzn-SageMaker-Trajectory-Id"] = input.TrajectoryId
         auto b = binding.HttpBinding(method="POST", path_template="/sample-with-response-stream", labels={}, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.Body), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, job_runtime_sagemaker_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.Body, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, job_runtime_sagemaker_service(), self.region, host)
 
     # UpdateReward  POST /update-reward
     # errors: AccessDeniedException, ConflictException, InternalServiceError, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException

@@ -1306,7 +1306,7 @@ struct GlacierClient:
 
     # UploadArchive  POST /{accountId}/vaults/{vaultName}/archives
     # errors: InvalidParameterValueException, MissingParameterValueException, NoLongerSupportedException, RequestTimeoutException, ResourceNotFoundException, ServiceUnavailableException
-    def upload_archive(self, UploadArchiveInput input) -> str:
+    def upload_archive(self, UploadArchiveInput input) -> bytes:
         auto host = endpoints.regional_host(glacier_service(), self.region)
         dict[str, str] labels = {}
         labels["vaultName"] = input.vaultName
@@ -1318,12 +1318,12 @@ struct GlacierClient:
         if input.checksum.is_some():
             headers["x-amz-sha256-tree-hash"] = input.checksum.unwrap_or("")
         auto b = binding.HttpBinding(method="POST", path_template="/{accountId}/vaults/{vaultName}/archives", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.body.unwrap_or(bytes())), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, glacier_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.body.unwrap_or(bytes()), "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, glacier_service(), self.region, host)
 
     # UploadMultipartPart  PUT /{accountId}/vaults/{vaultName}/multipart-uploads/{uploadId}
     # errors: InvalidParameterValueException, MissingParameterValueException, NoLongerSupportedException, RequestTimeoutException, ResourceNotFoundException, ServiceUnavailableException
-    def upload_multipart_part(self, UploadMultipartPartInput input) -> str:
+    def upload_multipart_part(self, UploadMultipartPartInput input) -> bytes:
         auto host = endpoints.regional_host(glacier_service(), self.region)
         dict[str, str] labels = {}
         labels["accountId"] = input.accountId
@@ -1335,8 +1335,8 @@ struct GlacierClient:
         if input.range_.is_some():
             headers["Content-Range"] = input.range_.unwrap_or("")
         auto b = binding.HttpBinding(method="PUT", path_template="/{accountId}/vaults/{vaultName}/multipart-uploads/{uploadId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.body.unwrap_or(bytes())), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, glacier_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.body.unwrap_or(bytes()), "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, glacier_service(), self.region, host)
 
     # Paginator for ListJobs — yields each Response page, threading the
     # Marker -> marker continuation token until it is absent (result key: JobList).

@@ -2001,7 +2001,7 @@ struct codeartifactClient:
 
     # PublishPackageVersion  POST /v1/package/version/publish
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
-    def publish_package_version(self, PublishPackageVersionRequest input) -> str:
+    def publish_package_version(self, PublishPackageVersionRequest input) -> bytes:
         auto host = endpoints.regional_host(codeartifact_service(), self.region)
         dict[str, str] query = {}
         query["domain"] = input.domain
@@ -2020,8 +2020,8 @@ struct codeartifactClient:
         dict[str, str] headers = {}
         headers["x-amz-content-sha256"] = input.assetSHA256
         auto b = binding.HttpBinding(method="POST", path_template="/v1/package/version/publish", labels={}, greedy_labels={}, query=query, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.assetContent), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, codeartifact_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.assetContent, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, codeartifact_service(), self.region, host)
 
     # PutDomainPermissionsPolicy  PUT /v1/domain/permissions/policy
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException

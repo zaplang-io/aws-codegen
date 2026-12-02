@@ -169,13 +169,13 @@ struct ApiGatewayManagementApiClient:
 
     # PostToConnection  POST /@connections/{connectionId}
     # errors: ForbiddenException, GoneException, LimitExceededException, PayloadTooLargeException
-    def post_to_connection(self, PostToConnectionRequest input) -> str:
+    def post_to_connection(self, PostToConnectionRequest input) -> bytes:
         auto host = endpoints.regional_host(execute_api_service(), self.region)
         dict[str, str] labels = {}
         labels["connectionId"] = input.ConnectionId
         auto b = binding.HttpBinding(method="POST", path_template="/@connections/{connectionId}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.Data), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, execute_api_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.Data, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, execute_api_service(), self.region, host)
 
 # Construct a ApiGatewayManagementApiClient bound to credentials + region.
 def execute_api_client(core.Credentials creds, str region) -> ApiGatewayManagementApiClient:

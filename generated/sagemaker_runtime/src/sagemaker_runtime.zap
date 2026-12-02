@@ -238,7 +238,7 @@ struct SageMaker_RuntimeClient:
 
     # InvokeEndpoint  POST /endpoints/{EndpointName}/invocations
     # errors: InternalDependencyException, InternalFailure, ModelError, ModelNotReadyException, ServiceUnavailable, ValidationError
-    def invoke_endpoint(self, InvokeEndpointInput input) -> str:
+    def invoke_endpoint(self, InvokeEndpointInput input) -> bytes:
         auto host = endpoints.regional_host(runtime_sagemaker_service(), self.region)
         dict[str, str] labels = {}
         labels["EndpointName"] = input.EndpointName
@@ -272,12 +272,12 @@ struct SageMaker_RuntimeClient:
             auto qt5 = input.PrefixAwareId.unwrap_or("")
             headers["X-Amzn-SageMaker-Prefix-Aware-Id"] = qt5
         auto b = binding.HttpBinding(method="POST", path_template="/endpoints/{EndpointName}/invocations", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.Body), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, runtime_sagemaker_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.Body, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, runtime_sagemaker_service(), self.region, host)
 
     # InvokeEndpointAsync  POST /endpoints/{EndpointName}/async-invocations
     # errors: InternalFailure, ServiceUnavailable, ValidationError
-    def invoke_endpoint_async(self, InvokeEndpointAsyncInput input) -> str:
+    def invoke_endpoint_async(self, InvokeEndpointAsyncInput input) -> bytes:
         auto host = endpoints.regional_host(runtime_sagemaker_service(), self.region)
         dict[str, str] labels = {}
         labels["EndpointName"] = input.EndpointName
@@ -306,12 +306,12 @@ struct SageMaker_RuntimeClient:
             auto qt4 = str(input.InvocationTimeoutSeconds.unwrap_or(0))
             headers["X-Amzn-SageMaker-InvocationTimeoutSeconds"] = qt4
         auto b = binding.HttpBinding(method="POST", path_template="/endpoints/{EndpointName}/async-invocations", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.Body.unwrap_or(bytes())), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, runtime_sagemaker_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.Body.unwrap_or(bytes()), "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, runtime_sagemaker_service(), self.region, host)
 
     # InvokeEndpointWithResponseStream  POST /endpoints/{EndpointName}/invocations-response-stream
     # errors: InternalFailure, InternalStreamFailure, ModelError, ModelStreamError, ServiceUnavailable, ValidationError
-    def invoke_endpoint_with_response_stream(self, InvokeEndpointWithResponseStreamInput input) -> str:
+    def invoke_endpoint_with_response_stream(self, InvokeEndpointWithResponseStreamInput input) -> bytes:
         auto host = endpoints.regional_host(runtime_sagemaker_service(), self.region)
         dict[str, str] labels = {}
         labels["EndpointName"] = input.EndpointName
@@ -340,8 +340,8 @@ struct SageMaker_RuntimeClient:
             auto qt4 = input.PrefixAwareId.unwrap_or("")
             headers["X-Amzn-SageMaker-Prefix-Aware-Id"] = qt4
         auto b = binding.HttpBinding(method="POST", path_template="/endpoints/{EndpointName}/invocations-response-stream", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.Body), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, runtime_sagemaker_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.Body, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, runtime_sagemaker_service(), self.region, host)
 
 # Construct a SageMaker_RuntimeClient bound to credentials + region.
 def runtime_sagemaker_client(core.Credentials creds, str region) -> SageMaker_RuntimeClient:

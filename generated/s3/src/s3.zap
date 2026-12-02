@@ -5969,7 +5969,7 @@ struct S3Client:
 
     # PutObject  PUT /{Bucket}/{Key+}
     # errors: EncryptionTypeMismatch, InvalidRequest, InvalidWriteOffset, TooManyParts
-    def put_object(self, PutObjectRequest input) -> str:
+    def put_object(self, PutObjectRequest input) -> bytes:
         auto host = endpoints.regional_host(s3_service(), self.region)
         dict[str, str] labels = {}
         labels["Bucket"] = input.Bucket
@@ -6083,8 +6083,8 @@ struct S3Client:
             auto qt15 = input.ExpectedBucketOwner.unwrap_or("")
             headers["x-amz-expected-bucket-owner"] = qt15
         auto b = binding.HttpBinding(method="PUT", path_template="/{Bucket}/{Key+}", labels=labels, greedy_labels=greedy_labels, query={}, multi_query={}, headers=headers, prefix_header_prefix="x-amz-meta-", prefix_headers=input.Metadata.unwrap_or({}), payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restxml.rest_xml_raw_payload(b, str(input.Body.unwrap_or(bytes())), "application/octet-stream")
-        return restxml.rest_xml_request(self.creds, bp, s3_service(), self.region, host)
+        auto bp = restxml.rest_xml_raw_payload_bytes(b, input.Body.unwrap_or(bytes()), "application/octet-stream")
+        return restxml.rest_xml_request_bytes(self.creds, bp, s3_service(), self.region, host)
 
     # PutObjectAcl  PUT /{Bucket}/{Key+}?acl
     # errors: NoSuchKey
@@ -6163,7 +6163,7 @@ struct S3Client:
 
     # PutObjectAnnotation  PUT /{Bucket}/{Key+}?annotation
     # errors: AnnotationLimitExceeded, AnnotationNameTooLong, InvalidAnnotationName, InvalidRequest, NoSuchBucket, NoSuchKey, UnsupportedMediaType
-    def put_object_annotation(self, PutObjectAnnotationRequest input) -> str:
+    def put_object_annotation(self, PutObjectAnnotationRequest input) -> bytes:
         auto host = endpoints.regional_host(s3_service(), self.region)
         dict[str, str] labels = {}
         labels["Bucket"] = input.Bucket
@@ -6207,8 +6207,8 @@ struct S3Client:
             auto qt1 = input.ExpectedBucketOwner.unwrap_or("")
             headers["x-amz-expected-bucket-owner"] = qt1
         auto b = binding.HttpBinding(method="PUT", path_template="/{Bucket}/{Key+}?annotation", labels=labels, greedy_labels=greedy_labels, query=query, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restxml.rest_xml_raw_payload(b, str(input.AnnotationPayload), "application/octet-stream")
-        return restxml.rest_xml_request(self.creds, bp, s3_service(), self.region, host)
+        auto bp = restxml.rest_xml_raw_payload_bytes(b, input.AnnotationPayload, "application/octet-stream")
+        return restxml.rest_xml_request_bytes(self.creds, bp, s3_service(), self.region, host)
 
     # PutObjectLegalHold  PUT /{Bucket}/{Key+}?legal-hold
     def put_object_legal_hold(self, PutObjectLegalHoldRequest input) -> str:
@@ -6832,7 +6832,7 @@ struct S3Client:
         return restxml.rest_xml_request(self.creds, bp, s3_service(), self.region, host)
 
     # UploadPart  PUT /{Bucket}/{Key+}
-    def upload_part(self, UploadPartRequest input) -> str:
+    def upload_part(self, UploadPartRequest input) -> bytes:
         auto host = endpoints.regional_host(s3_service(), self.region)
         dict[str, str] labels = {}
         labels["Bucket"] = input.Bucket
@@ -6884,8 +6884,8 @@ struct S3Client:
             auto qt4 = input.ExpectedBucketOwner.unwrap_or("")
             headers["x-amz-expected-bucket-owner"] = qt4
         auto b = binding.HttpBinding(method="PUT", path_template="/{Bucket}/{Key+}", labels=labels, greedy_labels=greedy_labels, query=query, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restxml.rest_xml_raw_payload(b, str(input.Body.unwrap_or(bytes())), "application/octet-stream")
-        return restxml.rest_xml_request(self.creds, bp, s3_service(), self.region, host)
+        auto bp = restxml.rest_xml_raw_payload_bytes(b, input.Body.unwrap_or(bytes()), "application/octet-stream")
+        return restxml.rest_xml_request_bytes(self.creds, bp, s3_service(), self.region, host)
 
     # UploadPartCopy  PUT /{Bucket}/{Key+}
     def upload_part_copy(self, UploadPartCopyRequest input) -> str:
@@ -6943,7 +6943,7 @@ struct S3Client:
         return restxml.rest_xml_request(self.creds, b, s3_service(), self.region, host)
 
     # WriteGetObjectResponse  POST /WriteGetObjectResponse
-    def write_get_object_response(self, WriteGetObjectResponseRequest input) -> str:
+    def write_get_object_response(self, WriteGetObjectResponseRequest input) -> bytes:
         auto host = endpoints.regional_host(s3_service(), self.region)
         dict[str, str] headers = {}
         headers["x-amz-request-route"] = input.RequestRoute
@@ -7063,8 +7063,8 @@ struct S3Client:
             auto qt29 = s3_bind_bool(input.BucketKeyEnabled.unwrap_or(False))
             headers["x-amz-fwd-header-x-amz-server-side-encryption-bucket-key-enabled"] = qt29
         auto b = binding.HttpBinding(method="POST", path_template="/WriteGetObjectResponse", labels={}, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="x-amz-meta-", prefix_headers=input.Metadata.unwrap_or({}), payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restxml.rest_xml_raw_payload(b, str(input.Body.unwrap_or(bytes())), "application/octet-stream")
-        return restxml.rest_xml_request(self.creds, bp, s3_service(), self.region, host)
+        auto bp = restxml.rest_xml_raw_payload_bytes(b, input.Body.unwrap_or(bytes()), "application/octet-stream")
+        return restxml.rest_xml_request_bytes(self.creds, bp, s3_service(), self.region, host)
 
 # Construct a S3Client bound to credentials + region.
 def s3_client(core.Credentials creds, str region) -> S3Client:

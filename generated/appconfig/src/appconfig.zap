@@ -1508,7 +1508,7 @@ struct AppConfigClient:
 
     # CreateHostedConfigurationVersion  POST /applications/{ApplicationId}/configurationprofiles/{ConfigurationProfileId}/hostedconfigurationversions
     # errors: BadRequestException, ConflictException, InternalServerException, PayloadTooLargeException, ResourceNotFoundException, ServiceQuotaExceededException
-    def create_hosted_configuration_version(self, CreateHostedConfigurationVersionRequest input) -> str:
+    def create_hosted_configuration_version(self, CreateHostedConfigurationVersionRequest input) -> bytes:
         auto host = endpoints.regional_host(appconfig_service(), self.region)
         dict[str, str] labels = {}
         labels["ApplicationId"] = input.ApplicationId
@@ -1523,8 +1523,8 @@ struct AppConfigClient:
         if input.VersionLabel.is_some():
             headers["VersionLabel"] = input.VersionLabel.unwrap_or("")
         auto b = binding.HttpBinding(method="POST", path_template="/applications/{ApplicationId}/configurationprofiles/{ConfigurationProfileId}/hostedconfigurationversions", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.Content), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, appconfig_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.Content, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, appconfig_service(), self.region, host)
 
     # DeleteApplication  DELETE /applications/{ApplicationId}
     # errors: BadRequestException, InternalServerException, ResourceNotFoundException

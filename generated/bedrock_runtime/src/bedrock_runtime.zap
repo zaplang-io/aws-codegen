@@ -2398,7 +2398,7 @@ struct Bedrock_RuntimeClient:
 
     # InvokeModel  POST /model/{modelId}/invoke
     # errors: AccessDeniedException, InternalServerException, ModelErrorException, ModelNotReadyException, ModelTimeoutException, ResourceNotFoundException, ServiceQuotaExceededException, ServiceUnavailableException, ThrottlingException, ValidationException
-    def invoke_model(self, InvokeModelRequest input) -> str:
+    def invoke_model(self, InvokeModelRequest input) -> bytes:
         auto host = endpoints.regional_host(bedrock_runtime_service(), self.region)
         dict[str, str] labels = {}
         labels["modelId"] = input.modelId
@@ -2424,8 +2424,8 @@ struct Bedrock_RuntimeClient:
             auto qt3 = input.requestMetadata.unwrap_or("")
             headers["X-Amzn-Bedrock-Request-Metadata"] = qt3
         auto b = binding.HttpBinding(method="POST", path_template="/model/{modelId}/invoke", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.body.unwrap_or(bytes())), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, bedrock_runtime_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.body.unwrap_or(bytes()), "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, bedrock_runtime_service(), self.region, host)
 
     # InvokeModelWithBidirectionalStream  POST /model/{modelId}/invoke-with-bidirectional-stream
     # errors: AccessDeniedException, InternalServerException, ModelErrorException, ModelNotReadyException, ModelStreamErrorException, ModelTimeoutException, ResourceNotFoundException, ServiceQuotaExceededException, ServiceUnavailableException, ThrottlingException, ValidationException
@@ -2439,7 +2439,7 @@ struct Bedrock_RuntimeClient:
 
     # InvokeModelWithResponseStream  POST /model/{modelId}/invoke-with-response-stream
     # errors: AccessDeniedException, InternalServerException, ModelErrorException, ModelNotReadyException, ModelStreamErrorException, ModelTimeoutException, ResourceNotFoundException, ServiceQuotaExceededException, ServiceUnavailableException, ThrottlingException, ValidationException
-    def invoke_model_with_response_stream(self, InvokeModelWithResponseStreamRequest input) -> str:
+    def invoke_model_with_response_stream(self, InvokeModelWithResponseStreamRequest input) -> bytes:
         auto host = endpoints.regional_host(bedrock_runtime_service(), self.region)
         dict[str, str] labels = {}
         labels["modelId"] = input.modelId
@@ -2465,8 +2465,8 @@ struct Bedrock_RuntimeClient:
             auto qt3 = input.requestMetadata.unwrap_or("")
             headers["X-Amzn-Bedrock-Request-Metadata"] = qt3
         auto b = binding.HttpBinding(method="POST", path_template="/model/{modelId}/invoke-with-response-stream", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.body.unwrap_or(bytes())), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, bedrock_runtime_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.body.unwrap_or(bytes()), "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, bedrock_runtime_service(), self.region, host)
 
     # ListAsyncInvokes  GET /async-invoke
     # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException

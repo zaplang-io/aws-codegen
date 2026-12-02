@@ -471,7 +471,7 @@ struct IoT_Data_PlaneClient:
 
     # Publish  POST /topics/{topic}
     # errors: InternalFailureException, InvalidRequestException, MethodNotAllowedException, ThrottlingException, UnauthorizedException
-    def publish(self, PublishRequest input) -> str:
+    def publish(self, PublishRequest input) -> bytes:
         auto host = endpoints.regional_host(data_ats_iot_service(), self.region)
         dict[str, str] labels = {}
         labels["topic"] = input.topic
@@ -496,12 +496,12 @@ struct IoT_Data_PlaneClient:
             auto qt1 = input.correlationData.unwrap_or("")
             headers["x-amz-mqtt5-correlation-data"] = qt1
         auto b = binding.HttpBinding(method="POST", path_template="/topics/{topic}", labels=labels, greedy_labels={}, query=query, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.payload.unwrap_or(bytes())), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, data_ats_iot_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.payload.unwrap_or(bytes()), "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, data_ats_iot_service(), self.region, host)
 
     # SendDirectMessage  POST /connections/{clientId}/messages
     # errors: ForbiddenException, GatewayTimeoutException, InternalFailureException, InvalidRequestException, RequestEntityTooLargeException, ResourceNotFoundException, ThrottlingException, UnauthorizedException
-    def send_direct_message(self, SendDirectMessageRequest input) -> str:
+    def send_direct_message(self, SendDirectMessageRequest input) -> bytes:
         auto host = endpoints.regional_host(data_ats_iot_service(), self.region)
         dict[str, str] labels = {}
         labels["clientId"] = input.clientId
@@ -526,12 +526,12 @@ struct IoT_Data_PlaneClient:
             auto qt2 = input.correlationData.unwrap_or("")
             headers["x-amz-mqtt5-correlation-data"] = qt2
         auto b = binding.HttpBinding(method="POST", path_template="/connections/{clientId}/messages", labels=labels, greedy_labels={}, query=query, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.payload.unwrap_or(bytes())), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, data_ats_iot_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.payload.unwrap_or(bytes()), "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, data_ats_iot_service(), self.region, host)
 
     # UpdateThingShadow  POST /things/{thingName}/shadow
     # errors: ConflictException, InternalFailureException, InvalidRequestException, MethodNotAllowedException, RequestEntityTooLargeException, ServiceUnavailableException, ThrottlingException, UnauthorizedException, UnsupportedDocumentEncodingException
-    def update_thing_shadow(self, UpdateThingShadowRequest input) -> str:
+    def update_thing_shadow(self, UpdateThingShadowRequest input) -> bytes:
         auto host = endpoints.regional_host(data_ats_iot_service(), self.region)
         dict[str, str] labels = {}
         labels["thingName"] = input.thingName
@@ -539,8 +539,8 @@ struct IoT_Data_PlaneClient:
         if input.shadowName.is_some():
             query["name"] = input.shadowName.unwrap_or("")
         auto b = binding.HttpBinding(method="POST", path_template="/things/{thingName}/shadow", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.payload), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, data_ats_iot_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.payload, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, data_ats_iot_service(), self.region, host)
 
     # Paginator for ListRetainedMessages — yields each Response page, threading the
     # nextToken -> nextToken continuation token until it is absent (result key: retainedTopics).

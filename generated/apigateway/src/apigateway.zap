@@ -3359,7 +3359,7 @@ struct API_GatewayClient:
 
     # ImportApiKeys  POST /apikeys?mode=import
     # errors: BadRequestException, ConflictException, LimitExceededException, NotFoundException, TooManyRequestsException, UnauthorizedException
-    def import_api_keys(self, ImportApiKeysRequest input) -> str:
+    def import_api_keys(self, ImportApiKeysRequest input) -> bytes:
         auto host = endpoints.regional_host(apigateway_service(), self.region)
         dict[str, str] query = {}
         query["format"] = input.format
@@ -3367,12 +3367,12 @@ struct API_GatewayClient:
             auto qt0 = apigateway_bind_bool(input.failOnWarnings.unwrap_or(False))
             query["failonwarnings"] = qt0
         auto b = binding.HttpBinding(method="POST", path_template="/apikeys?mode=import", labels={}, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.body), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, apigateway_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.body, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, apigateway_service(), self.region, host)
 
     # ImportDocumentationParts  PUT /restapis/{restapi_id}/documentation/parts
     # errors: BadRequestException, ConflictException, LimitExceededException, NotFoundException, TooManyRequestsException, UnauthorizedException
-    def import_documentation_parts(self, ImportDocumentationPartsRequest input) -> str:
+    def import_documentation_parts(self, ImportDocumentationPartsRequest input) -> bytes:
         auto host = endpoints.regional_host(apigateway_service(), self.region)
         dict[str, str] labels = {}
         labels["restapi_id"] = input.restApiId
@@ -3383,8 +3383,8 @@ struct API_GatewayClient:
             auto qt0 = apigateway_bind_bool(input.failOnWarnings.unwrap_or(False))
             query["failonwarnings"] = qt0
         auto b = binding.HttpBinding(method="PUT", path_template="/restapis/{restapi_id}/documentation/parts", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.body), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, apigateway_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.body, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, apigateway_service(), self.region, host)
 
     # PutGatewayResponse  PUT /restapis/{restapi_id}/gatewayresponses/{response_type}
     # errors: BadRequestException, ConflictException, LimitExceededException, NotFoundException, TooManyRequestsException, UnauthorizedException

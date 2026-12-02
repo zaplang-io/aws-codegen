@@ -5177,7 +5177,7 @@ struct Bedrock_AgentCoreClient:
 
     # InvokeAgentRuntime  POST /runtimes/{agentRuntimeArn}/invocations
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, RetryableConflictException, RuntimeClientError, ServiceQuotaExceededException, ThrottlingException, ValidationException
-    def invoke_agent_runtime(self, InvokeAgentRuntimeRequest input) -> str:
+    def invoke_agent_runtime(self, InvokeAgentRuntimeRequest input) -> bytes:
         auto host = endpoints.regional_host(bedrock_agentcore_service(), self.region)
         dict[str, str] labels = {}
         labels["agentRuntimeArn"] = input.agentRuntimeArn
@@ -5214,8 +5214,8 @@ struct Bedrock_AgentCoreClient:
         if input.baggage.is_some():
             headers["baggage"] = input.baggage.unwrap_or("")
         auto b = binding.HttpBinding(method="POST", path_template="/runtimes/{agentRuntimeArn}/invocations", labels=labels, greedy_labels={}, query=query, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.payload), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, bedrock_agentcore_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.payload, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, bedrock_agentcore_service(), self.region, host)
 
     # InvokeAgentRuntimeCommand  POST /runtimes/{agentRuntimeArn}/commands
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, RetryableConflictException, RuntimeClientError, ServiceQuotaExceededException, ThrottlingException, ValidationException

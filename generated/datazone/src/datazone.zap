@@ -11738,7 +11738,7 @@ struct DataZoneClient:
 
     # PostLineageEvent  POST /v2/domains/{domainIdentifier}/lineage/events
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, UnauthorizedException, ValidationException
-    def post_lineage_event(self, PostLineageEventInput input) -> str:
+    def post_lineage_event(self, PostLineageEventInput input) -> bytes:
         auto host = endpoints.regional_host(datazone_service(), self.region)
         dict[str, str] labels = {}
         labels["domainIdentifier"] = input.domainIdentifier
@@ -11746,8 +11746,8 @@ struct DataZoneClient:
         if input.clientToken.is_some():
             headers["Client-Token"] = input.clientToken.unwrap_or("")
         auto b = binding.HttpBinding(method="POST", path_template="/v2/domains/{domainIdentifier}/lineage/events", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.event), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, datazone_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.event, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, datazone_service(), self.region, host)
 
     # PostTimeSeriesDataPoints  POST /v2/domains/{domainIdentifier}/entities/{entityType}/{entityIdentifier}/time-series-data-points
     # errors: AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, UnauthorizedException, ValidationException

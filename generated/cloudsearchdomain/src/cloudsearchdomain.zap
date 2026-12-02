@@ -301,13 +301,13 @@ struct CloudSearch_DomainClient:
 
     # UploadDocuments  POST /2013-01-01/documents/batch?format=sdk
     # errors: DocumentServiceException
-    def upload_documents(self, UploadDocumentsRequest input) -> str:
+    def upload_documents(self, UploadDocumentsRequest input) -> bytes:
         auto host = endpoints.regional_host(cloudsearchdomain_service(), self.region)
         dict[str, str] headers = {}
         headers["Content-Type"] = input.contentType
         auto b = binding.HttpBinding(method="POST", path_template="/2013-01-01/documents/batch?format=sdk", labels={}, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.documents), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, cloudsearchdomain_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.documents, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, cloudsearchdomain_service(), self.region, host)
 
 # Construct a CloudSearch_DomainClient bound to credentials + region.
 def cloudsearchdomain_client(core.Credentials creds, str region) -> CloudSearch_DomainClient:

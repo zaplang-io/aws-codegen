@@ -80,6 +80,19 @@ def rest_xml_raw_payload(
 ) -> binding.HttpBinding:
     return binding.with_payload(b, binding.PayloadKind.Raw, raw, content_type)
 
+# Bind one member as a BINARY raw request body (httpPayload blob), carried
+# verbatim as `bytes` with its own media type (aws#30). The rest-xml twin of
+# `aws.restjson.rest_json_raw_payload_bytes`: use it for an
+# `application/octet-stream` blob member, which a UTF-8 `str` body cannot carry
+# losslessly. Sign with `rest_xml_sign_bytes`, which returns the wire request as
+# `bytes`.
+def rest_xml_raw_payload_bytes(
+    binding.HttpBinding b,
+    bytes raw,
+    str content_type,
+) -> binding.HttpBinding:
+    return binding.with_payload_bytes(b, raw, content_type)
+
 # ---------------------------------------------------------------------------
 # Request: build + sign
 # ---------------------------------------------------------------------------
@@ -113,6 +126,50 @@ def rest_xml_request(
 ) -> str:
     auto t = core.signing_time_now()
     return rest_xml_sign(creds, b, service, region, host, t.amz_date, t.date_stamp)
+
+# Assemble and SigV4-sign a rest-xml request whose body is a BINARY raw payload
+# (bound with `rest_xml_raw_payload_bytes`), returning the ready-to-send HTTP/1.1
+# request as `bytes` (aws#30). The rest-xml twin of `rest_json_sign_bytes`: it
+# routes through the binding's bytes signer so the blob's exact bytes are hashed,
+# length-measured, and emitted verbatim. The XML document / str raw-body path is
+# unchanged.
+def rest_xml_sign_bytes(
+    core.Credentials creds,
+    binding.HttpBinding b,
+    str service,
+    str region,
+    str host,
+    str amz_date,
+    str date_stamp,
+) -> bytes:
+    auto req = binding.binding_request(b, service, region, host, amz_date)
+    return binding.binding_sign_bytes_mq(
+        creds,
+        req,
+        b.raw_body,
+        b.multi_query,
+        amz_date,
+        date_stamp,
+    )
+
+# Build + sign a rest-xml binary raw-body request using the current UTC time.
+def rest_xml_request_bytes(
+    core.Credentials creds,
+    binding.HttpBinding b,
+    str service,
+    str region,
+    str host,
+) -> bytes:
+    auto t = core.signing_time_now()
+    return rest_xml_sign_bytes(
+        creds,
+        b,
+        service,
+        region,
+        host,
+        t.amz_date,
+        t.date_stamp,
+    )
 
 # ---------------------------------------------------------------------------
 # XML body serialization: AWS shape traits → xml primitives (the oracle)

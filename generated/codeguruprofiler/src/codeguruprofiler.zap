@@ -947,7 +947,7 @@ struct CodeGuruProfilerClient:
 
     # PostAgentProfile  POST /profilingGroups/{profilingGroupName}/agentProfile
     # errors: InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
-    def post_agent_profile(self, PostAgentProfileRequest input) -> str:
+    def post_agent_profile(self, PostAgentProfileRequest input) -> bytes:
         auto host = endpoints.regional_host(codeguru_profiler_service(), self.region)
         dict[str, str] labels = {}
         labels["profilingGroupName"] = input.profilingGroupName
@@ -957,8 +957,8 @@ struct CodeGuruProfilerClient:
         dict[str, str] headers = {}
         headers["Content-Type"] = input.contentType
         auto b = binding.HttpBinding(method="POST", path_template="/profilingGroups/{profilingGroupName}/agentProfile", labels=labels, greedy_labels={}, query=query, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.agentProfile), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, codeguru_profiler_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.agentProfile, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, codeguru_profiler_service(), self.region, host)
 
     # PutPermission  PUT /profilingGroups/{profilingGroupName}/policy/{actionGroup}
     # errors: ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
