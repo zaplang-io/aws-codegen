@@ -7,8 +7,8 @@
 #
 # Source repo:   https://github.com/zaplang-io/aws
 # Source path:   aws-core/
-# Pinned commit: 93ae627d4285c400bc6ea121a9f9ad286d35b130
-# Vendored at:   2026-12-01T07:44:26Z
+# Pinned commit: 090beecd3f6e8579024b2306fea3819072c88577
+# Vendored at:   2026-12-02T09:10:16Z
 #
 # To re-sync: clone zaplang-io/aws at a chosen commit and copy aws-core/src/*.zap
 # and aws-core/zap.toml here, then update the pinned commit above.

@@ -77,8 +77,11 @@ pub struct QueryListBind {
 /// How a raw `httpPayload` member becomes the request body.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PayloadBody {
-    /// A `blob` member: the body is `str(field)` (its UTF-8 bytes), content type
-    /// `application/octet-stream`.
+    /// A `blob` member: the member's exact bytes are carried verbatim through the
+    /// bytes raw-body channel (aws#30 / aws-codegen#27) with no `str(...)` wrap,
+    /// content type `application/octet-stream`. (`str` is UTF-8 and post
+    /// zaplang-io/zap#2178 `str(bytes)` renders the `b'...'` repr, so a binary body
+    /// must stay `bytes`.)
     Blob,
     /// A `string` member: the body is the field verbatim, content type
     /// `text/plain`.

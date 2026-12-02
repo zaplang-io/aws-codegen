@@ -326,6 +326,15 @@ fn rest_json_contract_shape() {
     ));
     assert!(src.contains("def invoke(self, InvocationRequest input) -> bytes:"));
     assert!(!src.contains("str(input.Payload"));
+    // A REQUIRED blob httpPayload (InvokeAsync's `InvokeArgs`) binds the member
+    // directly with no `unwrap_or(bytes())` (that is only for the optional arm) —
+    // the same bytes-channel wiring, `-> bytes`, and never a str(...) wrap. Pins
+    // the required branch of the emitter that `Invoke` (optional) does not cover.
+    assert!(src.contains(
+        "restjson.rest_json_raw_payload_bytes(b, input.InvokeArgs, \"application/octet-stream\")"
+    ));
+    assert!(src.contains("def invoke_async(self, InvokeAsyncRequest input) -> bytes:"));
+    assert!(!src.contains("str(input.InvokeArgs"));
     assert!(src.contains("struct PutFunctionConcurrencyDocument:"));
     assert!(src.contains("restjson.rest_json_document(b, doc.to_json())"));
 
@@ -532,6 +541,17 @@ fn s3_restxml_contract_shape() {
         "restxml.rest_xml_raw_payload_bytes(b, input.Body.unwrap_or(bytes()), \"application/octet-stream\")"
     ));
     assert!(!src.contains("str(input.Body"));
+    // A REQUIRED blob httpPayload (PutObjectAnnotation's `AnnotationPayload`) binds
+    // the member directly with no `unwrap_or(bytes())` — the same bytes-channel
+    // wiring, `-> bytes`, and never a str(...) wrap. Pins the required branch of
+    // the rest-xml emitter that UploadPart/PutObject (optional) do not cover.
+    assert!(src.contains(
+        "restxml.rest_xml_raw_payload_bytes(b, input.AnnotationPayload, \"application/octet-stream\")"
+    ));
+    assert!(
+        src.contains("def put_object_annotation(self, PutObjectAnnotationRequest input) -> bytes:")
+    );
+    assert!(!src.contains("str(input.AnnotationPayload"));
     // A nested structure carrying its own XML namespace emits an `xmlns*`
     // attribute via `emit_nested_ns`. That call MUST be module-qualified
     // (`restxml.rest_xml_attribute`) like every other rest-xml helper — an
