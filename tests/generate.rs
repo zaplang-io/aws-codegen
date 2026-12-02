@@ -318,8 +318,14 @@ fn rest_json_contract_shape() {
     assert!(src.contains("path_template=\"/2015-03-31/functions/{FunctionName}\""));
 
     // A raw httpPayload blob (Invoke) and a JSON document body (PutFunction-
-    // Concurrency) are both emitted through the rest-json codec.
-    assert!(src.contains("restjson.rest_json_raw_payload(b, str(input.Payload.unwrap_or(bytes()))"));
+    // Concurrency) are both emitted through the rest-json codec. The blob routes
+    // through the bytes raw-body channel (aws#30 / aws-codegen#27) — no str(...)
+    // wrap (that would ship the b'...' repr post zap#2178).
+    assert!(src.contains(
+        "restjson.rest_json_raw_payload_bytes(b, input.Payload.unwrap_or(bytes()), \"application/octet-stream\")"
+    ));
+    assert!(src.contains("def invoke(self, InvocationRequest input) -> bytes:"));
+    assert!(!src.contains("str(input.Payload"));
     assert!(src.contains("struct PutFunctionConcurrencyDocument:"));
     assert!(src.contains("restjson.rest_json_document(b, doc.to_json())"));
 
@@ -518,11 +524,14 @@ fn s3_restxml_contract_shape() {
     assert!(src.contains("def head_bucket(self, HeadBucketRequest input) -> str:"));
     assert!(src.contains("def list_buckets(self, ListBucketsRequest input) -> str:"));
     assert!(src.contains("def list_parts(self, ListPartsRequest input) -> str:"));
-    assert!(src.contains("def upload_part(self, UploadPartRequest input) -> str:"));
+    // UploadPart's blob httpPayload routes through the bytes raw-body channel
+    // (aws#30 / aws-codegen#27), so it returns `bytes` and takes no str(...) wrap.
+    assert!(src.contains("def upload_part(self, UploadPartRequest input) -> bytes:"));
     assert!(src.contains("greedy_labels[\"Key\"] = input.Key"));
     assert!(src.contains(
-        "restxml.rest_xml_raw_payload(b, str(input.Body.unwrap_or(bytes())), \"application/octet-stream\")"
+        "restxml.rest_xml_raw_payload_bytes(b, input.Body.unwrap_or(bytes()), \"application/octet-stream\")"
     ));
+    assert!(!src.contains("str(input.Body"));
     // A nested structure carrying its own XML namespace emits an `xmlns*`
     // attribute via `emit_nested_ns`. That call MUST be module-qualified
     // (`restxml.rest_xml_attribute`) like every other rest-xml helper — an
@@ -548,7 +557,9 @@ fn s3_restxml_contract_shape() {
     // `IfModifiedSince`) or a bool header (PutObject's `BucketKeyEnabled`) now
     // generate a method.
     assert!(src.contains("def get_object(self, GetObjectRequest input) -> str:"));
-    assert!(src.contains("def put_object(self, PutObjectRequest input) -> str:"));
+    // PutObject carries a blob httpPayload (`Body`), so it returns `bytes` via the
+    // bytes raw-body channel (aws#30 / aws-codegen#27).
+    assert!(src.contains("def put_object(self, PutObjectRequest input) -> bytes:"));
     // GetObject's timestamp headers render with the RFC-822 (HTTP-date) default.
     assert!(src.contains(
         "datetime.strftime(input.IfModifiedSince.unwrap(), \"%a, %d %b %Y %H:%M:%S GMT\")"

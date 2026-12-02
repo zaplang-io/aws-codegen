@@ -373,7 +373,10 @@ fn generated_s3_list_parts_matches_golden() {
 #[test]
 fn generated_s3_upload_part_matches_golden() {
     let src = generated();
-    let sig = "def upload_part(self, UploadPartRequest input) -> str:";
+    // A blob httpPayload operation returns the signed wire request as `bytes`
+    // (the parallel bytes raw-body channel, aws#30 / aws-codegen#27), not request
+    // text — a UTF-8 `str` body cannot carry arbitrary binary.
+    let sig = "def upload_part(self, UploadPartRequest input) -> bytes:";
     let (method, path) = parse_binding(&src, sig);
     assert_eq!(method, "PUT");
     assert_eq!(path, "/{Bucket}/{Key+}");
@@ -381,10 +384,23 @@ fn generated_s3_upload_part_matches_golden() {
     assert!(mb.contains("greedy_labels[\"Key\"] = input.Key"));
     assert!(mb.contains("query[\"partNumber\"] = str(input.PartNumber)"));
     assert!(mb.contains("query[\"uploadId\"] = input.UploadId"));
-    // The body is the raw httpPayload blob carried as application/octet-stream.
+    // The body is the raw httpPayload blob carried verbatim as `bytes` through the
+    // bytes raw-body channel — bound with `rest_xml_raw_payload_bytes` and signed
+    // with `rest_xml_request_bytes`, with NO `str(...)` wrap (post zap#2178 that
+    // would ship the `b'...'` repr and corrupt the upload — aws-codegen#27).
     assert!(mb.contains(
-        "restxml.rest_xml_raw_payload(b, str(input.Body.unwrap_or(bytes())), \"application/octet-stream\")"
+        "restxml.rest_xml_raw_payload_bytes(b, input.Body.unwrap_or(bytes()), \"application/octet-stream\")"
     ));
+    assert!(
+        mb.contains(
+            "return restxml.rest_xml_request_bytes(self.creds, bp, s3_service(), self.region, host)"
+        ),
+        "a blob-payload operation signs and returns via the bytes request path"
+    );
+    assert!(
+        !mb.contains("str(input.Body"),
+        "the blob member must NOT be wrapped in str(...) (that ships the b'...' repr)"
+    );
 
     let got = s3_binding_sign(
         "PUT",

@@ -1328,9 +1328,22 @@ impl<'a> Generator<'a> {
             es.sort_unstable();
             b.push_str(&format!("{IND}# errors: {}\n", es.join(", ")));
         }
+        // A binary (bytes) httpPayload blob is carried through the parallel bytes
+        // raw-body channel (aws#30 / aws-codegen#27), so the operation returns the
+        // signed wire request as `bytes` rather than request text.
+        let is_blob_payload = matches!(
+            plan.payload.as_ref(),
+            Some(PayloadBind {
+                body: PayloadBody::Blob,
+                ..
+            })
+        );
+        let ret_ty = if is_blob_payload { "bytes" } else { "str" };
         match &plan.input_shape {
-            Some(sh) => b.push_str(&format!("{IND}def {method}(self, {sh} input) -> str:\n")),
-            None => b.push_str(&format!("{IND}def {method}(self) -> str:\n")),
+            Some(sh) => b.push_str(&format!(
+                "{IND}def {method}(self, {sh} input) -> {ret_ty}:\n"
+            )),
+            None => b.push_str(&format!("{IND}def {method}(self) -> {ret_ty}:\n")),
         }
         b.push_str(&format!(
             "{i2}auto host = endpoints.regional_host({svc}_service(), self.region)\n"
@@ -1403,16 +1416,39 @@ impl<'a> Generator<'a> {
             return b;
         }
 
+        // A binary (bytes) httpPayload blob (aws-codegen#27): a `str` body is
+        // UTF-8 and cannot carry arbitrary binary, so the member's exact bytes
+        // route through the parallel bytes raw-body channel (aws#30) —
+        // `rest_json_raw_payload_bytes` + `rest_json_request_bytes` — and the
+        // method returns the signed wire request as `bytes`. No `str(...)` wrap:
+        // post zap#2178 that ships the `b'...'` repr, corrupting the upload.
+        if let Some(PayloadBind {
+            field,
+            body: PayloadBody::Blob,
+            optional,
+        }) = &plan.payload
+        {
+            let expr = if *optional {
+                format!("input.{field}.unwrap_or(bytes())")
+            } else {
+                format!("input.{field}")
+            };
+            b.push_str(&format!(
+                "{i2}auto bp = restjson.rest_json_raw_payload_bytes(b, {expr}, \"application/octet-stream\")\n"
+            ));
+            b.push_str(&format!(
+                "{i2}return restjson.rest_json_request_bytes(self.creds, bp, {svc}_service(), self.region, host)\n"
+            ));
+            return b;
+        }
+
         // Attach the body and sign.
         let bind_var = if let Some(p) = &plan.payload {
             let (expr, ct) = match &p.body {
-                PayloadBody::Blob => (
-                    if p.optional {
-                        format!("str(input.{}.unwrap_or(bytes()))", p.field)
-                    } else {
-                        format!("str(input.{})", p.field)
-                    },
-                    "application/octet-stream".to_string(),
+                // The binary-blob payload is handled by the bytes-channel early
+                // return above; only `str` / document payloads reach here.
+                PayloadBody::Blob => unreachable!(
+                    "blob httpPayload is emitted via the bytes raw-body channel before this point"
                 ),
                 PayloadBody::Str => (
                     if p.optional {
@@ -1720,9 +1756,22 @@ impl<'a> Generator<'a> {
             es.sort_unstable();
             b.push_str(&format!("{IND}# errors: {}\n", es.join(", ")));
         }
+        // A binary (bytes) httpPayload blob is carried through the parallel bytes
+        // raw-body channel (aws#30 / aws-codegen#27), so the operation returns the
+        // signed wire request as `bytes` rather than request text.
+        let is_blob_payload = matches!(
+            &plan.body,
+            XmlBody::Raw {
+                kind: RawKind::Blob,
+                ..
+            }
+        );
+        let ret_ty = if is_blob_payload { "bytes" } else { "str" };
         match &plan.input_shape {
-            Some(sh) => b.push_str(&format!("{IND}def {method}(self, {sh} input) -> str:\n")),
-            None => b.push_str(&format!("{IND}def {method}(self) -> str:\n")),
+            Some(sh) => b.push_str(&format!(
+                "{IND}def {method}(self, {sh} input) -> {ret_ty}:\n"
+            )),
+            None => b.push_str(&format!("{IND}def {method}(self) -> {ret_ty}:\n")),
         }
         b.push_str(&format!(
             "{i2}auto host = endpoints.regional_host({svc}_service(), self.region)\n"
@@ -1806,6 +1855,32 @@ impl<'a> Generator<'a> {
             return b;
         }
 
+        // A binary (bytes) httpPayload blob (aws-codegen#27): a `str` body is
+        // UTF-8 and cannot carry arbitrary binary, so the member's exact bytes
+        // route through the parallel bytes raw-body channel (aws#30) —
+        // `rest_xml_raw_payload_bytes` + `rest_xml_request_bytes` — and the method
+        // returns the signed wire request as `bytes`. No `str(...)` wrap: post
+        // zap#2178 that ships the `b'...'` repr, corrupting the upload.
+        if let XmlBody::Raw {
+            field,
+            kind: RawKind::Blob,
+            optional,
+        } = &plan.body
+        {
+            let expr = if *optional {
+                format!("input.{field}.unwrap_or(bytes())")
+            } else {
+                format!("input.{field}")
+            };
+            b.push_str(&format!(
+                "{i2}auto bp = restxml.rest_xml_raw_payload_bytes(b, {expr}, \"application/octet-stream\")\n"
+            ));
+            b.push_str(&format!(
+                "{i2}return restxml.rest_xml_request_bytes(self.creds, bp, {svc}_service(), self.region, host)\n"
+            ));
+            return b;
+        }
+
         let bind_var = match &plan.body {
             XmlBody::Empty => "b",
             XmlBody::Raw {
@@ -1814,13 +1889,10 @@ impl<'a> Generator<'a> {
                 optional,
             } => {
                 let (expr, ct) = match kind {
-                    RawKind::Blob => (
-                        if *optional {
-                            format!("str(input.{field}.unwrap_or(bytes()))")
-                        } else {
-                            format!("str(input.{field})")
-                        },
-                        "application/octet-stream",
+                    // The binary-blob payload is handled by the bytes-channel
+                    // early return above; only the `str` raw payload reaches here.
+                    RawKind::Blob => unreachable!(
+                        "blob httpPayload is emitted via the bytes raw-body channel before this point"
                     ),
                     RawKind::Str => (
                         if *optional {

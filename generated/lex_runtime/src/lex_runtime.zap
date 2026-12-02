@@ -551,7 +551,7 @@ struct Lex_Runtime_ServiceClient:
 
     # PostContent  POST /bot/{botName}/alias/{botAlias}/user/{userId}/content
     # errors: BadGatewayException, BadRequestException, ConflictException, DependencyFailedException, InternalFailureException, LimitExceededException, LoopDetectedException, NotAcceptableException, NotFoundException, RequestTimeoutException, UnsupportedMediaTypeException
-    def post_content(self, PostContentRequest input) -> str:
+    def post_content(self, PostContentRequest input) -> bytes:
         auto host = endpoints.regional_host(runtime_lex_service(), self.region)
         dict[str, str] labels = {}
         labels["botName"] = input.botName
@@ -570,8 +570,8 @@ struct Lex_Runtime_ServiceClient:
         if input.activeContexts.is_some():
             headers["x-amz-lex-active-contexts"] = input.activeContexts.unwrap_or("")
         auto b = binding.HttpBinding(method="POST", path_template="/bot/{botName}/alias/{botAlias}/user/{userId}/content", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.inputStream), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, runtime_lex_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.inputStream, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, runtime_lex_service(), self.region, host)
 
     # PostText  POST /bot/{botName}/alias/{botAlias}/user/{userId}/text
     # errors: BadGatewayException, BadRequestException, ConflictException, DependencyFailedException, InternalFailureException, LimitExceededException, LoopDetectedException, NotFoundException

@@ -4330,7 +4330,7 @@ struct LambdaClient:
 
     # Invoke  POST /2015-03-31/functions/{FunctionName}/invocations
     # errors: CodeArtifactUserDeletedException, CodeArtifactUserFailedException, CodeArtifactUserPendingException, DurableExecutionAlreadyStartedException, EC2AccessDeniedException, EC2ThrottledException, EC2UnexpectedException, EFSIOException, EFSMountConnectivityException, EFSMountFailureException, EFSMountTimeoutException, ENILimitReachedException, ENINotReadyException, InvalidParameterValueException, InvalidRequestContentException, InvalidRuntimeException, InvalidSecurityGroupIDException, InvalidSubnetIDException, InvalidZipFileException, KMSAccessDeniedException, KMSDisabledException, KMSInvalidStateException, KMSNotFoundException, ModeNotSupportedException, NoPublishedVersionException, RecursiveInvocationException, RequestTooLargeException, ResourceConflictException, ResourceNotFoundException, ResourceNotReadyException, S3FilesMountConnectivityException, S3FilesMountFailureException, S3FilesMountTimeoutException, SerializedRequestEntityTooLargeException, ServiceException, ServiceQuotaExceededException, SnapStartException, SnapStartNotReadyException, SnapStartRegenerationFailureException, SnapStartTimeoutException, SubnetIPAddressLimitReachedException, TooManyRequestsException, UnsupportedMediaTypeException
-    def invoke(self, InvocationRequest input) -> str:
+    def invoke(self, InvocationRequest input) -> bytes:
         auto host = endpoints.regional_host(lambda__service(), self.region)
         dict[str, str] labels = {}
         labels["FunctionName"] = input.FunctionName
@@ -4350,22 +4350,22 @@ struct LambdaClient:
         if input.TenantId.is_some():
             headers["X-Amz-Tenant-Id"] = input.TenantId.unwrap_or("")
         auto b = binding.HttpBinding(method="POST", path_template="/2015-03-31/functions/{FunctionName}/invocations", labels=labels, greedy_labels={}, query=query, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.Payload.unwrap_or(bytes())), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, lambda__service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.Payload.unwrap_or(bytes()), "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, lambda__service(), self.region, host)
 
     # InvokeAsync  POST /2014-11-13/functions/{FunctionName}/invoke-async
     # errors: EC2AccessDeniedException, EC2ThrottledException, EC2UnexpectedException, EFSIOException, EFSMountConnectivityException, EFSMountFailureException, EFSMountTimeoutException, ENILimitReachedException, InvalidRequestContentException, InvalidRuntimeException, InvalidSecurityGroupIDException, InvalidSubnetIDException, KMSAccessDeniedException, KMSDisabledException, KMSInvalidStateException, KMSNotFoundException, ModeNotSupportedException, ResourceConflictException, ResourceNotFoundException, S3FilesMountConnectivityException, S3FilesMountFailureException, S3FilesMountTimeoutException, ServiceException, ServiceQuotaExceededException, SnapStartException, SnapStartNotReadyException, SnapStartRegenerationFailureException, SnapStartTimeoutException, SubnetIPAddressLimitReachedException
-    def invoke_async(self, InvokeAsyncRequest input) -> str:
+    def invoke_async(self, InvokeAsyncRequest input) -> bytes:
         auto host = endpoints.regional_host(lambda__service(), self.region)
         dict[str, str] labels = {}
         labels["FunctionName"] = input.FunctionName
         auto b = binding.HttpBinding(method="POST", path_template="/2014-11-13/functions/{FunctionName}/invoke-async", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.InvokeArgs), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, lambda__service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.InvokeArgs, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, lambda__service(), self.region, host)
 
     # InvokeWithResponseStream  POST /2021-11-15/functions/{FunctionName}/response-streaming-invocations
     # errors: CodeArtifactUserDeletedException, CodeArtifactUserFailedException, CodeArtifactUserPendingException, EC2AccessDeniedException, EC2ThrottledException, EC2UnexpectedException, EFSIOException, EFSMountConnectivityException, EFSMountFailureException, EFSMountTimeoutException, ENILimitReachedException, InvalidParameterValueException, InvalidRequestContentException, InvalidRuntimeException, InvalidSecurityGroupIDException, InvalidSubnetIDException, InvalidZipFileException, KMSAccessDeniedException, KMSDisabledException, KMSInvalidStateException, KMSNotFoundException, NoPublishedVersionException, RecursiveInvocationException, RequestTooLargeException, ResourceConflictException, ResourceNotFoundException, ResourceNotReadyException, S3FilesMountConnectivityException, S3FilesMountFailureException, S3FilesMountTimeoutException, SerializedRequestEntityTooLargeException, ServiceException, ServiceQuotaExceededException, SnapStartException, SnapStartNotReadyException, SnapStartRegenerationFailureException, SnapStartTimeoutException, SubnetIPAddressLimitReachedException, TooManyRequestsException, UnsupportedMediaTypeException
-    def invoke_with_response_stream(self, InvokeWithResponseStreamRequest input) -> str:
+    def invoke_with_response_stream(self, InvokeWithResponseStreamRequest input) -> bytes:
         auto host = endpoints.regional_host(lambda__service(), self.region)
         dict[str, str] labels = {}
         labels["FunctionName"] = input.FunctionName
@@ -4382,8 +4382,8 @@ struct LambdaClient:
         if input.InvocationType.is_some():
             headers["X-Amz-Invocation-Type"] = input.InvocationType.unwrap_or("")
         auto b = binding.HttpBinding(method="POST", path_template="/2021-11-15/functions/{FunctionName}/response-streaming-invocations", labels=labels, greedy_labels={}, query=query, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.Payload.unwrap_or(bytes())), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, lambda__service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.Payload.unwrap_or(bytes()), "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, lambda__service(), self.region, host)
 
     # ListAliases  GET /2015-03-31/functions/{FunctionName}/aliases
     # errors: InvalidParameterValueException, ResourceNotFoundException, ServiceException, TooManyRequestsException
@@ -4778,13 +4778,13 @@ struct LambdaClient:
 
     # SendDurableExecutionCallbackSuccess  POST /2025-12-01/durable-execution-callbacks/{CallbackId}/succeed
     # errors: CallbackTimeoutException, InvalidParameterValueException, KMSAccessDeniedException, KMSDisabledException, KMSInvalidStateException, KMSNotFoundException, ResourceNotFoundException, ServiceException, TooManyRequestsException
-    def send_durable_execution_callback_success(self, SendDurableExecutionCallbackSuccessRequest input) -> str:
+    def send_durable_execution_callback_success(self, SendDurableExecutionCallbackSuccessRequest input) -> bytes:
         auto host = endpoints.regional_host(lambda__service(), self.region)
         dict[str, str] labels = {}
         labels["CallbackId"] = input.CallbackId
         auto b = binding.HttpBinding(method="POST", path_template="/2025-12-01/durable-execution-callbacks/{CallbackId}/succeed", labels=labels, greedy_labels={}, query={}, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.Result.unwrap_or(bytes())), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, lambda__service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.Result.unwrap_or(bytes()), "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, lambda__service(), self.region, host)
 
     # StopDurableExecution  POST /2025-12-01/durable-executions/{DurableExecutionArn}/stop
     # errors: InvalidParameterValueException, KMSAccessDeniedException, KMSDisabledException, KMSInvalidStateException, KMSNotFoundException, ResourceNotFoundException, ServiceException, TooManyRequestsException

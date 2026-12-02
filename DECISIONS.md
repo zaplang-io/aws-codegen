@@ -349,3 +349,45 @@ Generated clients remain not `zap fmt`-clean (none ever have been — CI does no
 on it): the emitted comments are 88-column canonical, and the only wide lines are
 long AWS error-shape identifiers on `return`/`case` lines, in the same vein as the
 rest of the generated output; the `<Svc>ErrorKind` suffix is contract-mandated.
+
+## D-0008 — a blob httpPayload is emitted through the bytes raw-body channel, not str() (2026-12-02)
+
+**Status:** accepted. Closes #27; depends on zaplang-io/aws#30 (the runtime half,
+landed first per the core-defect golden rule).
+
+**Context.** For an `application/octet-stream` httpPayload blob member the emitter
+wrapped the `bytes` field in one-arg `str(...)` before handing it to the rest-json
+/ rest-xml raw-payload codec:
+`rest_json_raw_payload(b, str(input.<blob>), "application/octet-stream")`. After
+zaplang-io/zap#2178 made one-arg `str(bytes)` render the CPython `b'...'` repr,
+the HTTP body shipped the repr string instead of the raw bytes — binary uploads
+corrupted across **37 octet-stream sites in 22 generated clients** (verified
+members include `sagemaker_runtime.Body`, `s3.AnnotationPayload`,
+`apigateway.body`). `str` is immutable UTF-8 (zap D-0025) with no lossless
+`bytes`→`str`, so this was never a `str(x,"utf-8")` decode swap (that would raise
+or mangle non-UTF-8 binary) — the body must be carried as `bytes`.
+
+**Decision.** zaplang-io/aws#30 added a PARALLEL bytes raw-body channel to aws_core
+(`with_payload_bytes` + `is_raw_bytes`/`raw_body` on `HttpBinding`, the
+`*_raw_payload_bytes` / `*_request_bytes` codec wrappers), leaving the str
+document-body path and the pinned SigV4 vectors byte-for-byte unchanged. The
+generator now, for a blob httpPayload member only:
+- emits the member directly as `bytes` with **no** `str(...)` wrap,
+- binds via `rest_json_raw_payload_bytes` / `rest_xml_raw_payload_bytes`,
+- signs and returns via `rest_json_request_bytes` / `rest_xml_request_bytes`, and
+- gives the operation method the return type `-> bytes` (the signed wire request
+  is binary, as it already is for the cbor protocol), rather than `-> str`.
+Every non-blob payload (str / JSON-document / XML-document) is unchanged, so only
+the 22 blob-payload clients regenerate and the pinned byte-diff goldens (ASCII
+payloads) keep their bytes.
+
+**Vendor.** `vendor/aws_core/` was advanced to the aws#30 merge snapshot (090beec):
+only `binding.zap` / `restjson.zap` / `restxml.zap` changed between the prior pin
+(93ae627, aws-codegen#24) and #30 — the pin *is* the snapshot (D-0005).
+
+**Validation (host-only; CI is the authoritative whole-SDK compile gate).**
+`cargo test` (incl. the regenerated-source wiring assertions in
+`tests/rest_byte_diff.rs`, `tests/s3_byte_diff.rs`, `tests/generate.rs` and the
+all-packages determinism/drift test) and the Python SigV4 oracles pass; the Lambda
+`Invoke` and S3 `UploadPart` goldens are unchanged (ASCII bodies sign identically
+through either channel).

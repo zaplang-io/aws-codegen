@@ -5315,7 +5315,7 @@ struct OmicsClient:
 
     # UploadReadSetPart  PUT /sequencestore/{sequenceStoreId}/upload/{uploadId}/part
     # errors: AccessDeniedException, InternalServerException, NotSupportedOperationException, RequestTimeoutException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException
-    def upload_read_set_part(self, UploadReadSetPartRequest input) -> str:
+    def upload_read_set_part(self, UploadReadSetPartRequest input) -> bytes:
         auto host = endpoints.regional_host(omics_service(), self.region)
         dict[str, str] labels = {}
         labels["sequenceStoreId"] = input.sequenceStoreId
@@ -5324,8 +5324,8 @@ struct OmicsClient:
         query["partSource"] = input.partSource
         query["partNumber"] = str(input.partNumber)
         auto b = binding.HttpBinding(method="PUT", path_template="/sequencestore/{sequenceStoreId}/upload/{uploadId}/part", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.payload), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, omics_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.payload, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, omics_service(), self.region, host)
 
     # Paginator for ListAnnotationImportJobs — yields each Response page, threading the
     # nextToken -> nextToken continuation token until it is absent (result key: annotationImportJobs).

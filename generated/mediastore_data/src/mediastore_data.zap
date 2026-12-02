@@ -259,7 +259,7 @@ struct MediaStore_DataClient:
 
     # PutObject  PUT /{Path+}
     # errors: ContainerNotFoundException, InternalServerError
-    def put_object(self, PutObjectRequest input) -> str:
+    def put_object(self, PutObjectRequest input) -> bytes:
         auto host = endpoints.regional_host(data_mediastore_service(), self.region)
         dict[str, str] greedy_labels = {}
         greedy_labels["Path"] = input.Path
@@ -274,8 +274,8 @@ struct MediaStore_DataClient:
             auto qt0 = input.UploadAvailability.unwrap_or("")
             headers["x-amz-upload-availability"] = qt0
         auto b = binding.HttpBinding(method="PUT", path_template="/{Path+}", labels={}, greedy_labels=greedy_labels, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.Body), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, data_mediastore_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.Body, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, data_mediastore_service(), self.region, host)
 
     # Paginator for ListItems — yields each Response page, threading the
     # NextToken -> NextToken continuation token until it is absent (result key: Items).

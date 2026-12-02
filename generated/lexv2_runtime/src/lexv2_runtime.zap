@@ -929,7 +929,7 @@ struct Lex_Runtime_V2Client:
 
     # RecognizeUtterance  POST /bots/{botId}/botAliases/{botAliasId}/botLocales/{localeId}/sessions/{sessionId}/utterance
     # errors: AccessDeniedException, BadGatewayException, ConflictException, DependencyFailedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
-    def recognize_utterance(self, RecognizeUtteranceRequest input) -> str:
+    def recognize_utterance(self, RecognizeUtteranceRequest input) -> bytes:
         auto host = endpoints.regional_host(runtime_v2_lex_service(), self.region)
         dict[str, str] labels = {}
         labels["botId"] = input.botId
@@ -946,8 +946,8 @@ struct Lex_Runtime_V2Client:
         if input.responseContentType.is_some():
             headers["Response-Content-Type"] = input.responseContentType.unwrap_or("")
         auto b = binding.HttpBinding(method="POST", path_template="/bots/{botId}/botAliases/{botAliasId}/botLocales/{localeId}/sessions/{sessionId}/utterance", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.inputStream.unwrap_or(bytes())), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, runtime_v2_lex_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.inputStream.unwrap_or(bytes()), "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, runtime_v2_lex_service(), self.region, host)
 
     # StartConversation  POST /bots/{botId}/botAliases/{botAliasId}/botLocales/{localeId}/sessions/{sessionId}/conversation
     # errors: AccessDeniedException, InternalServerException, ThrottlingException, ValidationException

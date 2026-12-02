@@ -5130,15 +5130,15 @@ struct IoT_WirelessClient:
 
     # UpdateResourcePosition  PATCH /resource-positions/{ResourceIdentifier}
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
-    def update_resource_position(self, UpdateResourcePositionRequest input) -> str:
+    def update_resource_position(self, UpdateResourcePositionRequest input) -> bytes:
         auto host = endpoints.regional_host(api_iotwireless_service(), self.region)
         dict[str, str] labels = {}
         labels["ResourceIdentifier"] = input.ResourceIdentifier
         dict[str, str] query = {}
         query["resourceType"] = input.ResourceType
         auto b = binding.HttpBinding(method="PATCH", path_template="/resource-positions/{ResourceIdentifier}", labels=labels, greedy_labels={}, query=query, multi_query={}, headers={}, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.GeoJsonPayload.unwrap_or(bytes())), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, api_iotwireless_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.GeoJsonPayload.unwrap_or(bytes()), "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, api_iotwireless_service(), self.region, host)
 
     # UpdateWirelessDevice  PATCH /wireless-devices/{Id}
     # errors: AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException

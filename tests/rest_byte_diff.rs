@@ -427,7 +427,10 @@ fn generated_put_function_concurrency_request_matches_golden() {
 #[test]
 fn generated_invoke_request_matches_golden() {
     let src = generated();
-    let sig = "def invoke(self, InvocationRequest input) -> str:";
+    // A blob httpPayload operation returns the signed wire request as `bytes`
+    // (the parallel bytes raw-body channel, aws#30 / aws-codegen#27), not request
+    // text — a UTF-8 `str` body cannot carry arbitrary binary.
+    let sig = "def invoke(self, InvocationRequest input) -> bytes:";
     let (method, path) = parse_binding(&src, sig);
     assert_eq!(method, "POST");
     assert_eq!(path, "/2015-03-31/functions/{FunctionName}/invocations");
@@ -439,11 +442,25 @@ fn generated_invoke_request_matches_golden() {
         mb.contains("headers[\"X-Amz-Invocation-Type\"] = input.InvocationType.unwrap_or(\"\")"),
         "the enum header member binds as its plain wire string"
     );
+    // The blob httpPayload is carried verbatim as `bytes` through the bytes
+    // raw-body channel — bound with `rest_json_raw_payload_bytes` and signed with
+    // `rest_json_request_bytes`, with NO `str(...)` wrap (post zap#2178 that would
+    // ship the `b'...'` repr and corrupt the upload — aws-codegen#27).
     assert!(
         mb.contains(
-            "restjson.rest_json_raw_payload(b, str(input.Payload.unwrap_or(bytes())), \"application/octet-stream\")"
+            "restjson.rest_json_raw_payload_bytes(b, input.Payload.unwrap_or(bytes()), \"application/octet-stream\")"
         ),
-        "the blob httpPayload is carried as the raw body"
+        "the blob httpPayload is carried as raw bytes (bytes channel), not str()"
+    );
+    assert!(
+        mb.contains(
+            "return restjson.rest_json_request_bytes(self.creds, bp, lambda__service(), self.region, host)"
+        ),
+        "a blob-payload operation signs and returns via the bytes request path"
+    );
+    assert!(
+        !mb.contains("str(input.Payload"),
+        "the blob member must NOT be wrapped in str(...) (that ships the b'...' repr)"
     );
 
     // A partial ARN function name: the ':' separators percent-encode to %3A.

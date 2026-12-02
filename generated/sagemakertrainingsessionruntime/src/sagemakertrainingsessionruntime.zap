@@ -697,7 +697,7 @@ struct SageMakerTrainingSessionRuntimeClient:
 
     # SampleTrainingSession  POST /training-sessions/{trainingSessionName}/sample
     # errors: ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
-    def sample_training_session(self, SampleTrainingSessionInput input) -> str:
+    def sample_training_session(self, SampleTrainingSessionInput input) -> bytes:
         auto host = endpoints.regional_host(training_session_runtime_sagemaker_service(), self.region)
         dict[str, str] labels = {}
         labels["trainingSessionName"] = input.trainingSessionName
@@ -710,12 +710,12 @@ struct SageMakerTrainingSessionRuntimeClient:
             auto qt0 = input.modelPackageArn.unwrap_or("")
             headers["X-Amzn-SageMaker-Model-Package"] = qt0
         auto b = binding.HttpBinding(method="POST", path_template="/training-sessions/{trainingSessionName}/sample", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.body.unwrap_or(bytes())), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, training_session_runtime_sagemaker_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.body.unwrap_or(bytes()), "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, training_session_runtime_sagemaker_service(), self.region, host)
 
     # SampleTrainingSessionWithResponseStream  POST /training-sessions/{trainingSessionName}/sample-with-response-stream
     # errors: ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException
-    def sample_training_session_with_response_stream(self, SampleTrainingSessionWithResponseStreamInput input) -> str:
+    def sample_training_session_with_response_stream(self, SampleTrainingSessionWithResponseStreamInput input) -> bytes:
         auto host = endpoints.regional_host(training_session_runtime_sagemaker_service(), self.region)
         dict[str, str] labels = {}
         labels["trainingSessionName"] = input.trainingSessionName
@@ -728,8 +728,8 @@ struct SageMakerTrainingSessionRuntimeClient:
             auto qt0 = input.modelPackageArn.unwrap_or("")
             headers["X-Amzn-SageMaker-Model-Package"] = qt0
         auto b = binding.HttpBinding(method="POST", path_template="/training-sessions/{trainingSessionName}/sample-with-response-stream", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.body.unwrap_or(bytes())), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, training_session_runtime_sagemaker_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.body.unwrap_or(bytes()), "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, training_session_runtime_sagemaker_service(), self.region, host)
 
 # Construct a SageMakerTrainingSessionRuntimeClient bound to credentials + region.
 def training_session_runtime_sagemaker_client(core.Credentials creds, str region) -> SageMakerTrainingSessionRuntimeClient:

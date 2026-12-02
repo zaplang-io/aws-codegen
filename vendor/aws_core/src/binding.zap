@@ -73,6 +73,20 @@ enum PayloadKind:
 #   * `headers` are member-bound headers (lowercase names). `prefix_header_prefix`
 #     + `prefix_headers` render httpPrefixHeaders: each entry becomes a header
 #     named `prefix + suffix`.
+#   * `is_raw_bytes` / `raw_body` are the PARALLEL binary (`bytes`) raw-body
+#     channel (aws#30). `str` is immutable UTF-8 (zaplang-io/zap D-0025) with no
+#     lossless `bytes`→`str`, so an `application/octet-stream` httpPayload blob
+#     (the SDK's binary uploads) cannot round-trip through the `str body`. When a
+#     Raw member is bound as `bytes` (via `with_payload_bytes`), `is_raw_bytes` is
+#     set and `raw_body` carries the member's exact bytes while `body` stays "".
+#     The hash / content-length / wire serialization / SigV4 signing for THAT
+#     path read `raw_body` (see `binding_request` + `binding_sign_bytes*`), so the
+#     bytes are carried and signed byte-exact. Every existing `str`-body producer
+#     (document bodies, the str raw payload, awsJson/query/s3) leaves
+#     `is_raw_bytes` False and is byte-for-byte unchanged, so the pinned SigV4
+#     vectors never drift. A plain-data flag + `bytes` field (not an
+#     `Optional[bytes]`) mirrors aws.sqs.MessageAttribute so the shape is one the
+#     codegen backend already lowers.
 struct HttpBinding:
     str method
     str path_template
@@ -86,6 +100,8 @@ struct HttpBinding:
     PayloadKind payload_kind
     str body
     str content_type
+    bool is_raw_bytes
+    bytes raw_body
 
 # An empty binding for `method` over `path_template` (e.g. "/{Bucket}/{Key+}").
 # Per-operation code fills the maps and sets a payload with `with_payload`
@@ -104,11 +120,19 @@ def new_binding(str method, str path_template) -> HttpBinding:
         payload_kind=PayloadKind.Empty,
         body="",
         content_type="",
+        is_raw_bytes=False,
+        raw_body=bytes(),
     )
 
 # Return a copy of `b` carrying a serialized body. `kind` is PayloadKind.Document
 # or PayloadKind.Raw; `content_type` is the protocol's document media type or the
 # raw member's media type. Kept format-agnostic — the codec chooses `content_type`.
+#
+# This is the `str`-body channel: `is_raw_bytes` is cleared and `raw_body` reset
+# to empty, so a binding that was previously given a bytes body and then re-bound
+# with `with_payload` reverts to the str path. The hash / content-length / wire
+# serialization / signing all read `body`, exactly as before aws#30, so every
+# pinned SigV4 vector and str-body test is unaffected.
 def with_payload(
     HttpBinding b,
     PayloadKind kind,
@@ -128,6 +152,35 @@ def with_payload(
         payload_kind=kind,
         body=body,
         content_type=content_type,
+        is_raw_bytes=False,
+        raw_body=bytes(),
+    )
+
+# Return a copy of `b` carrying a BINARY raw body (aws#30). `raw` is the
+# httpPayload member's exact bytes (which may be non-UTF-8, contain embedded NUL
+# / 0xFF, or be empty); `content_type` is the member's media type (usually
+# "application/octet-stream"). The payload kind is PayloadKind.Raw and the str
+# `body` stays "" — the bytes travel in `raw_body`, selected by `is_raw_bytes`.
+# Sign a binding built this way with `binding_sign_bytes` / `binding_sign_bytes_mq`
+# (the rest-json / rest-xml codecs expose `*_sign_bytes` wrappers), which return
+# the wire request as `bytes` so the binary body is emitted verbatim rather than
+# forced through a `str`.
+def with_payload_bytes(HttpBinding b, bytes raw, str content_type) -> HttpBinding:
+    return HttpBinding(
+        method=b.method,
+        path_template=b.path_template,
+        labels=b.labels,
+        greedy_labels=b.greedy_labels,
+        query=b.query,
+        multi_query=b.multi_query,
+        headers=b.headers,
+        prefix_header_prefix=b.prefix_header_prefix,
+        prefix_headers=b.prefix_headers,
+        payload_kind=PayloadKind.Raw,
+        body="",
+        content_type=content_type,
+        is_raw_bytes=True,
+        raw_body=raw,
     )
 
 # ---------------------------------------------------------------------------
@@ -301,6 +354,14 @@ def binding_canonical_query(
 # "/" as %2F, which core's uniform `quote_path` cannot do). Sign it with
 # `binding_sign` / `binding_sign_mq` (below), NOT core's `sign_request`, so the
 # path is not encoded twice.
+# NOTE on the bytes raw-body channel (aws#30): when `b.is_raw_bytes` is set, the
+# payload hash (x-amz-content-sha256) is SHA-256 of `b.raw_body` and the core
+# `Request.body` stays "" — a `str` Request body cannot hold arbitrary binary, so
+# the raw bytes do not ride the `Request`; they are passed alongside it to
+# `binding_sign_bytes` / `binding_sign_bytes_mq`, which assemble the wire bytes.
+# The signed x-amz-content-sha256 header is already correct here, so the bytes
+# signer reuses it. The `str` path (is_raw_bytes False) hashes `b.body` exactly
+# as before, so no pinned vector drifts.
 def binding_request(
     HttpBinding b,
     str service,
@@ -310,6 +371,10 @@ def binding_request(
 ) -> core.Request:
     auto path = expand_path(b.path_template, b.labels, b.greedy_labels)
     auto sha = core.payload_hash(b.body)
+    auto request_body = b.body
+    if b.is_raw_bytes:
+        sha = crypto.sha256(b.raw_body)
+        request_body = ""
     auto headers = binding_headers(b, host, amz_date, sha)
     return core.Request(
         method=b.method,
@@ -319,7 +384,7 @@ def binding_request(
         path=path,
         query=b.query.copy(),
         headers=headers,
-        body=b.body,
+        body=request_body,
     )
 
 # The SigV4 CanonicalURI for an ALREADY wire-encoded path (the binding path
@@ -407,6 +472,134 @@ def binding_sign_mq(
     if len(canon_q) > 0:
         target = target + "?" + canon_q
     return core.http_request_text(req.method, target, headers_block, req.body)
+
+# ---------------------------------------------------------------------------
+# Signing a BINARY raw body (aws#30) — same SigV4 primitives, over bytes
+# ---------------------------------------------------------------------------
+#
+# `binding_sign_bytes*` is `binding_sign` / `binding_sign_mq` with exactly one
+# difference: the payload hash, content-length, and wire body come from the
+# `raw_body` bytes rather than the str `Request.body`. A `str` HTTP request text
+# cannot hold arbitrary binary, so these return the full ready-to-send HTTP/1.1
+# request as `bytes` (the ASCII head encoded to bytes, then the raw body bytes
+# appended verbatim) — mirroring aws.cbor.cbor_sign, which carries a binary CBOR
+# body the same way. Every SigV4 primitive (canonical request → string-to-sign →
+# signature → authorization header) and the binding path contract
+# (`canonical_uri_encoded`, wire target = `req.path` verbatim) are reused
+# unchanged, so for an identical canonical request the signature is byte-identical
+# to the str path. The pinned SigV4 vectors sign str bodies through
+# `core.sign_request` / `binding_sign` and are untouched.
+
+# The wrapper for a binding with no list-valued query members (the common raw
+# httpPayload case). Exactly `binding_sign_bytes_mq` with an empty `multi_query`.
+def binding_sign_bytes(
+    core.Credentials creds,
+    core.Request req,
+    bytes raw_body,
+    str amz_date,
+    str date_stamp,
+) -> bytes:
+    dict[str, list[str]] no_multi = {}
+    return binding_sign_bytes_mq(creds, req, raw_body, no_multi, amz_date, date_stamp)
+
+# Sign a binding `Request` whose binary body is `raw_body`, folding the binding's
+# list-valued query members (`multi_query`) into the canonical query exactly as
+# `binding_sign_mq`. The x-amz-content-sha256 header set by `binding_request`
+# already hashes `raw_body`, so it is reused as-is; the canonical request signs
+# that same hash. `content-length` is `len(raw_body)`. Returns the full wire
+# request bytes with the raw body appended verbatim — never a `b'...'` repr and
+# never a UTF-8-mangled form.
+def binding_sign_bytes_mq(
+    core.Credentials creds,
+    core.Request req,
+    bytes raw_body,
+    dict[str, list[str]] multi_query,
+    str amz_date,
+    str date_stamp,
+) -> bytes:
+    auto to_sign = req.headers.copy()
+    if creds.has_session:
+        to_sign["x-amz-security-token"] = creds.session_token
+
+    auto payload_sha = crypto.sha256(raw_body)
+    Optional[str] psha = to_sign.get("x-amz-content-sha256")
+    payload_sha = psha.unwrap_or(payload_sha)
+
+    auto canon_uri_str = canonical_uri_encoded(req.path, req.service)
+    auto canon_q = binding_canonical_query(req.query, multi_query)
+    auto canon = core.canonical_headers(to_sign)
+    auto shead = core.signed_headers(to_sign)
+    auto creq = core.canonical_request(
+        req.method,
+        canon_uri_str,
+        canon_q,
+        canon,
+        shead,
+        payload_sha,
+    )
+    auto cred_scope = core.credential_scope(date_stamp, req.region, req.service)
+    auto sts = core.string_to_sign(amz_date, cred_scope, creq)
+    auto key = core.signing_key(creds.secret_key, date_stamp, req.region, req.service)
+    auto signature = core.sign(key, sts)
+    auto auth = core.authorization_header(
+        creds.access_key,
+        cred_scope,
+        shead,
+        signature,
+    )
+
+    auto headers_block = core.wire_headers(to_sign) + "content-length: " + str(len(raw_body)) + "\r\n" + "authorization: " + auth + "\r\n"
+    auto target = req.path
+    if len(canon_q) > 0:
+        target = target + "?" + canon_q
+    auto head = req.method + " " + target + " HTTP/1.1\r\n" + headers_block + "Connection: close\r\n" + "\r\n"
+
+    list[int64] out = []
+    auto hb = bytes(head)
+    auto i = 0
+    while i < len(hb):
+        out.append(hb[i])
+        i = i + 1
+    auto j = 0
+    while j < len(raw_body):
+        out.append(raw_body[j])
+        j = j + 1
+    return bytes(out)
+
+# The SigV4 hex signature alone for a binary raw-body binding request (mirrors
+# `aws.cbor.cbor_signature`): the hex signature without assembling the wire
+# bytes, for known-answer assertions. Uses the same canonicalization as
+# `binding_sign_bytes_mq`.
+def binding_signature_bytes_mq(
+    core.Credentials creds,
+    core.Request req,
+    bytes raw_body,
+    dict[str, list[str]] multi_query,
+    str amz_date,
+    str date_stamp,
+) -> str:
+    auto to_sign = req.headers.copy()
+    if creds.has_session:
+        to_sign["x-amz-security-token"] = creds.session_token
+    auto payload_sha = crypto.sha256(raw_body)
+    Optional[str] psha = to_sign.get("x-amz-content-sha256")
+    payload_sha = psha.unwrap_or(payload_sha)
+    auto canon_uri_str = canonical_uri_encoded(req.path, req.service)
+    auto canon_q = binding_canonical_query(req.query, multi_query)
+    auto canon = core.canonical_headers(to_sign)
+    auto shead = core.signed_headers(to_sign)
+    auto creq = core.canonical_request(
+        req.method,
+        canon_uri_str,
+        canon_q,
+        canon,
+        shead,
+        payload_sha,
+    )
+    auto cred_scope = core.credential_scope(date_stamp, req.region, req.service)
+    auto sts = core.string_to_sign(amz_date, cred_scope, creq)
+    auto key = core.signing_key(creds.secret_key, date_stamp, req.region, req.service)
+    return core.sign(key, sts)
 
 # ---------------------------------------------------------------------------
 # Response binding (protocol-agnostic)

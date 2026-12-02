@@ -437,7 +437,7 @@ struct EBSClient:
 
     # PutSnapshotBlock  PUT /snapshots/{snapshotId}/blocks/{blockIndex}
     # errors: AccessDeniedException, InternalServerException, RequestThrottledException, ResourceNotFoundException, ServiceQuotaExceededException, ValidationException
-    def put_snapshot_block(self, PutSnapshotBlockRequest input) -> str:
+    def put_snapshot_block(self, PutSnapshotBlockRequest input) -> bytes:
         auto host = endpoints.regional_host(ebs_service(), self.region)
         dict[str, str] labels = {}
         labels["snapshotId"] = input.SnapshotId
@@ -449,8 +449,8 @@ struct EBSClient:
         headers["x-amz-Checksum"] = input.Checksum
         headers["x-amz-Checksum-Algorithm"] = input.ChecksumAlgorithm
         auto b = binding.HttpBinding(method="PUT", path_template="/snapshots/{snapshotId}/blocks/{blockIndex}", labels=labels, greedy_labels={}, query={}, multi_query={}, headers=headers, prefix_header_prefix="", prefix_headers={}, payload_kind=binding.PayloadKind.Empty, body="", content_type="")
-        auto bp = restjson.rest_json_raw_payload(b, str(input.BlockData), "application/octet-stream")
-        return restjson.rest_json_request(self.creds, bp, ebs_service(), self.region, host)
+        auto bp = restjson.rest_json_raw_payload_bytes(b, input.BlockData, "application/octet-stream")
+        return restjson.rest_json_request_bytes(self.creds, bp, ebs_service(), self.region, host)
 
     # StartSnapshot  POST /snapshots
     # errors: AccessDeniedException, ConcurrentLimitExceededException, ConflictException, InternalServerException, RequestThrottledException, ResourceNotFoundException, ServiceQuotaExceededException, ValidationException
